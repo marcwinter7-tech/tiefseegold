@@ -31,7 +31,7 @@ button:focus-visible{outline:3px solid var(--bio);outline-offset:3px}
 #rays{position:absolute;left:50%;top:-30%;width:180vmax;height:140vmax;transform:translateX(-50%);
   background:repeating-conic-gradient(from 170deg at 50% 0%,rgba(190,255,250,.13) 0deg 3deg,transparent 3deg 9deg,rgba(190,255,250,.07) 9deg 11deg,transparent 11deg 19deg);
   -webkit-mask:radial-gradient(60% 55% at 50% 0%,#000 20%,transparent 75%);mask:radial-gradient(60% 55% at 50% 0%,#000 20%,transparent 75%);
-  animation:rays 14s ease-in-out infinite alternate;mix-blend-mode:screen}
+  animation:rays 14s ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes rays{from{transform:translateX(-50%) rotate(-4deg);opacity:.75}to{transform:translateX(-50%) rotate(4deg);opacity:1}}
 #floor{position:absolute;left:0;right:0;bottom:0;height:34vh;min-height:180px}
 #floor svg{width:100%;height:100%;display:block}
@@ -122,7 +122,7 @@ main{display:flex;flex-direction:column;min-height:0;align-items:center;justify-
 
 /* Seitenleiste */
 aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-bottom:6px}
-.card{background:linear-gradient(180deg,rgba(3,34,45,.82),rgba(1,16,22,.88));border:1.5px solid rgba(246,198,78,.3);border-radius:18px;padding:14px;backdrop-filter:blur(6px)}
+.card{background:linear-gradient(180deg,rgba(3,34,45,.9),rgba(1,16,22,.94));border:1.5px solid rgba(246,198,78,.3);border-radius:18px;padding:14px}
 .card h2{margin:0 0 10px;font:700 15px/1.2 var(--disp);color:var(--gold2);letter-spacing:.02em}
 .pot{display:flex;justify-content:space-between;align-items:end}
 .pot b{font:900 30px/1 var(--ui);color:#fff;font-variant-numeric:tabular-nums}
@@ -149,7 +149,7 @@ aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;pad
 
 /* ---------- Overlays ---------- */
 .ov{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:20px;
-  background:radial-gradient(circle at 50% 45%,rgba(4,40,50,.6),rgba(0,6,10,.92));backdrop-filter:blur(3px)}
+  background:radial-gradient(circle at 50% 45%,rgba(4,40,50,.6),rgba(0,6,10,.94))}
 .ov.on{display:grid;animation:fadein .35s}
 @keyframes fadein{from{opacity:0}}
 .big{text-align:center;cursor:pointer}
@@ -444,7 +444,7 @@ table.m{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 14px}
 .combo.c3{color:#ffe9a3}.combo.c4{font-size:clamp(34px,7vw,62px)}.combo.c5,.combo.c6{font-size:clamp(40px,8vw,72px);color:#b9fff5}
 .window{position:relative}
 #spin{overflow:hidden}
-#spin:not(.busy):not(:disabled){animation:breathe 2.2s ease-in-out infinite}
+#spin:not(.busy):not(:disabled){animation:breathe 2.2s ease-in-out infinite;will-change:filter}
 @keyframes breathe{50%{filter:brightness(1.12);box-shadow:0 0 0 4px #3a1c02,0 0 0 10px rgba(246,198,78,.25),0 10px 30px rgba(0,0,0,.6),0 0 60px rgba(255,190,70,.7),inset 0 -6px 12px rgba(0,0,0,.35)}}
 .g2 #spin:not(.busy):not(:disabled){animation-name:breathe2}
 @keyframes breathe2{50%{filter:brightness(1.12);box-shadow:0 0 0 4px #1b0640,0 0 0 10px rgba(255,138,214,.25),0 10px 30px rgba(0,0,0,.6),0 0 60px rgba(200,100,255,.8)}}
@@ -785,10 +785,11 @@ main>*{flex-shrink:0}
 #synth .sky{position:absolute;inset:0;background:linear-gradient(180deg,#0a0220 0%,#2a0848 38%,#7a1a6a 55%,#ff5a8a 62%,#1a0430 62.2%,#08021a 100%)}
 #synth .sun{position:absolute;left:50%;top:30%;width:46vmin;height:46vmin;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,#fff36a 0%,#ff9a3a 45%,#ff3aa8 85%);box-shadow:0 0 90px rgba(255,90,160,.55);-webkit-mask-image:linear-gradient(180deg,#000 52%,transparent 52%,transparent 56%,#000 56%,#000 64%,transparent 64%,transparent 69%,#000 69%,#000 76%,transparent 76%,transparent 82%,#000 82%);mask-image:linear-gradient(180deg,#000 52%,transparent 52%,transparent 56%,#000 56%,#000 64%,transparent 64%,transparent 69%,#000 69%,#000 76%,transparent 76%,transparent 82%,#000 82%)}
 #synth .mount{position:absolute;left:0;right:0;top:46%;height:16.3%;background:linear-gradient(180deg,#3a0a5a,#14042a);clip-path:polygon(0 100%,6% 55%,12% 75%,20% 30%,28% 70%,36% 45%,44% 80%,56% 80%,64% 40%,72% 68%,80% 25%,88% 60%,94% 45%,100% 70%,100% 100%)}
-#synth .floor{position:absolute;left:-50%;right:-50%;top:62%;bottom:-10%;background-image:linear-gradient(rgba(255,58,168,.8) 2px,transparent 2px),linear-gradient(90deg,rgba(58,240,255,.7) 2px,transparent 2px);background-size:80px 60px;transform:perspective(320px) rotateX(62deg);transform-origin:50% 0;animation:floor 1.4s linear infinite;-webkit-mask:linear-gradient(180deg,transparent,#000 30%);mask:linear-gradient(180deg,transparent,#000 30%)}
-@keyframes floor{to{background-position:0 60px}}
+#synth .floor{position:absolute;left:-50%;right:-50%;top:62%;bottom:-10%;overflow:hidden;transform:perspective(320px) rotateX(62deg);transform-origin:50% 0;-webkit-mask:linear-gradient(180deg,transparent,#000 30%);mask:linear-gradient(180deg,transparent,#000 30%)}
+#synth .floor::before{content:"";position:absolute;left:0;right:0;top:-60px;bottom:0;background-image:linear-gradient(rgba(255,58,168,.8) 2px,transparent 2px),linear-gradient(90deg,rgba(58,240,255,.7) 2px,transparent 2px);background-size:80px 60px;animation:floor 1.4s linear infinite;will-change:transform}
+@keyframes floor{to{transform:translateY(60px)}}
 .g13.free #synth{filter:hue-rotate(-50deg) saturate(1.3)}
-@media (prefers-reduced-motion:reduce){#synth .floor{animation:none}}
+@media (prefers-reduced-motion:reduce){#synth .floor::before{animation:none}}
 
 /* Automaten */
 .g12 .machine{width:min(100%,calc((100dvh - 520px) * 2.15),980px)}
@@ -841,6 +842,12 @@ main>*{flex-shrink:0}
 #lvDrone{width:min(100%,520px);aspect-ratio:1}
 .testp .tbsub{margin:0 0 12px;opacity:.85;font-size:14px;line-height:1.45}
 .testp .tbgo{display:grid;gap:8px}.testp .tberr{color:#ff8a8a;min-height:1.2em;margin:8px 0 0;font-weight:700}
+
+/* ===== Leistung: teure Hintergrund-Animationen reduziert (sieht fast gleich aus, läuft deutlich flüssiger) ===== */
+#lab .circle{animation:none}
+#dronebg .neb,#dronebg .st1,#dronebg .st2,#dronebg .planet,#dronebg .moon{animation:none!important}
+#dronebg .lamps i{animation:none!important;opacity:.7}
+.free #dronebg .lamps i{animation:drlamp .9s ease-in-out infinite!important}
 
 /* ================= Drohnenschwarm (14) ================= */
 .g14{--dr-a:#5ae0ff;--dr-b:#0a2a40;--dr-c:#d8f8ff;--dr-glow:rgba(90,224,255,.55)}
@@ -996,7 +1003,7 @@ main>*{flex-shrink:0}
 .g14.free .drbuy,.g14.free .drsec button{pointer-events:none}
 
 /* ---------- Direktkauf-Menü ---------- */
-#drBuyOv{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(20,40,70,.55),rgba(0,0,0,.82));backdrop-filter:blur(3px)}
+#drBuyOv{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(20,40,70,.55),rgba(0,0,0,.86))}
 #drBuyOv.on{display:grid;animation:drfade .2s ease-out}
 @keyframes drfade{from{opacity:0}}
 .drbm{position:relative;width:min(94vw,640px);max-height:92dvh;overflow:auto;padding:20px 18px 16px;border-radius:22px;background:linear-gradient(180deg,#121c2c,#060a12);box-shadow:0 0 0 2px #05070c,0 0 0 4px rgba(160,210,255,.25),0 30px 80px #000,0 0 80px var(--dr-glow);font-family:var(--ui);animation:drpop .32s cubic-bezier(.2,1.4,.4,1)}
@@ -4954,7 +4961,7 @@ class Reels {
   resize() {
     const w = this.cv.clientWidth; if (!w) return;
     this.dpr = Math.min(2, devicePixelRatio || 1);
-    this.cv.width = Math.round(w * this.dpr); this.cv.height = Math.round(w * .6 * this.dpr);
+    this.cv.width = Math.round(w * this.dpr); this.cv.height = Math.round((this.cv.clientHeight || w * .6) * this.dpr);
     this.s = this.cv.width / 5; this.build();
   }
   build() {
@@ -5059,11 +5066,11 @@ class Reels {
             g.addColorStop(0, this.free ? 'rgba(95,245,227,.55)' : 'rgba(255,210,90,.55)'); g.addColorStop(1, 'rgba(255,210,90,0)');
             c.fillStyle = g; c.fillRect(x, y, s, s);
             c.save(); c.translate(x + s / 2, y + s / 2); c.scale(pulse, pulse); c.drawImage(sp.a, -s / 2, -s / 2); c.restore();
-          } else { c.globalAlpha = .28; c.drawImage(sp.a, x, y); c.globalAlpha = 1; }
+          } else { c.globalAlpha = .28; c.drawImage(sp.a, Math.round(x), Math.round(y)); c.globalAlpha = 1; }
         } else if (sym === E.SCAT && R.st !== 'spin' && !blur && this.scatPulse) {
           const p = 1 + .06 * Math.sin(now / 120);
           c.save(); c.translate(x + s / 2, y + s / 2); c.scale(p, p); c.drawImage(sp.a, -s / 2, -s / 2); c.restore();
-        } else c.drawImage(blur ? sp.b : sp.a, x, y);
+        } else c.drawImage(blur ? sp.b : sp.a, Math.round(x), Math.round(y));
       }
       c.restore();
       if (i) { c.fillStyle = 'rgba(246,198,78,.28)'; c.fillRect(x - dpr, 0, 2 * dpr, H); }
@@ -5120,10 +5127,10 @@ function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w
 /* ================= Partikel (Blasen, Münzen, Funken) ================= */
 const FX = (() => {
   const bg = $('#bg'), fx = $('#fx'), b = bg.getContext('2d'), f = fx.getContext('2d');
-  let W = 0, H = 0, dpr = 1, bubbles = [], parts = [], rain = 0, stars = [], shoot = null, embers = [];
+  let W = 0, H = 0, dpr = 1, bubbles = [], parts = [], rain = 0, stars = [], shoot = null, embers = [], fxDirty = true, bgAcc = 0;
   function resize() {
     dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-    [bg, fx].forEach(cv => { cv.width = W * dpr; cv.height = H * dpr; });
+    bg.width = W; bg.height = H; fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); fxDirty = true;
     const n = reduce ? 10 : Math.round(Math.min(70, W * H / 22000));
     bubbles = Array.from({ length: n }, () => newBubble(true));
     embers = Array.from({ length: reduce ? 12 : Math.round(Math.min(80, W * H / 16000)) }, () => ({ x: rnd() * W, y: rnd() * H, r: .8 + rnd() * 2.2, v: 20 + rnd() * 50, p: rnd() * 6, h: rnd() }));
@@ -5159,15 +5166,24 @@ const FX = (() => {
       parts.push({ k: 's', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1.5 + rnd() * 3, life: .5 + rnd() * .7, t: 0, col });
     }
   }
-  function frame(dt) {
-    b.setTransform(dpr, 0, 0, dpr, 0, 0); b.clearRect(0, 0, W, H);
+  function frame(dt0) {
+    // Hintergrund nur mit 30 Bildern/s zeichnen (spart viel Rechenzeit, sieht gleich aus)
+    bgAcc += dt0; const drawBg = bgAcc >= 1 / 31; const dt = drawBg ? Math.min(.1, bgAcc) : 0;
+    if (drawBg) { bgAcc = 0; bgFrame(dt); }
+    fxFrame(dt0);
+  }
+  let bgClean = false;
+  function bgFrame(dt) {
     const fr = document.body.classList.contains('free');
     const bc = document.body.classList;
+    b.setTransform(1, 0, 0, 1, 0, 0);
+    if (bc.contains('g13') || bc.contains('g14')) { if (!bgClean) { b.clearRect(0, 0, W, H); bgClean = true; } return; }
+    bgClean = false; b.clearRect(0, 0, W, H);
     if (bc.contains('g4') || bc.contains('g7') || bc.contains('g12')) {
       embers.forEach((e, i) => { e.y -= e.v * dt; e.x += Math.sin(e.p += dt * 1.3) * .4; if (e.y < -10) embers[i] = { x: rnd() * W, y: H + 10, r: .8 + rnd() * 2.2, v: 20 + rnd() * 50, p: rnd() * 6, h: rnd() };
-        b.globalAlpha = .4 + .5 * Math.abs(Math.sin(e.p * 2)); b.fillStyle = fr && !bc.contains('g12') ? (e.h > .5 ? '#9fffd8' : '#5df0a0') : fr ? (e.h > .5 ? '#fff3a0' : '#ffd25a') : (e.h > .5 ? '#ffb35a' : '#ff7a2a'); b.shadowColor = b.fillStyle; b.shadowBlur = 8;
-        b.beginPath(); b.arc(e.x, e.y, e.r, 0, 6.28); b.fill(); });
-      b.shadowBlur = 0; b.globalAlpha = 1;
+        const al = .4 + .5 * Math.abs(Math.sin(e.p * 2)); b.fillStyle = fr && !bc.contains('g12') ? (e.h > .5 ? '#9fffd8' : '#5df0a0') : fr ? (e.h > .5 ? '#fff3a0' : '#ffd25a') : (e.h > .5 ? '#ffb35a' : '#ff7a2a');
+        b.globalAlpha = al * .22; b.beginPath(); b.arc(e.x, e.y, e.r * 3.2, 0, 6.28); b.fill(); b.globalAlpha = al; b.beginPath(); b.arc(e.x, e.y, e.r, 0, 6.28); b.fill(); });
+      b.globalAlpha = 1;
     } else if (bc.contains('g2') || bc.contains('g5') || bc.contains('g6')) {
       const t = performance.now() / 1000;
       stars.forEach(st => { b.globalAlpha = .35 + .65 * Math.abs(Math.sin(st.p + t * st.s)); b.fillStyle = '#fff'; b.beginPath(); b.arc(st.x, st.y, st.r, 0, 6.28); b.fill(); });
@@ -5188,9 +5204,13 @@ const FX = (() => {
       b.fillStyle = '#fff'; b.beginPath(); b.arc(x - p.r * .35, p.y - p.r * .35, p.r * .3, 0, 6.28); b.fill();
     });
     b.globalAlpha = 1;
+  }
+  function fxFrame(dt) {
     if (rain > 0) { rain -= dt; const n = reduce ? 0 : Math.ceil(dt * 20); for (let i = 0; i < n; i++) parts.push({ k: 'c', x: rnd() * W, y: -30, vx: (rnd() - .5) * 60, vy: 120 + rnd() * 200, r: 9 + rnd() * 10, sp: 4 + rnd() * 8, ph: rnd() * 6, life: 4 }); }
-    f.setTransform(dpr, 0, 0, dpr, 0, 0); f.clearRect(0, 0, W, H);
     parts = parts.filter(p => (p.life -= dt) > 0 && p.y < H + 60);
+    // Keine Partikel: Effekt-Ebene nur einmal leeren und dann in Ruhe lassen
+    if (!parts.length) { if (fxDirty) { f.setTransform(1, 0, 0, 1, 0, 0); f.clearRect(0, 0, fx.width, fx.height); fxDirty = false; } return; }
+    fxDirty = true; f.setTransform(dpr, 0, 0, dpr, 0, 0); f.clearRect(0, 0, W, H);
     parts.forEach(p => {
       if (p.k === 'r') { const u = 1 - p.life / p.t0; f.globalAlpha = 1 - u; f.strokeStyle = p.col; f.lineWidth = p.w * (1 - u) + 1; f.shadowColor = p.col; f.shadowBlur = 16; f.beginPath(); f.arc(p.x, p.y, 10 + p.max * (1 - (1 - u) ** 3), 0, 6.28); f.stroke(); f.shadowBlur = 0; f.globalAlpha = 1; return; }
       if (p.k === 'm') { p.t += dt / p.dur; const u = Math.min(1, p.t), e = u * u * (3 - 2 * u); const a = 1 - e;
@@ -5202,8 +5222,8 @@ const FX = (() => {
       if (p.k === 'c') {
         p.ph += p.sp * dt; drawCoin(p.x, p.y, p.r, p.ph);
       } else {
-        f.globalAlpha = Math.min(1, p.life * 2); f.fillStyle = p.col; f.shadowColor = p.col; f.shadowBlur = 8;
-        f.beginPath(); f.arc(p.x, p.y, p.r, 0, 6.28); f.fill(); f.shadowBlur = 0; f.globalAlpha = 1;
+        const al = Math.min(1, p.life * 2); f.fillStyle = p.col; f.globalAlpha = al * .25; f.beginPath(); f.arc(p.x, p.y, p.r * 2.6, 0, 6.28); f.fill();
+        f.globalAlpha = al; f.beginPath(); f.arc(p.x, p.y, p.r, 0, 6.28); f.fill(); f.globalAlpha = 1;
       }
     });
   }
@@ -5989,7 +6009,7 @@ class Grid {
   resize() {
     const w = this.cv.clientWidth; if (!w) return;
     this.dpr = Math.min(2, devicePixelRatio || 1);
-    this.cv.width = Math.round(w * this.dpr); this.cv.height = Math.round(w * E2.ROWS / E2.COLS * this.dpr);
+    this.cv.width = Math.round(w * this.dpr); this.cv.height = Math.round((this.cv.clientHeight || w * E2.ROWS / E2.COLS) * this.dpr);
     this.s = this.cv.width / E2.COLS;
     const s = Math.round(this.s), pad = s * .1;
     this.sp = IMG2.map(img => { const a = document.createElement('canvas'); a.width = a.height = s; a.getContext('2d').drawImage(img, pad, pad, s - 2 * pad, s - 2 * pad); return a; });
@@ -6750,7 +6770,7 @@ class WaysReels {
   resize() {
     const w = this.cv.clientWidth; if (!w) return;
     this.dpr = Math.min(2, devicePixelRatio || 1);
-    this.cv.width = Math.round(w * this.dpr); this.cv.height = Math.round(w / this.T.ar * this.dpr);
+    this.cv.width = Math.round(w * this.dpr); this.cv.height = Math.round((this.cv.clientHeight || w / this.T.ar) * this.dpr);
     this.W = this.cv.width; this.H = this.cv.height; this.cw = this.W / this.T.cols;
     this.sp = {};
     const c = this.c, H = this.H;
@@ -6913,7 +6933,7 @@ class WaysReels {
       if (!sealedNow || (sa && sa.mode === 'close')) {
         const i0 = Math.floor(C.pos), f = C.pos - i0;
         for (let k = -1; k <= h; k++) {
-          const j = i0 + k, sym = this.symAt(C, j), y = (k - f) * ch, dx = x + (cw - s) / 2, dy = y + (ch - s) / 2, spr = sp[sym];
+          const j = i0 + k, sym = this.symAt(C, j), y = (k - f) * ch, dx = Math.round(x + (cw - s) / 2), dy = Math.round(y + (ch - s) / 2), spr = sp[sym];
           if (!spr) continue;
           if (hl && C.st === 'idle' && k >= 0 && k < h) {
             const win = hl.cells.has(i + ',' + k);
@@ -7242,7 +7262,7 @@ class DroneView {
     this.st = this.idleState(); this.syncDrones();
     this.cv.addEventListener('click', () => { if (this.main && S.busy) this.slam = true; });
   }
-  get k() { return this.turbo ? .55 : 1; }
+  get k() { return this.turbo ? .8 : 1.45; } // Grundtempo: gut verfolgbar (1,45× langsamer als zuvor), Turbo flotter
   setSector(k) { this.sec = k; this.st = this.idleState(); this.syncDrones(); this.bgC = null; this.resize(); this.dropIn(); }
   idleState() {
     const sec = this.sec, full = sec === 3, g = [], w = [];
@@ -8294,7 +8314,7 @@ const PLINKO = (() => {
   let W = 0, H = 0, dpr = 1, sx = 0, sy = 0, top = 0, pegR = 0, cx = 0, flash = {}, bump = {};
   function resize() {
     const w = cv.clientWidth; if (!w) return; dpr = Math.min(2, devicePixelRatio || 1);
-    W = cv.width = Math.round(w * dpr); H = cv.height = Math.round(w * .8 * dpr);
+    W = cv.width = Math.round(w * dpr); H = cv.height = Math.round((cv.clientHeight || w * .8) * dpr);
     sx = W / 14.2; sy = H * .97 / 13.35; top = sy * .9; pegR = Math.max(2.5 * dpr, sx * .07); cx = W / 2;
   }
   const pegX = (r, j) => cx + (j - (r + 2) / 2) * sx, pegY = r => top + r * sy;
@@ -8564,7 +8584,7 @@ const CRC = (() => {
 const UI = (() => {
   const U = { pending: 0, bubbles: [], boom: 0, trail: [] };
   const cv = $('#crash'), c = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, stars = [];
-  U.resize = () => { const w = cv.clientWidth; if (!w) return; dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = Math.round(w * dpr); H = cv.height = Math.round(w * .56 * dpr); stars = Array.from({ length: 120 }, () => ({ x: rnd() * W, y: rnd() * H, s: .3 + rnd() * 1.6, r: .5 + rnd() * 1.6 })); };
+  U.resize = () => { const w = cv.clientWidth; if (!w) return; dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = Math.round(w * dpr); H = cv.height = Math.round((cv.clientHeight || w * .56) * dpr); stars = Array.from({ length: 120 }, () => ({ x: rnd() * W, y: rnd() * H, s: .3 + rnd() * 1.6, r: .5 + rnd() * 1.6 })); };
   const fx = m => { const s = CRC.state; return s && s.phase !== 'bet'; };
   function geom(m) { // Kurve: x = Zeit, y = log(m)
     const tMax = Math.max(CR.tFor(Math.max(2, m) * 1.15), 6000), mMax = Math.max(2, m * 1.25);
@@ -9289,7 +9309,7 @@ const HRC = (() => {
   setInterval(() => { if (S.game === 8 && C.state && C.state.phase === 'bet' && C.state.dl) side(); }, 500);
   // Rennbahn
   const cv = $('#horse'), c = cv.getContext('2d'); let W = 0, H = 0, dpr = 1;
-  U.resize = () => { const w = cv.clientWidth; if (!w) return; dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = Math.round(w * dpr); H = cv.height = Math.round(w * .5 * dpr); };
+  U.resize = () => { const w = cv.clientWidth; if (!w) return; dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = Math.round(w * dpr); H = cv.height = Math.round((cv.clientHeight || w * .5) * dpr); };
   function drawHorse(x, y, s, col, num, ph) {
     c.save(); c.translate(x, y); c.scale(s, s);
     const leg = (dx, a) => { c.save(); c.translate(dx, 6); c.rotate(a); c.fillStyle = '#5a3418'; c.fillRect(-2, 0, 4, 18); c.fillStyle = '#222'; c.fillRect(-2.5, 16, 5, 4); c.restore(); };
@@ -9655,6 +9675,11 @@ reels.onLand = i => {
 let scatN = 0;
 function resize() { reels.resize(); grid.resize(); astro.resize(); wr12.resize(); wr13.resize(); dr14.resize(); UI.resize(); PLINKO.resize(); HRC.U.resize(); RLC.U.resize(); FX.resize(); Juice.bulbs(); }
 addEventListener('resize', resize);
+if (window.ResizeObserver) {
+  let roT = 0;
+  const ro = new ResizeObserver(() => { clearTimeout(roT); roT = setTimeout(() => { reels.resize(); grid.resize(); astro.resize(); wr12.resize(); wr13.resize(); dr14.resize(); UI.resize(); PLINKO.resize(); HRC.U.resize(); RLC.U.resize(); }, 60); });
+  document.querySelectorAll('main canvas').forEach(cv => ro.observe(cv));
+}
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
