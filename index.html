@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tiefseegold</title>
 <meta property="og:title" content="Tiefseegold"><meta property="og:image" content="thumb.jpg"><meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="Spieleabend mit drei Spielautomaten, Blackjack-Tisch, Crash-Rakete, Plinko und Minenfeld mit Dealer für Freundesrunden, gespielt mit Chips statt echtem Geld: Tiefseegold mit Walzen, Schatztruhen und Freispielen mit steigendem Multiplikator, und Sternenfall im Weltraum-Stil mit fallenden Planeten und Kristallen, Kettenreaktionen und einer Sternenkarte voller Feld-Multiplikatoren. Freunde treffen sich per Tisch-Code online, spielen um einen gemeinsamen Pot und Jackpot, und am Ende zeigt eine Abrechnung, wer wem wie viel schuldet. Goldmacher ist ein Alchemisten-Astrolabium mit drei gegenläufig drehenden Ringen, Gewinnen entlang von Speichen und einem Multiplikator-Rad. Am Blackjack-Tisch sitzen mehrere Freunde gleichzeitig gegen den Dealer. Slot, Casino-Spiel, Cascade, Tumble, Freispiele, Blackjack, 17 und 4.">
+<meta name="claude:search" content="Spieleabend mit drei Spielautomaten, Blackjack, Roulette, Pferderennen, Mäxchen, Crash-Rakete, Plinko, Minenfeld und Höher oder Tiefer mit Dealer für Freundesrunden, gespielt mit Chips statt echtem Geld: Tiefseegold mit Walzen, Schatztruhen und Freispielen mit steigendem Multiplikator, und Sternenfall im Weltraum-Stil mit fallenden Planeten und Kristallen, Kettenreaktionen und einer Sternenkarte voller Feld-Multiplikatoren. Freunde treffen sich per Tisch-Code online, spielen um einen gemeinsamen Pot und Jackpot, und am Ende zeigt eine Abrechnung, wer wem wie viel schuldet. Goldmacher ist ein Alchemisten-Astrolabium mit drei gegenläufig drehenden Ringen, Gewinnen entlang von Speichen und einem Multiplikator-Rad. Am Blackjack-Tisch sitzen mehrere Freunde gleichzeitig gegen den Dealer. Slot, Casino-Spiel, Cascade, Tumble, Freispiele, Blackjack, 17 und 4.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -641,6 +641,124 @@ main>*{flex-shrink:0}
 .g2 .machine{width:min(100%,calc((100dvh - 500px) * 1.2),620px)}
 .g4 .machine{width:min(100%,calc(100dvh - 500px),600px)}
 @media (max-width:900px){.machine,.g2 .machine,.g4 .machine{width:100%}}
+
+/* ================= Pferderennen, Roulette, Mäxchen, Höher/Tiefer, Spielauswahl ================= */
+.gamesw{display:flex;gap:8px;align-items:center;width:min(100%,1000px)}
+.gamesw .games{flex:1;min-width:0}
+.allg{flex:none;height:52px;padding:0 14px;border-radius:16px;font:800 14px/1 var(--ui);color:#2a1402;background:linear-gradient(180deg,#ffd27a,#d8841a);box-shadow:0 0 0 1.5px #3a1c02}
+.gamesp{width:min(980px,100%)}
+.gamesp h4{margin:14px 0 8px}
+.gmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.gm{display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 10px;align-items:center;text-align:left;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1)}
+.gm:hover{background:rgba(255,255,255,.12);border-color:rgba(246,198,78,.6)}
+.gm[aria-current=true]{border-color:#ffd27a;box-shadow:0 0 18px rgba(255,190,80,.35)}
+.gm img{width:46px;height:46px;grid-row:span 2}.gm b{font-size:16px}.gm small{font-size:12px;color:var(--mute);line-height:1.3}
+.mst{flex-basis:100%;margin:0;font-weight:700;color:var(--gold2);min-height:1.2em}
+.g8 #sea{background:linear-gradient(180deg,#7ec8ff 0%,#bfe4ff 40%,#2f7a34 60%,#173d1a 100%)}
+.g9 #sea{background:radial-gradient(120% 80% at 50% 0%,#5a0e1a 0%,#2a060c 55%,#0c0204 100%)}
+.g10 #sea{background:radial-gradient(120% 80% at 50% 10%,#4a2a14 0%,#24130a 55%,#0a0503 100%)}
+.g11 #sea{background:radial-gradient(120% 80% at 50% 0%,#14284a 0%,#0a1428 55%,#03060e 100%)}
+.g8 #rays,.g8 #floor,.g8 .fish,.g9 #rays,.g9 #floor,.g9 .fish,.g10 #rays,.g10 #floor,.g10 .fish,.g11 #rays,.g11 #floor,.g11 .fish{display:none}
+.g8 .logo{background-image:linear-gradient(180deg,#fff 0%,#c8ffb0 40%,#2f8f3a 70%,#e8ffd8 100%)}
+.g9 .logo{background-image:linear-gradient(180deg,#fff 0%,#ffb0b8 40%,#c0182c 70%,#ffe0e4 100%)}
+.g10 .logo{background-image:linear-gradient(180deg,#fff1d8 0%,#ffc48a 40%,#9a4a1a 70%,#ffe0c0 100%)}
+.g11 .logo{background-image:linear-gradient(180deg,#fff 0%,#b8d4ff 40%,#2f5ad6 70%,#e0ecff 100%)}
+/* Pferderennen */
+.hrcom{text-align:center;font:900 22px/1.2 var(--ui);color:#fff;text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.6);min-height:28px}
+.hrcom.pop,.mxmsg.pop{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
+.hrmain{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px}
+.hrstage{border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 6px #2f8f3a,0 18px 40px rgba(0,0,0,.5)}
+#horse{display:block;width:100%;aspect-ratio:2/1}
+.hrside{padding:12px;border-radius:18px;background:rgba(10,30,12,.88);border:1.5px solid rgba(255,255,255,.25)}
+.hrside h3{margin:0 0 8px;font:700 15px var(--disp);color:#e8ffd8}
+.hrlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hrlist li{display:grid;grid-template-columns:28px minmax(0,1fr) 46px auto auto;gap:6px;align-items:center;padding:6px;border-radius:10px;background:rgba(255,255,255,.05)}
+.hrlist li.win{background:rgba(255,210,90,.25);box-shadow:inset 0 0 0 2px #ffd27a}
+.hrlist .num{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:900 14px var(--ui);color:#fff;text-shadow:0 1px 0 #000}
+.hrlist .nm{font-weight:800;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hrlist .nm small{display:block;font-weight:500;font-size:11px;color:#b8d8b0}
+.hrlist .od{font:900 15px var(--ui);color:#fff3c4}
+.hrlist .mb{min-width:40px;text-align:center;padding:3px 6px;border-radius:8px;background:#ffd27a;color:#2a1402;font:800 12px var(--ui)}.hrlist .mb.e{background:none}
+.hrlist button{height:34px;padding:0 10px;border-radius:10px;background:linear-gradient(180deg,#5df0a0,#109a5a);color:#04281a;font:800 13px var(--ui)}
+.hrlist button:disabled{opacity:.35}
+.hrhist{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}.hrhist span{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:800 12px var(--ui);color:#fff}
+/* Roulette */
+.rlhist{display:flex;gap:5px;min-height:30px;flex-wrap:wrap}
+.rlhist span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--ui);color:#fff}
+.rlhist .r{background:#c0182c}.rlhist .b{background:#141414;box-shadow:inset 0 0 0 1px #555}.rlhist .g{background:#0e8a4a}
+.rlmain{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:center}
+#rlWheel{width:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 4px #d8a84a,0 20px 40px rgba(0,0,0,.6)}
+.rlbw{overflow-x:auto;padding:12px;border-radius:18px;background:radial-gradient(120% 120% at 50% 0%,#1a7a4a,#0a4a2a);box-shadow:inset 0 0 0 3px #d8a84a,0 18px 40px rgba(0,0,0,.5)}
+.rlboard{display:grid;grid-template-columns:42px repeat(12,minmax(34px,1fr)) 46px;grid-template-rows:repeat(3,46px) 40px 40px;gap:3px;min-width:560px}
+.rlboard button{position:relative;border-radius:6px;font:800 15px var(--ui);color:#fff;border:1.5px solid rgba(255,255,255,.55);background:transparent;transition:transform .1s}
+.rlboard button:hover{background:rgba(255,255,255,.12)}
+.rlboard .rn.r{background:#b81226}.rlboard .rn.b{background:#151515}.rlboard .rz{background:#0e8a4a}
+.rlboard .ro{font-size:13px}
+.rlboard .hit{box-shadow:0 0 0 3px #ffd27a,0 0 24px #ffd27a;transform:scale(1.08);z-index:2}
+.rlboard.locked button{cursor:default}
+.dia{display:inline-block;width:16px;height:16px;transform:rotate(45deg);vertical-align:middle}.dia.r{background:#c0182c}.dia.b{background:#000;box-shadow:0 0 0 1px #fff}
+.chipm{position:absolute;right:-4px;top:-6px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:radial-gradient(circle,#ffd27a 55%,#fff 56% 64%,#d8841a 65%);color:#2a1402;font:900 10px/22px var(--ui);box-shadow:0 2px 6px rgba(0,0,0,.5);z-index:3}
+.dots{position:absolute;left:3px;bottom:3px;display:flex;gap:2px}.dots i{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1px #000}
+/* Mäxchen */
+.mxtable{position:relative;width:min(100%,760px);margin:34px auto 0;aspect-ratio:16/9;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#8a4a1e,#5a2a0c 60%,#3a1a06);box-shadow:0 0 0 10px #2a1204,0 0 0 13px #c98a3a,0 24px 60px rgba(0,0,0,.6),inset 0 0 60px rgba(0,0,0,.5)}
+.mxseats{position:absolute;inset:0}
+.mseat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.55);min-width:96px;transition:box-shadow .3s}
+.mseat b{font-size:14px;color:#fff}
+.mseat.act{box-shadow:0 0 0 3px #ffd27a,0 0 26px rgba(255,210,90,.6)}
+.mseat.me{background:rgba(60,30,8,.85)}
+.mseat.dead{opacity:.35;filter:grayscale(1)}
+.hearts i{font-style:normal;color:#5a2a2a;font-size:15px}.hearts i.on{color:#ff3b5c;text-shadow:0 0 8px #ff3b5c}
+.say{position:absolute;top:-30px;white-space:nowrap;padding:4px 10px;border-radius:12px;background:#fff;color:#1a0c02;font:900 14px var(--ui);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.say::after{content:"";position:absolute;left:50%;bottom:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
+.mxcup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:46%}
+.cup{width:110px;height:120px;border-radius:12px 12px 40% 40% / 12px 12px 20% 20%;background:linear-gradient(90deg,#3a1a08,#7a3a14 40%,#5a2a0c 70%,#2a1204);box-shadow:0 12px 24px rgba(0,0,0,.6),inset 0 6px 0 rgba(255,255,255,.12);transform:rotate(180deg);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.cup.up{transform:translateY(-30px) rotate(160deg) scale(.8);opacity:.85}
+.cup.shake{animation:cupshake .5s ease-in-out infinite}
+@keyframes cupshake{25%{transform:rotate(174deg) translateX(-4px)}75%{transform:rotate(186deg) translateX(4px)}}
+.dice{display:flex;gap:12px;margin-top:-50px;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
+.die{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:54px;height:54px;padding:7px;border-radius:12px;background:linear-gradient(160deg,#fff,#e6e0d6);box-shadow:0 6px 12px rgba(0,0,0,.5)}
+.die i{width:10px;height:10px;border-radius:50%;background:#1a1a1a;place-self:center}
+.d1 i{grid-area:2/2}
+.d2 i:nth-child(1){grid-area:1/1}.d2 i:nth-child(2){grid-area:3/3}
+.d3 i:nth-child(1){grid-area:1/1}.d3 i:nth-child(2){grid-area:2/2}.d3 i:nth-child(3){grid-area:3/3}
+.d4 i:nth-child(1){grid-area:1/1}.d4 i:nth-child(2){grid-area:1/3}.d4 i:nth-child(3){grid-area:3/1}.d4 i:nth-child(4){grid-area:3/3}
+.d5 i:nth-child(1){grid-area:1/1}.d5 i:nth-child(2){grid-area:1/3}.d5 i:nth-child(3){grid-area:2/2}.d5 i:nth-child(4){grid-area:3/1}.d5 i:nth-child(5){grid-area:3/3}
+.d6 i:nth-child(1){grid-area:1/1}.d6 i:nth-child(2){grid-area:2/1}.d6 i:nth-child(3){grid-area:3/1}.d6 i:nth-child(4){grid-area:1/3}.d6 i:nth-child(5){grid-area:2/3}.d6 i:nth-child(6){grid-area:3/3}
+.d1 i:first-child{background:#c0182c}
+.cupt{margin:0;padding:4px 10px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-weight:700;font-size:14px;text-align:center}
+.mxtimer{width:min(100%,760px);margin:0 auto}
+.mxmsg{text-align:center;margin:0;font:800 18px/1.3 var(--ui);color:#ffe0b0;min-height:1.3em}
+.mxact{display:flex;flex-direction:column;align-items:center;gap:10px}
+.mxl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.mxact .crbtn{margin:0}
+.anns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:860px}
+.anns button{height:44px;padding:0 12px;border-radius:12px;background:#3a2210;border:1.5px solid rgba(255,200,140,.4);color:#ffe0c0;font:800 14px var(--ui)}
+.anns button.truth{background:linear-gradient(180deg,#ffd27a,#d8841a);color:#2a1402;border-color:#fff3c4}
+.anns button:hover{filter:brightness(1.2)}
+/* Höher oder Tiefer */
+.hlmain{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:center}
+.hlstage{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px;border-radius:22px;background:radial-gradient(120% 100% at 50% 0%,#1d3a7a,#0a1838);box-shadow:inset 0 0 0 2px rgba(150,190,255,.35),0 18px 40px rgba(0,0,0,.5)}
+.hlcard{perspective:800px;min-height:260px;display:grid;place-items:center}
+.hlc{position:relative;width:180px;height:256px;border-radius:16px;background:linear-gradient(160deg,#fff,#efe9dd);color:#151515;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.hlc.red{color:#c8102e}
+.hlc.flip{animation:hlflip .45s cubic-bezier(.3,1.3,.5,1)}
+@keyframes hlflip{from{transform:rotateY(90deg) translateY(-20px)}}
+.hlc.lost{animation:shake .45s;box-shadow:0 0 0 4px #ff3b3b,0 16px 40px rgba(0,0,0,.5)}
+.hlc .tl,.hlc .br{position:absolute;font:800 34px/.9 Georgia,serif;text-align:center}.hlc .tl{left:12px;top:12px}.hlc .br{right:12px;bottom:12px;transform:rotate(180deg)}
+.hlc .tl i,.hlc .br i{display:block;font-style:normal;font-size:.8em}
+.hlc .pip{position:absolute;inset:0;display:grid;place-items:center;font:100px/1 Georgia,serif}
+.hlhist{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.hlhist span{padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.1);font:800 13px var(--ui)}
+.hlhist .ok{background:#109a5a}.hlhist .bad{background:#b81226}
+.hlside{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:rgba(8,14,32,.88);border:1.5px solid rgba(150,190,255,.3)}
+.hlside .crbtn{margin:0;width:100%;min-width:0}
+@media (max-width:900px){
+  .hrmain,.rlmain,.hlmain{grid-template-columns:1fr}
+  .rlmain #rlWheel{width:min(70vw,280px);margin:0 auto}
+  .mxtable{aspect-ratio:1/1;border-radius:40%}
+  .mseat{min-width:76px;padding:6px 8px}.mseat b{font-size:12px}
+  .cup{width:80px;height:88px}.die{width:44px;height:44px}
+  .allg{height:44px;padding:0 10px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -676,6 +794,7 @@ main>*{flex-shrink:0}
   </header>
 
   <main>
+    <div class="gamesw"><button class="allg" id="allGames" aria-label="Alle Spiele anzeigen">🎮 Alle Spiele</button>
     <div class="games" role="tablist" aria-label="Spiel wählen">
       <button class="gtab" role="tab" data-g="1" aria-selected="true"><img id="gi1" alt="">Tiefseegold</button>
       <button class="gtab" role="tab" data-g="2" aria-selected="false"><img id="gi2" alt="">Sternenfall</button>
@@ -684,7 +803,11 @@ main>*{flex-shrink:0}
       <button class="gtab" role="tab" data-g="5" aria-selected="false"><img id="gi5" alt="">Crash</button>
       <button class="gtab" role="tab" data-g="6" aria-selected="false"><img id="gi6" alt="">Plinko</button>
       <button class="gtab" role="tab" data-g="7" aria-selected="false"><img id="gi7" alt="">Minen</button>
-    </div>
+      <button class="gtab" role="tab" data-g="11" aria-selected="false"><img id="gi11" alt="">Höher/Tiefer</button>
+      <button class="gtab" role="tab" data-g="8" aria-selected="false"><img id="gi8" alt="">Pferderennen</button>
+      <button class="gtab" role="tab" data-g="9" aria-selected="false"><img id="gi9" alt="">Roulette</button>
+      <button class="gtab" role="tab" data-g="10" aria-selected="false"><img id="gi10" alt="">Mäxchen</button>
+    </div></div>
     <div class="compbar" id="compBar" hidden></div>
     <div class="machine">
       <span class="gem l"></span><span class="gem r"></span>
@@ -719,6 +842,48 @@ main>*{flex-shrink:0}
           <label class="fl">Einsatz</label><div class="mchips" id="mnBet"></div>
           <button class="crbtn go" id="mnStart">Spiel starten</button><button class="crbtn ok" id="mnCash" hidden>Auszahlen</button><button class="ghost" id="mnRand" hidden>Zufälliges Feld</button>
         </div></div>
+    </section>
+    <section class="mini hrt" id="hrT" hidden>
+      <div class="hrcom" id="hrCom">Willkommen auf der Rennbahn!</div>
+      <div class="hrmain"><div class="hrstage"><canvas id="horse" aria-label="Rennbahn"></canvas></div>
+        <div class="hrside"><h3>Starter &amp; Quoten</h3><ul class="hrlist" id="hrList"></ul><div class="hrhist" id="hrHist"></div></div></div>
+      <div class="mbar">
+        <div class="mbal"><label>Guthaben</label><b id="hrBal">0,00</b></div>
+        <div class="mgrp"><label>Chip</label><div class="seg" id="hrChips"><button data-v="10" aria-pressed="false">0,10</button><button data-v="20" aria-pressed="true">0,20</button><button data-v="50" aria-pressed="false">0,50</button><button data-v="100" aria-pressed="false">1,00</button></div></div>
+        <div class="mbal"><label>Deine Wetten</label><b id="hrTot">0,00</b></div>
+        <button class="ghost" id="hrClear">Löschen</button>
+        <button class="crbtn go" id="hrReady">Fertig</button>
+        <p class="mst" id="hrSt"></p>
+      </div>
+    </section>
+    <section class="mini rlt" id="rlT" hidden>
+      <div class="rlhist" id="rlHist"></div>
+      <div class="rlmain"><canvas id="rlWheel" aria-label="Roulette-Kessel"></canvas><div class="rlbw"><div class="rlboard" id="rlBoard"></div></div></div>
+      <div class="mbar">
+        <div class="mbal"><label>Guthaben</label><b id="rlBal">0,00</b></div>
+        <div class="mgrp"><label>Chip</label><div class="seg" id="rlChips"><button data-v="10" aria-pressed="true">0,10</button><button data-v="20" aria-pressed="false">0,20</button><button data-v="50" aria-pressed="false">0,50</button><button data-v="100" aria-pressed="false">1,00</button></div></div>
+        <div class="mbal"><label>Dein Einsatz</label><b id="rlTot">0,00</b></div>
+        <button class="ghost" id="rlClear">Löschen</button><button class="ghost" id="rlRepeat">Wiederholen</button>
+        <button class="crbtn go" id="rlReady">Fertig</button>
+        <p class="mst" id="rlSt"></p>
+      </div>
+    </section>
+    <section class="mini mxt" id="mxT" hidden>
+      <div class="mxtable"><div class="mxseats" id="mxSeats"></div><div class="mxcup" id="mxCup"></div></div>
+      <div class="timer mxtimer"><i id="mxTimer"></i></div>
+      <p class="mxmsg" id="mxMsg"></p>
+      <div class="mxact" id="mxAct"></div>
+    </section>
+    <section class="mini hlt" id="hlT" hidden>
+      <div class="hlmain">
+        <div class="hlstage"><div class="hlcard" id="hlCard"></div><div class="hlhist" id="hlHist"></div></div>
+        <div class="hlside"><p class="mninfo" id="hlInfo"></p>
+          <button class="crbtn ok" id="hlHi">Höher oder gleich</button><button class="crbtn go" id="hlLo">Tiefer oder gleich</button>
+          <button class="ghost" id="hlSkip">Karte überspringen</button>
+          <label class="fl">Einsatz</label><div class="mchips" id="hlBet"></div>
+          <button class="crbtn" id="hlStart">Spiel starten</button><button class="crbtn set" id="hlCash" hidden>Auszahlen</button>
+        </div>
+      </div>
     </section>
     <section class="bjt" id="bjT" hidden>
       <div class="felt">
@@ -891,6 +1056,12 @@ main>*{flex-shrink:0}
   <h3 id="crT2">Ergebnis</h3><p id="crSub"></p>
   <ol class="hof podium" id="crList"></ol>
   <button class="wide" data-close>Weiter</button>
+</div></div>
+
+<div class="ov" id="ovGames"><div class="panel gamesp" role="dialog" aria-labelledby="gmT">
+  <button class="x" data-close aria-label="Schließen">×</button>
+  <h3 id="gmT">Alle Spiele</h3>
+  <div id="gmList"></div>
 </div></div>
 
 <div class="ov" id="ovLobby"><div class="panel lobby" role="dialog" aria-labelledby="lT">
@@ -1905,6 +2076,14 @@ const Music = (() => {
     6: { bpm: 96, chords: [[48, 52, 55], [53, 57, 60], [55, 59, 62], [48, 52, 55]], scale: [72, 74, 76, 79, 81, 84, 86, 88], pad: 'sine', bass: true },
     // Minenfeld: leise, gespannt
     7: { bpm: 70, chords: [[45, 48, 52], [44, 48, 51], [45, 48, 52], [41, 45, 48]], scale: [69, 71, 72, 76, 77, 81], pad: 'drone', harp: true },
+    // Pferderennen: flotter Galopp in Dur
+    8: { bpm: 132, chords: [[48, 52, 55], [53, 57, 60], [55, 59, 62], [48, 52, 55]], scale: [72, 74, 76, 79, 81, 84], pad: 'sine', arp: true, bass: true },
+    // Roulette: Lounge wie am Blackjack-Tisch
+    9: { bpm: 88, chords: [[50, 53, 57, 60], [43, 47, 50, 53], [48, 52, 55, 59], [45, 49, 52, 55]], scale: [74, 76, 77, 79, 81, 84], pad: 'jazz', walk: true },
+    // Mäxchen: Kneipen-Folk
+    10: { bpm: 110, chords: [[45, 52, 57], [43, 50, 55], [41, 48, 53], [40, 47, 52]], scale: [69, 71, 72, 74, 76, 77, 79], pad: 'drone', harp: true },
+    // Höher oder Tiefer: ruhig gespannt
+    11: { bpm: 76, chords: [[45, 48, 52], [41, 45, 48], [43, 47, 50], [40, 44, 47]], scale: [69, 72, 74, 76, 79], pad: 'sine', bass: true },
     3: { bpm: 92, chords: [[50, 53, 57, 60], [43, 47, 50, 53], [48, 52, 55, 59], [45, 49, 52, 55]], scale: [74, 76, 77, 79, 81, 84], pad: 'jazz', walk: true },
   };
   function note(f, t, dur, o) { Snd.tone(f, dur, { ...o, at: Math.max(0, t - Snd.ctx.currentTime), bus: Snd.musBus }); }
@@ -2299,7 +2478,7 @@ const DEMO = [
 let savedGame = 1; try { savedGame = localStorage.getItem('tsg-game') === '2' ? 2 : 1; } catch (e) {}
 const S = { bet: 10, busy: false, auto: 0, turbo: false, players: [], mode: 'demo', closed: false, game: savedGame, buy: BUY, epoch: 0, adj: {} };
 // Blackjack und Crash rechnen über eigene Konten im Tisch-Zustand ab; Duell/Turnier über dn im Spieler-Dokument
-const bjA = id => { const a = typeof BJC !== 'undefined' ? BJC.acc(id) : { i: 0, o: 0 }, b = typeof CRC !== 'undefined' ? CRC.acc(id) : { i: 0, o: 0 }; return { i: a.i + b.i, o: a.o + b.o }; };
+const bjA = id => { const a = typeof BJC !== 'undefined' ? BJC.acc(id) : { i: 0, o: 0 }, b = typeof CRC !== 'undefined' ? CRC.acc(id) : { i: 0, o: 0 }; let i = a.i + b.i, o = a.o + b.o; if (typeof ACCS !== 'undefined') ACCS.forEach(C => { const x = C.acc(id); i += x.i; o += x.o; }); return { i, o }; };
 const dnSum = p => Object.values(p.dn || {}).reduce((t, v) => t + (Number(v) || 0), 0);
 const balOf = p => { const a = bjA(p.id); return (p.buy ?? BUY) - p.seed - p.turn + p.potWon + p.jpWon - a.i + a.o + dnSum(p); };
 const buyOf = id => S.buy + (Number(S.adj[id]) || 0);
@@ -2603,7 +2782,7 @@ function animateBal(from, to) {
 function botLoop(p) {
   setTimeout(() => {
     if (S.mode !== 'demo' || !S.players.includes(p)) return;
-    if (S.game === 3 || S.game === 5) return botLoop(p);
+    if ([3, 5, 8, 9, 10].includes(S.game)) return botLoop(p);
     if (balOf(p) < p.bet) { p.status = 'keine Chips mehr'; render(); return; }
     wager(p, p.bet);
     const r = E.playRound(Math.random, p.bet), jp = rnd() < E.JP_CHANCE * p.bet / 10;
@@ -2663,14 +2842,18 @@ function buildInfo() {
   const g2 = S.game === 2;
   document.querySelectorAll('.slotinfo').forEach(x => x.hidden = S.game === 3); $('#bjInfo').hidden = S.game !== 3; $('#miniInfo').hidden = true;
   if (S.game === 3) { $('#infoT').textContent = 'Blackjack: Regeln'; return; }
-  $('#miniInfo').hidden = ![5, 6, 7].includes(S.game); document.querySelectorAll('.slotinfo').forEach(x => x.hidden = [3, 5, 6, 7].includes(S.game));
-  if ([5, 6, 7].includes(S.game)) {
+  $('#miniInfo').hidden = [1, 2, 3, 4].includes(S.game); document.querySelectorAll('.slotinfo').forEach(x => x.hidden = ![1, 2, 4].includes(S.game));
+  if (![1, 2, 3, 4].includes(S.game)) {
     $('#infoT').textContent = GAMES[S.game].name + ': Regeln';
     const pr = r => PLINKO.RISK[r].slice(0, 7).map(v => String(v).replace('.', ',') + '×').join(' · ');
     $('#miniInfo').innerHTML = {
       5: `<p>Alle setzen in der Einsatzphase (7 Sekunden). Dann startet die Rakete, und der Multiplikator steigt: ×1,5 nach 2,4 s, ×2 nach 4,1 s, ×10 nach 13,5 s. Steig aus, bevor sie abstürzt: Dein Einsatz × Multiplikator gehört dir. Stürzt sie vorher ab, ist der Einsatz weg.</p><p>Mit Auto-Ausstieg steigst du automatisch bei deinem Wunsch-Multiplikator aus, auch wenn die Verbindung kurz hakt. Wo die Rakete abstürzt, ist rein zufällig: Die Wahrscheinlichkeit, mindestens ×x zu erreichen, ist 97 % geteilt durch x. Bei ×50 ist Schluss, dann steigen alle automatisch aus.</p><table class="m"><tbody><tr><td>Auszahlungsquote (jede Strategie)</td><td>97 %</td></tr><tr><td>Absturz sofort bei ×1,00</td><td>3 %</td></tr><tr><td>Mindestens ×2 erreicht</td><td>48,5 %</td></tr><tr><td>Mindestens ×10 erreicht</td><td>9,7 %</td></tr><tr><td>Einsatz</td><td>0,10 bis 1,00</td></tr><tr><td>Max-Gewinn pro Runde</td><td>50,00</td></tr></tbody></table>`,
       6: `<p>Die Kugel fällt durch 12 Reihen Nägel und springt an jedem Nagel zufällig nach links oder rechts. Unten landet sie in einem der 13 Fächer, das Fach bestimmt den Multiplikator. Außen ist selten, aber hoch, in der Mitte häufig, aber klein. Du kannst mehrere Kugeln gleichzeitig fallen lassen.</p><table class="m"><tbody><tr><td>Niedrig (außen → Mitte)</td><td>${pr('niedrig')}</td></tr><tr><td>Mittel</td><td>${pr('mittel')}</td></tr><tr><td>Hoch</td><td>${pr('hoch')}</td></tr><tr><td>Auszahlungsquote (alle Stufen)</td><td>97 %</td></tr><tr><td>Äußerstes Fach</td><td>1 zu 2.048</td></tr><tr><td>Max-Gewinn pro Kugel</td><td>50,00</td></tr></tbody></table>`,
       7: `<p>Unter den 25 Feldern liegen Edelsteine und die von dir gewählte Anzahl Minen. Jeder gefundene Edelstein erhöht den Multiplikator, umso stärker, je mehr Minen im Feld sind. Du kannst nach jedem Edelstein auszahlen. Triffst du eine Mine, ist der Einsatz weg.</p><table class="m"><tbody><tr><td>1 Mine, erster Edelstein</td><td>×${MINES.mult(1, 1).toFixed(2).replace('.', ',')}</td></tr><tr><td>3 Minen, 5 Edelsteine</td><td>×${MINES.mult(5, 3).toFixed(2).replace('.', ',')}</td></tr><tr><td>10 Minen, 3 Edelsteine</td><td>×${MINES.mult(3, 10).toFixed(2).replace('.', ',')}</td></tr><tr><td>Auszahlungsquote (jede Strategie)</td><td>97 %</td></tr><tr><td>Max-Gewinn pro Runde</td><td>50,00</td></tr></tbody></table>`,
+      8: `<p>Sechs Pferde, jedes mit eigener Quote. Die Quote zeigt, wie viel du bei einem Sieg bekommst (Einsatz × Quote). Vor jedem Rennen werden die Chancen neu verteilt, es gibt also jedes Mal einen anderen Favoriten. Du kannst auf mehrere Pferde setzen (bis 1,00 pro Pferd, 3,00 pro Rennen). Wettzeit 20 Sekunden ab der ersten Wette.</p><table class="m"><tbody><tr><td>Gewinnchancen</td><td>30 %, 22 %, 17 %, 13 %, 10 %, 8 %</td></tr><tr><td>Quoten</td><td>×3,2 · ×4,4 · ×5,7 · ×7,4 · ×9,7 · ×12,1</td></tr><tr><td>Auszahlungsquote</td><td>96–97 % je Pferd</td></tr><tr><td>Max-Gewinn pro Rennen</td><td>50,00</td></tr></tbody></table>`,
+      9: `<p>Europäisches Roulette mit 37 Feldern (0–36). Lege Chips mit Klick aufs Tableau, Rechtsklick entfernt einen Einsatz. Die Chips der anderen siehst du als farbige Punkte. Die Kugel rollt 18 Sekunden nach dem ersten Einsatz, oder früher, wenn alle auf „Fertig“ gedrückt haben.</p><table class="m"><tbody><tr><td>Einzelne Zahl</td><td>zahlt 35 zu 1</td></tr><tr><td>Dutzend · Kolonne (2:1)</td><td>zahlt 2 zu 1</td></tr><tr><td>Rot/Schwarz · Gerade/Ungerade · 1–18/19–36</td><td>zahlt 1 zu 1</td></tr><tr><td>Null</td><td>alle Außenwetten verlieren</td></tr><tr><td>Auszahlungsquote</td><td>97,3 %</td></tr><tr><td>Einsatz</td><td>bis 1,00 pro Feld, 5,00 pro Runde</td></tr></tbody></table>`,
+      10: `<p>Das Bluff-Würfelspiel unter euch, ohne Bank. Jeder zahlt das Startgeld in den Topf und hat 3 Leben. Wer dran ist, würfelt verdeckt und sagt einen Wert an, der höher sein muss als die letzte Ansage, gern auch gelogen. Der Nächste glaubt (und muss selbst würfeln und noch höher ansagen) oder zweifelt an. Beim Anzweifeln wird aufgedeckt: Ist der Wurf mindestens so hoch wie angesagt, verliert der Zweifler ein Leben, sonst der Lügner. Bei Mäxchen geht es um 2 Leben. Wer als Letzter übrig ist, gewinnt den ganzen Topf.</p><table class="m"><tbody><tr><td>Rangfolge (niedrig → hoch)</td><td>31, 32, 41 … 65, Einerpasch … Sechserpasch, Mäxchen (21)</td></tr><tr><td>Höher</td><td>Erst die höhere Zahl, dann die niedrigere: 4 und 2 = 42</td></tr><tr><td>Zeit pro Zug</td><td>30 s, danach automatisch</td></tr><tr><td>Startgeld</td><td>0,50 · 1,00 · 2,00</td></tr></tbody></table>`,
+      11: `<p>Eine Karte liegt offen. Tippe, ob die nächste höher oder gleich bzw. tiefer oder gleich ist. Jeder richtige Tipp erhöht den Multiplikator, ein unwahrscheinlicher Tipp bringt mehr. Du kannst jederzeit auszahlen oder eine Karte überspringen. Ein falscher Tipp kostet den Einsatz. Karten von 2 bis Ass, jede gleich wahrscheinlich.</p><table class="m"><tbody><tr><td>Beispiel: bei einer 7 „höher oder gleich“</td><td>62 % · ×${(.97 / HL.pHi(7)).toFixed(2).replace('.', ',')}</td></tr><tr><td>Bei einem König „höher oder gleich“</td><td>15 % · ×${(.97 / HL.pHi(13)).toFixed(2).replace('.', ',')}</td></tr><tr><td>Auszahlungsquote (jede Strategie)</td><td>97 %</td></tr><tr><td>Max-Gewinn pro Runde</td><td>50,00</td></tr></tbody></table>`,
     }[S.game];
     return;
   }
@@ -2722,7 +2905,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeOv
 $('#info').onclick = () => open($('#ovInfo'));
 $('#settleB').onclick = () => { if (!S.busy) settle(); };
 $('#reset').onclick = async () => {
-  if (S.mode === 'demo') { closeOv($('#ovSettle')); newDemo(true); BJC.startDemo(); CRC.startDemo(); Comps.startDemo(); S.players.filter(p => !p.me).forEach(botLoop); render(); return; }
+  if (S.mode === 'demo') { closeOv($('#ovSettle')); newDemo(true); BJC.startDemo(); CRC.startDemo(); HRC.startDemo(); RLC.startDemo(); MXC.startDemo(); Comps.startDemo(); S.players.filter(p => !p.me).forEach(botLoop); render(); return; }
   if (Net.next && !Net.isHost) { closeOv($('#ovSettle')); return Net.join(Net.next); }
   if (!S.closed) return Net.close();
   closeOv($('#ovSettle')); Net.reopen();
@@ -2782,7 +2965,7 @@ const Net = (() => {
   const clean = (id, d, i) => ({
     id, name: String(d.name || 'Spieler').slice(0, 16), color: COLORS[i % COLORS.length],
     ...(num(d.epoch) === S.epoch ? { seed: num(d.seed), turn: num(d.turn), potWon: num(d.potWon), jpWon: num(d.jpWon), spins: num(d.spins), dn: cleanDn(d.dn) } : { seed: SEED, turn: 0, potWon: 0, jpWon: 0, spins: 0, dn: {} }),
-    buy: buyOf(id), epoch: num(d.epoch), game: [2, 3, 4, 5, 6, 7].includes(num(d.game)) ? num(d.game) : 1,
+    buy: buyOf(id), epoch: num(d.epoch), game: num(d.game) >= 1 && num(d.game) <= 11 ? Math.round(num(d.game)) : 1,
     status: d.status === 'bonus' ? 'bonus' : 'spielt', at: num(d.at), joined: num(d.joined),
     last: d.last && typeof d.last === 'object' ? { k: String(d.last.k), a: num(d.last.a), n: num(d.last.n) } : null,
   });
@@ -2812,7 +2995,7 @@ const Net = (() => {
     try { localStorage.setItem('tsg-last', code); } catch (e) {}
     try { history.replaceState(null, '', '#' + code.toLowerCase()); } catch (e) {}
     myRef = db.doc(`tables/${code}/players/${pid}`);
-    BJC.attachOnline(db, code); CRC.attachOnline(db, code); Social.attach(db, code); Comps.attach(db, code);
+    BJC.attachOnline(db, code); CRC.attachOnline(db, code); HRC.attachOnline(db, code); RLC.attachOnline(db, code); MXC.attachOnline(db, code); Social.attach(db, code); Comps.attach(db, code);
     let first = true;
     const timer = setTimeout(() => { if (first) toast('Die Daten des Tisches kommen gerade nicht an. Es wird weiter versucht.'); }, 10000);
     return new Promise((res, rej) => {
@@ -2894,7 +3077,7 @@ const Net = (() => {
       toast(`Neue Runde: Tisch ${code}`);
     } catch (e) { toast('Neue Runde konnte nicht eröffnet werden.'); }
   };
-  N.leave = () => { stop(); N.code = null; myRef = null; N.isHost = false; BJC.detach(); CRC.detach(); Social.detach(); Comps.detach(); };
+  N.leave = () => { stop(); N.code = null; myRef = null; N.isHost = false; BJC.detach(); CRC.detach(); HRC.detach(); RLC.detach(); MXC.detach(); Social.detach(); Comps.detach(); };
   N.writeTable = async patch => {
     const d = { ...(N.tbl || {}), ...patch };
     await db.doc('tables/' + N.code).set(d);
@@ -2935,7 +3118,7 @@ const Lobby = (() => {
   $('#lJoin').onclick = () => go(() => Net.join($('#lCode').value));
   $('#lCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lJoin').click(); });
   $('#lDemo').onclick = () => {
-    remember(); Snd.init(); Net.leave(); newDemo(); BJC.startDemo(); CRC.startDemo(); Comps.startDemo(); render(); closeOv(ov);
+    remember(); Snd.init(); Net.leave(); newDemo(); BJC.startDemo(); CRC.startDemo(); HRC.startDemo(); RLC.startDemo(); MXC.startDemo(); Comps.startDemo(); render(); closeOv(ov);
     S.players.filter(p => !p.me).forEach(botLoop);
   };
   L.show = () => { open(ov); ov.close = null; setOnline(); };
@@ -4119,7 +4302,7 @@ const Social = (() => {
   $('#rxForm').onsubmit = e => { e.preventDefault(); SO.send($('#rxText').value); $('#rxText').value = ''; closeOv($('#ovReact')); };
   $('#reactB').onclick = () => open($('#ovReact'));
   // --- Hall of Fame ---
-  const GAME_OF = { 'Tiefseegold': 1, 'Sternenfall': 2, 'Blackjack': 3, 'Goldmacher': 4, 'Crash-Rakete': 5, 'Plinko': 6, 'Minenfeld': 7 };
+  const GAME_OF = { 'Tiefseegold': 1, 'Sternenfall': 2, 'Blackjack': 3, 'Goldmacher': 4, 'Crash-Rakete': 5, 'Plinko': 6, 'Minenfeld': 7, 'Pferderennen': 8, 'Roulette': 9, 'Mäxchen': 10, 'Höher oder Tiefer': 11 };
   SO.hof = (game, amount, x) => {
     const e = { name: (me() || {}).name || 'Du', game, a: Math.round(amount), x: Math.round(x * 100) / 100, t: Date.now() };
     if (S.mode === 'online' && SO.db) SO.db.collection('tables/_hof/e').doc().set(e).catch(() => {});
@@ -4340,12 +4523,595 @@ const Comps = (() => {
   return CP;
 })();
 
+/* ================= Gemeinsamer Baustein für Tischspiele mit Startleiter ================= */
+// Ein Gerät ("Startleiter") führt den Spielzustand, alle anderen schicken nur Aktionen über ihr eigenes Dokument.
+// Fällt der Startleiter weg, übernimmt automatisch ein anderes Gerät (Lease mit Ablaufzeit).
+const ACCS = []; // alle Spiel-Konten, deren Einsätze/Auszahlungen im Tisch-Zustand stehen
+function Shared(cfg) {
+  const C = { state: null, pl: {}, mine: { n: 0 }, online: false, runner: false, cfg };
+  let runner = null, tickT = null, leaseT = null, botT = null, unsubs = [], refs = null, saving = false, dirty = false;
+  C.myId = () => (S.mode === 'online' ? Net.pid() : 'me');
+  C.acc = id => { const a = C.state && C.state.acc && C.state.acc[id]; return a && a.e === S.epoch ? a : { i: 0, o: 0 }; };
+  ACCS.push(C);
+  const io = {
+    state: () => C.state, pl: () => C.pl, epoch: () => S.epoch, order: () => S.players.map(p => p.id),
+    bal: id => { const p = S.players.find(x => x.id === id); return p ? balOf(p) : 0; },
+    name: id => { const p = S.players.find(x => x.id === id); return p ? p.name : 'Spieler'; },
+    commit: async s => { set(s); if (C.online && refs) await refs.state.set(s); },
+  };
+  C.io = io;
+  function set(s) { const prev = C.state; C.state = s; try { cfg.onState && cfg.onState(prev, s); } catch (e) { console.warn(e); } render(); }
+  function stopAll() { unsubs.forEach(u => { try { u(); } catch (e) {} }); unsubs = []; clearInterval(tickT); clearInterval(leaseT); clearInterval(botT); tickT = leaseT = botT = null; C.runner = false; runner = null; }
+  function startRunner() { runner = new cfg.Runner(io); runner.adopt && runner.adopt(C.state); C.runner = true; clearInterval(tickT); tickT = setInterval(() => runner.tick(), cfg.tick || 150); }
+  C.attachOnline = (db, code) => {
+    stopAll(); C.online = true; C.state = null; C.pl = {}; C.mine = { n: 0 };
+    refs = { state: db.doc(`tables/${code}/${cfg.key}/state`), lock: db.doc(`tables/${code}/${cfg.key}/lock`), col: db.collection(`tables/${code}/${cfg.key}p`) };
+    refs.me = refs.col.doc(C.myId());
+    unsubs.push(refs.state.onSnapshot(snap => { if (!snap.exists) return; const d = snap.data(); if (C.runner && C.state && (d.seq || 0) < (C.state.seq || 0) && d.round <= C.state.round) return; set(JSON.parse(JSON.stringify(d))); }, () => {}));
+    unsubs.push(refs.col.onSnapshot(snap => { const m = {}; snap.docs.forEach(d => { if (d.exists) m[d.id] = d.data(); }); if (!C.mineLoaded && m[C.myId()]) { C.mine = { ...m[C.myId()] }; C.mineLoaded = true; } m[C.myId()] = C.mine; C.pl = m; cfg.onPl && cfg.onPl(); }, () => {}));
+    C.mineLoaded = false; leaseT = setInterval(lease, 4000); lease();
+  };
+  C.startDemo = () => { stopAll(); C.online = false; refs = null; C.mine = { n: 0 }; C.pl = { me: C.mine }; C.state = null; startRunner(); if (cfg.bots) botT = setInterval(() => cfg.bots(C, Date.now()), 450); };
+  C.detach = () => { stopAll(); C.state = null; C.pl = {}; };
+  async function lease() {
+    if (!refs) return;
+    if (S.game !== cfg.game) { if (C.runner) { C.runner = false; clearInterval(tickT); tickT = null; } return; }
+    try {
+      const r = await refs.lock.acquire({ holder: C.myId(), ttlMs: 9000 });
+      if (r.acquired && !C.runner) startRunner();
+      else if (!r.acquired && C.runner) { C.runner = false; clearInterval(tickT); tickT = null; }
+    } catch (e) {}
+  }
+  C.kick = () => { if (C.online) lease(); };
+  C.write = async patch => {
+    C.mine = { ...C.mine, ...patch, at: Date.now() }; C.pl[C.myId()] = C.mine; cfg.onPl && cfg.onPl();
+    if (!C.online || !refs) return;
+    dirty = true; if (saving) return; saving = true;
+    while (dirty) { dirty = false; try { await refs.me.set(JSON.parse(JSON.stringify(C.mine))); } catch (e) { await sleep(500); dirty = true; } }
+    saving = false;
+  };
+  C.act = (k, extra = {}) => { const s = C.state; C.write({ act: { r: s ? s.round : 0, k, n: (C.mine.act ? C.mine.act.n : 0) + 1, ...extra } }); };
+  C.botAct = (id, k, extra = {}) => { const b = C.pl[id] = C.pl[id] || {}; b.act = { r: C.state ? C.state.round : 0, k, n: (b.act ? b.act.n : 0) + 1, ...extra }; };
+  return C;
+}
+// Hilfen für Runner
+const RUN = {
+  base: { async commit(s) { s.seq = (s.seq || 0) + 1; s.t = Date.now(); await this.io.commit(JSON.parse(JSON.stringify(s))); }, async tick() { if (this.busy) return; this.busy = true; try { await this.step(); } catch (e) { console.warn(e); } this.busy = false; } },
+  settle(s, io, id, inn, out) { const ep = io.epoch(), a = s.acc[id] && s.acc[id].e === ep ? s.acc[id] : { i: 0, o: 0, e: ep }; s.acc[id] = { i: a.i + inn, o: a.o + out, e: ep }; },
+  newActs(io, last, s) { const out = []; const P = io.pl(); Object.keys(P).forEach(id => { const a = P[id] && P[id].act; if (a && a.r === s.round && (a.n || 0) > (last[id] || 0)) { last[id] = a.n; out.push([id, a]); } }); return out; },
+  seen(io, last) { const P = io.pl(); Object.keys(P).forEach(id => { const a = P[id] && P[id].act; last[id] = a ? a.n || 0 : 0; }); },
+};
+
+/* ================= Höher oder Tiefer ================= */
+// Karten 2 … Ass (Wert 2–14), jede gleich wahrscheinlich, Ziehen mit Zurücklegen.
+// "Höher oder gleich" / "Tiefer oder gleich"; Auszahlung = Einsatz × 0,97 × Π(1/Wahrscheinlichkeit) → 97 %.
+const HL = (() => {
+  const H = { bet: 20, on: false, card: null, mult: 1, k: 0, hist: [] };
+  const R = ['', '', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'B', 'D', 'K', 'A'], SU = ['♠', '♥', '♦', '♣'];
+  const draw = () => { const a = new Uint32Array(2); crypto.getRandomValues(a); return { r: 2 + a[0] % 13, s: a[1] % 4 }; };
+  const pHi = r => (15 - r) / 13, pLo = r => (r - 1) / 13;
+  const payout = () => Math.min(MINI_CAP, Math.round(H.bet * .97 * H.mult));
+  const fmtX = x => '×' + (x >= 100 ? Math.round(x) : x.toFixed(2)).toString().replace('.', ',');
+  function card(c, cls = '') { const red = c.s === 1 || c.s === 2; return `<div class="hlc ${red ? 'red' : ''} ${cls}"><b class="tl">${R[c.r]}<i>${SU[c.s]}</i></b><span class="pip">${c.r >= 11 && c.r <= 13 ? R[c.r] : SU[c.s]}</span><b class="br">${R[c.r]}<i>${SU[c.s]}</i></b></div>`; }
+  function show(c, flip) { const box = $('#hlCard'); box.innerHTML = card(c, flip ? 'flip' : ''); }
+  function ui() {
+    const c = H.card, on = H.on;
+    $('#hlHi').disabled = $('#hlLo').disabled = $('#hlSkip').disabled = !on; $('#hlCash').disabled = !on || !H.k; $('#hlStart').hidden = on; $('#hlCash').hidden = !on;
+    if (c) {
+      const ph = pHi(c.r), pl = pLo(c.r);
+      $('#hlHi').innerHTML = `Höher oder gleich<small>${Math.round(ph * 100)} % · ${fmtX(.97 * H.mult / ph)}</small>`;
+      $('#hlLo').innerHTML = `Tiefer oder gleich<small>${Math.round(pl * 100)} % · ${fmtX(.97 * H.mult / pl)}</small>`;
+    }
+    $('#hlCash').innerHTML = `Auszahlen <b>${fmt(payout())}</b><small>${fmtX(.97 * H.mult)}</small>`;
+    $('#hlInfo').textContent = on ? (H.k ? `${H.k} richtig · aktuell ${fmtX(.97 * H.mult)}` : 'Tippe: Wird die nächste Karte höher oder tiefer?') : 'Wähle deinen Einsatz und starte.';
+    $('#hlHist').innerHTML = H.hist.slice(-12).map(x => `<span class="${x.ok === false ? 'bad' : x.ok ? 'ok' : ''}">${R[x.r]}${SU[x.s]}</span>`).join('');
+    $('#hlBet').querySelectorAll('button').forEach(b => b.disabled = on);
+  }
+  function start() { Snd.init(); if (H.on) return; if (!miniWager(H.bet)) return; H.on = true; H.mult = 1; H.k = 0; H.hist = []; H.card = draw(); H.hist.push({ ...H.card }); show(H.card, true); Snd.card(); ui(); }
+  function guess(hi) {
+    if (!H.on) return; const c = H.card, p = hi ? pHi(c.r) : pLo(c.r), n = draw(), ok = hi ? n.r >= c.r : n.r <= c.r;
+    H.card = n; H.hist.push({ ...n, ok }); show(n, true); Snd.card();
+    const [x, y] = Juice.center($('#hlCard'));
+    if (ok) { H.k++; H.mult /= p; Snd.bell(Snd.midi(72 + Math.min(24, H.k * 2)), 0, .15, .6); FX.spark(x, y, 18, '#ffd27a'); Juice.float(x, y - 80, fmtX(.97 * H.mult)); if (payout() >= MINI_CAP) return cash(); }
+    else { H.on = false; Snd.boom(); Juice.shake(10, 450); Juice.flash('#ff3b3b', 300, .35); $('#hlCard').firstChild.classList.add('lost'); render(); }
+    ui();
+  }
+  function skip() { if (!H.on) return; H.card = draw(); H.hist.push({ ...H.card }); show(H.card, true); Snd.card(); ui(); }
+  function cash() {
+    if (!H.on || !H.k) return; H.on = false; const w = payout(), x = w / H.bet;
+    Snd.win(Math.min(6, Math.ceil(x))); Juice.win(x, w, Juice.center($('#hlCard'))); miniCredit(w, H.bet, 'Höher oder Tiefer'); if (x >= 15) bigWin(w, H.bet); ui();
+  }
+  $('#hlStart').onclick = start; $('#hlHi').onclick = () => guess(true); $('#hlLo').onclick = () => guess(false); $('#hlSkip').onclick = skip; $('#hlCash').onclick = cash;
+  betChips($('#hlBet'), () => H.bet, v => { H.bet = v; ui(); });
+  ui();
+  return { H, show() { ui(); if (!H.card) { H.card = draw(); show(H.card); } }, busy: () => H.on, pHi, pLo };
+})();
+
+/* ================= Roulette (europäisch, eine Null) ================= */
+const RL = (() => {
+  const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+  const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+  const BET_MS = 18000, SPIN_MS = 7500, RES_MS = 5500, MAX_KEY = 100, MAX_TOTAL = 500;
+  const KEYS = new Set([...Array.from({ length: 37 }, (_, i) => 'n' + i), 'red', 'black', 'even', 'odd', 'low', 'high', 'd1', 'd2', 'd3', 'c1', 'c2', 'c3']);
+  function mult(key, n) { // Auszahlung inkl. Einsatz
+    if (key[0] === 'n') return +key.slice(1) === n ? 36 : 0;
+    if (n === 0) return 0;
+    switch (key) {
+      case 'red': return RED.has(n) ? 2 : 0; case 'black': return RED.has(n) ? 0 : 2;
+      case 'even': return n % 2 === 0 ? 2 : 0; case 'odd': return n % 2 ? 2 : 0;
+      case 'low': return n <= 18 ? 2 : 0; case 'high': return n >= 19 ? 2 : 0;
+      case 'd1': return n <= 12 ? 3 : 0; case 'd2': return n >= 13 && n <= 24 ? 3 : 0; case 'd3': return n >= 25 ? 3 : 0;
+      case 'c1': return n % 3 === 1 ? 3 : 0; case 'c2': return n % 3 === 2 ? 3 : 0; case 'c3': return n % 3 === 0 ? 3 : 0;
+    } return 0;
+  }
+  const clean = b => { const o = {}; let t = 0; if (b && typeof b === 'object') Object.keys(b).forEach(k => { const v = Math.round(Number(b[k]) || 0); if (KEYS.has(k) && v >= 10 && v <= MAX_KEY && t + v <= MAX_TOTAL) { o[k] = v; t += v; } }); return o; };
+  const sum = b => Object.values(b || {}).reduce((a, v) => a + v, 0);
+  const fresh = r => ({ v: 1, seq: 0, round: r, phase: 'bet', dl: 0, t0: 0, res: null, bets: {}, wins: {}, acc: {}, hist: [] });
+  class Runner {
+    constructor(io) { this.io = io; }
+    async step() {
+      let s = this.io.state(); const now = Date.now();
+      if (!s) return this.commit(fresh(1));
+      s = JSON.parse(JSON.stringify(s)); const P = this.io.pl();
+      if (s.phase === 'bet') {
+        const bets = {}, ready = [];
+        this.io.order().forEach(id => { const p = P[id]; if (!p || !p.bets || p.bets.r !== s.round) return; const b = clean(p.bets.b); const t = sum(b); if (t > 0 && t <= this.io.bal(id)) { bets[id] = b; if (p.bets.ready) ready.push(id); } });
+        const ch = JSON.stringify(bets) !== JSON.stringify(s.bets);
+        if (!Object.keys(bets).length) { if (s.dl || ch) { s.dl = 0; s.bets = {}; return this.commit(s); } return; }
+        if (!s.dl) { s.dl = now + BET_MS; s.bets = bets; return this.commit(s); }
+        if (now >= s.dl || (ready.length === Object.keys(bets).length && now >= s.dl - BET_MS + 5000)) {
+          const a = new Uint32Array(1); crypto.getRandomValues(a);
+          s.bets = bets; s.phase = 'spin'; s.t0 = now; s.res = a[0] % 37; return this.commit(s);
+        }
+        if (ch) { s.bets = bets; return this.commit(s); }
+        return;
+      }
+      if (s.phase === 'spin' && now >= s.t0 + SPIN_MS) {
+        s.wins = {};
+        Object.keys(s.bets).forEach(id => { const b = s.bets[id]; let o = 0; Object.keys(b).forEach(k => o += b[k] * mult(k, s.res)); o = Math.min(MINI_CAP, o); s.wins[id] = o; RUN.settle(s, this.io, id, sum(b), o); });
+        s.phase = 'res'; s.dl = now + RES_MS; s.hist = [s.res].concat(s.hist || []).slice(0, 16); return this.commit(s);
+      }
+      if (s.phase === 'res' && now >= s.dl) { const n = fresh(s.round + 1); n.acc = s.acc; n.hist = s.hist; n.seq = s.seq; return this.commit(n); }
+    }
+  }
+  Object.assign(Runner.prototype, RUN.base);
+  return { WHEEL, RED, BET_MS, SPIN_MS, mult, sum, clean, Runner, MAX_TOTAL };
+})();
+
+const RLC = (() => {
+  const U = { chip: 10, my: {}, last: {}, seenRes: -1, wheelA: 0 };
+  const C = Shared({ key: 'rl', game: 9, Runner: RL.Runner, tick: 200, onState: (p, s) => onState(p, s), onPl: () => draw(), bots });
+  const colorOf = id => { const p = S.players.find(x => x.id === id); return p ? p.color : '#999'; };
+  const isRed = n => RL.RED.has(n);
+  // Tableau aufbauen
+  const board = $('#rlBoard');
+  (() => {
+    let h = `<button class="rz" data-k="n0" style="grid-row:1/4;grid-column:1">0</button>`;
+    for (let col = 0; col < 12; col++) for (let row = 0; row < 3; row++) { const n = col * 3 + (3 - row); h += `<button class="rn ${isRed(n) ? 'r' : 'b'}" data-k="n${n}" style="grid-row:${row + 1};grid-column:${col + 2}">${n}</button>`; }
+    ['c3', 'c2', 'c1'].forEach((k, row) => h += `<button class="ro" data-k="${k}" style="grid-row:${row + 1};grid-column:14">2:1</button>`);
+    [['d1', '1–12'], ['d2', '13–24'], ['d3', '25–36']].forEach(([k, t], i) => h += `<button class="ro" data-k="${k}" style="grid-row:4;grid-column:${2 + i * 4}/span 4">${t}</button>`);
+    [['low', '1–18'], ['even', 'Gerade'], ['red', '<i class="dia r"></i>'], ['black', '<i class="dia b"></i>'], ['odd', 'Ungerade'], ['high', '19–36']].forEach(([k, t], i) => h += `<button class="ro" data-k="${k}" style="grid-row:5;grid-column:${2 + i * 2}/span 2">${t}</button>`);
+    board.innerHTML = h;
+  })();
+  board.onclick = e => {
+    const b = e.target.closest('button[data-k]'); const s = C.state; if (!b || !s || s.phase !== 'bet') return; Snd.init();
+    const k = b.dataset.k, cur = { ...(C.mine.bets && C.mine.bets.r === s.round ? C.mine.bets.b : {}) };
+    if ((cur[k] || 0) + U.chip > 100) return toast('Maximal 1,00 pro Feld.');
+    if (RL.sum(cur) + U.chip > RL.MAX_TOTAL) return toast('Maximal 5,00 pro Runde.');
+    if (RL.sum(cur) + U.chip > avail()) return toast('Nicht genug Chips.');
+    cur[k] = (cur[k] || 0) + U.chip; Snd.chip(); C.write({ bets: { r: s.round, b: cur, ready: false } });
+  };
+  board.oncontextmenu = e => { const b = e.target.closest('button[data-k]'); const s = C.state; if (!b || !s || s.phase !== 'bet') return; e.preventDefault(); const cur = { ...(C.mine.bets && C.mine.bets.r === s.round ? C.mine.bets.b : {}) }; delete cur[b.dataset.k]; C.write({ bets: { r: s.round, b: cur, ready: false } }); };
+  $('#rlClear').onclick = () => { const s = C.state; if (s && s.phase === 'bet') C.write({ bets: { r: s.round, b: {}, ready: false } }); };
+  $('#rlRepeat').onclick = () => { const s = C.state; if (!s || s.phase !== 'bet' || !RL.sum(U.last)) return; if (RL.sum(U.last) > avail()) return toast('Nicht genug Chips.'); Snd.chip(); C.write({ bets: { r: s.round, b: { ...U.last }, ready: false } }); };
+  $('#rlReady').onclick = () => { const s = C.state; const b = C.mine.bets; if (!s || s.phase !== 'bet' || !b || b.r !== s.round || !RL.sum(b.b)) return; Snd.chip(); C.write({ bets: { ...b, ready: true } }); };
+  $('#rlChips').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; U.chip = +b.dataset.v; $('#rlChips').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); Snd.chip(); };
+  function onState(prev, s) {
+    if (s.phase === 'spin' && (!prev || prev.phase !== 'spin' || prev.round !== s.round)) { U.spinStart = performance.now() - Math.max(0, Date.now() - (s.t || Date.now())); U.from = U.wheelA; Snd.whoosh(); const my = s.bets[C.myId()]; if (my) U.last = { ...my }; }
+    if (s.phase === 'res' && U.seenRes !== s.round) { U.seenRes = s.round; result(s); }
+    draw();
+  }
+  function result(s) {
+    const id = C.myId(), w = s.wins[id], bet = RL.sum(s.bets[id]);
+    const cell = board.querySelector(`[data-k="n${s.res}"]`); if (cell) { cell.classList.add('hit'); setTimeout(() => cell.classList.remove('hit'), 5000); }
+    if (bet) {
+      if (w > 0) { Snd.win(Math.min(6, Math.ceil(w / Math.max(10, bet)))); Juice.win(w / bet, w, Juice.center($('#rlWheel'))); if (w / bet >= 15) bigWin(w, bet); if (w / bet >= 10) Social.hof('Roulette', w, w / bet); }
+      else Snd.tone(200, .3, { type: 'triangle', vol: .12, slide: .6 });
+      if (w >= 10 * bet) feed(`<b>Du</b> triffst die ${s.res} beim Roulette: +${fmt(w)}`);
+    }
+    Object.keys(s.wins).forEach(pid => { if (pid !== id && s.wins[pid] >= 10 * RL.sum(s.bets[pid])) feed(`<b>${esc(C.io.name(pid))}</b> trifft die ${s.res}: +${fmt(s.wins[pid])}`); });
+  }
+  function draw() {
+    if (S.game !== 9) return; const s = C.state, id = C.myId();
+    const mine = s && C.mine.bets && C.mine.bets.r === s.round ? C.mine.bets.b : (s && s.bets[id]) || {};
+    const othersMap = {};
+    if (s && s.phase === 'bet') Object.keys(C.pl).forEach(pid => { const v = C.pl[pid]; if (pid !== id && v && v.bets && v.bets.r === s.round) othersMap[pid] = v.bets.b || {}; });
+    else if (s) Object.keys(s.bets || {}).forEach(pid => { if (pid !== id) othersMap[pid] = s.bets[pid]; });
+    board.querySelectorAll('button[data-k]').forEach(b => {
+      const k = b.dataset.k; let html = b.dataset.t || (b.dataset.t = b.innerHTML);
+      const others = Object.keys(othersMap).filter(pid => (othersMap[pid] || {})[k]);
+      b.innerHTML = html + (mine[k] ? `<span class="chipm">${fmt(mine[k]).replace(',00', '')}</span>` : '') + (others.length ? `<span class="dots">${others.map(pid => `<i style="background:${colorOf(pid)}"></i>`).join('')}</span>` : '');
+    });
+    const tot = RL.sum(mine), ph = s ? s.phase : 'bet';
+    $('#rlTot').textContent = fmt(tot); $('#rlBal').textContent = fmt(avail() - (ph !== 'res' ? tot : 0));
+    $('#rlHist').innerHTML = (s && s.hist || []).map(n => `<span class="${n === 0 ? 'g' : isRed(n) ? 'r' : 'b'}">${n}</span>`).join('');
+    const ready = C.mine.bets && s && C.mine.bets.r === s.round && C.mine.bets.ready;
+    $('#rlReady').disabled = ph !== 'bet' || !tot || ready; $('#rlReady').textContent = ready ? 'Bestätigt' : 'Fertig';
+    $('#rlClear').disabled = $('#rlRepeat').disabled = ph !== 'bet';
+    board.classList.toggle('locked', ph !== 'bet');
+    const st = !s ? 'Der Tisch wird vorbereitet …' : ph === 'bet' ? (s.dl ? `Einsätze bitte! Noch ${Math.max(0, Math.ceil((s.dl - Date.now()) / 1000))} s` : 'Einsätze bitte! Die Kugel rollt, sobald jemand setzt.') : ph === 'spin' ? 'Rien ne va plus! Die Kugel rollt …' : `Die ${s.res} ${s.res === 0 ? '(Null)' : isRed(s.res) ? 'Rot' : 'Schwarz'}! ${s.wins[id] ? 'Du gewinnst ' + fmt(s.wins[id]) : RL.sum(s.bets[id]) ? 'Leider nichts.' : ''}`;
+    $('#rlSt').textContent = st;
+  }
+  setInterval(() => { if (S.game === 9 && C.state && C.state.phase === 'bet' && C.state.dl) draw(); }, 500);
+  // Kessel zeichnen
+  const cv = $('#rlWheel'), c = cv.getContext('2d'); let W = 0, dpr = 1;
+  U.resize = () => { const w = cv.clientWidth; if (!w) return; dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = cv.height = Math.round(w * dpr); };
+  const SEG = 6.2832 / 37;
+  U.frame = now => {
+    if (!W) return; const s = C.state, R = W / 2; c.clearRect(0, 0, W, W);
+    let wa = U.wheelA, ba = null, br = R * .78;
+    if (s && s.phase !== 'bet' && U.spinStart != null) {
+      const T = RL.SPIN_MS - 600, u = Math.min(1, (now - U.spinStart) / T), e = 1 - (1 - u) ** 3;
+      wa = U.from + e * 6.2832 * 3; U.wheelA = wa;
+      const idx = RL.WHEEL.indexOf(s.res), pocket = wa + idx * SEG;
+      ba = pocket - (1 - e) * 6.2832 * 7; br = R * (u < .7 ? .8 : .8 - (u - .7) / .3 * .18) + (u > .7 && u < 1 ? Math.abs(Math.sin(u * 40)) * R * .02 * (1 - u) : 0);
+      if (u >= 1) { ba = pocket; br = R * .62; }
+    } else if (s && s.phase === 'bet') { U.wheelA += .002; wa = U.wheelA; U.spinStart = null; }
+    c.save(); c.translate(R, R);
+    let g = c.createRadialGradient(0, 0, R * .2, 0, 0, R); g.addColorStop(0, '#6a3a12'); g.addColorStop(.85, '#3a1c06'); g.addColorStop(1, '#1a0c02'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 6.2832); c.fill();
+    c.strokeStyle = '#d8a84a'; c.lineWidth = 3 * dpr; c.beginPath(); c.arc(0, 0, R * .9, 0, 6.2832); c.stroke();
+    c.rotate(wa);
+    RL.WHEEL.forEach((n, i) => {
+      const a0 = i * SEG - SEG / 2 - Math.PI / 2;
+      c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R * .86, a0, a0 + SEG); c.closePath(); c.fillStyle = n === 0 ? '#0e8a4a' : isRed(n) ? '#c0182c' : '#141414'; c.fill();
+      c.strokeStyle = '#d8a84a'; c.lineWidth = 1 * dpr; c.stroke();
+      c.save(); c.rotate(i * SEG); c.fillStyle = '#fff'; c.font = `700 ${Math.round(R * .07)}px Outfit,sans-serif`; c.textAlign = 'center'; c.fillText(String(n), 0, -R * .76); c.restore();
+    });
+    c.fillStyle = '#2a1404'; c.beginPath(); c.arc(0, 0, R * .55, 0, 6.2832); c.fill();
+    g = c.createRadialGradient(-R * .1, -R * .1, 0, 0, 0, R * .5); g.addColorStop(0, '#f8d88a'); g.addColorStop(1, '#8a5a14'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * .42, 0, 6.2832); c.fill();
+    for (let k = 0; k < 4; k++) { c.save(); c.rotate(k * Math.PI / 2); c.fillStyle = '#e8c06a'; c.fillRect(-R * .03, -R * .5, R * .06, R * .5); c.restore(); }
+    c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(0, 0, R * .08, 0, 6.2832); c.fill();
+    c.restore();
+    if (ba != null) { const x = R + Math.cos(ba - Math.PI / 2) * br, y = R + Math.sin(ba - Math.PI / 2) * br; g = c.createRadialGradient(x - 3 * dpr, y - 3 * dpr, 1, x, y, R * .035); g.addColorStop(0, '#fff'); g.addColorStop(1, '#bbb'); c.fillStyle = g; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 6 * dpr; c.beginPath(); c.arc(x, y, R * .032, 0, 6.2832); c.fill(); c.shadowBlur = 0; }
+    if (s && s.phase === 'res') { c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.arc(R, R, R * .3, 0, 6.2832); c.fill(); c.fillStyle = s.res === 0 ? '#5df0a0' : isRed(s.res) ? '#ff6b7a' : '#fff'; c.font = `900 ${Math.round(R * .3)}px Outfit,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(s.res), R, R + R * .02); }
+  };
+  function bots(C2, now) {
+    const s = C.state; if (!s || S.game !== 9 || s.phase !== 'bet') return;
+    S.players.filter(p => !p.me).forEach(p => {
+      const b = C.pl[p.id] = C.pl[p.id] || {}; if (b.bets && b.bets.r === s.round) return;
+      U['plan' + p.id] = U['plan' + p.id] && U['plan' + p.id].r === s.round ? U['plan' + p.id] : { r: s.round, at: now + 1500 + rnd() * 5000 };
+      if (now < U['plan' + p.id].at) return;
+      const opts = ['red', 'black', 'even', 'odd', 'd1', 'd2', 'd3', 'n' + Math.floor(rnd() * 37), 'n' + Math.floor(rnd() * 37)], bb = {};
+      for (let i = 0; i < 1 + Math.floor(rnd() * 3); i++) { const k = opts[Math.floor(rnd() * opts.length)]; bb[k] = Math.min(100, (bb[k] || 0) + [10, 20, 50][Math.floor(rnd() * 3)]); }
+      if (RL.sum(bb) <= balOf(p)) b.bets = { r: s.round, b: bb, ready: true };
+    });
+  }
+  C.U = U; C.draw = draw;
+  return C;
+})();
+
+/* ================= Pferderennen ================= */
+const HR = (() => {
+  const NAMES = ['Blitzhuf', 'Donnerkeil', 'Goldmähne', 'Nachtschatten', 'Sturmwind', 'Glückspilz'];
+  const SILK = ['#e8283f', '#2f6fd6', '#f2be48', '#6a2ad6', '#19c37d', '#ff7a2a'];
+  const BASE = [.30, .22, .17, .13, .10, .08];
+  const BET_MS = 20000, RES_MS = 7000, PTS = 30, MAX_HORSE = 100, MAX_TOTAL = 300;
+  const odds = p => Math.floor(.97 / p * 10) / 10;
+  function fresh(r) {
+    const pr = BASE.slice(); for (let i = pr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pr[i], pr[j]] = [pr[j], pr[i]]; }
+    return { v: 1, seq: 0, round: r, phase: 'bet', dl: 0, t0: 0, prob: pr, odds: pr.map(odds), script: null, win: -1, order: null, bets: {}, wins: {}, acc: {}, hist: [] };
+  }
+  const clean = b => { const o = {}; let t = 0; if (b && typeof b === 'object') Object.keys(b).forEach(k => { const h = +k, v = Math.round(Number(b[k]) || 0); if (h >= 0 && h < 6 && v >= 10 && v <= MAX_HORSE && t + v <= MAX_TOTAL) { o[h] = v; t += v; } }); return o; };
+  const sum = b => Object.values(b || {}).reduce((a, v) => a + v, 0);
+  function pick(pr, rnd01) { let x = rnd01 * pr.reduce((a, v) => a + v, 0); for (let i = 0; i < pr.length; i++) { x -= pr[i]; if (x <= 0) return i; } return pr.length - 1; }
+  function makeScript(prob) {
+    const a = new Uint32Array(1); crypto.getRandomValues(a);
+    const win = pick(prob, a[0] / 4294967296), order = [win], rest = [0, 1, 2, 3, 4, 5].filter(i => i !== win);
+    while (rest.length) { const i = pick(rest.map(h => prob[h]), rnd()); order.push(rest.splice(i, 1)[0]); }
+    const F = new Array(6), photo = rnd() < .22;
+    let tf = 12; order.forEach((h, rank) => { if (rank) tf += rank === 1 && photo ? .06 + rnd() * .06 : .2 + rnd() * .35; F[h] = tf; });
+    const P = F.map(f => { // Fortschritt zu gleichmäßigen Zeitpunkten 0..f, endet bei 1
+      const w = []; let surge = Math.floor(rnd() * PTS);
+      for (let k = 0; k < PTS - 1; k++) w.push(.55 + rnd() * .9 + (Math.abs(k - surge) < 4 ? .9 : 0) + (k < 3 ? -.25 : 0));
+      const tot = w.reduce((x, y) => x + y, 0); let c = 0; const out = [0]; w.forEach(v => { c += v / tot; out.push(Math.round(c * 1e4) / 1e4); }); out[PTS - 1] = 1; return out;
+    });
+    return { win, order, script: { F: F.map(f => Math.round(f * 100) / 100), P } };
+  }
+  function prog(sc, h, t) { // t in Sekunden seit Start
+    const f = sc.F[h]; if (t >= f) return 1 + (t - f) * .045; if (t <= 0) return 0;
+    const x = t / f * (PTS - 1), i = Math.floor(x), u = x - i; return sc.P[h][i] + (sc.P[h][i + 1] - sc.P[h][i]) * u;
+  }
+  class Runner {
+    constructor(io) { this.io = io; }
+    async step() {
+      let s = this.io.state(); const now = Date.now();
+      if (!s) return this.commit(fresh(1));
+      s = JSON.parse(JSON.stringify(s)); const P = this.io.pl();
+      if (s.phase === 'bet') {
+        const bets = {}, ready = [];
+        this.io.order().forEach(id => { const p = P[id]; if (!p || !p.hb || p.hb.r !== s.round) return; const b = clean(p.hb.b); const t = sum(b); if (t > 0 && t <= this.io.bal(id)) { bets[id] = b; if (p.hb.ready) ready.push(id); } });
+        const ch = JSON.stringify(bets) !== JSON.stringify(s.bets);
+        if (!Object.keys(bets).length) { if (s.dl || ch) { s.dl = 0; s.bets = {}; return this.commit(s); } return; }
+        if (!s.dl) { s.dl = now + BET_MS; s.bets = bets; return this.commit(s); }
+        if (now >= s.dl || (ready.length === Object.keys(bets).length && now >= s.dl - BET_MS + 5000)) {
+          const r = makeScript(s.prob); s.bets = bets; s.phase = 'race'; s.t0 = now + 2500; s.script = r.script; s.win = r.win; s.order = r.order; return this.commit(s);
+        }
+        if (ch) { s.bets = bets; return this.commit(s); }
+        return;
+      }
+      if (s.phase === 'race' && now >= s.t0 + (Math.max(...s.script.F) + 1.2) * 1000) {
+        s.wins = {}; Object.keys(s.bets).forEach(id => { const b = s.bets[id], o = Math.min(MINI_CAP, Math.round((b[s.win] || 0) * s.odds[s.win])); s.wins[id] = o; RUN.settle(s, this.io, id, sum(b), o); });
+        s.phase = 'res'; s.dl = now + RES_MS; s.hist = [s.win].concat(s.hist || []).slice(0, 12); return this.commit(s);
+      }
+      if (s.phase === 'res' && now >= s.dl) { const n = fresh(s.round + 1); n.acc = s.acc; n.hist = s.hist; n.seq = s.seq; return this.commit(n); }
+    }
+  }
+  Object.assign(Runner.prototype, RUN.base);
+  return { NAMES, SILK, BET_MS, Runner, prog, sum, clean, MAX_TOTAL };
+})();
+
+const HRC = (() => {
+  const U = { chip: 20, off: 0, seenRes: -1, lead: -1, said: {}, cam: 0, gallop: 0 };
+  const C = Shared({ key: 'hr', game: 8, Runner: HR.Runner, tick: 200, onState: (p, s) => onState(p, s), onPl: () => side(), bots });
+  const nm = i => HR.NAMES[i];
+  function onState(prev, s) {
+    if (s.phase === 'race' && (!prev || prev.phase !== 'race' || prev.round !== s.round)) { U.off = Date.now() - (s.t || Date.now()); U.lead = -1; U.said = {}; U.cam = 0; bugle(); }
+    if (s.phase === 'res' && U.seenRes !== s.round) { U.seenRes = s.round; result(s); }
+    side();
+  }
+  function bugle() { [67, 72, 76, 79, 76, 79, 84].forEach((n, i) => Snd.tone(Snd.midi(n), .22, { type: 'sawtooth', vol: .05, at: i * .16, lp: 2500, rev: .3 })); }
+  const tRace = () => { const s = C.state; return s && s.phase !== 'bet' ? (Date.now() - U.off - s.t0) / 1000 : -99; };
+  function comment(t) { const el = $('#hrCom'); if (el) { el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
+  function result(s) {
+    const id = C.myId(), w = s.wins[id] || 0, bet = HR.sum(s.bets[id]);
+    comment(`${nm(s.win)} gewinnt!`); Snd.noise(2.2, { f0: 400, f1: 2500, vol: .18, atk: .4, rev: .4 });
+    if (bet) { if (w > 0) { Snd.win(Math.min(6, Math.ceil(w / bet))); Juice.win(w / bet, w, Juice.center($('#horse'))); if (w / bet >= 10) Social.hof('Pferderennen', w, w / bet); if (w / bet >= 15) bigWin(w, bet); } else Snd.tone(200, .3, { type: 'triangle', vol: .12, slide: .6 }); }
+    Object.keys(s.wins).forEach(pid => { if (s.wins[pid] > 0) feed(`<b>${esc(C.io.name(pid))}</b> gewinnt mit ${esc(nm(s.win))}: +${fmt(s.wins[pid])}`); });
+  }
+  // Seitenleiste: Pferde, Quoten, Einsätze
+  function side() {
+    if (S.game !== 8) return; const s = C.state, id = C.myId(); if (!s) { $('#hrSt').textContent = 'Die Rennbahn wird vorbereitet …'; return; }
+    const mine = C.mine.hb && C.mine.hb.r === s.round ? C.mine.hb.b : (s.bets[id] || {});
+    const pool = [0, 0, 0, 0, 0, 0]; const src = s.phase === 'bet' ? Object.fromEntries(Object.entries(C.pl).filter(([, v]) => v && v.hb && v.hb.r === s.round).map(([k, v]) => [k, v.hb.b])) : s.bets;
+    Object.values(src).forEach(b => Object.keys(b || {}).forEach(h => pool[h] += b[h]));
+    $('#hrList').innerHTML = HR.NAMES.map((n, i) => `<li class="${s.phase !== 'bet' && s.win === i && s.phase === 'res' ? 'win' : ''}"><span class="num" style="background:${HR.SILK[i]}">${i + 1}</span><span class="nm">${n}<small>${pool[i] ? 'Gesetzt: ' + fmt(pool[i]) : 'Noch keine Wetten'}</small></span><b class="od">×${String(s.odds[i]).replace('.', ',')}</b>${mine[i] ? `<span class="mb">${fmt(mine[i])}</span>` : '<span class="mb e"></span>'}<button data-h="${i}" ${s.phase !== 'bet' ? 'disabled' : ''}>+${fmt(U.chip).replace(',00', '')}</button></li>`).join('');
+    const tot = HR.sum(mine), ready = C.mine.hb && C.mine.hb.r === s.round && C.mine.hb.ready;
+    $('#hrTot').textContent = fmt(tot); $('#hrBal').textContent = fmt(avail() - (s.phase !== 'res' ? tot : 0));
+    $('#hrReady').disabled = s.phase !== 'bet' || !tot || ready; $('#hrReady').textContent = ready ? 'Bestätigt' : 'Fertig';
+    $('#hrClear').disabled = s.phase !== 'bet';
+    $('#hrSt').textContent = s.phase === 'bet' ? (s.dl ? `Wetten bitte! Start in ${Math.max(0, Math.ceil((s.dl - Date.now()) / 1000))} s` : 'Wetten bitte! Das Rennen startet, sobald jemand wettet.') : s.phase === 'race' ? (tRace() < 0 ? 'Die Pferde gehen in die Startboxen …' : 'Das Rennen läuft!') : `Sieger: ${nm(s.win)} (×${String(s.odds[s.win]).replace('.', ',')})${s.wins[id] ? ' · Du gewinnst ' + fmt(s.wins[id]) : ''}`;
+    $('#hrHist').innerHTML = (s.hist || []).map(h => `<span style="background:${HR.SILK[h]}">${h + 1}</span>`).join('');
+  }
+  $('#hrList').onclick = e => {
+    const b = e.target.closest('button[data-h]'); const s = C.state; if (!b || !s || s.phase !== 'bet') return; Snd.init();
+    const h = +b.dataset.h, cur = { ...(C.mine.hb && C.mine.hb.r === s.round ? C.mine.hb.b : {}) };
+    if ((cur[h] || 0) + U.chip > 100) return toast('Maximal 1,00 pro Pferd.'); if (HR.sum(cur) + U.chip > HR.MAX_TOTAL) return toast('Maximal 3,00 pro Rennen.'); if (HR.sum(cur) + U.chip > avail()) return toast('Nicht genug Chips.');
+    cur[h] = (cur[h] || 0) + U.chip; Snd.chip(); C.write({ hb: { r: s.round, b: cur, ready: false } });
+  };
+  $('#hrClear').onclick = () => { const s = C.state; if (s && s.phase === 'bet') C.write({ hb: { r: s.round, b: {}, ready: false } }); };
+  $('#hrReady').onclick = () => { const s = C.state, b = C.mine.hb; if (s && s.phase === 'bet' && b && b.r === s.round && HR.sum(b.b)) { Snd.chip(); C.write({ hb: { ...b, ready: true } }); } };
+  $('#hrChips').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; U.chip = +b.dataset.v; $('#hrChips').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); Snd.chip(); side(); };
+  setInterval(() => { if (S.game === 8 && C.state && C.state.phase === 'bet' && C.state.dl) side(); }, 500);
+  // Rennbahn
+  const cv = $('#horse'), c = cv.getContext('2d'); let W = 0, H = 0, dpr = 1;
+  U.resize = () => { const w = cv.clientWidth; if (!w) return; dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = Math.round(w * dpr); H = cv.height = Math.round(w * .5 * dpr); };
+  function drawHorse(x, y, s, col, num, ph) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    const leg = (dx, a) => { c.save(); c.translate(dx, 6); c.rotate(a); c.fillStyle = '#5a3418'; c.fillRect(-2, 0, 4, 18); c.fillStyle = '#222'; c.fillRect(-2.5, 16, 5, 4); c.restore(); };
+    leg(-14, Math.sin(ph) * .7); leg(-10, Math.sin(ph + 2) * .7); leg(12, Math.sin(ph + 1) * .7); leg(16, Math.sin(ph + 3) * .7);
+    c.fillStyle = '#7a4a22'; c.beginPath(); c.ellipse(0, 0, 22, 10, 0, 0, 6.283); c.fill();
+    c.beginPath(); c.moveTo(16, -4); c.lineTo(30, -18); c.lineTo(36, -16); c.lineTo(26, 2); c.fill();
+    c.beginPath(); c.ellipse(36, -18, 8, 5, .4, 0, 6.283); c.fill();
+    c.fillStyle = '#2a1408'; c.beginPath(); c.moveTo(24, -14); c.lineTo(30, -22); c.lineTo(20, -8); c.fill();
+    c.beginPath(); c.moveTo(-22, -2); c.quadraticCurveTo(-34, Math.sin(ph) * 4, -32, 10); c.lineTo(-24, 2); c.fill();
+    c.fillStyle = col; c.fillRect(-8, -10, 14, 12); c.fillStyle = '#fff'; c.font = '800 9px Outfit,sans-serif'; c.textAlign = 'center'; c.fillText(String(num), -1, -1);
+    c.fillStyle = col; c.beginPath(); c.ellipse(4, -18, 6, 8, -.3, 0, 6.283); c.fill();
+    c.fillStyle = '#f3d9b8'; c.beginPath(); c.arc(8, -28, 4, 0, 6.283); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(8, -30, 4.5, Math.PI, 0); c.fill();
+    c.restore();
+  }
+  U.frame = now => {
+    if (!W) return; const s = C.state; c.clearRect(0, 0, W, H);
+    const t = tRace(), racing = s && s.phase !== 'bet' && s.script;
+    const pr = i => racing ? Math.max(0, HR.prog(s.script, i, t)) : 0;
+    const lead = racing ? Math.max(...[0, 1, 2, 3, 4, 5].map(pr)) : 0;
+    const view = .32, target = Math.min(1.02 - view * .75, Math.max(0, lead - view * .7));
+    U.cam += (target - U.cam) * .08; const cam = U.cam, X = p => (p - cam) / view * W;
+    // Himmel, Tribüne, Rasen
+    let g = c.createLinearGradient(0, 0, 0, H * .28); g.addColorStop(0, '#6ab8ff'); g.addColorStop(1, '#cfe8ff'); c.fillStyle = g; c.fillRect(0, 0, W, H * .28);
+    c.fillStyle = '#3a4a5a'; for (let i = -1; i < 12; i++) { const x = ((i * .1 - cam * .5) % 1.2 + 1.2) % 1.2 / view * W * .5; c.fillRect(x, H * .12, W * .07, H * .16); }
+    c.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 80; i++) { const x = ((i * 37 % 101) / 101 * 1.6 - cam * .5) * W; c.fillRect(((x % (W * 1.6)) + W * 1.6) % (W * 1.6) - W * .3, H * (.15 + (i % 4) * .03), 3 * dpr, 3 * dpr); }
+    const top = H * .28, lane = (H - top) / 6.4;
+    for (let i = 0; i < 7; i++) { c.fillStyle = i % 2 ? '#2f8f3a' : '#36a044'; c.fillRect(0, top + i * lane, W, lane); }
+    c.fillStyle = '#fff'; for (let p = Math.floor(cam * 40) / 40; p < cam + view + .05; p += .025) { const x = X(p); c.fillRect(x - 2 * dpr, top - 6 * dpr, 4 * dpr, 10 * dpr); }
+    c.fillStyle = '#fff'; c.fillRect(0, top - 2 * dpr, W, 3 * dpr); c.fillRect(0, H - 4 * dpr, W, 3 * dpr);
+    [.25, .5, .75].forEach(p => { const x = X(p); if (x > -50 && x < W + 50) { c.fillStyle = '#fff'; c.font = `800 ${12 * dpr}px Outfit,sans-serif`; c.fillText(`${Math.round((1 - p) * 1200)} m`, x + 4, top - 10 * dpr); } });
+    const fx = X(1); if (fx < W + 20) { for (let k = 0; k < 16; k++) for (let j = 0; j < 2; j++) { c.fillStyle = (k + j) % 2 ? '#000' : '#fff'; c.fillRect(fx + j * 6 * dpr, top + k * (H - top) / 16, 6 * dpr, (H - top) / 16); } c.fillStyle = '#e8283f'; c.fillRect(fx - 2 * dpr, top - 40 * dpr, 4 * dpr, 40 * dpr); }
+    // Pferde
+    const sc = lane / 34;
+    [0, 1, 2, 3, 4, 5].forEach(i => { const p = pr(i), y = top + (i + .75) * lane, ph = racing && t > 0 && p < 1.04 ? now / 70 + i : 0; drawHorse(X(p) - 30 * sc, y, sc, HR.SILK[i], i + 1, ph); });
+    if (racing && t > 0) {
+      const ldr = [0, 1, 2, 3, 4, 5].reduce((a, i) => pr(i) > pr(a) ? i : a, 0);
+      if (ldr !== U.lead && lead < .97) { U.lead = ldr; comment(`${nm(ldr)} übernimmt die Führung!`); Snd.tone(900, .08, { type: 'triangle', vol: .05 }); }
+      if (lead > .8 && !U.said.z) { U.said.z = 1; comment('Zielgerade! Wer holt sich den Sieg?'); }
+      if (s.order && Math.abs(s.script.F[s.order[0]] - s.script.F[s.order[1]]) < .15 && t > s.script.F[s.order[1]] && !U.said.f) { U.said.f = 1; comment('Fotofinish!'); Juice.flash('#fff', 300, .6); }
+      if (now - (U.gallop || 0) > 120 && lead < 1.02) { U.gallop = now; Snd.noise(.05, { f0: 300, f1: 150, vol: .08, atk: .005 }); }
+    } else if (racing && t < 0) { c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.font = `900 ${Math.round(W * .06)}px Outfit,sans-serif`; c.textAlign = 'center'; c.fillText(String(Math.ceil(-t)), W / 2, H / 2); c.textAlign = 'left'; }
+    if (s && s.phase === 'res') { c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff3c4'; c.font = `900 ${Math.round(W * .05)}px Outfit,sans-serif`; c.textAlign = 'center'; c.fillText(`🏆 ${nm(s.win)}`, W / 2, H * .45); c.font = `700 ${Math.round(W * .022)}px Outfit,sans-serif`; c.fillStyle = '#fff'; c.fillText(s.order.slice(0, 3).map((h, k) => `${k + 1}. ${nm(h)}`).join('   '), W / 2, H * .58); c.textAlign = 'left'; }
+  };
+  function bots(C2, now) {
+    const s = C.state; if (!s || S.game !== 8 || s.phase !== 'bet') return;
+    S.players.filter(p => !p.me).forEach(p => {
+      const b = C.pl[p.id] = C.pl[p.id] || {}; if (b.hb && b.hb.r === s.round) return;
+      U['p' + p.id] = U['p' + p.id] && U['p' + p.id].r === s.round ? U['p' + p.id] : { r: s.round, at: now + 1500 + rnd() * 6000 };
+      if (now < U['p' + p.id].at) return;
+      const bb = {}; for (let i = 0; i < 1 + Math.floor(rnd() * 2); i++) { const h = Math.floor(rnd() * 6); bb[h] = Math.min(100, (bb[h] || 0) + [10, 20, 50][Math.floor(rnd() * 3)]); }
+      if (HR.sum(bb) <= balOf(p)) b.hb = { r: s.round, b: bb, ready: true };
+    });
+  }
+  C.U = U; C.side = side;
+  return C;
+})();
+
+/* ================= Mäxchen (Bluff-Würfeln) ================= */
+// Wertung von niedrig nach hoch: 31 … 65, dann Pasch 11 … 66, ganz oben Mäxchen (21).
+const MX = (() => {
+  const ORDER = ['31', '32', '41', '42', '43', '51', '52', '53', '54', '61', '62', '63', '64', '65', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'M'];
+  const LABEL = v => v === 'M' ? 'Mäxchen' : v[0] === 'P' ? ['', 'Einer', 'Zweier', 'Dreier', 'Vierer', 'Fünfer', 'Sechser'][+v[1]] + 'pasch' : v;
+  const code = (a, b) => { const hi = Math.max(a, b), lo = Math.min(a, b); return hi === 2 && lo === 1 ? 'M' : hi === lo ? 'P' + hi : '' + hi + lo; };
+  const rank = v => ORDER.indexOf(v);
+  const enc = (a, b, r) => ((a - 1) * 6 + (b - 1) + 17 * r) % 36, dec = (h, r) => { const x = ((h - 17 * r) % 36 + 36) % 36; return [Math.floor(x / 6) + 1, x % 6 + 1]; };
+  const STEP_MS = 30000, REV_MS = 5000, LIVES = 3;
+  const fresh = r => ({ v: 1, seq: 0, round: r, phase: 'lobby', fee: 100, joined: [], seats: [], lives: {}, turn: 0, step: '', ann: null, cur: null, rev: null, dl: 0, acc: {}, winner: null, msg: '' });
+  class Runner {
+    constructor(io) { this.io = io; this.last = {}; }
+    adopt() { RUN.seen(this.io, this.last); }
+    alive(s) { return s.seats.filter(id => s.lives[id] > 0); }
+    nextAlive(s, from) { for (let k = 1; k <= s.seats.length; k++) { const i = (from + k) % s.seats.length; if (s.lives[s.seats[i]] > 0) return i; } return from; }
+    roll() { const a = new Uint32Array(2); crypto.getRandomValues(a); return [a[0] % 6 + 1, a[1] % 6 + 1]; }
+    async step() {
+      let s = this.io.state(); const now = Date.now();
+      if (!s) return this.commit(fresh(1));
+      s = JSON.parse(JSON.stringify(s));
+      const acts = RUN.newActs(this.io, this.last, s); let ch = false;
+      if (s.phase === 'lobby') {
+        acts.forEach(([id, a]) => {
+          if (a.k === 'join' && !s.joined.includes(id) && s.joined.length < 8) { if (!s.joined.length && [50, 100, 200].includes(a.fee)) s.fee = a.fee; if (this.io.bal(id) >= s.fee) { s.joined.push(id); ch = true; } }
+          if (a.k === 'leave' && s.joined.includes(id)) { s.joined = s.joined.filter(x => x !== id); ch = true; }
+          if (a.k === 'start' && s.joined.includes(id) && s.joined.length >= 2) {
+            s.seats = s.joined.filter(x => this.io.bal(x) >= s.fee); if (s.seats.length < 2) return;
+            s.phase = 'play'; s.lives = {}; s.seats.forEach(x => { s.lives[x] = LIVES; RUN.settle(s, this.io, x, s.fee, 0); });
+            s.turn = Math.floor(rnd() * s.seats.length); s.step = 'roll'; s.ann = null; s.cur = null; s.rev = null; s.dl = now + STEP_MS; s.msg = `${this.io.name(s.seats[s.turn])} beginnt.`; ch = true;
+          }
+        });
+        return ch ? this.commit(s) : undefined;
+      }
+      if (s.phase === 'play') {
+        const who = s.seats[s.turn];
+        let act = acts.find(([id]) => id === who); act = act ? act[1] : null;
+        if (s.step === 'reveal') { if (now >= s.dl) { this.afterReveal(s, now); return this.commit(s); } return; }
+        if (!act && now >= s.dl) act = this.auto(s); // Zeit abgelaufen
+        if (!act) return;
+        if (s.step === 'roll' && act.k === 'roll') { const [a, b] = this.roll(); s.cur = { by: who, h: enc(a, b, s.round) }; s.step = 'announce'; s.dl = now + STEP_MS; s.msg = `${this.io.name(who)} würfelt …`; return this.commit(s); }
+        if (s.step === 'announce' && act.k === 'ann' && ORDER.includes(act.v) && (!s.ann || rank(act.v) > rank(s.ann.v))) {
+          s.ann = { v: act.v, by: who }; s.turn = this.nextAlive(s, s.turn); s.step = 'react'; s.dl = now + STEP_MS; s.msg = `${this.io.name(who)} sagt: ${LABEL(act.v)}`; return this.commit(s);
+        }
+        if (s.step === 'react' && (act.k === 'believe' || act.k === 'doubt')) {
+          if (act.k === 'believe') { s.step = 'roll'; s.cur = null; s.dl = now + STEP_MS; s.msg = `${this.io.name(who)} glaubt und muss mehr als ${LABEL(s.ann.v)} schaffen.`; return this.commit(s); }
+          const [a, b] = dec(s.cur.h, s.round), actual = code(a, b), honest = rank(actual) >= rank(s.ann.v), loss = s.ann.v === 'M' ? 2 : 1;
+          const loser = honest ? who : s.ann.by;
+          s.rev = { liar: s.ann.by, doubter: who, dice: [a, b], actual, ann: s.ann.v, honest, loser, loss }; s.lives[loser] = Math.max(0, s.lives[loser] - loss);
+          s.step = 'reveal'; s.dl = now + REV_MS; s.msg = honest ? `Stimmt! ${this.io.name(s.ann.by)} hatte wirklich ${LABEL(actual)}. ${this.io.name(who)} verliert ${loss === 2 ? '2 Leben' : 'ein Leben'}.` : `Gelogen! ${this.io.name(s.ann.by)} hatte nur ${LABEL(actual)}. ${this.io.name(s.ann.by)} verliert ${loss === 2 ? '2 Leben' : 'ein Leben'}.`;
+          return this.commit(s);
+        }
+        return;
+      }
+      if (s.phase === 'done' && now >= s.dl) { const n = fresh(s.round + 1); n.acc = s.acc; n.seq = s.seq; return this.commit(n); }
+    }
+    auto(s) {
+      if (s.step === 'roll') return { k: 'roll' };
+      if (s.step === 'react') return { k: 'believe' };
+      if (s.step === 'announce') { const [a, b] = dec(s.cur.h, s.round), v = code(a, b); return { k: 'ann', v: !s.ann || rank(v) > rank(s.ann.v) ? v : ORDER[Math.min(ORDER.length - 1, rank(s.ann.v) + 1)] }; }
+    }
+    afterReveal(s, now) {
+      const r = s.rev, alive = this.alive(s);
+      if (alive.length <= 1) {
+        const w = alive[0] || r.doubter, pot = s.fee * s.seats.length; RUN.settle(s, this.io, w, 0, pot);
+        s.phase = 'done'; s.winner = w; s.dl = now + 9000; s.msg = `${this.io.name(w)} gewinnt den Topf (${fmt(pot)})!`; return;
+      }
+      const li = s.seats.indexOf(r.loser); s.turn = s.lives[r.loser] > 0 ? li : this.nextAlive(s, li);
+      s.ann = null; s.cur = null; s.rev = null; s.step = 'roll'; s.dl = now + STEP_MS; s.msg = `Neue Runde: ${this.io.name(s.seats[s.turn])} beginnt.`;
+    }
+  }
+  Object.assign(Runner.prototype, RUN.base);
+  return { ORDER, LABEL, code, rank, dec, Runner, STEP_MS, LIVES };
+})();
+
+const MXC = (() => {
+  const U = { fee: 100, lastRev: null, lastMsg: '', plan: {} };
+  const C = Shared({ key: 'mx', game: 10, Runner: MX.Runner, tick: 250, onState: (p, s) => onState(p, s), onPl: () => draw(), bots });
+  const nm = id => C.io.name(id), col = id => { const p = S.players.find(x => x.id === id); return p ? p.color : '#999'; };
+  const die = n => `<span class="die d${n}">${'<i></i>'.repeat(n)}</span>`;
+  function onState(prev, s) {
+    if (s.msg && s.msg !== U.lastMsg) { U.lastMsg = s.msg; if (S.game === 10) { $('#mxMsg').textContent = s.msg; $('#mxMsg').classList.remove('pop'); void $('#mxMsg').offsetWidth; $('#mxMsg').classList.add('pop'); } }
+    if (prev && prev.step !== 'announce' && s.step === 'announce') { Snd.noise(.6, { f0: 600, f1: 2500, vol: .14, q: .8 }); for (let i = 0; i < 6; i++) Snd.tone(300 + rnd() * 400, .05, { type: 'square', vol: .03, at: i * .08 }); }
+    if (s.rev && (!prev || !prev.rev)) { const me2 = C.myId(); s.rev.loser === me2 ? (Snd.boom(), Juice.shake(10, 500), Juice.flash('#ff3b3b', 350, .4)) : Snd.win(2); }
+    if (s.phase === 'done' && (!prev || prev.phase !== 'done')) { if (s.winner === C.myId()) { Snd.fanfare(); FX.confetti(120); bigWin(s.fee * s.seats.length, s.fee, 'Mäxchen-Sieg!'); } feed(`<b>${esc(nm(s.winner))}</b> gewinnt Mäxchen: +${fmt(s.fee * s.seats.length)}`); }
+    draw();
+  }
+  function draw() {
+    if (S.game !== 10) return; const s = C.state, id = C.myId(); if (!s) { $('#mxMsg').textContent = 'Der Würfeltisch wird vorbereitet …'; return; }
+    const seats = s.phase === 'lobby' ? s.joined : s.seats, n = Math.max(seats.length, 1);
+    $('#mxSeats').innerHTML = seats.map((pid, i) => {
+      const a = i / n * 6.2832 - Math.PI / 2, x = 50 + Math.cos(a) * 42, y = 50 + Math.sin(a) * 40;
+      const active = s.phase === 'play' && s.seats[s.turn] === pid && s.step !== 'reveal', dead = s.phase !== 'lobby' && s.lives[pid] <= 0;
+      const hearts = s.phase === 'lobby' ? '' : Array.from({ length: MX.LIVES }, (_, k) => `<i class="${k < s.lives[pid] ? 'on' : ''}">♥</i>`).join('');
+      const say = s.ann && s.ann.by === pid && s.phase === 'play' ? `<span class="say">${MX.LABEL(s.ann.v)}</span>` : '';
+      return `<div class="mseat${active ? ' act' : ''}${dead ? ' dead' : ''}${pid === id ? ' me' : ''}" style="left:${x}%;top:${y}%"><span class="av" style="background:${col(pid)}">${esc(nm(pid)[0].toUpperCase())}</span><b>${esc(nm(pid))}</b><span class="hearts">${hearts}</span>${say}</div>`;
+    }).join('');
+    // Becher in der Mitte
+    const mineRoll = s.cur && s.cur.by === id && s.step === 'announce', rev = s.step === 'reveal' && s.rev;
+    let cup = '';
+    if (rev) cup = `<div class="cup up"></div><div class="dice">${die(s.rev.dice[0])}${die(s.rev.dice[1])}</div><p class="cupt">${MX.LABEL(s.rev.actual)} · angesagt: ${MX.LABEL(s.rev.ann)}</p>`;
+    else if (mineRoll) { const [a, b] = MX.dec(s.cur.h, s.round); cup = `<div class="cup up mine"></div><div class="dice">${die(a)}${die(b)}</div><p class="cupt">Nur du siehst: ${MX.LABEL(MX.code(a, b))}</p>`; }
+    else cup = `<div class="cup${s.step === 'announce' || s.step === 'react' ? ' shake' : ''}"></div>${s.ann ? `<p class="cupt">Angesagt: <b>${MX.LABEL(s.ann.v)}</b></p>` : ''}`;
+    $('#mxCup').innerHTML = cup;
+    // Aktionen
+    const act = $('#mxAct'); let h = '';
+    if (s.phase === 'lobby') {
+      const inn = s.joined.includes(id);
+      h = `<div class="mxl"><span>Startgeld ${s.joined.length ? '<b>' + fmt(s.fee) + '</b>' : ''}</span>${!s.joined.length ? `<div class="seg" id="mxFee">${[50, 100, 200].map(v => `<button data-f="${v}" aria-pressed="${U.fee === v}">${fmt(v)}</button>`).join('')}</div>` : ''}
+        ${inn ? '<button class="ghost" data-a="leave">Aussteigen</button>' : `<button class="crbtn go" data-a="join">Mitspielen${s.joined.length ? '' : ' (' + fmt(U.fee) + ')'}</button>`}
+        ${inn && s.joined.length >= 2 ? `<button class="crbtn ok" data-a="start">Spiel starten (${s.joined.length} Spieler)</button>` : ''}</div>
+        <p class="note">${s.joined.length < 2 ? 'Mindestens 2 Spieler. Jeder hat 3 Leben, wer übrig bleibt, gewinnt den Topf.' : `Topf: ${fmt(s.fee * s.joined.length)}`}</p>`;
+    } else if (s.phase === 'play' && s.seats[s.turn] === id && s.step !== 'reveal') {
+      if (s.step === 'roll') h = `<button class="crbtn go" data-a="roll">Würfeln 🎲${s.ann ? `<small>Du musst mehr als ${MX.LABEL(s.ann.v)} ansagen</small>` : ''}</button>`;
+      if (s.step === 'announce') {
+        const [a, b] = MX.dec(s.cur.h, s.round), truth = MX.code(a, b), min = s.ann ? MX.rank(s.ann.v) + 1 : 0;
+        h = `<p class="note">Was sagst du an? ${MX.rank(truth) >= min ? 'Die Wahrheit ist golden markiert.' : 'Dein Wurf reicht nicht, du musst bluffen!'}</p><div class="anns">${MX.ORDER.slice(min).map(v => `<button data-a="ann" data-v="${v}" class="${v === truth ? 'truth' : ''}">${MX.LABEL(v)}</button>`).join('')}</div>`;
+      }
+      if (s.step === 'react') h = `<p class="note">${esc(nm(s.ann.by))} sagt <b>${MX.LABEL(s.ann.v)}</b>. Glaubst du das?</p><div class="mxl"><button class="crbtn ok" data-a="believe">Glauben</button><button class="crbtn go" data-a="doubt">Anzweifeln!${s.ann.v === 'M' ? '<small>Bei Mäxchen geht es um 2 Leben</small>' : ''}</button></div>`;
+    } else if (s.phase === 'play') h = `<p class="note">${s.step === 'reveal' ? 'Aufdecken …' : `${esc(nm(s.seats[s.turn]))} ist dran …`}</p>`;
+    else if (s.phase === 'done') h = `<p class="note">Neues Spiel gleich …</p>`;
+    act.innerHTML = h;
+    const left = s.dl && s.phase === 'play' && s.step !== 'reveal' ? Math.max(0, s.dl - Date.now()) : 0;
+    $('#mxTimer').style.width = left ? (left / MX.STEP_MS * 100) + '%' : '0';
+    $('#mxMsg').textContent = s.msg || (s.phase === 'lobby' ? 'Wer spielt mit?' : '');
+  }
+  $('#mxAct').addEventListener('click', e => {
+    const f = e.target.closest('button[data-f]'); if (f) { U.fee = +f.dataset.f; Snd.chip(); return draw(); }
+    const b = e.target.closest('button[data-a]'); if (!b) return; Snd.init(); const a = b.dataset.a, s = C.state;
+    if (a === 'join' && avail() < (s.joined.length ? s.fee : U.fee)) return toast('Nicht genug Chips für das Startgeld.');
+    if (a === 'roll') Snd.tone(200, .3, { type: 'triangle', vol: .1 });
+    C.act(a, a === 'ann' ? { v: b.dataset.v } : a === 'join' ? { fee: U.fee } : {}); b.disabled = true;
+  });
+  setInterval(() => { if (S.game === 10 && C.state && C.state.phase === 'play') { const s = C.state, left = s.dl ? Math.max(0, s.dl - Date.now()) : 0; const t = document.getElementById('mxTimer'); if (t) t.style.width = (s.step !== 'reveal' ? left / MX.STEP_MS * 100 : 0) + '%'; } }, 250);
+  function bots(C2, now) {
+    const s = C.state; if (!s || S.game !== 10) return;
+    S.players.filter(p => !p.me).forEach(p => {
+      const key = s.round + ':' + s.seq;
+      if (s.phase === 'lobby') { if (s.joined.includes('me') && !s.joined.includes(p.id) && balOf(p) >= s.fee) { if (!U.plan[p.id + key]) U.plan[p.id + key] = now + 800 + rnd() * 2500; else if (now > U.plan[p.id + key]) { C.botAct(p.id, 'join'); U.plan[p.id + key] = 1e15; } } return; }
+      if (s.phase !== 'play' || s.seats[s.turn] !== p.id || s.step === 'reveal') return;
+      if (!U.plan[p.id + key]) { U.plan[p.id + key] = now + 1200 + rnd() * 1800; return; }
+      if (now < U.plan[p.id + key]) return; U.plan[p.id + key] = 1e15;
+      if (s.step === 'roll') C.botAct(p.id, 'roll');
+      else if (s.step === 'announce') { const [a, b] = MX.dec(s.cur.h, s.round), t = MX.code(a, b), min = s.ann ? MX.rank(s.ann.v) + 1 : 0; const v = MX.rank(t) >= min && rnd() < .8 ? t : MX.ORDER[Math.min(20, min + Math.floor(rnd() * 3))]; C.botAct(p.id, 'ann', { v }); }
+      else if (s.step === 'react') { const r = MX.rank(s.ann.v), pd = Math.min(.85, Math.max(.05, (r - 8) / 14)); C.botAct(p.id, rnd() < pd ? 'doubt' : 'believe'); }
+    });
+  }
+  C.draw = draw;
+  return C;
+})();
+
 function GAMEICON(k) {
   if (k === 1) return Art.URLS[8]; if (k === 2) return Art2.URLS[9]; if (k === 4) return Art3.URLS[0];
   const svg = {
     3: '<rect x="4" y="7" width="20" height="28" rx="3" fill="#fff" stroke="#333" transform="rotate(-12 14 21)"/><rect x="15" y="5" width="20" height="28" rx="3" fill="#fff" stroke="#333" transform="rotate(10 25 19)"/><text x="25" y="25" font-size="13" font-family="Georgia" font-weight="700" fill="#d01f2f" text-anchor="middle" transform="rotate(10 25 19)">A♥</text>',
     5: '<path d="M31 6 C22 8 14 18 12 26 L16 30 C24 28 34 20 34 9Z" fill="#fff" stroke="#334" stroke-width="1.5"/><circle cx="25" cy="15" r="3.5" fill="#5ad1ff" stroke="#334"/><path d="M12 26 L6 28 L10 24Z M16 30 L14 36 L18 32Z" fill="#ff4b8a"/><path d="M12 30 Q6 36 4 38 Q8 34 14 32Z" fill="#ffb13d"/>',
     6: Array.from({ length: 4 }, (_, r) => Array.from({ length: r + 2 }, (_, j) => `<circle cx="${20 + (j - (r + 1) / 2) * 7}" cy="${8 + r * 7}" r="1.8" fill="#cfe3ff"/>`).join('')).join('') + '<circle cx="23" cy="13" r="3.6" fill="#ffb13d"/><rect x="4" y="33" width="9" height="5" rx="1.5" fill="#ff3b6b"/><rect x="15.5" y="33" width="9" height="5" rx="1.5" fill="#f4e04a"/><rect x="27" y="33" width="9" height="5" rx="1.5" fill="#ff3b6b"/>',
+    8: '<path d="M8 30 Q10 18 20 16 L26 8 L30 10 L27 17 Q33 22 31 30" fill="#7a4a22"/><path d="M12 30 L10 37 M17 30 L18 37 M26 30 L24 37 M30 29 L33 36" stroke="#5a3418" stroke-width="2.5"/><rect x="14" y="17" width="8" height="7" fill="#e8283f"/><circle cx="20" cy="11" r="3" fill="#2f6fd6"/>',
+    9: '<circle cx="20" cy="20" r="17" fill="#3a1c06" stroke="#d8a84a" stroke-width="2"/>' + Array.from({ length: 12 }, (_, i) => `<path d="M20 20 L${20 + 15 * Math.cos(i * .5236)} ${20 + 15 * Math.sin(i * .5236)} A15 15 0 0 1 ${20 + 15 * Math.cos((i + 1) * .5236)} ${20 + 15 * Math.sin((i + 1) * .5236)}Z" fill="${i === 0 ? '#0e8a4a' : i % 2 ? '#c0182c' : '#141414'}"/>`).join('') + '<circle cx="20" cy="20" r="7" fill="#e8c06a"/><circle cx="29" cy="12" r="2.6" fill="#fff"/>',
+    10: '<path d="M10 8 L30 8 L33 30 L7 30Z" fill="#7a3a12" stroke="#3a1a06"/><rect x="6" y="28" width="28" height="4" rx="2" fill="#4a2208"/><rect x="14" y="30" width="9" height="9" rx="2" fill="#fff" stroke="#333"/><circle cx="18.5" cy="34.5" r="1.3"/><rect x="24" y="30" width="9" height="9" rx="2" fill="#fff" stroke="#333"/><circle cx="26.5" cy="32.5" r="1.2"/><circle cx="30.5" cy="36.5" r="1.2"/>',
+    11: '<rect x="6" y="6" width="18" height="26" rx="3" fill="#fff" stroke="#333"/><text x="15" y="24" font-size="12" font-family="Georgia" font-weight="700" fill="#c8102e" text-anchor="middle">7</text><path d="M30 8 L36 16 H32 V22 H28 V16 H24Z" fill="#19c37d"/><path d="M30 34 L36 26 H32 V20 H28 V26 H24Z" fill="#e8283f"/>',
     7: '<rect x="3" y="3" width="15" height="15" rx="3" fill="#2a3a4a"/><rect x="22" y="3" width="15" height="15" rx="3" fill="#2a3a4a"/><rect x="3" y="22" width="15" height="15" rx="3" fill="#2a3a4a"/><polygon points="25,26 34,26 36,29 29.5,36 23,29" fill="#19c37d" stroke="#033d24"/><circle cx="10.5" cy="11" r="5" fill="#111"/><circle cx="29.5" cy="10.5" r="4" fill="#19c37d"/><circle cx="10.5" cy="29.5" r="4.5" fill="#ff3b3b"/>',
   }[k] || '';
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">${svg}</svg>`);
@@ -4410,13 +5176,16 @@ const Money = (() => {
 /* ================= Spielwechsel ================= */
 const grid = new Grid($('#grid'));
 const astro = new Astro($('#astro'));
-const GAMES = { 1: { name: 'Tiefseegold' }, 2: { name: 'Sternenfall' }, 3: { name: 'Blackjack' }, 4: { name: 'Goldmacher' }, 5: { name: 'Crash-Rakete' }, 6: { name: 'Plinko' }, 7: { name: 'Minenfeld' } };
+const GAMES = { 1: { name: 'Tiefseegold' }, 2: { name: 'Sternenfall' }, 3: { name: 'Blackjack' }, 4: { name: 'Goldmacher' }, 5: { name: 'Crash-Rakete' }, 6: { name: 'Plinko' }, 7: { name: 'Minenfeld' }, 8: { name: 'Pferderennen' }, 9: { name: 'Roulette' }, 10: { name: 'Mäxchen' }, 11: { name: 'Höher oder Tiefer' } };
 function setGame(g, quiet) {
   if (S.busy) return toast('Kurz warten, bis der Dreh fertig ist.');
   if (S.game === 7 && g !== 7 && MINES.busy()) return toast('Erst die Minenfeld-Runde beenden oder auszahlen.');
+  if (S.game === 11 && g !== 11 && HL.busy()) return toast('Erst auszahlen oder die Runde beenden.');
   S.game = g; try { localStorage.setItem('tsg-game', String(g)); } catch (e) {}
-  document.body.classList.toggle('g2', g === 2); [1, 2, 3, 4, 5, 6, 7].forEach(k => document.body.classList.toggle('g' + k, g === k)); document.body.classList.toggle('nomachine', [3, 5, 6, 7].includes(g));
-  $('#crT').hidden = g !== 5; $('#plT').hidden = g !== 6; $('#mnT').hidden = g !== 7;
+  document.body.classList.toggle('g2', g === 2); [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(k => document.body.classList.toggle('g' + k, g === k)); document.body.classList.toggle('nomachine', ![1, 2, 4].includes(g));
+  $('#crT').hidden = g !== 5; $('#plT').hidden = g !== 6; $('#mnT').hidden = g !== 7; $('#hrT').hidden = g !== 8; $('#rlT').hidden = g !== 9; $('#mxT').hidden = g !== 10; $('#hlT').hidden = g !== 11;
+  if (g === 8) { HRC.kick(); requestAnimationFrame(() => { HRC.U.resize(); HRC.side(); }); } if (g === 9) { RLC.kick(); requestAnimationFrame(() => { RLC.U.resize(); RLC.draw(); }); } if (g === 10) { MXC.kick(); MXC.draw(); } if (g === 11) HL.show();
+  const gt = document.querySelector(`.gtab[data-g="${g}"]`); if (gt && gt.scrollIntoView) gt.scrollIntoView({ block: 'nearest', inline: 'center' });
   if (g === 5) { CRC.kick(); requestAnimationFrame(() => { UI.resize(); UI.sync(); }); } if (g === 6) PLINKO.show(); if (g === 7) MINES.show();
   if (S.comp && Comps.list[S.comp] && Comps.list[S.comp].game !== g) S.comp = null; Comps.bar();
   $('#bjT').hidden = g !== 3; BJC.sit(g === 3); if (g === 3) requestAnimationFrame(() => BJC.draw());
@@ -4430,6 +5199,17 @@ function setGame(g, quiet) {
   buildInfo(); const p = me(); if (p) { p.game = g; if (!quiet) Net.save(); }
 }
 document.querySelectorAll('.gtab').forEach(b => b.onclick = () => { Snd.init(); setGame(+b.dataset.g); });
+const CATS = [
+  ['Spielautomaten', [[1, 'Unterwasser-Walzen mit Schatztruhen-Bonus'], [2, 'Fallende Planeten, Kettenreaktionen, Sternenkarte'], [4, 'Drehende Ringe, Speichen, Multiplikator-Rad']]],
+  ['Tischspiele mit allen', [[3, 'Gegen den Dealer, alle am selben Tisch'], [9, 'Europäisches Roulette, alle Chips sichtbar'], [10, 'Bluff-Würfeln, Leben, wer übrig bleibt gewinnt']]],
+  ['Events', [[8, '6 Pferde, Quoten, Rennen live für alle'], [5, 'Alle steigen ein, wer steigt rechtzeitig aus?']]],
+  ['Schnelle Spiele', [[6, 'Kugeln durchs Nagelbrett'], [7, 'Edelsteine finden, Minen meiden'], [11, 'Höher oder tiefer, Multiplikator wächst']]],
+];
+$('#gmList').innerHTML = CATS.map(([t, gs]) => `<h4>${t}</h4><div class="gmgrid">${gs.map(([g, d]) => `<button class="gm" data-g="${g}"><img src="${GAMEICON(g)}" alt=""><b>${GAMES[g].name}</b><small>${d}</small></button>`).join('')}</div>`).join('');
+$('#gmList').onclick = e => { const b = e.target.closest('.gm'); if (!b) return; Snd.init(); closeOv($('#ovGames')); setGame(+b.dataset.g); };
+$('#allGames').onclick = () => { $('#gmList').querySelectorAll('.gm').forEach(b => b.setAttribute('aria-current', String(+b.dataset.g === S.game))); open($('#ovGames')); };
+$('#ovGames').addEventListener('click', e => { if (e.target === $('#ovGames')) closeOv($('#ovGames')); });
+document.querySelector('.games').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.currentTarget.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 
 /* ================= Start ================= */
 const reels = new Reels($('#reels'));
@@ -4440,26 +5220,26 @@ reels.onLand = i => {
   if (i === 4) scatN = 0;
 };
 let scatN = 0;
-function resize() { reels.resize(); grid.resize(); astro.resize(); UI.resize(); PLINKO.resize(); FX.resize(); Juice.bulbs(); }
+function resize() { reels.resize(); grid.resize(); astro.resize(); UI.resize(); PLINKO.resize(); HRC.U.resize(); RLC.U.resize(); FX.resize(); Juice.bulbs(); }
 addEventListener('resize', resize);
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (S.game === 2) { grid.update(now, dt); grid.draw(now); } else if (S.game === 1) { reels.update(now); reels.draw(now); } else if (S.game === 4) { astro.update(now, dt); astro.draw(now); }
-  else if (S.game === 5) UI.draw(now); else if (S.game === 6) { PLINKO.update(now); PLINKO.draw(now); }
+  else if (S.game === 5) UI.draw(now); else if (S.game === 6) { PLINKO.update(now); PLINKO.draw(now); } else if (S.game === 8) HRC.U.frame(now); else if (S.game === 9) RLC.U.frame(now);
   Live.frame(now, dt);
   FX.frame(dt);
   requestAnimationFrame(frame);
 }
 newDemo(); render(); buildInfo();
 $('#gi1').src = Art.URLS[8]; $('#gi2').src = Art2.URLS[9]; $('#gi4').src = Art3.URLS[0];
-[5, 6, 7].forEach(k => $('#gi' + k).src = GAMEICON(k));
+[5, 6, 7, 8, 9, 10, 11].forEach(k => $('#gi' + k).src = GAMEICON(k));
 $('#gi3').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="4" y="7" width="20" height="28" rx="3" fill="#fff" stroke="#333" transform="rotate(-12 14 21)"/><rect x="15" y="5" width="20" height="28" rx="3" fill="#fff" stroke="#333" transform="rotate(10 25 19)"/><text x="25" y="25" font-size="13" font-family="Georgia" font-weight="700" fill="#d01f2f" text-anchor="middle" transform="rotate(10 25 19)">A♥</text></svg>');
 BJC.startDemo();
 setGame(S.game, true);
 Promise.all([imgsReady, imgs2Ready, imgs3Ready]).then(() => { resize(); requestAnimationFrame(frame); });
 Lobby.show();
-window.__tsg = { S, reels, grid, astro, E, totals, balOf, Net, setGame, BJC, CRC, Social, Live, Comps, PLINKO, MINES };
+window.__tsg = { S, reels, grid, astro, E, totals, balOf, Net, setGame, BJC, CRC, Social, Live, Comps, PLINKO, MINES, HRC, RLC, MXC, HL, MX };
 }
 
 </script>
