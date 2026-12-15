@@ -17,7 +17,9 @@ import java.util.UUID;
 public final class BossBarView {
 
     private final Match match;
+    private static final double RING_MIN = 4.0;
     private final Map<UUID, BossBar> bars = new HashMap<>();
+    private final java.util.Set<String> alarmed = new java.util.HashSet<>();
 
     public BossBarView(Match match) { this.match = match; }
 
@@ -55,12 +57,16 @@ public final class BossBarView {
         }
     }
 
+    /**
+     * Feuerring-Leiste (HUD-DESIGN): nur der Feuerring nutzt die rote Bossbar – das Pack ersetzt deren Textur
+     * durch die Flammen-Leiste. Countdown → Schrumpfen (mit Warnton) → Minimum.
+     */
     private void combat(Player p, BossBar bar, String time) {
         ArenaPlayer ap = match.player(p);
         Bout bout = ap == null ? null : ap.bout();
         if (bout == null && !match.bouts().isEmpty()) bout = match.bouts().get(0);
         if (bout == null || bout.instance() == null) {
-            set(bar, "<red>Kampf <dark_gray>· <white>" + time, match.phaseProgress(), BossBar.Color.RED);
+            set(bar, "<gold>Kampf <dark_gray>· <white>" + time, match.phaseProgress(), BossBar.Color.YELLOW);
             return;
         }
         if (bout.ended()) {
@@ -70,12 +76,21 @@ public final class BossBarView {
         double r;
         try { r = bout.instance().ringRadius(); } catch (Exception e) { r = bout.initialRadius(); }
         double initial = bout.initialRadius();
-        float progress = (float) Math.max(0, Math.min(1, r / initial));
+        int start = match.config().ringStartSeconds, end = match.config().ringEndSeconds;
+        int elapsed = match.combatTick() / 20;
         String prefix = ap != null && !ap.aliveInRound() ? "<gray>Zuschauer <dark_gray>· " : "";
-        if (r < initial - 0.3) {
-            set(bar, prefix + "<red>🔥 Feuerring schließt sich … <white>" + Math.round(r) + " Blöcke <dark_gray>· <white>" + time, progress, BossBar.Color.RED);
+        if (r >= initial - 0.05 && elapsed < start + 1) {
+            int secs = Math.max(0, start - elapsed);
+            set(bar, prefix + "<#FFB13B>Feuerring schließt sich in <white><bold>" + secs + " s", secs / (float) Math.max(1, start), BossBar.Color.RED);
+        } else if (r > RING_MIN + 0.05) {
+            int secs = Math.max(0, end - elapsed);
+            float progress = (float) Math.max(0, Math.min(1, (r - RING_MIN) / Math.max(0.1, initial - RING_MIN)));
+            set(bar, prefix + "<#FF6B3B><bold>🔥 FEUERRING SCHRUMPFT</bold> <dark_gray>· <white>" + secs + " s", progress, BossBar.Color.RED);
+            if (alarmed.add(bout.slot() + ":" + match.round() + ":" + p.getUniqueId())) {
+                de.marc.arena.game.pack.PackService.sound(p, "hud.ring_alarm", 1f, 1f);
+            }
         } else {
-            set(bar, prefix + "<gold>Kampf <dark_gray>· <gray>Feuerring ruht <dark_gray>· <white>" + time, match.phaseProgress(), BossBar.Color.YELLOW);
+            set(bar, prefix + "<#FF3B3B><bold>🔥 FEUERRING AM MINIMUM</bold> <dark_gray>· <white>" + time, 0.02f, BossBar.Color.RED);
         }
     }
 

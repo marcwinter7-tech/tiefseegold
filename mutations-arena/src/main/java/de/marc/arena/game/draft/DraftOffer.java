@@ -16,6 +16,8 @@ public final class DraftOffer {
     private int freeRerolls;
     private int rerollsUsed;
     private String chosenId;
+    /** Pack-Optik: Aufdeck-Animation für die aktuellen Karten schon gezeigt. */
+    private boolean revealed;
     /** Admin-Draft: alle Karten in dieser Seltenheit (null = Tabelle). */
     private de.marc.arena.api.Rarity forced;
 
@@ -37,4 +39,6 @@ public final class DraftOffer {
     public boolean chosen() { return chosenId != null; }
     public String chosenId() { return chosenId; }
     public void choose(String id) { this.chosenId = id; }
+    public boolean revealed() { return revealed; }
+    public void setRevealed(boolean revealed) { this.revealed = revealed; }
 }

@@ -226,6 +226,7 @@ public final class DamagePipeline implements Listener {
     /** Schritte 8–10. */
     private void applyFinal(Match match, EntityDamageEvent e, DamageInfo info) {
         if (info.isCancelled()) { e.setCancelled(true); return; }
+        if (e instanceof EntityDamageByEntityEvent ee && ee.isCritical()) info.setCritical(true);
         e.setDamage(info.damage());
         double finalDamage = Math.max(0, e.getFinalDamage());
         LivingEntity victim = info.victim();
@@ -271,6 +272,7 @@ public final class DamagePipeline implements Listener {
     private void postEffects(Match match, DamageInfo info, ArenaPlayer aap, ArenaPlayer vap, double dealt, boolean victimAlive) {
         if (aap == null || dealt <= 0) return;
         Player attacker = info.attacker();
+        if (attacker != null) match.hud().damageNumber(attacker, info.victim(), dealt, info.isCritical());
         if (!info.reason().startsWith("dornen")) {
             double ls = aap.stats().get(StatType.LIFESTEAL);
             if (ls > 0 && attacker != null && attacker.isOnline()) match.context().heal(attacker, ls * dealt);

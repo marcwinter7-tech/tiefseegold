@@ -199,8 +199,8 @@ public final class MatchContext implements GameContext {
         Player p = ap.player();
         if (p != null && reason != null) {
             actionBar(p, (value >= 0 ? "<gold>+" : "<red>") + value + " Gold <gray>(" + reason + ")");
-            p.playSound(p.getLocation(), org.bukkit.Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.5f);
         }
+        if (p != null && value > 0) match.hud().goldGained(ap, p, value);
         return value;
     }
 
@@ -277,8 +277,13 @@ public final class MatchContext implements GameContext {
     @Override
     public void actionBar(Player player, String miniMessage) {
         if (player == null) return;
-        player.sendActionBar(Text.mm(miniMessage));
+        net.kyori.adventure.text.Component c = Text.mm(miniMessage);
         ArenaPlayer ap = match.player(player);
-        if (ap != null) ap.setActionBarLockUntil(Bukkit.getCurrentTick() + 40);
+        if (ap != null) {
+            ap.setActionBarLockUntil(Bukkit.getCurrentTick() + 40);
+            ap.setActionBarMessage(c);
+            if (match.hud().showsCards(ap, player)) { match.hud().sendNow(ap, player); return; }
+        }
+        player.sendActionBar(c);
     }
 }

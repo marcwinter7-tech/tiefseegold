@@ -326,7 +326,7 @@ public final class TrainingManager {
             Player p = attacker == null ? null : attacker.player();
             if (p != null) {
                 double secs = Math.max(1, (now - b.windowStart) / 20.0);
-                p.sendActionBar(Text.mm("<gray>Schlagpuppe: <white>" + Text.num(dealt) + (critical ? " <gold>KRIT" : "")
+                match.context().actionBar(p, ("<gray>Schlagpuppe: <white>" + Text.num(dealt) + (critical ? " <gold>KRIT" : "")
                         + " <dark_gray>· <yellow>" + Text.num(b.windowDamage / secs) + " DPS <dark_gray>· <gray>Summe " + Text.num(b.windowDamage)));
             }
             updateName(b);
@@ -356,9 +356,12 @@ public final class TrainingManager {
         entity.getWorld().playSound(entity.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG, 1f, 0.7f);
         if (killer != null) {
             killer.addKill();
-            match.context().giveGold(killer, cfg.killGold, "Kill", true);
+            int got = match.context().giveGold(killer, cfg.killGold, "Kill", true);
             Player kp = killer.player();
-            if (kp != null) kp.playSound(kp.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, 1f, 0.8f);
+            if (kp != null) {
+                kp.playSound(kp.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, 1f, 0.8f);
+                if (!b.dummy) match.hud().killTitle(kp, name, got);
+            }
             for (Map.Entry<UUID, Integer> e : b.damagers.entrySet()) {
                 if (now - e.getValue() > cfg.assistSeconds * 20) continue;
                 ArenaPlayer a = match.player(e.getKey());
@@ -368,7 +371,8 @@ public final class TrainingManager {
             }
         }
         if (!b.dummy) {
-            String msg = "<dark_red>☠ " + name + " <gray>" + (killer == null ? "ist ausgeschieden." : "wurde von " + killer.side().color().tag() + killer.name() + " <gray>besiegt.");
+            String msg = killer == null ? "<dark_red>☠ " + name + " <gray>ist ausgeschieden."
+                    : "<dark_red>☠ " + killer.side().color().tag() + killer.name() + " " + CombatTracker.weaponTag(killer, killer.player(), null) + " " + name;
             for (ArenaPlayer ap : match.players()) {
                 Player p = ap.player();
                 if (p != null && (b.bout == null || ap.bout() == b.bout)) p.sendMessage(Text.msg(msg));

@@ -6,6 +6,7 @@ import de.marc.arena.api.Rarity;
 import de.marc.arena.game.GameConfig;
 import de.marc.arena.game.match.ArenaPlayer;
 import de.marc.arena.game.match.Match;
+import de.marc.arena.game.pack.PackService;
 import de.marc.arena.game.util.Text;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Color;
@@ -95,6 +96,10 @@ public final class DraftService {
             player.sendMessage(Text.msg("<gray>Gerade ist kein Draft für dich offen."));
             return;
         }
+        if (PackService.active(player)) {
+            new PackDraftMenu(player, ap, this, match).open();
+            return;
+        }
         new DraftMenu(player, ap, this, match).open();
         boolean shiny = false;
         for (Mutation m : ap.draft().cards()) if (m.rarity().ordinal() >= Rarity.LEGENDARY.ordinal()) shiny = true;
@@ -161,8 +166,11 @@ public final class DraftService {
             return;
         }
         roll(ap, offer);
-        player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1f, 1f);
-        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8f, 1.4f);
+        offer.setRevealed(false);
+        if (!PackService.active(player)) {
+            player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1f, 1f);
+            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8f, 1.4f);
+        }
         refreshPartners(ap);
     }
 
@@ -173,7 +181,9 @@ public final class DraftService {
         offer.choose(proto.id());
         Mutation m = match.acquireMutation(ap, proto.id());
         if (player != null) {
-            if (player.getOpenInventory().getTopInventory().getHolder() instanceof DraftMenu) player.closeInventory();
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof DraftView view && !view.onChosen(index)) {
+                player.closeInventory();
+            }
             celebrate(ap, player, m != null ? m : proto);
         }
         refreshPartners(ap);
@@ -195,9 +205,9 @@ public final class DraftService {
         for (ArenaPlayer other : match.activePlayers()) {
             Player p = other.player();
             if (p == null) continue;
-            if (p.getOpenInventory().getTopInventory().getHolder() instanceof DraftMenu menu
+            if (p.getOpenInventory().getTopInventory().getHolder() instanceof DraftView menu
                     && (other == ap || other.side() == ap.side())) {
-                if (pending(other)) menu.render(); else p.closeInventory();
+                if (pending(other)) menu.refresh(); else if (!menu.closing()) p.closeInventory();
             }
         }
     }
@@ -206,28 +216,42 @@ public final class DraftService {
         Rarity r = m.rarity();
         String c = Text.color(r);
         Location loc = player.getLocation().add(0, 1, 0);
+        boolean pack = PackService.active(player);
         player.sendMessage(Text.msg("Du hast " + c + "<bold>" + m.name() + "</bold> <gray>(" + c + r.displayName() + "<gray>) gezogen."));
         for (ArenaPlayer ally : ap.side().members()) {
             Player p = ally.player();
             if (p != null && ally != ap) p.sendMessage(Text.msg(ap.name() + " hat " + c + m.name() + " <gray>gezogen."));
         }
-        player.playSound(loc, Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f + r.ordinal() * 0.08f);
+        if (!pack) player.playSound(loc, Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f + r.ordinal() * 0.08f);
+        else if (!(player.getOpenInventory().getTopInventory().getHolder() instanceof PackDraftMenu)) PackService.sound(player, r.ordinal() >= 4 ? "draft.pick." + r.ordinal() : "draft.pick", 1f, 1f);
         player.getWorld().spawnParticle(Particle.ENCHANT, loc, 40 + r.ordinal() * 20, 0.6, 0.8, 0.6, 1);
         if (r == Rarity.EPIC) {
             player.getWorld().spawnParticle(Particle.WITCH, loc, 40, 0.5, 0.8, 0.5, 0.05);
-            player.playSound(loc, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 0.7f);
+            if (!pack) player.playSound(loc, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 0.7f);
         }
         if (r.ordinal() >= Rarity.LEGENDARY.ordinal()) {
             boolean mythic = r == Rarity.MYTHIC;
             String label = mythic ? "<gradient:#ff2d55:#b300ff><bold>✦ MYTHISCH ✦</bold></gradient>" : "<gradient:#ffd700:#ff8c00><bold>✦ LEGENDÄR ✦</bold></gradient>";
-            player.showTitle(Title.title(Text.mm(label), Text.mm(c + m.name()),
-                    Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2500), Duration.ofMillis(600))));
-            match.broadcast(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat " + c + "<bold>" + m.name() + "</bold> <gray>gezogen!");
+            String nameStyled = mythic ? "<gradient:#FFE2A8:#FF3B6B:#9A0F33><bold>" + m.name() + "</bold></gradient>"
+                    : "<gradient:#FFF3C4:#FFB13B:#C8761A><bold>" + m.name() + "</bold></gradient>";
+            String rarityWord = mythic ? "mythische" : "legendäre";
+            match.broadcast(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat eine " + rarityWord + " Mutation gezogen: " + c + "<bold>" + m.name() + "</bold><gray>!");
+            String rays = PackService.glyphs().has("title_rays_" + r.ordinal()) ? PackService.glyphs().glyph("title_rays_" + r.ordinal()).chars() : null;
             for (ArenaPlayer other : match.players()) {
                 Player p = other.player();
                 if (p == null) continue;
-                p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, mythic ? 0.7f : 1f);
-                if (mythic) p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.6f, 1.2f);
+                if (PackService.active(p) && rays != null) {
+                    // Vollbild-Einblendung: Strahlen als Title-Glyph, Name groß in Seltenheitsfarbe
+                    p.showTitle(Title.title(de.marc.arena.game.pack.PackItems.glyphs(rays),
+                            Text.mm(nameStyled + " <gray>· " + (other == ap ? "deine " + rarityWord + " Mutation!" : ap.name() + " hat eine " + rarityWord + " Mutation gezogen!")),
+                            Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2800), Duration.ofMillis(450))));
+                    if (other != ap) PackService.sound(p, "draft.reveal." + r.ordinal(), 0.9f, 1f);
+                } else {
+                    if (other == ap) p.showTitle(Title.title(Text.mm(label), Text.mm(c + m.name()),
+                            Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2500), Duration.ofMillis(600))));
+                    p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, mythic ? 0.7f : 1f);
+                    if (mythic) p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.6f, 1.2f);
+                }
             }
             player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, loc, 120, 0.6, 1, 0.6, 0.5);
             if (mythic) {

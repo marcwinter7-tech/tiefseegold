@@ -105,40 +105,61 @@ public final class ScoreboardView {
             l.add("<dark_gray>/arena stop beendet");
             return l;
         }
-        l.add("<gray>Runde <white><bold>" + match.round() + "</bold> <dark_gray>· <gray>" + match.mode().displayName());
         String time = phase == Phase.WAITING ? "…" : Text.time(match.phaseSecondsLeft());
-        l.add("<gray>" + phase.displayName() + ": <yellow>" + time);
+        l.add("<gray>Runde <white><bold>" + match.round() + "</bold> <dark_gray>· <gray>" + phase.displayName() + " <yellow>" + time);
         if (match.arena() != null && (phase == Phase.ANNOUNCE || phase == Phase.COMBAT || phase == Phase.ROUND_END)) {
-            l.add("<gray>Arena: <white>" + match.arena().displayName());
+            l.add("<dark_gray>" + match.arena().displayName() + " · " + match.mode().displayName());
+        } else {
+            l.add("<dark_gray>" + match.mode().displayName());
         }
         l.add(" ");
-        l.add("<white><bold>Leben");
+        l.add("<white><bold>LEBEN");
+        int start = Math.max(1, match.config().startLives);
         for (Side s : match.sides()) {
             boolean own = self != null && self.side() == s;
             String name = s.plainName();
-            if (name.length() > 14) name = name.substring(0, 14);
-            String alive = "";
-            if (s.isAi()) {
-                // KI-Seite: Anzahl lebender Trainingsgegner
-                int bots = 0;
-                for (var b : match.bouts()) if (b.sides().contains(s)) bots += b.aliveBots(s).size();
-                alive = phase == Phase.COMBAT ? " <dark_gray>(" + bots + " KI)" : " <dark_gray>(KI)";
-            } else if (phase == Phase.COMBAT && !s.eliminated()) {
-                int a = 0;
-                for (ArenaPlayer ap : s.members()) if (ap.aliveInRound()) a++;
-                alive = match.mode() == ArenaMode.DUO ? " <dark_gray>(" + a + "/" + s.members().size() + ")" : (a == 0 ? " <dark_gray>✝" : "");
-            }
+            if (name.length() > 10) name = name.substring(0, 10);
             if (s.eliminated()) {
                 l.add("<dark_gray>☠ <st>" + name + "</st>");
-            } else {
-                l.add(s.color().tag() + "■ " + (own ? "<bold>" : "") + name + (own ? "</bold>" : "") + " <white>" + s.lives() + "<red>❤" + alive);
+                continue;
             }
+            String alive = "";
+            if (s.isAi()) {
+                int bots = 0;
+                for (var b : match.bouts()) if (b.sides().contains(s)) bots += b.aliveBots(s).size();
+                alive = phase == Phase.COMBAT ? " <dark_gray>" + bots + " KI" : " <dark_gray>KI";
+            } else if (phase == Phase.COMBAT) {
+                int a = 0;
+                for (ArenaPlayer ap : s.members()) if (ap.aliveInRound()) a++;
+                alive = match.mode() == ArenaMode.DUO ? " <dark_gray>" + a + "/" + s.members().size() : (a == 0 ? " <dark_gray>✝" : "");
+            }
+            int seg = (int) Math.ceil(10.0 * Math.max(0, s.lives()) / start);
+            StringBuilder bar = new StringBuilder(s.color().tag());
+            for (int i = 0; i < 10; i++) {
+                if (i == seg) bar.append("<dark_gray>");
+                bar.append("▌");
+            }
+            l.add(s.color().tag() + (own ? "<bold>" : "") + name + (own ? "</bold>" : "") + " " + bar + " <white>" + s.lives() + "<red>❤" + alive);
         }
         l.add("  ");
         if (self != null) {
-            l.add("<gray>Gold: <gold><bold>" + self.gold());
-            l.add("<gray>K/T/A: <white>" + self.kills() + "<gray>/<white>" + self.deaths() + "<gray>/<white>" + self.assists());
-            l.add("<gray>Mutationen: <light_purple>" + self.mutations().size());
+            if (self.side() != null && self.side().isTeam()) {
+                for (ArenaPlayer o : self.side().members()) {
+                    if (o == self) continue;
+                    Player op = o.player();
+                    String hp;
+                    if (op == null) hp = "<dark_gray>offline";
+                    else if (phase == Phase.COMBAT && !o.aliveInRound()) hp = "<dark_gray>✝ ausgeschieden";
+                    else {
+                        double max = de.marc.arena.game.combat.StatApplier.maxHealth(op);
+                        hp = "<red>❤ <white>" + Text.num(op.getHealth() / 2) + "<gray>/" + Text.num(max / 2);
+                    }
+                    String n = o.name().length() > 12 ? o.name().substring(0, 12) : o.name();
+                    l.add("<light_purple>Partner <white>" + n + " " + hp);
+                }
+            }
+            l.add("<gray>K/D <white>" + self.kills() + "<gray>/<white>" + self.deaths() + " <dark_gray>· <gray>Schaden <white>" + Math.round(self.damageDealt()));
+            l.add("<gray>Gold <gold><bold>" + self.gold() + "</bold> <dark_gray>· <gray>Mutationen <light_purple>" + self.mutations().size());
         } else {
             l.add("<gray>Du schaust zu");
         }

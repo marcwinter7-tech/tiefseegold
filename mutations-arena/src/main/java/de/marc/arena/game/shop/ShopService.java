@@ -23,6 +23,19 @@ public final class ShopService {
 
     public ShopCatalog catalog() { return catalog; }
 
+    /** Pack-Shop: Kauf/Verkauf ohne Vanilla-Klänge (das Menü spielt die eigenen Shop-Sounds). */
+    private boolean quiet;
+
+    public boolean buyQuiet(ArenaPlayer ap, Player player, ShopItem item) {
+        quiet = true;
+        try { return buy(ap, player, item); } finally { quiet = false; }
+    }
+
+    public boolean sellQuiet(ArenaPlayer ap, Player player, ShopItem item) {
+        quiet = true;
+        try { return sell(ap, player, item); } finally { quiet = false; }
+    }
+
     public Match match() { return match; }
 
     public double sellFactor() { return cfg.sellFactor; }
@@ -125,7 +138,7 @@ public final class ShopService {
             }
         }
         ap.setGold(ap.gold() + value);
-        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 0.7f);
+        if (!quiet) player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 0.7f);
         player.sendActionBar(Text.mm("<gray>Verkauft: <white>" + item.name() + " <gold>+" + value + " Gold <dark_gray>· <yellow>" + ap.gold() + " Gold"));
         return true;
     }
@@ -158,14 +171,16 @@ public final class ShopService {
         return true;
     }
 
-    private static void success(Player player, ArenaPlayer ap, String what, int delta) {
-        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.2f);
-        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.5f, 1.6f);
+    private void success(Player player, ArenaPlayer ap, String what, int delta) {
+        if (!quiet) {
+            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.2f);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.5f, 1.6f);
+        }
         player.sendActionBar(Text.mm("<green>Gekauft: <white>" + what + " <red>" + delta + " Gold <dark_gray>· <yellow>" + ap.gold() + " Gold"));
     }
 
-    private static boolean fail(Player player, String reason) {
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 1f);
+    private boolean fail(Player player, String reason) {
+        if (!quiet) player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 1f);
         player.sendActionBar(Text.mm("<red>" + reason));
         return false;
     }

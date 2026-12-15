@@ -24,12 +24,14 @@ public final class MutationsArenaPlugin extends JavaPlugin {
 
     private GameManager manager;
     private ArenaManager arenas;
+    private de.marc.arena.game.pack.PackService pack;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         Keys.init(this);
         GameConfig config = new GameConfig(getConfig());
+        pack = new de.marc.arena.game.pack.PackService(this);
 
         MutationRegistry registry = new MutationRegistry();
         try {
@@ -43,6 +45,13 @@ public final class MutationsArenaPlugin extends JavaPlugin {
         manager = new GameManager(this, config, arenas, registry);
 
         PluginManager pm = getServer().getPluginManager();
+        pack.bind(manager);
+        pm.registerEvents(pack, this);
+        try {
+            pack.start();
+        } catch (Throwable t) {
+            getLogger().log(Level.WARNING, "Resource Pack konnte nicht vorbereitet werden", t);
+        }
         PlayerListener players = new PlayerListener(manager);
         pm.registerEvents(new MenuListener(this), this);
         pm.registerEvents(manager.pipeline(), this);
@@ -69,6 +78,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
                     } else if (manager.inArenaWorld(p)) {
                         manager.bringToLobby(p);
                     }
+                    if (manager.inArenaWorld(p)) pack.ensure(p);
                 }
             });
         } catch (Throwable t) {
@@ -88,6 +98,11 @@ public final class MutationsArenaPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        try {
+            if (pack != null) pack.stop();
+        } catch (Throwable t) {
+            getLogger().log(Level.WARNING, "Fehler beim Beenden des Pack-Webservers", t);
+        }
         try {
             if (manager != null) manager.shutdown();
         } catch (Throwable t) {

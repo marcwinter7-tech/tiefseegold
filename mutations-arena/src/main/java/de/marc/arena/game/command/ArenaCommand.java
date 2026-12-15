@@ -23,7 +23,7 @@ import java.util.Locale;
 public final class ArenaCommand implements TabExecutor {
 
     private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give");
-    private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen");
+    private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen", "pack");
 
     private final GameManager manager;
 
@@ -94,9 +94,33 @@ public final class ArenaCommand implements TabExecutor {
                 if (!(sender instanceof Player p)) return playerOnly(sender);
                 manager.leave(p);
             }
+            case "pack", "resourcepack" -> {
+                if (!(sender instanceof Player p)) return playerOnly(sender);
+                pack(p, args);
+            }
             default -> help(sender);
         }
         return true;
+    }
+
+    /** /arena pack [status] – Resource Pack (erneut) laden. */
+    private void pack(Player p, String[] args) {
+        de.marc.arena.game.pack.PackService pack = de.marc.arena.game.pack.PackService.get();
+        if (pack == null || !pack.available()) {
+            p.sendMessage(Text.msg("<red>Das Resource Pack ist auf diesem Server nicht verfügbar."));
+            return;
+        }
+        if (args.length >= 2 && args[1].equalsIgnoreCase("status")) {
+            p.sendMessage(Text.msg("<gray>Resource Pack: <white>" + pack.statusText(p)
+                    + (p.hasPermission("arena.admin") ? " <dark_gray>(" + pack.url() + ")" : "")));
+            return;
+        }
+        if (!manager.inArenaWorld(p)) {
+            p.sendMessage(Text.msg("<gray>Das Pack gibt es nur in der Arena – es wird beim Betreten automatisch geladen."));
+            return;
+        }
+        pack.send(p);
+        p.sendMessage(Text.msg("<gray>Resource Pack wird geschickt … <dark_gray>(Status: /arena pack status)"));
     }
 
     private void build(CommandSender sender, String[] args) {
@@ -192,6 +216,7 @@ public final class ArenaCommand implements TabExecutor {
                 {"/arena hilfe", "diese Übersicht"},
                 {"/arena mutations", "Katalog aller Mutationen"},
                 {"/arena verlassen", "zurück zu altem Ort und Inventar"},
+                {"/arena pack", "Resource Pack (neu) laden · /arena pack status"},
                 {"/shop", "Shop (in der Vorbereitung)"},
                 {"/draft", "Draft-Menü wieder öffnen"},
                 {"/stats [spieler]", "Statistik und Hall of Fame"},
@@ -239,6 +264,7 @@ public final class ArenaCommand implements TabExecutor {
                         if (manager.worldReady()) for (ArenaInfo a : manager.arenas().arenas()) options.add(a.id());
                         if (sub.equals("tp")) options.add("lobby");
                     }
+                    case "pack" -> options.add("status");
                     case "give" -> { for (Player p : Bukkit.getOnlinePlayers()) options.add(p.getName()); }
                     default -> {}
                 }

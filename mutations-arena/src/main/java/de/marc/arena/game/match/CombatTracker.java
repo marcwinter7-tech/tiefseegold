@@ -66,8 +66,8 @@ public final class CombatTracker {
         // Nachricht
         String vName = victim.side().color().tag() + victim.name();
         if (killer != null) {
-            String how = info != null && info.isProjectile() ? "abgeschossen" : info != null && info.isAbility() ? "vernichtet" : "ausgeschaltet";
-            broadcastBout(bout, "<dark_red>☠ " + vName + " <gray>wurde von " + killer.side().color().tag() + killer.name() + " <gray>" + how + ".");
+            // Kill-Feed: "Killer [Waffe] Opfer" in Teamfarben
+            broadcastBout(bout, "<dark_red>☠ " + killer.side().color().tag() + killer.name() + " " + weaponTag(killer, kp, info) + " " + vName);
         } else {
             broadcastBout(bout, "<dark_red>☠ " + vName + " <gray>" + (causeText == null ? "ist ausgeschieden" : causeText) + ".");
         }
@@ -85,9 +85,10 @@ public final class CombatTracker {
         // Kill
         if (killer != null) {
             killer.addKill();
-            match.context().giveGold(killer, match.config().killGold, "Kill", true);
+            int got = match.context().giveGold(killer, match.config().killGold, "Kill", true);
             if (kp != null) {
                 kp.playSound(kp.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, 1f, 0.8f);
+                match.hud().killTitle(kp, vName, got);
                 if (vp != null) match.hooks().kill(killer, vp);
             }
         }
@@ -124,6 +125,26 @@ public final class CombatTracker {
         match.checkBout(bout);
     }
 
+    /** "[Waffe]" für den Kill-Feed: Fähigkeit, Fernkampfwaffe oder Item in der Hand. */
+    public static String weaponTag(ArenaPlayer killer, Player kp, DamageInfo info) {
+        if (info != null && info.isAbility() && killer != null) {
+            for (de.marc.arena.api.Mutation m : killer.mutations()) {
+                if (info.reason() != null && info.reason().contains(m.id())) return "<dark_gray>[" + Text.color(m.rarity()) + "✦ " + m.name() + "<dark_gray>]";
+            }
+            return "<dark_gray>[<light_purple>✦ Fähigkeit<dark_gray>]";
+        }
+        org.bukkit.inventory.ItemStack hand = kp == null ? null : kp.getInventory().getItemInMainHand();
+        if (info != null && info.isProjectile()) {
+            if (hand != null && (hand.getType() == org.bukkit.Material.BOW || hand.getType() == org.bukkit.Material.CROSSBOW
+                    || hand.getType() == org.bukkit.Material.TRIDENT)) {
+                return "<dark_gray>[<white><lang:" + hand.getType().translationKey() + "><dark_gray>]";
+            }
+            return "<dark_gray>[<white>🏹<dark_gray>]";
+        }
+        if (hand == null || hand.getType().isAir()) return "<dark_gray>[<white>Faust<dark_gray>]";
+        return "<dark_gray>[<white><lang:" + hand.getType().translationKey() + "><dark_gray>]";
+    }
+
     private void sandboxDeath(ArenaPlayer victim, Player vp, ArenaPlayer killer, Player kp) {
         victim.addDeath();
         if (killer != null) {
@@ -145,7 +166,7 @@ public final class CombatTracker {
             if (p == null) continue;
             // Alle sehen Kills ihres Duells; Meldungen anderer Duelle gedimmt
             if (bout == null || ap.bout() == bout || ap.bout() == null) p.sendMessage(Text.msg(msg));
-            else p.sendMessage(Text.msg("<dark_gray>[Duell " + (bout.slot() + 1) + "] " + Text.plain(msg)));
+            else p.sendMessage(Text.msg("<dark_gray>[Duell " + (bout.slot() + 1) + "]</dark_gray> " + msg));
         }
     }
 }

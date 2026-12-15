@@ -20,7 +20,7 @@ import java.util.List;
  * zeigt beim Drüberfahren den vollen Kartentext; ein Klick wählt die Karte.
  * Unterste Zeile: Info, Reroll, eigene Mutationen, Karten des Partners (2v2).
  */
-public final class DraftMenu extends Menu {
+public final class DraftMenu extends Menu implements DraftView {
 
     private final ArenaPlayer ap;
     private final DraftService draft;
@@ -105,6 +105,12 @@ public final class DraftMenu extends Menu {
             }
         }
     }
+
+    @Override
+    public void refresh() { render(); }
+
+    @Override
+    public boolean onChosen(int index) { return false; }
 
     @Override
     public void click(int slot, ClickType type) {

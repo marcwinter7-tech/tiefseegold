@@ -1,0 +1,202 @@
+{
+  "draft.charge.3": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/charge/3",
+        "stream": false
+      }
+    ]
+  },
+  "draft.charge.4": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/charge/4",
+        "stream": false
+      }
+    ]
+  },
+  "draft.charge.5": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/charge/5",
+        "stream": false
+      }
+    ]
+  },
+  "draft.flip": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/flip",
+        "stream": false
+      }
+    ]
+  },
+  "draft.pick": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/pick",
+        "stream": false
+      }
+    ]
+  },
+  "draft.pick.4": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/pick/4",
+        "stream": false
+      }
+    ]
+  },
+  "draft.pick.5": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/pick/5",
+        "stream": false
+      }
+    ]
+  },
+  "draft.reveal.0": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/reveal/0",
+        "stream": false
+      }
+    ]
+  },
+  "draft.reveal.1": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/reveal/1",
+        "stream": false
+      }
+    ]
+  },
+  "draft.reveal.2": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/reveal/2",
+        "stream": false
+      }
+    ]
+  },
+  "draft.reveal.3": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/reveal/3",
+        "stream": false
+      }
+    ]
+  },
+  "draft.reveal.4": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/reveal/4",
+        "stream": false
+      }
+    ]
+  },
+  "draft.reveal.5": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/reveal/5",
+        "stream": false
+      }
+    ]
+  },
+  "draft.thunder": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/thunder",
+        "stream": false
+      }
+    ]
+  },
+  "draft.tick": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/tick",
+        "stream": false
+      }
+    ]
+  },
+  "hud.gold": {
+    "sounds": [
+      {
+        "name": "mutationsarena:hud/gold",
+        "stream": false
+      }
+    ]
+  },
+  "hud.ring_alarm": {
+    "sounds": [
+      {
+        "name": "mutationsarena:hud/ring_alarm",
+        "stream": false
+      }
+    ]
+  },
+  "shop.coin": {
+    "sounds": [
+      {
+        "name": "mutationsarena:shop/coin",
+        "stream": false
+      }
+    ]
+  },
+  "shop.error": {
+    "sounds": [
+      {
+        "name": "mutationsarena:shop/error",
+        "stream": false
+      }
+    ]
+  },
+  "shop.max": {
+    "sounds": [
+      {
+        "name": "mutationsarena:shop/max",
+        "stream": false
+      }
+    ]
+  },
+  "shop.select": {
+    "sounds": [
+      {
+        "name": "mutationsarena:shop/select",
+        "stream": false
+      }
+    ]
+  },
+  "shop.sell": {
+    "sounds": [
+      {
+        "name": "mutationsarena:shop/sell",
+        "stream": false
+      }
+    ]
+  },
+  "shop.tab": {
+    "sounds": [
+      {
+        "name": "mutationsarena:shop/tab",
+        "stream": false
+      }
+    ]
+  },
+  "shop.talisman": {
+    "sounds": [
+      {
+        "name": "mutationsarena:shop/talisman",
+        "stream": false
+      }
+    ]
+  },
+  "shop.upgrade": {
+    "sounds": [
+      {
+        "name": "mutationsarena:shop/upgrade",
+        "stream": false
+      }
+    ]
+  }
+}

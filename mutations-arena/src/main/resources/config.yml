@@ -65,3 +65,30 @@ training:
 # Komfort für einen lokalen Testserver
 lokaltest:
   lobby-beim-join: false     # true = jeder Spieler kommt beim Betreten in die Arena-Lobby (mit Begrüßung)
+
+# Kampf-HUD
+hud:
+  feuerring-start: 35        # Sekunden bis der Feuerring schrumpft (Anzeige in der Feuerring-Leiste)
+  feuerring-ende: 80         # Sekunden bis der Feuerring sein Minimum erreicht
+
+# Resource Pack (eigene Menüs, Kampf-HUD, Sounds). Es wird NUR Spielern in der Arena-Welt geschickt und
+# beim Verlassen wieder entfernt – andere Spielmodi auf dem Server bleiben unverändert.
+# Wer ablehnt, spielt mit der einfachen Optik weiter (/arena pack lädt es später nach).
+resourcepack:
+  enabled: true
+  # self-host = das Plugin startet einen kleinen Webserver und liefert die eingebaute resourcepack.zip aus.
+  # url       = die resourcepack.zip liegt auf einem eigenen Webspace (z. B. Dropbox-Direktlink, GitHub-Release);
+  #             dann muss es GENAU die Datei aus der Plugin-Jar sein (die Prüfsumme wird aus ihr berechnet).
+  mode: self-host
+  # Port des Webservers (self-host). Auf gemieteten Servern muss dieser Port freigegeben sein.
+  port: 8165
+  # Adresse, unter der die Spieler den Server erreichen (IP oder Domain, ohne http://).
+  # Leer = server-ip aus server.properties, sonst "localhost" (reicht nur für den lokalen Test auf einem Rechner).
+  host: ""
+  # Nur für mode: url – vollständiger Download-Link der resourcepack.zip.
+  url: ""
+  # true = Spieler müssen das Pack annehmen (sonst trennt der Client die Verbindung). Empfohlen: false.
+  required: false
+  # Text im Annahme-Fenster und Hinweis bei Ablehnung (MiniMessage).
+  hinweis: "<gold>MutationsArena</gold> <gray>nutzt ein eigenes Resource Pack (Menüs, HUD, Sounds). Nur in der Arena aktiv."
+  abgelehnt: "<gray>Ohne Resource Pack siehst du die einfache Optik. Mit <yellow>/arena pack</yellow> kannst du es jederzeit laden."

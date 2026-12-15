@@ -82,6 +82,7 @@ public final class Match {
     private final CombatTracker tracker;
     private final ScoreboardView board;
     private final BossBarView bossbar;
+    private final de.marc.arena.game.ui.HudView hud;
     private final Pairings pairings;
     private final TrainingManager training;
     private boolean trainingMatch;
@@ -123,6 +124,7 @@ public final class Match {
         this.tracker = new CombatTracker(this);
         this.board = new ScoreboardView(this);
         this.bossbar = new BossBarView(this);
+        this.hud = new de.marc.arena.game.ui.HudView(this);
         this.pairings = new Pairings(random);
         this.training = new TrainingManager(this);
         this.phase = sandbox ? Phase.SANDBOX : Phase.PREPARATION;
@@ -214,6 +216,7 @@ public final class Match {
     public LoadoutBuilder loadouts() { return loadouts; }
     public RoundResources resources() { return resources; }
     public CombatTracker tracker() { return tracker; }
+    public de.marc.arena.game.ui.HudView hud() { return hud; }
     public TrainingManager training() { return training; }
     public boolean isTraining() { return trainingMatch; }
 
@@ -328,6 +331,7 @@ public final class Match {
         StatApplier.apply(p, ap.stats());
         board.attach(p);
         bossbar.show(p);
+        if (de.marc.arena.game.pack.PackService.get() != null && manager.inArenaWorld(p)) de.marc.arena.game.pack.PackService.get().ensure(p);
         if (!sandbox) {
             PlayerStates.lobby(p, arenas, true);
             LobbyItems.give(p, ap, this);
@@ -373,6 +377,7 @@ public final class Match {
         training.clearAll();
         resources.cleanup();
         clearGoldPiles();
+        hud.cleanup();
         frozen.clear();
         for (ArenaPlayer ap : players.values()) {
             hooks.removeAll(ap);
@@ -393,6 +398,7 @@ public final class Match {
             } else if (p.getWorld().equals(safeWorld())) {
                 PlayerStates.lobby(p, arenas, true);
                 LobbyItems.giveIdle(p);
+                hud.resetExperience(p);
             }
         }
         manager.onMatchFinished(this);
@@ -430,11 +436,8 @@ public final class Match {
         if (ticks % 10 == 0) {
             board.update();
             bossbar.update();
-            for (ArenaPlayer ap : players.values()) {
-                Player p = ap.player();
-                if (p != null && ap.aliveInRound()) abilities.showStatus(ap, p);
-            }
         }
+        if (ticks % 2 == 0) hud.tick(ticks);
         if (ticks % 20 == 0 && !sandbox) checkEmpty();
     }
 
@@ -1116,7 +1119,7 @@ public final class Match {
     }
 
     public boolean isDraftMenu(Player p) {
-        return p.getOpenInventory().getTopInventory().getHolder() instanceof DraftMenu;
+        return p.getOpenInventory().getTopInventory().getHolder() instanceof de.marc.arena.game.draft.DraftView;
     }
 
     // ------------------------------------------------------------------ Verbindung

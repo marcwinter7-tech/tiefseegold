@@ -26,6 +26,8 @@ public final class GameConfig {
     public final int trainingBotsEarly, trainingBotsLate, trainingSecondBotRound;
     public final double trainingBowShare, trainingHealthBase, trainingHealthPerRound, trainingHealthMax;
     public final boolean localJoinLobby;
+    /** Feuerring: Schrumpfen beginnt/endet nach so vielen Sekunden Kampf (nur Anzeige, die Arena steuert den Ring). */
+    public final int ringStartSeconds, ringEndSeconds;
 
     private static final int[][] DEFAULT_TABLE = {
             {55, 35, 10, 0, 0, 0},
@@ -104,6 +106,8 @@ public final class GameConfig {
         trainingHealthPerRound = c.getDouble("training.leben-pro-runde", 3);
         trainingHealthMax = c.getDouble("training.leben-max", 80);
         localJoinLobby = c.getBoolean("lokaltest.lobby-beim-join", false);
+        ringStartSeconds = c.getInt("hud.feuerring-start", 35);
+        ringEndSeconds = c.getInt("hud.feuerring-ende", 80);
     }
 
     /** Nummer des Drafts (1..6) vor dieser Runde oder 0, wenn kein Draft fällig ist. */

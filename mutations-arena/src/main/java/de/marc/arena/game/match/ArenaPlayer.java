@@ -125,6 +125,18 @@ public final class ArenaPlayer {
         lastAttacker = null;
         lastAttackTick = -100000;
     }
+    /** Letzte Actionbar-Meldung (die Pack-HUD zeigt sie neben den Mutations-Karten weiter an). */
+    private net.kyori.adventure.text.Component actionBarMessage;
+    /** Pack-HUD: Tick, bis zu dem eine Mutation "bereit" aufblitzt (je Mutations-ID). */
+    private final Map<String, Integer> readyFlash = new java.util.HashMap<>();
+    private int lastGoldSoundTick;
+
+    public net.kyori.adventure.text.Component actionBarMessage() { return actionBarMessage; }
+    public void setActionBarMessage(net.kyori.adventure.text.Component c) { this.actionBarMessage = c; }
+    public Map<String, Integer> readyFlash() { return readyFlash; }
+    public int lastGoldSoundTick() { return lastGoldSoundTick; }
+    public void setLastGoldSoundTick(int tick) { this.lastGoldSoundTick = tick; }
+
     public int actionBarLockUntil() { return actionBarLockUntil; }
     public void setActionBarLockUntil(int tick) { this.actionBarLockUntil = tick; }
 }

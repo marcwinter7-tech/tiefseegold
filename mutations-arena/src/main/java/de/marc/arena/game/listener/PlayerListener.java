@@ -157,7 +157,8 @@ public final class PlayerListener implements Listener {
             p.sendMessage(Text.msg("<red>" + deny));
             return;
         }
-        new ShopMenu(p, ap, match.shop(), null).open();
+        if (de.marc.arena.game.pack.PackService.active(p)) new de.marc.arena.game.shop.PackShopMenu(p, ap, match.shop(), null).open();
+        else new ShopMenu(p, ap, match.shop(), null).open();
     }
 
     // ---------------- Bewegung / Hooks ----------------
