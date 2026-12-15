@@ -137,7 +137,7 @@ public final class LegendaryCards {
                 if (!fighting()) return;
                 if (redeemed) return;
                 Player killer = null;
-                for (LivingEntity p : enemies()) {
+                for (Player p : enemyPlayers()) { // Kill-Zuschreibung braucht einen Spieler
                     if (killer == null || p.getUniqueId().equals(executioner)) killer = p;
                 }
                 Fx.particle(Fx.center(owner), Particle.SOUL, 30, 0.4, 0.05);
@@ -204,7 +204,7 @@ public final class LegendaryCards {
             if (tick == 0 || tick % 60 != 0) return;
             List<LivingEntity> near = Targeting.inRadius(enemies(), loc(), 10);
             if (near.isEmpty()) return;
-            Player t = near.get(ctx.random().nextInt(near.size()));
+            LivingEntity t = near.get(ctx.random().nextInt(near.size()));
             t.getWorld().strikeLightningEffect(t.getLocation());
             later(1, () -> hurtTrue(t, 2.5));
         }

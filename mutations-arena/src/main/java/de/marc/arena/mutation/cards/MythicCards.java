@@ -409,7 +409,7 @@ public final class MythicCards {
                 List<LivingEntity> pulled = new java.util.ArrayList<>(Targeting.inRadius(enemies(), c, 10));
                 pulled.addAll(Targeting.inRadius(allies(), c, 10));
                 if (fighting() && loc().distanceSquared(c) < 100) pulled.add(owner);
-                for (Player p : pulled) Motion.suck(p, c, 0.18);
+                for (LivingEntity p : pulled) Motion.suck(p, c, 0.18);
                 if (i % 10 == 0) for (LivingEntity p : Targeting.inRadius(enemies(), c, 2)) hurtTrue(p, 2);
                 if (i == 39) {
                     Fx.particle(c, Particle.EXPLOSION_EMITTER, 2, 0.5, 0);
