@@ -26,6 +26,8 @@ public final class ArenaPlayer {
     private final List<Mutation> mutations = new ArrayList<>();
     private final Loadout loadout = new Loadout();
     private final Set<String> talismans = new LinkedHashSet<>();
+    /** Im Draft gewählt, während der Spieler offline war – wird beim Rejoin vergeben. */
+    private final List<String> pendingMutations = new ArrayList<>();
 
     private int gold;
     private int goldEarned;
@@ -65,15 +67,17 @@ public final class ArenaPlayer {
     public List<Mutation> mutations() { return mutations; }
     public boolean hasMutation(String id) {
         for (Mutation m : mutations) if (m.id().equals(id)) return true;
-        return false;
+        return pendingMutations.contains(id);
     }
     public Set<String> mutationIds() {
         Set<String> ids = new LinkedHashSet<>();
         for (Mutation m : mutations) ids.add(m.id());
+        ids.addAll(pendingMutations);
         return ids;
     }
     public Loadout loadout() { return loadout; }
     public Set<String> talismans() { return talismans; }
+    public List<String> pendingMutations() { return pendingMutations; }
 
     public int gold() { return gold; }
     public void setGold(int gold) { this.gold = Math.max(0, gold); }

@@ -9,7 +9,7 @@ public final class Designs {
     private Designs() {}
 
     public static List<ArenaDesign> arenas() {
-        return List.of(new Saeulenhalle(), new SchwebendeInseln());
+        return List.of(new Saeulenhalle(), new SchwebendeInseln(), new Lavagrube());
     }
 
     public static ArenaDesign lobby() {

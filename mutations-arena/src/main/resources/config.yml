@@ -1,0 +1,53 @@
+# MutationsArena – Einstellungen. Alle Zeiten in Sekunden.
+
+zeiten:
+  vorbereitung: 25          # Lobby-Phase zwischen den Runden
+  vorbereitung-draft: 45    # Lobby-Phase in Draft-Runden
+  ankuendigung: 3           # Countdown in der Arena (eingefroren)
+  rundenende: 4             # Sieger-Anzeige, danach zurück in die Lobby
+  kampf-limit: 150          # Sicherheitslimit: danach gewinnt die Seite mit mehr Rest-Leben (%)
+  goldhaufen: 30            # Goldhaufen erscheint so lange nach Kampfbeginn
+  matchende: 12             # Siegerfeier
+  alle-bereit: 3            # Restzeit, wenn alle "Bereit" geklickt und gedraftet haben
+
+leben:
+  start: 20                 # Leben pro Seite
+  verlust-basis: 2          # Verlierer verlieren verlust-basis + runde / 2
+
+gold:
+  start: 500
+  grundeinkommen: 300       # jede Runde für alle
+  sieg: 200
+  kill: 150
+  assist: 75
+  verlierer-bonus: 100      # pro Niederlage in Folge
+  verlierer-bonus-max: 400
+  goldhaufen: 100
+
+draft:
+  runden: [1, 3, 5, 8, 11, 14]
+  freie-rerolls: 1
+  # Gewichte pro Draft (Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär, Mythisch)
+  wahrscheinlichkeiten:
+    - [55, 35, 10, 0, 0, 0]
+    - [30, 40, 25, 5, 0, 0]
+    - [10, 30, 35, 20, 5, 0]
+    - [0, 15, 35, 32, 15, 3]
+    - [0, 5, 25, 35, 27, 8]
+    - [0, 0, 10, 35, 40, 15]
+
+kampf:
+  angriffs-tempo: 1024      # altes PvP: kein Schlag-Cooldown
+  no-damage-ticks: 20       # klassischer Treffer-Takt
+  assist-sekunden: 8
+  kill-zuschreibung-sekunden: 10
+
+shop:
+  reroll-token: 400
+  verkauf-anteil: 0.5
+  max-talismane: 3
+  # Optionale Preis-Überschreibungen: id: [preis stufe 1, stufe 2, ...] (gleiche Anzahl wie im Standard)
+  # Beispiel:
+  #   schwert: [150, 350, 700, 1100]
+  #   goldapfel: [150]
+  preise: {}

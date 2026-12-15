@@ -58,7 +58,7 @@ public final class PlayerListener implements Listener {
             return;
         }
         if (manager.inArenaWorld(p)) {
-            de.marc.arena.game.combat.StatApplier.clear(p);
+            de.marc.arena.game.combat.StatApplier.clearPluginModifiers(p);
             de.marc.arena.game.combat.OldPvp.disable(p);
             PlayerStates.lobby(p, manager.arenas(), true);
             LobbyItems.giveIdle(p);
@@ -150,9 +150,8 @@ public final class PlayerListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onMove(PlayerMoveEvent e) {
         Match match = manager.match();
-        if (match == null) return;
         Player p = e.getPlayer();
-        if (match.isFrozen(p)) {
+        if (match != null && match.isFrozen(p)) {
             Location from = e.getFrom(), to = e.getTo();
             if (from.getX() != to.getX() || from.getZ() != to.getZ() || to.getY() > from.getY()) {
                 Location back = from.clone();
@@ -162,14 +161,15 @@ public final class PlayerListener implements Listener {
             }
             return;
         }
-        // In der Lobby aus dem Nichts zurückholen
-        if (e.getTo().getY() < manager.arenas().lobbySpawn().getY() - 40 && manager.inArenaWorld(p)
-                && !match.isFighting(p) && p.getGameMode() != GameMode.SPECTATOR
-                && (match.phase() != Phase.COMBAT || match.player(p) == null || !match.player(p).aliveInRound())) {
-            if (match.isSandbox() || match.player(p) == null || match.phase() != Phase.COMBAT) {
-                p.teleport(manager.arenas().lobbySpawn());
-                p.setFallDistance(0);
-            }
+        if (e.getFrom().getBlockY() == e.getTo().getBlockY() || !manager.worldReady()) return;
+        // Aus dem Nichts unter der Lobby zurückholen (nicht für Kämpfer – die scheiden über voidY aus)
+        if (p.getGameMode() == GameMode.SPECTATOR || p.getGameMode() == GameMode.CREATIVE || !manager.inArenaWorld(p)) return;
+        if (match != null && match.isFighting(p)) return;
+        Location lobby = manager.arenas().lobbySpawn();
+        if (e.getTo().getY() < lobby.getY() - 40 && (manager.inLobby(e.getFrom()) || match == null || match.player(p) == null
+                || match.phase() == Phase.PREPARATION || match.phase() == Phase.WAITING || match.phase() == Phase.ENDED)) {
+            p.setFallDistance(0);
+            p.teleport(lobby);
         }
     }
 

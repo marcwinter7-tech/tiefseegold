@@ -1,0 +1,24 @@
+name: MutationsArena
+version: '${project.version}'
+main: de.marc.arena.game.MutationsArenaPlugin
+api-version: '1.21'
+description: Rundenbasiertes PvP mit Shop, Gold und Mutations-Draft (2v2 und Jeder gegen jeden).
+authors: [Marc]
+commands:
+  arena:
+    description: MutationsArena verwalten (start, stop, teams, skip, lobby, build, tp, list, give, mutations, verlassen)
+    usage: /arena <unterbefehl>
+    aliases: [ma, mutationsarena]
+  shop:
+    description: Öffnet den Shop (nur in der Vorbereitung)
+    usage: /shop
+  draft:
+    description: Öffnet das Draft-Menü (falls ein Draft fällig ist)
+    usage: /draft
+  stats:
+    description: Statistiken und Hall of Fame
+    usage: /stats [spieler]
+permissions:
+  arena.admin:
+    description: Matches starten/stoppen, Arenen bauen, Mutationen geben
+    default: op

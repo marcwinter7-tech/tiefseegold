@@ -41,6 +41,20 @@ public final class StatApplier {
         if (!player.isDead() && player.getHealth() > max) player.setHealth(max);
     }
 
+    /** Entfernt ALLE Attribut-Modifikatoren des Plugin-Namespace (auch die der Mutationen) – nur bei Match-Ende/Reset. */
+    public static void clearPluginModifiers(Player player) {
+        String ns = Keys.namespace();
+        for (Attribute attribute : org.bukkit.Registry.ATTRIBUTE) {
+            AttributeInstance inst = player.getAttribute(attribute);
+            if (inst == null) continue;
+            for (AttributeModifier mod : new java.util.ArrayList<>(inst.getModifiers())) {
+                if (mod.getKey().getNamespace().equals(ns)) inst.removeModifier(mod);
+            }
+        }
+        double max = maxHealth(player);
+        if (!player.isDead() && player.getHealth() > max) player.setHealth(max);
+    }
+
     public static double maxHealth(Player player) {
         AttributeInstance inst = player.getAttribute(Attribute.MAX_HEALTH);
         return inst == null ? 20 : Math.max(1, inst.getValue());

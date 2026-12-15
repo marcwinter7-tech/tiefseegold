@@ -167,11 +167,11 @@ public final class SchwebendeInseln extends ArenaDesign {
             }
         }
         // Wolkenbänke unter dem Spielfeld
-        for (int i = 0; i < 14; i++) {
-            double a = c.rnd.nextDouble() * Math.PI * 2, d = 10 + c.rnd.nextDouble() * 26;
+        for (int i = 0; i < 8; i++) {
+            double a = c.rnd.nextDouble() * Math.PI * 2, d = 14 + c.rnd.nextDouble() * 22;
             int x = (int) Math.round(Math.cos(a) * d), z = (int) Math.round(Math.sin(a) * d);
-            int y = -24 - c.rnd.nextInt(6);
-            double rx = 4 + c.rnd.nextDouble() * 5, rz = 3 + c.rnd.nextDouble() * 4;
+            int y = -30 - c.rnd.nextInt(6);
+            double rx = 3 + c.rnd.nextDouble() * 3, rz = 2 + c.rnd.nextDouble() * 2.5;
             for (int dx = (int) -rx; dx <= rx; dx++)
                 for (int dz = (int) -rz; dz <= rz; dz++) {
                     double e = dx * dx / (rx * rx) + dz * dz / (rz * rz);

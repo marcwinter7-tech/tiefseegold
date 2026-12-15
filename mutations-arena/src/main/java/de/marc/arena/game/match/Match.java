@@ -332,8 +332,14 @@ public final class Match {
             OldPvp.disable(p);
             board.detach(p);
             bossbar.hide(p);
-            if (p.getWorld().equals(safeWorld())) {
-                PlayerStates.lobby(p, arenas, !sandbox);
+            StatApplier.clearPluginModifiers(p);
+            if (sandbox) {
+                for (int i = 0; i < p.getInventory().getSize(); i++) {
+                    if (AbilityService.isAbilityItem(p.getInventory().getItem(i))) p.getInventory().setItem(i, null);
+                }
+                if (p.getGameMode() != GameMode.SPECTATOR) PlayerStates.reset(p);
+            } else if (p.getWorld().equals(safeWorld())) {
+                PlayerStates.lobby(p, arenas, true);
                 LobbyItems.giveIdle(p);
             }
         }
@@ -688,6 +694,7 @@ public final class Match {
             if (bout.ended()) continue;
             ArenaInstance inst = bout.instance();
             for (ArenaPlayer ap : bout.alive()) {
+                if (phase != Phase.COMBAT || bout.ended()) break;
                 Player p = ap.player();
                 if (p == null || !ap.aliveInRound()) continue;
                 double voidY;
@@ -708,6 +715,7 @@ public final class Match {
                 spawnGoldPile(bout);
             }
         }
+        if (phase != Phase.COMBAT) return;
         tickGoldPiles();
         if (combatTick % 20 == 0) retargetSummons();
         if (phase == Phase.COMBAT && combatTick >= cfg.combatLimitSeconds * 20) resolveByHealth();
@@ -993,7 +1001,10 @@ public final class Match {
     /** Gibt einem Spieler eine Mutation (Draft oder /arena give). */
     public Mutation acquireMutation(ArenaPlayer ap, String id) {
         Player p = ap.player();
-        if (p == null) return null;
+        if (p == null) {
+            ap.pendingMutations().add(id);
+            return null;
+        }
         Mutation m = hooks.give(ap, p, id);
         if (m == null) return null;
         ctx.refreshStats(p);
@@ -1056,6 +1067,10 @@ public final class Match {
         if (ap == null) return;
         ap.setName(p.getName());
         hooks.rebind(ap, p);
+        for (String id : new ArrayList<>(ap.pendingMutations())) {
+            ap.pendingMutations().remove(id);
+            if (!ap.hasMutation(id)) hooks.give(ap, p, id);
+        }
         OldPvp.enable(p, cfg.attackSpeed, cfg.noDamageTicks);
         StatApplier.apply(p, ap.stats());
         board.attach(p);
