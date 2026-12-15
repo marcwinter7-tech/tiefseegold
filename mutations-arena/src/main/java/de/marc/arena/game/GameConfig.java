@@ -1,0 +1,111 @@
+package de.marc.arena.game;
+
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Alle einstellbaren Zahlen aus config.yml (mit Standardwerten laut DESIGN.md). */
+public final class GameConfig {
+
+    public final int prepSeconds, prepDraftSeconds, announceSeconds, roundEndSeconds, combatLimitSeconds,
+            goldPileDelaySeconds, matchEndSeconds, readySkipSeconds;
+    public final int startLives, lossBase;
+    public final int startGold, baseIncome, winGold, killGold, assistGold, lossStreakGold, lossStreakMax, goldPile;
+    public final List<Integer> draftRounds;
+    public final int freeRerolls;
+    public final int[][] draftTable;
+    public final double attackSpeed;
+    public final int noDamageTicks, assistSeconds, killCreditSeconds;
+    public final int rerollTokenPrice;
+    public final double sellFactor;
+    public final int maxTalismans;
+    public final Map<String, int[]> priceOverrides;
+
+    private static final int[][] DEFAULT_TABLE = {
+            {55, 35, 10, 0, 0, 0},
+            {30, 40, 25, 5, 0, 0},
+            {10, 30, 35, 20, 5, 0},
+            {0, 15, 35, 32, 15, 3},
+            {0, 5, 25, 35, 27, 8},
+            {0, 0, 10, 35, 40, 15},
+    };
+
+    public GameConfig(FileConfiguration c) {
+        prepSeconds = c.getInt("zeiten.vorbereitung", 25);
+        prepDraftSeconds = c.getInt("zeiten.vorbereitung-draft", 45);
+        announceSeconds = Math.max(1, c.getInt("zeiten.ankuendigung", 3));
+        roundEndSeconds = c.getInt("zeiten.rundenende", 4);
+        combatLimitSeconds = c.getInt("zeiten.kampf-limit", 150);
+        goldPileDelaySeconds = c.getInt("zeiten.goldhaufen", 30);
+        matchEndSeconds = c.getInt("zeiten.matchende", 12);
+        readySkipSeconds = c.getInt("zeiten.alle-bereit", 3);
+
+        startLives = c.getInt("leben.start", 20);
+        lossBase = c.getInt("leben.verlust-basis", 2);
+
+        startGold = c.getInt("gold.start", 500);
+        baseIncome = c.getInt("gold.grundeinkommen", 300);
+        winGold = c.getInt("gold.sieg", 200);
+        killGold = c.getInt("gold.kill", 150);
+        assistGold = c.getInt("gold.assist", 75);
+        lossStreakGold = c.getInt("gold.verlierer-bonus", 100);
+        lossStreakMax = c.getInt("gold.verlierer-bonus-max", 400);
+        goldPile = c.getInt("gold.goldhaufen", 100);
+
+        List<Integer> rounds = c.getIntegerList("draft.runden");
+        draftRounds = rounds.isEmpty() ? List.of(1, 3, 5, 8, 11, 14) : List.copyOf(rounds);
+        freeRerolls = c.getInt("draft.freie-rerolls", 1);
+        int[][] table = new int[6][];
+        List<?> raw = c.getList("draft.wahrscheinlichkeiten");
+        for (int i = 0; i < 6; i++) {
+            int[] row = DEFAULT_TABLE[i];
+            if (raw != null && i < raw.size() && raw.get(i) instanceof List<?> l && l.size() == 6) {
+                int[] parsed = new int[6];
+                boolean ok = true;
+                for (int j = 0; j < 6; j++) {
+                    if (l.get(j) instanceof Number n) parsed[j] = Math.max(0, n.intValue()); else ok = false;
+                }
+                if (ok) row = parsed;
+            }
+            table[i] = row;
+        }
+        draftTable = table;
+
+        attackSpeed = c.getDouble("kampf.angriffs-tempo", 1024);
+        noDamageTicks = c.getInt("kampf.no-damage-ticks", 20);
+        assistSeconds = c.getInt("kampf.assist-sekunden", 8);
+        killCreditSeconds = c.getInt("kampf.kill-zuschreibung-sekunden", 10);
+
+        rerollTokenPrice = c.getInt("shop.reroll-token", 400);
+        sellFactor = c.getDouble("shop.verkauf-anteil", 0.5);
+        maxTalismans = c.getInt("shop.max-talismane", 3);
+        Map<String, int[]> overrides = new HashMap<>();
+        ConfigurationSection prices = c.getConfigurationSection("shop.preise");
+        if (prices != null) {
+            for (String key : prices.getKeys(false)) {
+                List<Integer> list = prices.getIntegerList(key);
+                if (list.isEmpty() && prices.isInt(key)) list = List.of(prices.getInt(key));
+                if (!list.isEmpty()) overrides.put(key, list.stream().mapToInt(Integer::intValue).toArray());
+            }
+        }
+        priceOverrides = overrides;
+    }
+
+    /** Nummer des Drafts (1..6) vor dieser Runde oder 0, wenn kein Draft fällig ist. */
+    public int draftNumber(int round) {
+        int idx = draftRounds.indexOf(round);
+        return idx < 0 ? 0 : idx + 1;
+    }
+
+    /** Gewichte der Seltenheiten für eine Draft-Nummer (1-basiert). */
+    public int[] draftWeights(int draftNumber) {
+        int i = Math.max(1, Math.min(6, draftNumber)) - 1;
+        return draftTable[i];
+    }
+
+    public static List<String> sanitize(List<String> in) { return new ArrayList<>(in); }
+}
