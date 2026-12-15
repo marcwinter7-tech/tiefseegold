@@ -1,7 +1,6 @@
 package de.marc.arena.arena.build;
 
-import de.marc.arena.arena.build.designs.Lobby;
-import de.marc.arena.arena.build.designs.Saeulenhalle;
+import de.marc.arena.arena.build.designs.*;
 
 import java.util.List;
 
@@ -10,7 +9,7 @@ public final class Designs {
     private Designs() {}
 
     public static List<ArenaDesign> arenas() {
-        return List.of(new Saeulenhalle());
+        return List.of(new Saeulenhalle(), new SchwebendeInseln());
     }
 
     public static ArenaDesign lobby() {

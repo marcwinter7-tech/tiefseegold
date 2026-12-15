@@ -1,0 +1,209 @@
+package de.marc.arena.game.command;
+
+import de.marc.arena.api.ArenaInfo;
+import de.marc.arena.api.ArenaInstance;
+import de.marc.arena.api.ArenaMode;
+import de.marc.arena.api.Mutation;
+import de.marc.arena.game.GameManager;
+import de.marc.arena.game.ui.CatalogMenu;
+import de.marc.arena.game.ui.TeamMenu;
+import de.marc.arena.game.util.Text;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabExecutor;
+import org.bukkit.entity.Player;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** /arena &lt;start|stop|teams|skip|lobby|build|tp|list|give|mutations|verlassen&gt; */
+public final class ArenaCommand implements TabExecutor {
+
+    private static final List<String> ADMIN = List.of("start", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give");
+    private static final List<String> PUBLIC = List.of("mutations", "verlassen");
+
+    private final GameManager manager;
+
+    public ArenaCommand(GameManager manager) { this.manager = manager; }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 0) { help(sender); return true; }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        if (ADMIN.contains(sub) && !sender.hasPermission("arena.admin")) {
+            sender.sendMessage(Text.msg("<red>Dafür fehlt dir die Berechtigung."));
+            return true;
+        }
+        switch (sub) {
+            case "start" -> {
+                if (args.length < 2) { sender.sendMessage(Text.msg("<red>/arena start <2v2|ffa>")); return true; }
+                String m = args[1].toLowerCase(Locale.ROOT);
+                ArenaMode mode = m.equals("2v2") || m.equals("duo") || m.equals("team") ? ArenaMode.DUO
+                        : m.equals("ffa") || m.equals("1v1v1v1") ? ArenaMode.FFA : null;
+                if (mode == null) { sender.sendMessage(Text.msg("<red>Modus: 2v2 oder ffa")); return true; }
+                manager.startMatch(sender, mode);
+            }
+            case "stop" -> manager.stopMatch(sender);
+            case "teams" -> {
+                if (!(sender instanceof Player p)) return playerOnly(sender);
+                if (manager.match() != null && !manager.match().isSandbox()) { sender.sendMessage(Text.msg("<red>Teams nur vor dem Start.")); return true; }
+                new TeamMenu(p, manager).open();
+            }
+            case "skip" -> {
+                if (manager.match() == null) { sender.sendMessage(Text.msg("<gray>Es läuft kein Match.")); return true; }
+                sender.sendMessage(Text.msg("<yellow>" + manager.match().skip()));
+            }
+            case "lobby" -> {
+                if (!manager.worldReady()) { sender.sendMessage(Text.msg("<red>Welt noch nicht bereit.")); return true; }
+                if (manager.match() != null && !manager.match().isSandbox()) { sender.sendMessage(Text.msg("<red>Während eines Matches nicht möglich.")); return true; }
+                for (Player p : Bukkit.getOnlinePlayers()) manager.bringToLobby(p);
+                sender.sendMessage(Text.msg("<green>Alle sind in der Lobby."));
+            }
+            case "build" -> build(sender, args);
+            case "tp" -> tp(sender, args);
+            case "list" -> list(sender);
+            case "give" -> {
+                if (args.length < 3) { sender.sendMessage(Text.msg("<red>/arena give <spieler> <mutation-id>")); return true; }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) { sender.sendMessage(Text.msg("<red>Spieler nicht gefunden.")); return true; }
+                manager.giveMutation(sender, target, args[2].toLowerCase(Locale.ROOT));
+            }
+            case "mutations", "katalog" -> {
+                if (!(sender instanceof Player p)) {
+                    for (Mutation m : manager.registry().all()) sender.sendMessage(m.rarity().displayName() + " | " + m.id() + " | " + m.name());
+                    return true;
+                }
+                new CatalogMenu(p, manager).open();
+            }
+            case "verlassen", "leave" -> {
+                if (!(sender instanceof Player p)) return playerOnly(sender);
+                manager.leave(p);
+            }
+            default -> help(sender);
+        }
+        return true;
+    }
+
+    private void build(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player p)) { playerOnly(sender); return; }
+        if (args.length < 2) { sender.sendMessage(Text.msg("<red>/arena build <id>")); return; }
+        if (!manager.worldReady()) { sender.sendMessage(Text.msg("<red>Welt noch nicht bereit.")); return; }
+        ArenaInfo info = manager.arenas().byId(args[1].toLowerCase(Locale.ROOT));
+        if (info == null) { sender.sendMessage(Text.msg("<red>Unbekannte Arena. <gray>/arena list")); return; }
+        sender.sendMessage(Text.msg("<yellow>Baue " + info.displayName() + " in Slot 4 …"));
+        long start = System.currentTimeMillis();
+        try {
+            manager.arenas().prepare(3, info, inst -> {
+                sender.sendMessage(Text.msg("<green>" + info.displayName() + " fertig (" + (System.currentTimeMillis() - start) / 1000.0 + " s)."));
+                if (p.isOnline()) teleportInto(p, inst);
+            });
+        } catch (Exception e) {
+            sender.sendMessage(Text.msg("<red>Fehler beim Bauen: " + e.getMessage()));
+        }
+    }
+
+    private void teleportInto(Player p, ArenaInstance inst) {
+        if (manager.match() == null || manager.match().player(p) == null) manager.snapshots().saveIfAbsent(p);
+        Location loc;
+        try {
+            List<Location> spawns = inst.spawns(0, 2, 1);
+            loc = spawns.isEmpty() ? inst.center().clone().add(0, 2, 0) : spawns.get(0);
+        } catch (Exception e) {
+            loc = inst.center().clone().add(0, 2, 0);
+        }
+        p.teleport(loc);
+    }
+
+    private void tp(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player p)) { playerOnly(sender); return; }
+        if (args.length < 2) { sender.sendMessage(Text.msg("<red>/arena tp <id|lobby>")); return; }
+        if (!manager.worldReady()) { sender.sendMessage(Text.msg("<red>Welt noch nicht bereit.")); return; }
+        String id = args[1].toLowerCase(Locale.ROOT);
+        if (id.equals("lobby")) {
+            if (manager.match() == null || manager.match().player(p) == null) manager.snapshots().saveIfAbsent(p);
+            p.teleport(manager.arenas().lobbySpawn());
+            return;
+        }
+        for (int slot = 0; slot < 4; slot++) {
+            ArenaInstance inst = manager.arenas().instance(slot);
+            if (inst != null && inst.arena().id().equalsIgnoreCase(id)) {
+                teleportInto(p, inst);
+                sender.sendMessage(Text.msg("<green>Teleportiert zu " + inst.arena().displayName() + " (Slot " + (slot + 1) + ")."));
+                return;
+            }
+        }
+        sender.sendMessage(Text.msg("<yellow>Die Arena ist gerade nicht aufgebaut. <gray>Nutze /arena build " + id));
+    }
+
+    private void list(CommandSender sender) {
+        if (!manager.worldReady()) { sender.sendMessage(Text.msg("<red>Welt noch nicht bereit.")); return; }
+        sender.sendMessage(Text.msg("<gold><bold>Arenen</bold> <gray>(" + manager.arenas().arenas().size() + ")"));
+        for (ArenaInfo a : manager.arenas().arenas()) {
+            List<String> slots = new ArrayList<>();
+            for (int s = 0; s < 4; s++) {
+                ArenaInstance inst = manager.arenas().instance(s);
+                if (inst != null && inst.arena().id().equals(a.id())) slots.add(String.valueOf(s + 1));
+            }
+            sender.sendMessage(Text.mm(" <yellow>" + a.id() + " <dark_gray>– <white>" + a.displayName() + " <gray>" + a.description()
+                    + (slots.isEmpty() ? "" : " <green>[aufgebaut: Slot " + String.join(", ", slots) + "]")));
+        }
+        var match = manager.match();
+        if (match != null && match.arena() != null) sender.sendMessage(Text.msg("Aktuelle Arena: <white>" + match.arena().displayName()));
+        sender.sendMessage(Text.msg("<gray>Rotation: zufällig, jede Arena einmal, bevor sich eine wiederholt."));
+    }
+
+    private boolean playerOnly(CommandSender sender) {
+        sender.sendMessage(Text.msg("<red>Nur für Spieler."));
+        return true;
+    }
+
+    private void help(CommandSender sender) {
+        sender.sendMessage(Text.msg("<gold><bold>MutationsArena</bold>"));
+        if (sender.hasPermission("arena.admin")) {
+            sender.sendMessage(Text.mm(" <yellow>/arena start <2v2|ffa> <gray>– Match starten"));
+            sender.sendMessage(Text.mm(" <yellow>/arena stop <gray>– Match abbrechen"));
+            sender.sendMessage(Text.mm(" <yellow>/arena teams <gray>– Team-Menü"));
+            sender.sendMessage(Text.mm(" <yellow>/arena skip <gray>– Phase überspringen"));
+            sender.sendMessage(Text.mm(" <yellow>/arena lobby <gray>– alle in die Lobby"));
+            sender.sendMessage(Text.mm(" <yellow>/arena build <id> <gray>– Arena in Slot 4 bauen"));
+            sender.sendMessage(Text.mm(" <yellow>/arena tp <id|lobby> <gray>– Teleport"));
+            sender.sendMessage(Text.mm(" <yellow>/arena list <gray>– Arenen"));
+            sender.sendMessage(Text.mm(" <yellow>/arena give <spieler> <id> <gray>– Mutation geben"));
+        }
+        sender.sendMessage(Text.mm(" <yellow>/arena mutations <gray>– Katalog"));
+        sender.sendMessage(Text.mm(" <yellow>/arena verlassen <gray>– zurück zum alten Ort/Inventar"));
+        sender.sendMessage(Text.mm(" <yellow>/shop /draft /stats"));
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        List<String> options = new ArrayList<>();
+        if (args.length == 1) {
+            options.addAll(PUBLIC);
+            if (sender.hasPermission("arena.admin")) options.addAll(ADMIN);
+        } else if (sender.hasPermission("arena.admin")) {
+            String sub = args[0].toLowerCase(Locale.ROOT);
+            if (args.length == 2) {
+                switch (sub) {
+                    case "start" -> options.addAll(List.of("2v2", "ffa"));
+                    case "build", "tp" -> {
+                        if (manager.worldReady()) for (ArenaInfo a : manager.arenas().arenas()) options.add(a.id());
+                        if (sub.equals("tp")) options.add("lobby");
+                    }
+                    case "give" -> { for (Player p : Bukkit.getOnlinePlayers()) options.add(p.getName()); }
+                    default -> {}
+                }
+            } else if (args.length == 3 && sub.equals("give")) {
+                for (Mutation m : manager.registry().all()) options.add(m.id());
+            }
+        }
+        String last = args[args.length - 1].toLowerCase(Locale.ROOT);
+        List<String> out = new ArrayList<>();
+        for (String o : options) if (o.toLowerCase(Locale.ROOT).startsWith(last)) out.add(o);
+        if (out.size() > 100) return out.subList(0, 100);
+        return out;
+    }
+}

@@ -217,7 +217,7 @@ public final class DamagePipeline implements Listener {
                     postEffects(match, info, aap, vap, dealt, true);
                 } else {
                     postEffects(match, info, aap, vap, dealt, false);
-                    match.tracker().eliminate(vap, info.attacker(), info, deathText(e.getCause()));
+                    match.tracker().eliminate(vap, info.attacker(), info, "feuerring".equals(info.reason()) ? "wurde vom Feuerring verschlungen" : deathText(e.getCause()));
                 }
                 return;
             }

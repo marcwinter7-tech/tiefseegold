@@ -202,6 +202,21 @@ public final class BuiltArena {
                 if (!passable(nx, ny, nz)) break;
             }
             if (k > 12) break;
+            // Sprung über eine Lücke (1–2 Blöcke breit) auf gleiche Höhe oder tiefer
+            if (headroom && !inWater) {
+                boolean clear = true;
+                for (int s = 1; s <= 3 && clear; s++) {
+                    int mx = x + dd[0] * s, mz = z + dd[1] * s;
+                    if (s >= 2) {
+                        for (int ny = y; ny >= y - 2; ny--) {
+                            Integer t = footIndex.get(Canvas.key(mx, ny, mz));
+                            if (t != null && k < 15) { out[k++] = t; clear = false; break; }
+                        }
+                        if (!clear) break;
+                    }
+                    if (!passable(mx, y, mz) || !passable(mx, y + 1, mz) || !passable(mx, y + 2, mz)) clear = false;
+                }
+            }
         }
         // im Wasser nach oben schwimmen
         if (inWater) {
