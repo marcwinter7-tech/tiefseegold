@@ -108,6 +108,7 @@ public final class Canvas {
 
     public void set(int x, int y, int z, String state) {
         if (state == null) return;
+        if (x < -2000 || x > 2000 || z < -2000 || z > 2000 || y < -2000 || y > 2000) return;  // außerhalb des Schlüsselbereichs
         int wx = rx(x, z), wz = rz(x, z);
         blocks.put(key(wx, y, wz), rot == 0 ? state : rotateState(state, rot));
     }

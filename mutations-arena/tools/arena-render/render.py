@@ -16,6 +16,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ASSETS = None
+WATER_ALPHA = 0.72
 MC = None
 
 # --------------------------------------------------------------------------- Biome-Farben
@@ -330,7 +331,7 @@ def block_faces(state, biome):
         top = 14 / 16 if lvl == "0" else 1.0
         for fn in FACE_N:
             p00, p10, p01 = face_points(fn, (0, 0, 0), (1, top if fn != "down" else 0, 1))
-            alpha = 0.72 if name != "lava" else None
+            alpha = WATER_ALPHA if name != "lava" else None
             faces.append((p00, p10, p01, shade_img(img, 1.0 if name == "lava" else SHADE[fn], alpha), FACE_N[fn],
                           fn, name == "lava", True))
         _faces_cache[state] = faces
@@ -678,12 +679,17 @@ def main():
         cols = [(230, 50, 50), (60, 110, 240), (60, 200, 80)]
         markers = [(x, y, z, cols[side], f"{sides}:{side}") for (x, y, z, side, sides) in spawns]
     imgs = []
+    if "roof" in meta.get("hints", ""):
+        # Höhlendecke abheben, damit man hineinsieht
+        blocks = {p: st for p, st in blocks.items()
+                  if not (p[1] > 7 and p[0] * p[0] + p[2] * p[2] < 31 * 31) and not (p[1] > 4 and 26 * 26 < p[0] * p[0] + p[2] * p[2] < 31 * 31)
+                  and not ("facing=down" in st or "vertical_direction=down" in st or "up=true" in st and "lichen" in st)}
     if "xray" in meta.get("hints", ""):
         # Meerwasser ausblenden (nur Kanäle im Dom bleiben), damit man Riff und Kuppel sieht
         WET = ("water", "bubble_column", "kelp", "kelp_plant")
-        blocks = {p: st for p, st in blocks.items()
-                  if not (p[1] > -1 and parse_state(st)[0] in WET) and not (p[1] > -1 and p[0] * p[0] + p[2] * p[2] > 27 * 27
-                                                                          and parse_state(st)[0] in ("water",))}
+        global WATER_ALPHA
+        WATER_ALPHA = 0.16
+        blocks = {p: st for p, st in blocks.items() if not (p[1] > -1 and parse_state(st)[0] in ("bubble_column",))}
     rad0 = int(meta.get('radius', '26')) + 1
     scale = float(meta.get("scale", "1.0"))
     if views in ("both", "top"):
@@ -696,7 +702,8 @@ def main():
         rad = int(meta.get("radius", "26")) + 2
         near = {p: st for p, st in blocks.items() if p[0] * p[0] + p[2] * p[2] <= rad * rad and p[1] >= -8}
         if "xray" in meta.get("hints", ""):
-            near = {p: st for p, st in near.items() if p[1] <= 4 or not ("glass" in st or "prismarine" in st or "sea_lantern" in st)}
+            near = {p: st for p, st in near.items() if (p[1] <= 4 or not ("glass" in st or "prismarine" in st or "sea_lantern" in st))
+                    and not (p[1] > -1 and parse_state(st)[0] in ("water", "kelp", "kelp_plant", "bubble_column"))}
         A = round(22 * 26 / rad)
         imgs.append(render(near, biome, A, round(A * 0.5), round(A * 1.2), (az + 1) % 4, sky, None, None, markers))
     W = max(i.size[0] for i in imgs)

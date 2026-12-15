@@ -34,10 +34,23 @@ public final class UnterwasserDom extends ArenaDesign {
         Kit.terrain(c, 0, 40, (x, z) -> {
             double d = Math.sqrt(x * x + z * z);
             if (d <= R + 0.5) return -2;
+            double a = Math.atan2(z, x);
             double n = Noise.f2(x, z, 7, seed);
-            double fall = Math.max(0, Math.min(1, (39.5 - d) / 3.0));
-            return (int) Math.round(-3 + n * 4 * fall + (Noise.n2(x, z, 3, seed + 1) > 0.8 ? 3 * fall : 0));
-        }, 3, (x, y, z, depth, top) -> depth == 0 ? SAND.pick(c.rnd) : depth < 3 ? "sandstone" : "stone");
+            double wallR = 34.5 + 3 * Noise.n2(Math.cos(a) * 4 + 3, Math.sin(a) * 4 + 3, 1.3, seed + 7);
+            if (d < wallR) return (int) Math.round(-3 + n * 4 + (Noise.n2(x, z, 3, seed + 1) > 0.8 ? 3 : 0));
+            // unregelmäßige Riffwand, die das Meeresbecken umschließt (Grate und Felsnasen)
+            double rise = Math.min(1, (d - wallR) / 2.5);
+            double crag = Noise.f2(Math.cos(a) * 20, Math.sin(a) * 20 + d, 4, seed + 2);
+            return (int) Math.round(-3 + rise * (SEA_TOP + 1 + crag * 10));
+        }, 3, (x, y, z, depth, top) -> {
+            if (top <= 2) return depth == 0 ? SAND.pick(c.rnd) : depth < 3 ? "sandstone" : "stone";
+            double v = Noise.n3(x, y, z, 3.5, 13);
+            if (depth == 0 && top > SEA_TOP) return v < 0.5 ? "mossy_cobblestone" : "stone";
+            if (v > 0.8) return CORALS[Math.floorMod(x + z, 5)] + "_coral_block";
+            if (v > 0.7) return "prismarine";
+            int band = Math.floorMod(y + (int) (Noise.n2(x, z, 5, 3) * 3), 7);
+            return band < 2 ? "sandstone" : band < 4 ? "stone" : band < 5 ? "tuff" : band < 6 ? "andesite" : "dark_prismarine";
+        });
         dome(c);
         floor(c);
         c.rot4(() -> interior(c));
@@ -157,7 +170,8 @@ public final class UnterwasserDom extends ArenaDesign {
             for (int z = -40; z <= 40; z++) {
                 double h = Math.sqrt(x * x + z * z);
                 if (h > 39.5) continue;
-                int floor = c.top(x, z, -8, 4);
+                int floor = c.top(x, z, -8, SEA_TOP + 20);
+                if (floor >= SEA_TOP) continue;
                 for (int y = Math.max(floor + 1, -6); y <= SEA_TOP; y++) {
                     double d = Math.sqrt(x * x + z * z + y * y);
                     if (y >= -1 && d < R + 0.6) continue;
@@ -169,8 +183,11 @@ public final class UnterwasserDom extends ArenaDesign {
             for (int z = -40; z <= 40; z++) {
                 double h = Math.sqrt(x * x + z * z);
                 if (h < R + 1.5 || h > 39.5) continue;
-                int t = c.top(x, z, -8, 4);
+                String surf = c.get(x, SEA_TOP, z);
+                if (surf == null || !surf.startsWith("water")) continue;
+                int t = c.top(x, z, -8, SEA_TOP);
                 while (t > -8 && c.get(x, t, z) != null && c.get(x, t, z).startsWith("water")) t--;
+                if (t == Integer.MIN_VALUE || t >= SEA_TOP - 3) continue;
                 double r = Noise.rand(x, 7, z, seed);
                 String col = CORALS[(int) (Noise.n2(x, z, 5, seed + 9) * 5) % 5];
                 if (r < 0.10) {
@@ -189,9 +206,10 @@ public final class UnterwasserDom extends ArenaDesign {
                 if (Noise.rand(x, 3, z, 11) < 0.02 && h > 30) c.mark("sea", x, t + 3 + (int) (Noise.rand(x, 4, z, 1) * 14), z);
             }
         // Ruinen am Meeresgrund
-        int[][] ruins = {{31, 12}, {-14, 32}, {-33, -6}, {6, -33}};
+        int[][] ruins = {{29, 11}, {-12, 29}, {-30, -6}, {6, -30}};
         for (int[] r : ruins) {
-            int t = c.top(r[0], r[1], -8, 4);
+            int t = c.top(r[0], r[1], -8, SEA_TOP);
+            while (t > -8 && c.get(r[0], t, r[1]) != null && c.get(r[0], t, r[1]).startsWith("water")) t--;
             for (int dx = -2; dx <= 2; dx++)
                 for (int dz = -2; dz <= 2; dz++) {
                     if (Math.abs(dx) < 2 && Math.abs(dz) < 2) continue;
@@ -205,17 +223,17 @@ public final class UnterwasserDom extends ArenaDesign {
         // Blasensäulen aus Seelensand (nach oben)
         for (int q = 0; q < 6; q++) {
             double a = Math.toRadians(q * 60 + 10);
-            int x = (int) Math.round(Math.cos(a) * 34), z = (int) Math.round(Math.sin(a) * 34);
-            int t = c.top(x, z, -8, 4);
+            int x = (int) Math.round(Math.cos(a) * 31), z = (int) Math.round(Math.sin(a) * 31);
+            int t = c.top(x, z, -8, SEA_TOP);
             while (t > -8 && c.get(x, t, z) != null && c.get(x, t, z).startsWith("water")) t--;
             c.set(x, t, z, "soul_sand");
             for (int y = t + 1; y <= SEA_TOP - 1; y++) c.set(x, y, z, "bubble_column[drag=false]");
         }
         // Wrack eines Holzschiffs
-        int sx = -26, sz = -24;
+        int sx = -25, sz = -21;
         for (int k = 0; k < 9; k++) {
             int x = sx + k, z = sz + k / 3;
-            int t = c.top(x, z, -8, 4);
+            int t = c.top(x, z, -8, SEA_TOP);
             while (t > -8 && c.get(x, t, z) != null && c.get(x, t, z).startsWith("water")) t--;
             c.set(x, t + 1, z, "spruce_planks");
             c.set(x, t + 2, z, k % 3 == 0 ? "spruce_fence[waterlogged=true]" : "dark_oak_planks");

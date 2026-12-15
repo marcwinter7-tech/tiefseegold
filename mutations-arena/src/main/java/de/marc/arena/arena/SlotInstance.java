@@ -350,12 +350,16 @@ public final class SlotInstance implements ArenaInstance {
     }
 
     private void eventTick() {
-        running.removeIf(e -> {
+        // Über eine Kopie iterieren: Ereignisse dürfen beim Ticken neue Ereignisse starten
+        // oder die Runde beenden (stopRound leert 'running') – sonst ConcurrentModificationException.
+        for (ArenaEvent e : new ArrayList<>(running)) {
             boolean go;
             try { go = e.tick(); } catch (Throwable t) { plugin.getLogger().warning("Ereignis-Fehler: " + t); go = false; }
-            if (!go) { try { e.restore(); } catch (Throwable ignored) {} }
-            return !go;
-        });
+            if (!go) {
+                try { e.restore(); } catch (Throwable ignored) {}
+                running.remove(e);
+            }
+        }
         List<Function<SlotInstance, ArenaEvent>> evs = type.events();
         if (evs.isEmpty() || age < nextEventAt) return;
         // Ein Ereignis nach dem anderen, nicht mehr in den letzten Sekunden mit Minimalring
