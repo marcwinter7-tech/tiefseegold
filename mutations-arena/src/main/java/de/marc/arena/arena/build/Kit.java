@@ -381,9 +381,12 @@ public final class Kit {
                 int low = Integer.MIN_VALUE;
                 for (int y = refY - 70; y <= refY + 60; y++) if (!c.isEmpty(x, y, z)) { low = y; break; }
                 if (low == Integer.MIN_VALUE) continue;
-                double t = d / rMax;
-                double n = Noise.f2(x, z, 6, seed);
-                int bottom = (int) Math.round(refY - depth * Math.pow(Math.max(0, 1 - t * t), 0.8) * (0.6 + 0.7 * n)) ;
+                double ang = Math.atan2(z, x);
+                double edge = rMax * (0.78 + 0.22 * Noise.n2(Math.cos(ang) * 4 + 9, Math.sin(ang) * 4 + 9, 1.4, seed));
+                double t = Math.min(1, d / edge);
+                double n = Noise.f2(x, z, 5, seed);
+                double spikes = Noise.n2(x, z, 2.2, seed + 7);
+                int bottom = (int) Math.round(Math.min(low, refY) - depth * Math.pow(1 - t, 0.9) * (0.55 + 0.6 * n) - (spikes > 0.8 ? (spikes - 0.8) * 30 * (1 - t) : 0));
                 for (int y = bottom; y < low; y++) c.set(x, y, z, rock);
             }
     }

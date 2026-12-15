@@ -1,0 +1,1097 @@
+package de.marc.arena.game.match;
+
+import de.marc.arena.api.ArenaInfo;
+import de.marc.arena.api.ArenaInstance;
+import de.marc.arena.api.ArenaMode;
+import de.marc.arena.api.ArenaService;
+import de.marc.arena.api.Mutation;
+import de.marc.arena.api.MutationKind;
+import de.marc.arena.api.MutationRegistry;
+import de.marc.arena.api.Rarity;
+import de.marc.arena.api.StatType;
+import de.marc.arena.game.GameConfig;
+import de.marc.arena.game.GameManager;
+import de.marc.arena.game.combat.OldPvp;
+import de.marc.arena.game.combat.StatApplier;
+import de.marc.arena.game.draft.DraftMenu;
+import de.marc.arena.game.draft.DraftService;
+import de.marc.arena.game.mutation.AbilityService;
+import de.marc.arena.game.mutation.MutationHost;
+import de.marc.arena.game.shop.LoadoutBuilder;
+import de.marc.arena.game.shop.ShopService;
+import de.marc.arena.game.ui.BossBarView;
+import de.marc.arena.game.ui.LobbyItems;
+import de.marc.arena.game.ui.Menu;
+import de.marc.arena.game.ui.ScoreboardView;
+import de.marc.arena.game.util.Text;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.FireworkEffect;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Sound;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Firework;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.meta.FireworkMeta;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+import java.util.logging.Level;
+
+/**
+ * Ein laufendes Match: Zustandsmaschine Vorbereitung → Ankündigung → Kampf → Rundenende → … → Matchende.
+ * Kampf-Details (Ausscheiden, Kills, Gold) liegen in {@link CombatTracker}, die API für Mutationen in
+ * {@link MatchContext}.
+ */
+public final class Match {
+
+    private final GameManager manager;
+    private final JavaPlugin plugin;
+    private final GameConfig cfg;
+    private final ArenaService arenas;
+    private final MutationRegistry registry;
+    private final ArenaMode mode;
+    private final boolean sandbox;
+    private final Random random = new Random();
+
+    private final Map<UUID, ArenaPlayer> players = new LinkedHashMap<>();
+    private final List<Side> sides = new ArrayList<>();
+
+    private final MatchContext ctx;
+    private final MutationHost hooks;
+    private final AbilityService abilities;
+    private final DraftService draft;
+    private final ShopService shop;
+    private final LoadoutBuilder loadouts;
+    private final RoundResources resources;
+    private final CombatTracker tracker;
+    private final ScoreboardView board;
+    private final BossBarView bossbar;
+    private final Pairings pairings;
+
+    private Phase phase;
+    private int phaseTicks, phaseTotal;
+    private int round;
+    private int combatTick;
+    private long ticks;
+    private List<Bout> bouts = List.of();
+    private final Map<Bout, Side> lastStanding = new HashMap<>();
+    private final List<GoldPile> goldPiles = new ArrayList<>();
+    private ArenaInfo arena;
+    private int generation;
+    private int pendingPrepares;
+    private boolean prepareFailed;
+    private int waitingTicks;
+    private int emptyTicks;
+    private final Set<UUID> frozen = new HashSet<>();
+    private BukkitTask ticker;
+    private boolean finished;
+    private Side matchWinner;
+
+    private Match(GameManager manager, ArenaMode mode, boolean sandbox) {
+        this.manager = manager;
+        this.plugin = manager.plugin();
+        this.cfg = manager.config();
+        this.arenas = manager.arenas();
+        this.registry = manager.registry();
+        this.mode = mode;
+        this.sandbox = sandbox;
+        this.resources = new RoundResources(plugin);
+        this.ctx = new MatchContext(this);
+        this.hooks = new MutationHost(plugin, registry, ctx);
+        this.abilities = new AbilityService(this);
+        this.draft = new DraftService(this, registry, cfg, random);
+        this.shop = new ShopService(this, manager.catalog(), cfg);
+        this.loadouts = new LoadoutBuilder(manager.catalog(), cfg.attackSpeed);
+        this.tracker = new CombatTracker(this);
+        this.board = new ScoreboardView(this);
+        this.bossbar = new BossBarView(this);
+        this.pairings = new Pairings(random);
+        this.phase = sandbox ? Phase.SANDBOX : Phase.PREPARATION;
+    }
+
+    /** Neues Match. teams: eine Liste pro Seite (FFA: je ein Spieler). */
+    public static Match create(GameManager manager, ArenaMode mode, List<List<Player>> teams) {
+        Match m = new Match(manager, mode, false);
+        Side.Color[] colors = Side.Color.values();
+        int idx = 0;
+        for (List<Player> team : teams) {
+            if (team.isEmpty()) continue;
+            Side side = new Side(idx, colors[Math.min(idx, colors.length - 1)], mode == ArenaMode.DUO, m.cfg.startLives);
+            for (Player p : team) {
+                ArenaPlayer ap = new ArenaPlayer(p);
+                ap.setSide(side);
+                side.members().add(ap);
+                m.players.put(p.getUniqueId(), ap);
+            }
+            m.sides.add(side);
+            idx++;
+        }
+        return m;
+    }
+
+    /** Testmodus ohne Rundenablauf (für /arena give außerhalb eines Matches). */
+    public static Match sandbox(GameManager manager) {
+        return new Match(manager, ArenaMode.FFA, true);
+    }
+
+    // ------------------------------------------------------------------ Zugriff
+
+    public GameManager manager() { return manager; }
+    public JavaPlugin plugin() { return plugin; }
+    public GameConfig config() { return cfg; }
+    public ArenaService arenas() { return arenas; }
+    public MutationRegistry registry() { return registry; }
+    public ArenaMode mode() { return mode; }
+    public boolean isSandbox() { return sandbox; }
+    public Random random() { return random; }
+    public MatchContext context() { return ctx; }
+    public MutationHost hooks() { return hooks; }
+    public AbilityService abilities() { return abilities; }
+    public DraftService draft() { return draft; }
+    public ShopService shop() { return shop; }
+    public LoadoutBuilder loadouts() { return loadouts; }
+    public RoundResources resources() { return resources; }
+    public CombatTracker tracker() { return tracker; }
+    public Phase phase() { return phase; }
+    public int round() { return Math.max(1, round); }
+    public int combatTick() { return combatTick; }
+    public List<Bout> bouts() { return bouts; }
+    public List<Side> sides() { return sides; }
+    public ArenaInfo arena() { return arena; }
+    public Collection<ArenaPlayer> players() { return Collections.unmodifiableCollection(players.values()); }
+    public ArenaPlayer player(UUID uuid) { return uuid == null ? null : players.get(uuid); }
+    public ArenaPlayer player(Player p) { return p == null ? null : players.get(p.getUniqueId()); }
+    public boolean isFrozen(Player p) { return frozen.contains(p.getUniqueId()); }
+    public boolean finished() { return finished; }
+
+    /** Spieler, deren Seite noch Leben hat. */
+    public List<ArenaPlayer> activePlayers() {
+        List<ArenaPlayer> list = new ArrayList<>();
+        for (ArenaPlayer ap : players.values()) if (ap.side() != null && !ap.side().eliminated()) list.add(ap);
+        return list;
+    }
+
+    public int phaseSecondsLeft() {
+        if (phase == Phase.COMBAT) return Math.max(0, cfg.combatLimitSeconds - combatTick / 20);
+        return (int) Math.ceil(Math.max(0, phaseTicks) / 20.0);
+    }
+
+    public float phaseProgress() {
+        if (phase == Phase.COMBAT) return clamp01(1f - combatTick / (cfg.combatLimitSeconds * 20f));
+        return phaseTotal <= 0 ? 1f : clamp01(phaseTicks / (float) phaseTotal);
+    }
+
+    private static float clamp01(float f) { return Math.max(0f, Math.min(1f, f)); }
+
+    public boolean isCombatPhase() { return phase == Phase.COMBAT || phase == Phase.SANDBOX; }
+
+    /** Kämpft der Spieler gerade lebend? */
+    public boolean isFighting(Player p) {
+        if (p == null || finished) return false;
+        ArenaPlayer ap = player(p);
+        if (ap == null || !ap.aliveInRound() || p.isDead()) return false;
+        if (sandbox) {
+            GameMode gm = p.getGameMode();
+            return (gm == GameMode.SURVIVAL || gm == GameMode.ADVENTURE) && !safeInLobby(p.getLocation());
+        }
+        return phase == Phase.COMBAT && ap.bout() != null && !ap.bout().ended();
+    }
+
+    public boolean isFighting(ArenaPlayer ap) {
+        Player p = ap.player();
+        return p != null && isFighting(p);
+    }
+
+    private boolean safeInLobby(Location loc) {
+        try { return arenas.isInLobby(loc); } catch (Exception e) { return false; }
+    }
+
+    public void broadcast(String miniMessage) {
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p != null) p.sendMessage(Text.msg(miniMessage));
+        }
+    }
+
+    public void showTitle(Player p, String title, String subtitle, int fadeIn, int stay, int fadeOut) {
+        p.showTitle(Title.title(Text.mm(title), Text.mm(subtitle),
+                Title.Times.times(Duration.ofMillis(fadeIn * 50L), Duration.ofMillis(stay * 50L), Duration.ofMillis(fadeOut * 50L))));
+    }
+
+    private void soundAll(Sound sound, float volume, float pitch) {
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p != null) p.playSound(p.getLocation(), sound, volume, pitch);
+        }
+    }
+
+    // ------------------------------------------------------------------ Start / Stopp
+
+    public void start() {
+        for (ArenaPlayer ap : players.values()) {
+            ap.setGold(cfg.startGold);
+            Player p = ap.player();
+            if (p == null) continue;
+            setupParticipant(ap, p);
+        }
+        ticker = plugin.getServer().getScheduler().runTaskTimer(plugin, this::safeTick, 1L, 1L);
+        if (sandbox) return;
+        StringBuilder sb = new StringBuilder();
+        for (Side s : sides) {
+            if (sb.length() > 0) sb.append(" <dark_gray>vs ");
+            if (s.isTeam()) {
+                List<String> names = new ArrayList<>();
+                for (ArenaPlayer ap : s.members()) names.add(ap.name());
+                sb.append(s.displayName()).append(" <gray>(").append(String.join(", ", names)).append(")");
+            } else {
+                sb.append(s.displayName());
+            }
+        }
+        broadcast("<gradient:#ff5f6d:#ffc371><bold>MUTATIONSARENA</bold></gradient> <gray>– " + mode.displayName());
+        broadcast(sb.toString());
+        broadcast("<gray>Jede Seite hat <red>" + cfg.startLives + " ❤ Leben<gray>. Startgold: <gold>" + cfg.startGold + "<gray>.");
+        soundAll(Sound.EVENT_RAID_HORN, 1f, 1f);
+        round = 1;
+        beginPreparation();
+    }
+
+    private void setupParticipant(ArenaPlayer ap, Player p) {
+        hooks.rebind(ap, p);
+        OldPvp.enable(p, cfg.attackSpeed, cfg.noDamageTicks);
+        StatApplier.apply(p, ap.stats());
+        board.attach(p);
+        bossbar.show(p);
+        if (!sandbox) {
+            PlayerStates.lobby(p, arenas, true);
+            LobbyItems.give(p, ap, this);
+        }
+    }
+
+    /** Fügt im Testmodus einen Spieler hinzu. */
+    public ArenaPlayer addSandboxPlayer(Player p) {
+        ArenaPlayer ap = players.get(p.getUniqueId());
+        if (ap != null) return ap;
+        ap = new ArenaPlayer(p);
+        Side.Color[] colors = Side.Color.values();
+        Side side = new Side(sides.size(), colors[sides.size() % colors.length], false, cfg.startLives);
+        side.members().add(ap);
+        ap.setSide(side);
+        ap.setAliveInRound(true);
+        sides.add(side);
+        players.put(p.getUniqueId(), ap);
+        setupParticipant(ap, p);
+        return ap;
+    }
+
+    private void safeTick() {
+        try {
+            tick();
+        } catch (Throwable t) {
+            plugin.getLogger().log(Level.SEVERE, "Fehler im Match-Takt (Phase " + phase + ")", t);
+        }
+    }
+
+    /** Bricht das Match ab (Befehl, Fehler, Plugin-Ende). */
+    public void stop(String reason) {
+        if (finished) return;
+        if (reason != null) broadcast("<red>" + reason);
+        cleanup();
+    }
+
+    private void cleanup() {
+        finished = true;
+        if (ticker != null) ticker.cancel();
+        generation++;
+        for (Bout b : bouts) stopInstance(b);
+        resources.cleanup();
+        clearGoldPiles();
+        frozen.clear();
+        for (ArenaPlayer ap : players.values()) {
+            hooks.removeAll(ap);
+            ap.stats().clear();
+            Player p = ap.player();
+            if (p == null) continue;
+            closeMenu(p);
+            StatApplier.clear(p);
+            OldPvp.disable(p);
+            board.detach(p);
+            bossbar.hide(p);
+            if (p.getWorld().equals(safeWorld())) {
+                PlayerStates.lobby(p, arenas, !sandbox);
+                LobbyItems.giveIdle(p);
+            }
+        }
+        manager.onMatchFinished(this);
+    }
+
+    private org.bukkit.World safeWorld() {
+        try { return arenas.world(); } catch (Exception e) { return null; }
+    }
+
+    private void stopInstance(Bout b) {
+        ArenaInstance inst = b.instance();
+        if (inst == null) return;
+        try { inst.stopRound(); } catch (Exception e) { plugin.getLogger().log(Level.WARNING, "stopRound fehlgeschlagen", e); }
+    }
+
+    private static void closeMenu(Player p) {
+        if (p.getOpenInventory().getTopInventory().getHolder() instanceof Menu) p.closeInventory();
+    }
+
+    // ------------------------------------------------------------------ Takt
+
+    private void tick() {
+        if (finished) return;
+        ticks++;
+        switch (phase) {
+            case PREPARATION -> tickPreparation();
+            case WAITING -> tickWaiting();
+            case ANNOUNCE -> tickAnnounce();
+            case COMBAT -> tickCombat();
+            case ROUND_END -> { if (--phaseTicks <= 0) afterRoundEnd(); }
+            case ENDED -> { if (--phaseTicks <= 0) cleanup(); }
+            case SANDBOX -> tickSandbox();
+        }
+        if (finished) return;
+        if (ticks % 10 == 0) {
+            board.update();
+            bossbar.update();
+            for (ArenaPlayer ap : players.values()) {
+                Player p = ap.player();
+                if (p != null && ap.aliveInRound()) abilities.showStatus(ap, p);
+            }
+        }
+        if (ticks % 20 == 0 && !sandbox) checkEmpty();
+    }
+
+    private void checkEmpty() {
+        boolean anyone = false;
+        for (ArenaPlayer ap : players.values()) if (ap.isOnline()) { anyone = true; break; }
+        emptyTicks = anyone ? 0 : emptyTicks + 20;
+        if (emptyTicks >= 20 * 60) stop("Match beendet – niemand mehr online.");
+    }
+
+    // ------------------------------------------------------------------ Vorbereitung
+
+    private void beginPreparation() {
+        phase = Phase.PREPARATION;
+        int draftNo = cfg.draftNumber(round);
+        phaseTotal = phaseTicks = (draftNo > 0 ? cfg.prepDraftSeconds : cfg.prepSeconds) * 20;
+        frozen.clear();
+        for (ArenaPlayer ap : players.values()) {
+            ap.setReady(false);
+            ap.setBout(null);
+            ap.setAliveInRound(false);
+            ap.setDraft(null);
+            ap.clearCombatMemory();
+            ap.clearHealBlock();
+            ap.cooldowns().clear();
+            Player p = ap.player();
+            if (p != null) toLobby(ap, p);
+        }
+        planBouts();
+        prepareArenas();
+        if (finished) return;
+        if (draftNo > 0) draft.start(draftNo);
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p == null) continue;
+            LobbyItems.give(p, ap, this);
+            if (ap.draft() == null) {
+                showTitle(p, "<gold><bold>Runde " + round, ap.side().eliminated() ? "<gray>Du schaust zu" : "<gray>Vorbereitung – der Shop ist offen", 5, 50, 10);
+                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1.2f);
+            }
+        }
+        broadcast("<gold><bold>Runde " + round + "</bold> <gray>– Vorbereitung (" + (phaseTotal / 20) + " s)"
+                + (draftNo > 0 ? " <dark_gray>· <light_purple>Draft " + draftNo + "/" + cfg.draftRounds.size() : ""));
+    }
+
+    private void toLobby(ArenaPlayer ap, Player p) {
+        closeMenu(p);
+        PlayerStates.lobby(p, arenas, true);
+        StatApplier.apply(p, ap.stats());
+        p.setHealth(StatApplier.maxHealth(p));
+        LobbyItems.give(p, ap, this);
+    }
+
+    private void planBouts() {
+        List<Side> alive = new ArrayList<>();
+        for (Side s : sides) if (!s.eliminated()) alive.add(s);
+        lastStanding.clear();
+        if (mode == ArenaMode.FFA && alive.size() == 4) {
+            int[] split = pairings.next();
+            bouts = List.of(new Bout(0, List.of(alive.get(split[0]), alive.get(split[1]))),
+                    new Bout(1, List.of(alive.get(split[2]), alive.get(split[3]))));
+        } else {
+            bouts = List.of(new Bout(0, alive));
+        }
+    }
+
+    private void prepareArenas() {
+        int gen = ++generation;
+        prepareFailed = false;
+        try {
+            arena = arenas.nextInRotation();
+        } catch (Exception e) {
+            plugin.getLogger().log(Level.SEVERE, "Keine Arena verfügbar", e);
+            stop("Keine Arena verfügbar – Match abgebrochen.");
+            return;
+        }
+        pendingPrepares = bouts.size();
+        for (Bout bout : bouts) {
+            try {
+                arenas.prepare(bout.slot(), arena, inst -> {
+                    if (gen != generation || finished) return;
+                    bout.setInstance(inst);
+                    pendingPrepares--;
+                });
+            } catch (Exception e) {
+                plugin.getLogger().log(Level.SEVERE, "Arena " + arena.id() + " konnte nicht vorbereitet werden", e);
+                prepareFailed = true;
+            }
+        }
+    }
+
+    private boolean arenasReady() {
+        if (pendingPrepares > 0) return false;
+        for (Bout b : bouts) if (b.instance() == null) return false;
+        return true;
+    }
+
+    private void tickPreparation() {
+        phaseTicks--;
+        if (phaseTicks > cfg.readySkipSeconds * 20 && everyoneReady()) {
+            phaseTicks = cfg.readySkipSeconds * 20;
+            broadcast("<green>Alle sind bereit!");
+        }
+        if (phaseTicks > 0 && phaseTicks % 20 == 0 && phaseTicks <= 100) {
+            soundAll(Sound.BLOCK_NOTE_BLOCK_HAT, 0.8f, 1.5f);
+        }
+        if (phaseTicks <= 0) endPreparation();
+    }
+
+    private boolean everyoneReady() {
+        boolean any = false;
+        for (ArenaPlayer ap : activePlayers()) {
+            if (!ap.isOnline()) continue;
+            any = true;
+            if (!ap.ready()) return false;
+        }
+        return any && draft.allChosen();
+    }
+
+    public void toggleReady(ArenaPlayer ap, Player p) {
+        if (phase != Phase.PREPARATION || ap.side().eliminated()) return;
+        if (!ap.ready() && draft.pending(ap)) {
+            p.sendActionBar(Text.mm("<red>Wähle zuerst deine Mutation!"));
+            return;
+        }
+        ap.setReady(!ap.ready());
+        p.playSound(p.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, ap.ready() ? 1.6f : 0.8f);
+        broadcast(ap.side().color().tag() + ap.name() + (ap.ready() ? " <green>ist bereit." : " <yellow>ist nicht mehr bereit."));
+        LobbyItems.give(p, ap, this);
+    }
+
+    private void endPreparation() {
+        draft.autoChooseAll();
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p != null) closeMenu(p);
+        }
+        if (prepareFailed) {
+            stop("Die Arena konnte nicht aufgebaut werden – Match abgebrochen.");
+            return;
+        }
+        if (arenasReady()) {
+            startAnnounce();
+        } else {
+            phase = Phase.WAITING;
+            waitingTicks = 0;
+            phaseTotal = phaseTicks = 0;
+            broadcast("<yellow>Die Arena wird noch aufgebaut …");
+        }
+    }
+
+    private void tickWaiting() {
+        waitingTicks++;
+        if (prepareFailed) { stop("Die Arena konnte nicht aufgebaut werden – Match abgebrochen."); return; }
+        if (arenasReady()) startAnnounce();
+        else if (waitingTicks > 20 * 120) stop("Arena-Aufbau dauert zu lange – Match abgebrochen.");
+    }
+
+    // ------------------------------------------------------------------ Ankündigung
+
+    private void startAnnounce() {
+        phase = Phase.ANNOUNCE;
+        phaseTotal = phaseTicks = cfg.announceSeconds * 20;
+        Set<ArenaPlayer> placed = new HashSet<>();
+        for (Bout bout : bouts) {
+            ArenaInstance inst = bout.instance();
+            int sideCount = bout.sides().size();
+            for (int i = 0; i < sideCount; i++) {
+                Side side = bout.sides().get(i);
+                List<ArenaPlayer> online = new ArrayList<>();
+                for (ArenaPlayer ap : side.members()) {
+                    ap.setBout(bout);
+                    ap.setAliveInRound(false);
+                    if (ap.isOnline()) online.add(ap);
+                }
+                List<Location> spawns;
+                try {
+                    spawns = inst.spawns(i, sideCount, Math.max(1, online.size()));
+                } catch (Exception e) {
+                    plugin.getLogger().log(Level.WARNING, "spawns() fehlgeschlagen", e);
+                    spawns = List.of();
+                }
+                for (int j = 0; j < online.size(); j++) {
+                    ArenaPlayer ap = online.get(j);
+                    Player p = ap.player();
+                    Location loc = spawns.isEmpty() ? inst.center().clone().add(0, 1, 0) : spawns.get(j % spawns.size());
+                    makeFighter(ap, p, loc);
+                    placed.add(ap);
+                }
+            }
+        }
+        // Ausgeschiedene schauen zu
+        for (ArenaPlayer ap : players.values()) {
+            if (placed.contains(ap)) continue;
+            Player p = ap.player();
+            if (p == null) continue;
+            makeSpectator(ap, p, null);
+        }
+        String name = arena == null ? "Arena" : arena.displayName();
+        String desc = arena == null ? "" : arena.description();
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p == null) continue;
+            showTitle(p, "<gradient:#ffd36b:#ff6b6b><bold>" + name + "</bold></gradient>", "<gray>" + desc, 5, phaseTotal, 5);
+            p.playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.3f);
+            p.sendActionBar(Text.mm("<yellow><bold>" + cfg.announceSeconds));
+        }
+        broadcast("<gold>» Arena: <white><bold>" + name + "</bold> <dark_gray>– <gray>" + desc);
+        if (bouts.size() > 1) {
+            List<String> duels = new ArrayList<>();
+            for (Bout b : bouts) {
+                List<String> n = new ArrayList<>();
+                for (Side s : b.sides()) n.add(s.displayName());
+                duels.add(String.join(" <dark_gray>vs ", n));
+            }
+            broadcast("<gray>Duelle: " + String.join(" <dark_gray>| ", duels));
+        }
+    }
+
+    private void makeFighter(ArenaPlayer ap, Player p, Location loc) {
+        closeMenu(p);
+        ap.setAliveInRound(true);
+        ap.clearCombatMemory();
+        ap.clearHealBlock();
+        PlayerStates.fighter(p);
+        p.teleport(loc);
+        StatApplier.apply(p, ap.stats());
+        p.setHealth(StatApplier.maxHealth(p));
+        loadouts.equip(ap, p);
+        abilities.giveItems(ap, p);
+        frozen.add(ap.uuid());
+    }
+
+    /** Macht den Spieler zum Zuschauer (folgt einem lebenden Verbündeten, sonst über der Arena). */
+    public void makeSpectator(ArenaPlayer ap, Player p, Location at) {
+        frozen.remove(ap.uuid());
+        PlayerStates.spectator(p);
+        Bout b = ap.bout() != null ? ap.bout() : (bouts.isEmpty() ? null : bouts.get(0));
+        Location target = at;
+        if (target == null && b != null && b.instance() != null) target = b.instance().center().clone().add(0, 12, 0);
+        if (target != null) {
+            ArenaInstance inst = b == null ? null : b.instance();
+            if (inst != null && target.getY() < inst.voidY() + 3) target = inst.center().clone().add(0, 12, 0);
+            p.teleport(target);
+        }
+        if (ap.side() != null) {
+            for (ArenaPlayer ally : ap.side().members()) {
+                Player ap2 = ally.player();
+                if (ally != ap && ap2 != null && isFighting(ap2)) {
+                    plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                        if (p.isOnline() && p.getGameMode() == GameMode.SPECTATOR && ap2.isOnline()) p.setSpectatorTarget(ap2);
+                    }, 5L);
+                    break;
+                }
+            }
+        }
+    }
+
+    private void tickAnnounce() {
+        phaseTicks--;
+        if (phaseTicks > 0 && phaseTicks % 20 == 0) {
+            int secs = phaseTicks / 20;
+            for (ArenaPlayer ap : players.values()) {
+                Player p = ap.player();
+                if (p == null) continue;
+                String color = secs == 1 ? "<red>" : secs == 2 ? "<gold>" : "<yellow>";
+                if (secs <= 2) showTitle(p, color + "<bold>" + secs, "<gray>" + (arena == null ? "" : arena.displayName()), 0, 22, 0);
+                p.sendActionBar(Text.mm(color + "<bold>" + secs));
+                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, secs == 1 ? 1.2f : 0.9f);
+            }
+        }
+        if (phaseTicks <= 0) startCombat();
+    }
+
+    // ------------------------------------------------------------------ Kampf
+
+    private void startCombat() {
+        phase = Phase.COMBAT;
+        combatTick = 0;
+        frozen.clear();
+        for (Bout bout : bouts) {
+            List<Player> fighters = new ArrayList<>();
+            for (ArenaPlayer ap : bout.alive()) fighters.add(ap.player());
+            try {
+                bout.instance().startRound(fighters);
+            } catch (Exception e) {
+                plugin.getLogger().log(Level.WARNING, "startRound fehlgeschlagen", e);
+            }
+            try { bout.setInitialRadius(bout.instance().ringRadius()); } catch (Exception ignored) {}
+        }
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p == null) continue;
+            if (ap.aliveInRound()) {
+                abilities.reset(ap, p, null);
+                hooks.roundStart(ap);
+                StatApplier.apply(p, ap.stats());
+                showTitle(p, "<red><bold>KAMPF!", "<gray>Viel Glück", 0, 20, 10);
+            }
+            p.playSound(p.getLocation(), Sound.EVENT_RAID_HORN, 0.9f, 1.2f);
+            p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.4f, 1.6f);
+        }
+        for (Bout bout : bouts) checkBout(bout);
+    }
+
+    private void tickCombat() {
+        combatTick++;
+        for (Bout bout : bouts) {
+            if (bout.ended()) continue;
+            ArenaInstance inst = bout.instance();
+            for (ArenaPlayer ap : bout.alive()) {
+                Player p = ap.player();
+                if (p == null || !ap.aliveInRound()) continue;
+                double voidY;
+                try { voidY = inst.voidY(); } catch (Exception e) { voidY = inst.center().getY() - 25; }
+                if (p.getLocation().getY() < voidY || !p.getWorld().equals(inst.center().getWorld())) {
+                    tracker.eliminate(ap, null, null, "ist ins Nichts gestürzt");
+                    continue;
+                }
+                if (combatTick % 5 == 0) hooks.tick(ap, combatTick);
+                if (combatTick % 20 == 0 && ap.aliveInRound()) {
+                    double regen = ap.stats().get(StatType.REGENERATION);
+                    if (regen > 0) ctx.heal(p, regen);
+                    StatApplier.apply(p, ap.stats());
+                }
+            }
+            if (!bout.goldPileSpawned() && combatTick >= cfg.goldPileDelaySeconds * 20 && !bout.ended()) {
+                bout.setGoldPileSpawned();
+                spawnGoldPile(bout);
+            }
+        }
+        tickGoldPiles();
+        if (combatTick % 20 == 0) retargetSummons();
+        if (phase == Phase.COMBAT && combatTick >= cfg.combatLimitSeconds * 20) resolveByHealth();
+    }
+
+    private void tickSandbox() {
+        ticks++;
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p == null || !isFighting(p)) continue;
+            if (ticks % 5 == 0) hooks.tick(ap, (int) ticks);
+            if (ticks % 20 == 0) {
+                double regen = ap.stats().get(StatType.REGENERATION);
+                if (regen > 0) ctx.heal(p, regen);
+                StatApplier.apply(p, ap.stats());
+            }
+        }
+        if (ticks % 20 == 0) retargetSummons();
+    }
+
+    private void spawnGoldPile(Bout bout) {
+        try {
+            Location loc = bout.instance().randomPointInRing();
+            if (loc == null) return;
+            goldPiles.add(new GoldPile(bout, loc, cfg.goldPile));
+            for (ArenaPlayer ap : bout.participants()) {
+                Player p = ap.player();
+                if (p == null) continue;
+                p.sendMessage(Text.msg("<gold><bold>Ein Goldhaufen ist erschienen!</bold> <gray>(+" + cfg.goldPile + " Gold für den Ersten)"));
+                p.playSound(p.getLocation(), Sound.BLOCK_BELL_USE, 1f, 1.4f);
+            }
+        } catch (Exception e) {
+            plugin.getLogger().log(Level.WARNING, "Goldhaufen konnte nicht erscheinen", e);
+        }
+    }
+
+    private void tickGoldPiles() {
+        for (GoldPile pile : new ArrayList<>(goldPiles)) {
+            if (pile.collected()) continue;
+            pile.tick();
+            if (combatTick % 2 != 0) continue;
+            for (ArenaPlayer ap : pile.bout().alive()) {
+                Player p = ap.player();
+                if (p != null && isFighting(p) && pile.inReach(p)) {
+                    pile.collect(p);
+                    int got = ctx.giveGold(ap, cfg.goldPile, "Goldhaufen", true);
+                    for (ArenaPlayer o : pile.bout().participants()) {
+                        Player op = o.player();
+                        if (op != null) op.sendMessage(Text.msg(ap.side().color().tag() + ap.name() + " <gray>schnappt sich den Goldhaufen <gold>(+" + got + ")"));
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    private void clearGoldPiles() {
+        for (GoldPile pile : goldPiles) pile.remove();
+        goldPiles.clear();
+    }
+
+    private void retargetSummons() {
+        for (Entity e : resources.summons()) {
+            if (!(e instanceof Mob mob)) continue;
+            UUID owner = resources.ownerOf(e);
+            Player ownerP = owner == null ? null : Bukkit.getPlayer(owner);
+            if (ownerP == null) continue;
+            if (mob.getTarget() instanceof Player t && isFighting(t) && ctx.isEnemy(ownerP, t)) continue;
+            Player target = ctx.nearestEnemyFrom(ownerP, mob.getLocation(), 32);
+            mob.setTarget(target);
+        }
+    }
+
+    /** Wird nach jedem Ausscheiden aufgerufen. */
+    public void checkBout(Bout bout) {
+        if (bout == null || bout.ended() || phase != Phase.COMBAT) return;
+        List<Side> alive = bout.aliveSides();
+        if (alive.size() > 1) return;
+        Side winner = alive.isEmpty() ? lastStanding.get(bout) : alive.get(0);
+        endBout(bout, winner, null);
+    }
+
+    void noteEliminated(Bout bout, Side side) {
+        if (bout != null) lastStanding.put(bout, side);
+    }
+
+    private void endBout(Bout bout, Side winner, String note) {
+        bout.end(winner);
+        stopInstance(bout);
+        if (note != null) {
+            for (ArenaPlayer ap : bout.participants()) {
+                Player p = ap.player();
+                if (p != null) p.sendMessage(Text.msg(note));
+            }
+        }
+        boolean all = true;
+        for (Bout b : bouts) if (!b.ended()) { all = false; break; }
+        if (all) {
+            endRound();
+        } else if (winner != null) {
+            for (ArenaPlayer ap : winner.members()) {
+                Player p = ap.player();
+                if (p != null) showTitle(p, "<green><bold>Gewonnen!", "<gray>Warte auf das andere Duell …", 5, 40, 10);
+            }
+        }
+    }
+
+    private void resolveByHealth() {
+        for (Bout bout : bouts) {
+            if (bout.ended()) continue;
+            Side best = null;
+            double bestScore = -1;
+            for (Side s : bout.aliveSides()) {
+                double score = 0;
+                for (ArenaPlayer ap : s.members()) {
+                    Player p = ap.player();
+                    if (p != null && ap.aliveInRound()) score += p.getHealth() / StatApplier.maxHealth(p);
+                }
+                if (score > bestScore || (Math.abs(score - bestScore) < 1e-6 && random.nextBoolean())) {
+                    best = s;
+                    bestScore = score;
+                }
+            }
+            endBout(bout, best, "<yellow>Zeit abgelaufen! " + (best == null ? "" : best.displayName() + " <yellow>hat mehr Leben übrig."));
+            if (finished || phase != Phase.COMBAT) return;
+        }
+    }
+
+    // ------------------------------------------------------------------ Rundenende
+
+    private void endRound() {
+        phase = Phase.ROUND_END;
+        phaseTotal = phaseTicks = cfg.roundEndSeconds * 20;
+        frozen.clear();
+        int loss = cfg.lossBase + round / 2;
+        Map<ArenaPlayer, List<String>> income = new LinkedHashMap<>();
+        List<String> summary = new ArrayList<>();
+
+        for (Bout bout : bouts) {
+            for (ArenaPlayer ap : bout.participants()) {
+                Player p = ap.player();
+                if (p != null && ap.aliveInRound()) loadouts.harvest(ap, p);
+            }
+        }
+        for (Bout bout : bouts) {
+            Side winner = bout.winner();
+            List<String> losers = new ArrayList<>();
+            for (Side side : bout.sides()) {
+                boolean won = side == winner;
+                if (won) {
+                    side.setLossStreak(0);
+                    side.addRoundWon();
+                    for (ArenaPlayer ap : side.members()) {
+                        int g = ctx.giveGold(ap, cfg.winGold, null, true);
+                        income.computeIfAbsent(ap, k -> new ArrayList<>()).add("<green>+" + g + " Sieg");
+                    }
+                } else {
+                    side.setLives(side.lives() - loss);
+                    side.setLossStreak(side.lossStreak() + 1);
+                    losers.add(side.displayName());
+                    int bonus = Math.min(cfg.lossStreakMax, side.lossStreak() * cfg.lossStreakGold);
+                    for (ArenaPlayer ap : side.members()) {
+                        int g = ctx.giveGold(ap, bonus, null, true);
+                        if (g > 0) income.computeIfAbsent(ap, k -> new ArrayList<>()).add("<aqua>+" + g + " Aufholbonus");
+                    }
+                }
+                for (ArenaPlayer ap : side.members()) hooks.roundEnd(ap, won);
+            }
+            summary.add((winner == null ? "<gray>Niemand" : winner.displayName()) + " <gray>besiegt " + String.join("<gray>, ", losers)
+                    + " <red>(−" + loss + " ❤)");
+        }
+        for (ArenaPlayer ap : players.values()) {
+            if (ap.bout() == null) continue;
+            int g = ctx.giveGold(ap, cfg.baseIncome, null, true);
+            income.computeIfAbsent(ap, k -> new ArrayList<>()).add(0, "<yellow>+" + g + " Einkommen");
+        }
+        resources.cleanup();
+        clearGoldPiles();
+
+        broadcast("<gold><bold>Runde " + round + " vorbei");
+        for (String s : summary) broadcast(s);
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p == null || ap.bout() == null) continue;
+            boolean won = ap.bout().winner() == ap.side();
+            if (won) {
+                showTitle(p, "<green><bold>SIEG!", "<gold>+" + cfg.winGold + " Gold", 5, 60, 15);
+                p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
+            } else {
+                showTitle(p, "<red><bold>NIEDERLAGE", "<red>−" + loss + " ❤ <gray>(noch " + ap.side().lives() + ")", 5, 60, 15);
+                p.playSound(p.getLocation(), Sound.ENTITY_WITHER_HURT, 0.6f, 0.8f);
+            }
+            List<String> lines = income.get(ap);
+            if (lines != null) p.sendMessage(Text.msg("<gold>Gold: " + String.join(" <dark_gray>· ", lines) + " <dark_gray>→ <yellow>" + ap.gold()));
+        }
+        for (Side s : sides) {
+            if (s.eliminated() && s.lives() == 0 && s.lossStreak() > 0 && wasInRound(s)) {
+                broadcast("<dark_red>☠ " + s.displayName() + " <red>ist ausgeschieden!");
+                soundAll(Sound.ENTITY_WITHER_DEATH, 0.5f, 1.2f);
+            }
+        }
+    }
+
+    private boolean wasInRound(Side s) {
+        for (Bout b : bouts) if (b.sides().contains(s)) return true;
+        return false;
+    }
+
+    private void afterRoundEnd() {
+        List<Side> alive = new ArrayList<>();
+        for (Side s : sides) if (!s.eliminated()) alive.add(s);
+        if (alive.size() <= 1) {
+            endMatch(alive.isEmpty() ? null : alive.get(0));
+        } else {
+            round++;
+            beginPreparation();
+        }
+    }
+
+    // ------------------------------------------------------------------ Matchende
+
+    private void endMatch(Side winner) {
+        phase = Phase.ENDED;
+        matchWinner = winner;
+        phaseTotal = phaseTicks = cfg.matchEndSeconds * 20;
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p == null) continue;
+            closeMenu(p);
+            PlayerStates.lobby(p, arenas, true);
+            LobbyItems.giveIdle(p);
+            if (winner != null && ap.side() == winner) {
+                showTitle(p, "<gradient:#ffd700:#ff8c00><bold>SIEG!</bold></gradient>", "<yellow>Ihr habt die Arena erobert!", 10, 100, 20);
+                p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
+            } else {
+                showTitle(p, "<red><bold>Niederlage", winner == null ? "<gray>Unentschieden" : winner.displayName() + " <gray>gewinnt", 10, 100, 20);
+                p.playSound(p.getLocation(), Sound.ENTITY_WITHER_SPAWN, 0.4f, 1.4f);
+            }
+        }
+        broadcast("<gradient:#ffd700:#ff8c00><bold>══════ MATCHENDE ══════</bold></gradient>");
+        broadcast(winner == null ? "<gray>Kein Sieger." : "<gold>Sieger: " + winner.displayName() + " <gray>mit <red>" + winner.lives() + " ❤ <gray>Rest-Leben");
+        for (Side s : sides) {
+            for (ArenaPlayer ap : s.members()) {
+                List<String> muts = new ArrayList<>();
+                for (Mutation m : ap.mutations()) muts.add(Text.color(m.rarity()) + m.name());
+                broadcast(s.color().tag() + ap.name() + " <dark_gray>» <white>" + ap.kills() + "<gray> Kills, <white>" + ap.deaths()
+                        + "<gray> Tode, <white>" + ap.assists() + "<gray> Assists, <white>" + Math.round(ap.damageDealt())
+                        + "<gray> Schaden, <gold>" + ap.goldEarned() + "<gray> Gold");
+                if (!muts.isEmpty()) broadcast("   <dark_gray>Mutationen: " + String.join("<dark_gray>, ", muts));
+            }
+        }
+        for (ArenaPlayer ap : players.values()) {
+            manager.hallOfFame().record(ap.uuid(), ap.name(), winner != null && ap.side() == winner, ap.kills(), ap.deaths(),
+                    ap.assists(), ap.damageDealt(), ap.goldEarned(), ap.side().roundsWon());
+        }
+        manager.hallOfFame().save();
+        celebrate(winner);
+    }
+
+    private void celebrate(Side winner) {
+        Location base;
+        try { base = arenas.lobbySpawn(); } catch (Exception e) { return; }
+        Color c = winner == null ? Color.WHITE : Color.fromRGB(winner.color().text.value());
+        for (int i = 0; i < 8; i++) {
+            final int n = i;
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                Location l = base.clone().add(random.nextGaussian() * 6, 4 + random.nextInt(4), random.nextGaussian() * 6);
+                try {
+                    Firework fw = l.getWorld().spawn(l, Firework.class, f -> {
+                        FireworkMeta meta = f.getFireworkMeta();
+                        meta.addEffect(FireworkEffect.builder().with(n % 2 == 0 ? FireworkEffect.Type.BALL_LARGE : FireworkEffect.Type.STAR)
+                                .withColor(c, Color.YELLOW).withFade(Color.WHITE).trail(true).flicker(true).build());
+                        meta.setPower(1);
+                        f.setFireworkMeta(meta);
+                    });
+                    fw.setTicksToDetonate(10 + random.nextInt(15));
+                } catch (Exception ignored) {}
+            }, i * 12L);
+        }
+    }
+
+    // ------------------------------------------------------------------ Mutationen
+
+    /** Gibt einem Spieler eine Mutation (Draft oder /arena give). */
+    public Mutation acquireMutation(ArenaPlayer ap, String id) {
+        Player p = ap.player();
+        if (p == null) return null;
+        Mutation m = hooks.give(ap, p, id);
+        if (m == null) return null;
+        ctx.refreshStats(p);
+        if (m.rarity() == Rarity.LEGENDARY || m.rarity() == Rarity.MYTHIC) {
+            manager.hallOfFame().countDraw(ap.uuid(), ap.name(), m.rarity() == Rarity.MYTHIC);
+        }
+        if (isFighting(p)) {
+            if (m.kind() == MutationKind.ACTIVE) abilities.giveItems(ap, p);
+            if (sandbox) {
+                try { m.onRoundStart(); } catch (Throwable t) { plugin.getLogger().log(Level.WARNING, "onRoundStart von " + id, t); }
+            }
+        }
+        return m;
+    }
+
+    public void onDraftChoice(ArenaPlayer ap) {
+        Player p = ap.player();
+        if (p != null && phase == Phase.PREPARATION) LobbyItems.give(p, ap, this);
+    }
+
+    public void openDraft(ArenaPlayer ap, Player p) {
+        if (phase != Phase.PREPARATION) {
+            p.sendMessage(Text.msg("<gray>Der Draft ist nur in der Vorbereitung offen."));
+            return;
+        }
+        draft.open(ap, p);
+    }
+
+    public boolean isDraftMenu(Player p) {
+        return p.getOpenInventory().getTopInventory().getHolder() instanceof DraftMenu;
+    }
+
+    // ------------------------------------------------------------------ Verbindung
+
+    public void onQuit(Player p) {
+        ArenaPlayer ap = player(p);
+        if (ap == null) return;
+        frozen.remove(ap.uuid());
+        if (phase == Phase.COMBAT && ap.aliveInRound()) {
+            loadouts.harvest(ap, p);
+            tracker.eliminate(ap, null, null, "hat das Spiel verlassen");
+        } else if (phase == Phase.ANNOUNCE && ap.aliveInRound()) {
+            loadouts.harvest(ap, p);
+            ap.setAliveInRound(false);
+        }
+        bossbar.hide(p);
+        board.detach(p);
+        StatApplier.clear(p);
+        OldPvp.disable(p);
+        if (!sandbox && p.getWorld().equals(safeWorld())) {
+            // Beim nächsten Einloggen sauber in der Lobby starten
+            p.getInventory().clear();
+            p.setGameMode(GameMode.ADVENTURE);
+            try { p.teleport(arenas.lobbySpawn()); } catch (Exception ignored) {}
+        }
+    }
+
+    public void onJoin(Player p) {
+        ArenaPlayer ap = player(p);
+        if (ap == null) return;
+        ap.setName(p.getName());
+        hooks.rebind(ap, p);
+        OldPvp.enable(p, cfg.attackSpeed, cfg.noDamageTicks);
+        StatApplier.apply(p, ap.stats());
+        board.attach(p);
+        bossbar.show(p);
+        if (sandbox) return;
+        switch (phase) {
+            case PREPARATION, WAITING -> {
+                toLobby(ap, p);
+                if (draft.pending(ap)) plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                    if (p.isOnline() && draft.pending(ap) && phase == Phase.PREPARATION) draft.open(ap, p);
+                }, 20L);
+            }
+            case ANNOUNCE, COMBAT, ROUND_END -> {
+                makeSpectator(ap, p, null);
+                p.sendMessage(Text.msg("<gray>Willkommen zurück! Du steigst in der nächsten Runde wieder ein."));
+            }
+            default -> {
+                PlayerStates.lobby(p, arenas, true);
+                LobbyItems.giveIdle(p);
+            }
+        }
+    }
+
+    public Side matchWinner() { return matchWinner; }
+
+    /** /arena skip */
+    public String skip() {
+        switch (phase) {
+            case PREPARATION -> { phaseTicks = 1; return "Vorbereitung übersprungen."; }
+            case WAITING -> { return "Warte noch auf den Arena-Aufbau."; }
+            case ANNOUNCE -> { phaseTicks = 1; return "Countdown übersprungen."; }
+            case COMBAT -> { resolveByHealth(); return "Kampf beendet (Wertung nach Rest-Leben)."; }
+            case ROUND_END -> { phaseTicks = 1; return "Rundenende übersprungen."; }
+            case ENDED -> { phaseTicks = 1; return "Matchende übersprungen."; }
+            default -> { return "Im Testmodus gibt es nichts zu überspringen."; }
+        }
+    }
+}

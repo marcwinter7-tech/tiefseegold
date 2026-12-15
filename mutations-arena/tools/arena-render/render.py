@@ -674,6 +674,11 @@ def main():
     if views in ("both", "side"):
         A = round(14 * scale)
         imgs.append(render(blocks, biome, A, round(A * 0.34), round(A * 1.33), (az + 2) % 4, sky, None, None, markers))
+    if views in ("both", "close"):
+        rad = int(meta.get("radius", "26")) + 2
+        near = {p: st for p, st in blocks.items() if p[0] * p[0] + p[2] * p[2] <= rad * rad and p[1] >= -8}
+        A = round(22 * 26 / rad)
+        imgs.append(render(near, biome, A, round(A * 0.5), round(A * 1.2), (az + 1) % 4, sky, None, None, markers))
     W = max(i.size[0] for i in imgs)
     H = sum(i.size[1] for i in imgs)
     final = Image.new("RGB", (W, H), (0, 0, 0))

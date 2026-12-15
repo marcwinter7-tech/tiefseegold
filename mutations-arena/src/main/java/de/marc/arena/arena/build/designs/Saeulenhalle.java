@@ -38,6 +38,12 @@ public final class Saeulenhalle extends ArenaDesign {
         garden(c);
         statues(c);
         backdrop(c);
+        // Felsiger Unterbau: läuft nach unten unregelmäßig spitz zu, mit Erzadern, Moos und Wurzeln
+        Kit.underside(c, 40, -6, 44, Pal.of("stone", 6, "andesite", 3, "tuff", 2, "granite", 2, "cobblestone", 1,
+                "mossy_cobblestone", 1, "dirt", 2, "copper_ore", 1, "coal_ore", 1, "iron_ore", 1), seed() + 99);
+        Kit.danglers(c, -40, -40, 40, 40, -36, -6, 0.12, "roots");
+        Kit.danglers(c, -40, -40, 40, 40, -36, -10, 0.05, "drip");
+        Kit.danglers(c, -40, -40, 40, 40, -36, -6, 0.04, "vines");
     }
 
     // ------------------------------------------------------------------ Gelände
@@ -53,8 +59,10 @@ public final class Saeulenhalle extends ArenaDesign {
                 return (int) Math.round(-2 - 8 * Math.sqrt(t) + Noise.n2(x, z, 3, seed) * 1.5);
             }
             double n = Noise.f2(Math.cos(a) * 30 + 50, Math.sin(a) * 30 + 50, 9, seed + 1);
-            double rise = Math.min(1, (d - 31.5) / 6.0);
-            return (int) Math.round(-10 + rise * (8 + n * 26));
+            double rise = Math.min(1, (d - 31.5) / 3.5);
+            double fall = Math.max(0, Math.min(1, (39.5 - d) / 5.0));
+            double peak = Noise.n2(a * 7, 0, 1, seed + 2);
+            return (int) Math.round(-10 + rise * Math.pow(fall, 0.7) * (6 + n * 18 + peak * 14));
         }, 4, (x, y, z, depth, top) -> {
             double d = Math.sqrt(x * x + z * z);
             if (d <= 27.5) return depth == 0 ? null : depth < 3 ? "dirt" : "stone";
