@@ -32,9 +32,16 @@
   <build>
     <finalName>MutationsArena-${project.version}</finalName>
     <resources>
+      <!-- Nur plugin.yml filtern (Version einsetzen); Binärdateien wie resourcepack.zip unverändert kopieren -->
       <resource>
         <directory>src/main/resources</directory>
         <filtering>true</filtering>
+        <includes><include>plugin.yml</include></includes>
+      </resource>
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>false</filtering>
+        <excludes><exclude>plugin.yml</exclude></excludes>
       </resource>
     </resources>
   </build>

@@ -212,6 +212,20 @@ public final class DraftService {
         }
     }
 
+    /** Drehende Strahlen der Vollbild-Einblendung: Title-Bild alle 3 Ticks auf die nächste Drehstufe (_a … _d). */
+    private void animateRays(Player p, int tier) {
+        var g = PackService.glyphs();
+        String[] frames = {"_a", "_b", "_c", "_d"};
+        if (!g.has("title_rays_" + tier + "_b")) return;
+        final int[] step = {0};
+        match.plugin().getServer().getScheduler().runTaskTimer(match.plugin(), task -> {
+            step[0]++;
+            if (!p.isOnline() || step[0] > 20) { task.cancel(); return; }
+            var gl = g.glyph("title_rays_" + tier + frames[step[0] % 4]);
+            if (gl != null) p.sendTitlePart(net.kyori.adventure.title.TitlePart.TITLE, de.marc.arena.game.pack.PackItems.glyphs(gl.chars()));
+        }, 3L, 3L);
+    }
+
     private void celebrate(ArenaPlayer ap, Player player, Mutation m) {
         Rarity r = m.rarity();
         String c = Text.color(r);
@@ -246,6 +260,7 @@ public final class DraftService {
                             Text.mm(nameStyled + " <gray>· " + (other == ap ? "deine " + rarityWord + " Mutation!" : ap.name() + " hat eine " + rarityWord + " Mutation gezogen!")),
                             Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2800), Duration.ofMillis(450))));
                     if (other != ap) PackService.sound(p, "draft.reveal." + r.ordinal(), 0.9f, 1f);
+                    animateRays(p, r.ordinal());
                 } else {
                     if (other == ap) p.showTitle(Title.title(Text.mm(label), Text.mm(c + m.name()),
                             Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2500), Duration.ofMillis(600))));

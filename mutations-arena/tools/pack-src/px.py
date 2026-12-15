@@ -251,3 +251,17 @@ def sprite(c, x, y, rows, palette):
         for gx, p in enumerate(row):
             if p in palette:
                 put(c, x + gx, y + gy, palette[p])
+
+
+def blur_mask(mask, r):
+    """Einfache (separierbare) Box-Unschärfe mehrfach -> ~Gauß, nur für Leucht-Masken (danach quantisieren)."""
+    m = mask.astype(np.float64)
+    for _ in range(3):
+        k = 2 * r + 1
+        p = np.pad(m, ((0, 0), (r, r)))
+        cs = np.cumsum(np.pad(p, ((0, 0), (1, 0))), axis=1)
+        m = (cs[:, k:] - cs[:, :-k]) / k
+        p = np.pad(m, ((r, r), (0, 0)))
+        cs = np.cumsum(np.pad(p, ((1, 0), (0, 0))), axis=0)
+        m = (cs[k:, :] - cs[:-k, :]) / k
+    return m

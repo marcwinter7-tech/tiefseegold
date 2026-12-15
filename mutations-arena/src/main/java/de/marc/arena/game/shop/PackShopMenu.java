@@ -102,27 +102,116 @@ public final class PackShopMenu extends Menu {
 
     private String buildTitle() {
         GlyphString t = GlyphString.menuTitle(g);
-        t.glyph("shop_bg", g.layoutInt("shop_bg_x", 0));
+        t.glyph("shop_bg", g.pos("shop_bg", "shop_bg_x", -10));
         int ci = category.ordinal();
-        t.glyph("shop_tab_" + ci, g.layoutListInt("shop_tab_x", ci, 7 + ci * 18));
+        String tab = "shop_tab_" + ci;
+        t.glyph(tab, g.pos(tab, null, g.layoutListInt("shop_tab_x", ci, 7 + ci * 18) + g.layoutInt("shop_tab_glyph_dx", -1)));
+        // Zustands-Markierungen der Waren (zu teuer / max / gesperrt)
+        for (int i = 0; i < wares.size(); i++) {
+            String st = stateFor(wares.get(i));
+            String mark = switch (st) {
+                case "shop_buy_poor" -> "poor";
+                case "shop_buy_max" -> "max";
+                case "shop_buy_locked" -> "locked";
+                default -> null;
+            };
+            if (mark == null) continue;
+            int col = i % 6, row = i / 6;
+            t.glyph("shop_mark_" + mark + "_" + row, g.layoutListInt("shop_grid_x", col, 7 + col * 18) + g.layoutInt("shop_mark_dx", 1));
+        }
         int idx = selected == null ? -1 : wares.indexOf(selected);
         if (idx >= 0) {
             int col = idx % 6, row = idx / 6;
             String sel = g.first("shop_select_" + row, "shop_select");
-            t.glyph(sel, g.layoutListInt("shop_grid_x", col, 7 + col * 18));
+            t.glyph(sel, g.layoutListInt("shop_grid_x", col, 7 + col * 18) + g.layoutInt("shop_select_dx", -1));
         }
-        t.glyph(buyState(), g.layoutInt("shop_buy_x", 115));
-        t.glyph(selected != null && shop.sellValue(selected, ap) > 0 ? "shop_sell_on" : "shop_sell_off", g.layoutInt("shop_sell_x", 151));
-        if (flash != null) t.glyph(flash, g.layoutInt("shop_flash_x", 115));
-        if (g.line("shop_title") != null) {
-            t.text("shop_title", "HÄNDLER · RUNDE " + shop.match().round(), g.layoutInt("shop_title_x", 8));
+        // Detailfeld: Leuchten in Kategoriefarbe hinter dem großen Item, Name, Zusatzzeile
+        String glow = "shop_glow_" + ci;
+        t.glyph(glow, g.pos(glow, null, 127));
+        if (selected != null) {
+            int dcx = g.layoutInt("shop_detail_center_x", 142);
+            int dw = g.layoutInt("shop_detail_w", 51);
+            String name = title(selected);
+            t.color(legacy(selected.category()));
+            if (fits("shop_title", name, dw)) t.textCentered("shop_title", name, dcx);
+            else if (g.line("shop_title_small") != null) t.textCentered("shop_title_small", fit("shop_title_small", name, dw), dcx);
+            t.color("§7");
+            String[] sub = subLines(selected);
+            if (sub[0] != null) t.textCentered("shop_sub", fit("shop_sub", sub[0], dw), dcx);
+            if (sub[1] != null) t.textCentered("shop_sub_2", fit("shop_sub_2", sub[1], dw), dcx);
+            t.white();
         }
+        String buy = buyState();
+        t.glyph(buy, g.pos(buy, "shop_buy_x", 115));
+        if (selected != null && g.line("shop_price") != null) {
+            Loadout l = ap.loadout();
+            int price = selected.priceForNext(selected.kind() == ShopItem.Kind.TRACK ? l.level(selected.id()) : 0);
+            String txt = switch (buy) {
+                case "shop_buy_max" -> "MAX";
+                case "shop_buy_locked" -> "—";
+                default -> String.valueOf(price);
+            };
+            t.color(switch (buy) { case "shop_buy_poor", "shop_buy_locked" -> "§c"; case "shop_buy_max" -> "§a"; default -> "§e"; });
+            t.textCentered("shop_price", txt, g.layoutInt("shop_price_center_x", 133));
+            t.white();
+        }
+        String sell = selected != null && shop.sellValue(selected, ap) > 0 ? "shop_sell_on" : "shop_sell_off";
+        t.glyph(sell, g.pos(sell, "shop_sell_x", 152));
+        if (flash != null) t.glyph(flash, g.pos(flash, "shop_flash_x", 114));
         if (g.line("shop_gold") != null) {
             t.color("§e");
-            t.textRight("shop_gold", String.valueOf((int) Math.round(shownGold)), g.layoutInt("shop_gold_x", 168));
+            t.textRight("shop_gold", String.valueOf((int) Math.round(shownGold)), g.layoutInt("shop_gold_x", 167));
             t.white();
         }
         return t.build();
+    }
+
+    private boolean fits(String line, String text, int max) {
+        Glyphs.Line l = g.line(line);
+        return l != null && l.width(text) <= max;
+    }
+
+    private String fit(String lineName, String text, int max) {
+        Glyphs.Line line = g.line(lineName);
+        if (line == null || line.width(text) <= max) return text;
+        String s = text;
+        while (s.length() > 1 && line.width(s + ".") > max) s = s.substring(0, s.length() - 1);
+        return s.trim() + ".";
+    }
+
+    private static String legacy(Category c) {
+        return switch (c) {
+            case WEAPONS -> "§c";
+            case RANGED -> "§a";
+            case ARMOR -> "§b";
+            case ENCHANTS -> "§d";
+            case CONSUMABLES -> "§6";
+            case TALISMANS -> "§d";
+            case SPECIAL -> "§e";
+        };
+    }
+
+    /** Zwei kurze Zusatzzeilen fürs Detailfeld (Stufe / Bestand / Voraussetzung). */
+    private String[] subLines(ShopItem item) {
+        Loadout l = ap.loadout();
+        String a = null, b = null;
+        switch (item.kind()) {
+            case TRACK -> {
+                int level = l.level(item.id());
+                int max = item.maxLevel();
+                if (max - item.minLevel() > 1 || item.minLevel() > 0) {
+                    a = "Stufe " + level + "/" + max;
+                    b = level < max ? "nächste: " + item.levelName(level + 1) : "höchste Stufe";
+                } else {
+                    a = level > 0 ? "gekauft" : "nicht gekauft";
+                }
+            }
+            case CONSUMABLE -> { a = "Im Inventar: " + l.consumable(item.id()) + "/" + item.maxCount(); if (item.bundle() > 1) b = "Bündel x" + item.bundle(); }
+            case TALISMAN -> { a = ShopMenu.statText(item.stat(), item.statValue()).trim(); b = "Plätze " + ap.talismans().size() + "/3"; }
+            case TOKEN -> a = "Im Besitz: " + ap.rerollTokens() + "/" + item.maxCount();
+        }
+        if (!item.requirementMet(l) && item.requirementText() != null) b = item.requirementText();
+        return new String[]{a, b};
     }
 
     /** Zustand des Kauf-Knopfs. */

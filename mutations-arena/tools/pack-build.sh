@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Baut das MutationsArena-Resource-Pack (Minecraft 26.3).
+#   tools/pack-build.sh              -> Grafiken/Schrift neu erzeugen, prüfen, zippen
+#   tools/pack-build.sh --sounds     -> zusätzlich Sounds aus den Prototypen neu rendern (Chromium/Playwright + ffmpeg)
+#   tools/pack-build.sh --preview    -> zusätzlich Vorschaubilder nach docs/pack-preview/
+# Ergebnis: src/main/resources/resourcepack.zip + src/main/resources/pack-glyphs.json
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ROOT="$(pwd)"
+MC_VERSION=26.3
+CACHE="${PACK_CACHE:-$HOME/.cache/mutationsarena-pack}/$MC_VERSION"
+SOUNDS=0; PREVIEW=0
+for a in "$@"; do
+  case "$a" in
+    --sounds) SOUNDS=1 ;;
+    --preview) PREVIEW=1 ;;
+    *) echo "unbekannte Option: $a"; exit 2 ;;
+  esac
+done
+
+# 1) Client-Assets (nur gelesen: Schriftbitmaps, Itemtexturen) – einmalig laden und cachen
+if [ ! -f "$CACHE/assets/minecraft/font/include/default.json" ]; then
+  mkdir -p "$CACHE/dl" "$CACHE/assets"
+  echo "Lade Minecraft $MC_VERSION Client (nur für Schrift-/Itemtexturen) ..."
+  curl -sfL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json -o "$CACHE/dl/manifest.json"
+  VURL=$(python3 -I -c "import json,sys;m=json.load(open(sys.argv[1]));print([v['url'] for v in m['versions'] if v['id']==sys.argv[2]][0])" "$CACHE/dl/manifest.json" "$MC_VERSION")
+  curl -sfL "$VURL" -o "$CACHE/dl/version.json"
+  read -r CURL CSHA < <(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]))['downloads']['client'];print(d['url'],d['sha1'])" "$CACHE/dl/version.json")
+  curl -sfL "$CURL" -o "$CACHE/dl/client.jar"
+  echo "$CSHA  $CACHE/dl/client.jar" | sha1sum -c - >/dev/null
+  (cd "$CACHE" && unzip -q -o dl/client.jar 'assets/minecraft/*' version.json)
+fi
+python3 -I -c "import json,sys;v=json.load(open(sys.argv[1]));p=v['pack_version'];print('Client', v['id'], 'resource format', p['resource_major'], p['resource_minor'])" "$CACHE/version.json"
+ASSETS="$CACHE/assets/minecraft"
+
+# 2) Sounds (optional neu rendern)
+if [ "$SOUNDS" = 1 ]; then
+  WAV="$(mktemp -d)"
+  NODE_PATH="${NODE_PATH:-$(npm root -g 2>/dev/null)}:/opt/node-tools/node_modules" node tools/pack-src/render-sounds.js "$WAV"
+  python3 -I tools/pack-src/build_sounds.py "$WAV" resourcepack
+  rm -rf "$WAV"
+fi
+
+# 3) Grafiken, Schrift, Tooltips, Modelle, Glyphen-Tabelle
+python3 -I tools/pack-src/gen_pack.py "$ASSETS" resourcepack src/main/resources/pack-glyphs.json
+
+# 4) Prüfen
+python3 -I tools/pack-src/validate.py "$ASSETS" resourcepack src/main/resources/pack-glyphs.json
+
+# 5) Deterministisch zippen
+python3 -I tools/pack-src/zip_pack.py resourcepack src/main/resources/resourcepack.zip
+
+# 6) Vorschau
+if [ "$PREVIEW" = 1 ]; then
+  python3 -I tools/pack-src/preview.py "$ASSETS" resourcepack src/main/resources/pack-glyphs.json docs/pack-preview
+fi

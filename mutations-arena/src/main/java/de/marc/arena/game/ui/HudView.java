@@ -125,9 +125,10 @@ public final class HudView {
     private Component buildBar(ArenaPlayer ap, Player p) {
         Glyphs g = g();
         GlyphString s = new GlyphString(g);
-        int x0 = g.layoutInt("hud_mut_x0", 98);
-        int step = g.layoutInt("hud_mut_step", 15);
+        int x0 = g.layoutInt("hud_mut_x0", 94);
+        int step = g.layoutInt("hud_mut_step", 18);
         int iconAdv = g.layoutInt("hud_icon_advance", 10);
+        int mw = g.layoutInt("hud_mut_w", 16);
         int now = Bukkit.getCurrentTick();
         int age = now / 3;
         int i = 0;
@@ -140,26 +141,28 @@ public final class HudView {
                 String a = frame + ANIM[age % 4];
                 if (g.has(a)) frame = a;
             }
-            s.glyph(frame, x);
-            int fw = Math.max(1, s.advance(frame) - 1);
-            int cx = x + fw / 2;
-            String icon = g.icon(m.icon().name());
+            rel(s, frame, x, 0);
+            Glyphs.Glyph icon = g.icon(m.icon().name());
             if (icon != null) {
+                int adv = icon.advance() > 0 ? icon.advance() : iconAdv;
+                int w = Math.max(0, adv - 1);
                 int dx = g.layoutInt("hud_icon_dx", Integer.MIN_VALUE);
-                s.raw(icon, iconAdv, dx != Integer.MIN_VALUE ? x + dx : cx - (iconAdv - 1) / 2);
+                // Symbol im Kartenfeld zentrieren (hud_icon_dx gilt für 10 px breite Symbole)
+                int ix = dx != Integer.MIN_VALUE ? x + dx + (iconAdv - adv) / 2 : x + (mw - w) / 2;
+                s.raw(icon.chars(), adv, ix);
             }
             if (m.kind() == MutationKind.ACTIVE) {
                 int remaining = match.abilities().remainingTicks(ap, m.id());
                 if (remaining > 0) {
                     int total = Math.max(1, cooldownTicks(ap, m));
                     int stage = Math.max(1, Math.min(8, (int) Math.ceil(8.0 * remaining / total)));
-                    s.glyph("mut_cd_" + stage, x);
-                    s.textCentered("hud_cd", String.valueOf((int) Math.ceil(remaining / 20.0)), cx + g.layoutInt("hud_cd_dx", 0));
+                    rel(s, "mut_cd_" + stage, x, g.layoutInt("hud_cd_dx", 1));
+                    s.textCentered("hud_cd", String.valueOf((int) Math.ceil(remaining / 20.0)), x + g.layoutInt("hud_cd_dx_center", mw / 2));
                 } else if (ap.readyFlash().getOrDefault(m.id(), 0) > now) {
-                    s.glyph("mut_ready", x);
+                    rel(s, "mut_ready", x, 0);
                 }
                 int slot = abilitySlot(p, m.id());
-                if (slot == 7 || slot == 8) s.glyph("mut_key_" + (slot + 1), x + g.layoutInt("hud_key_dx", 0));
+                if (slot == 7 || slot == 8) rel(s, "mut_key_" + (slot + 1), x, g.layoutInt("hud_key_dx", mw - 5));
             }
             i++;
         }
@@ -171,6 +174,13 @@ public final class HudView {
         Component pre = PackItems.glyphs(g.space(-w / 2));
         Component post = PackItems.glyphs(g.space(-(w - w / 2)));
         return Component.empty().append(glyphs).append(pre).append(text).append(post);
+    }
+
+    /** Glyph relativ zum Kartenfeld: x der Glyphen-Tabelle, sonst def. */
+    private static void rel(GlyphString s, String name, int x, int def) {
+        Glyphs.Glyph gl = g().glyph(name);
+        if (gl == null) return;
+        s.glyph(name, x + (gl.hasX() ? gl.x() : def));
     }
 
     private int cooldownTicks(ArenaPlayer ap, Mutation m) {

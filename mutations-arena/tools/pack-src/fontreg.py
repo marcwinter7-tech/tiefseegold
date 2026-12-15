@@ -148,3 +148,19 @@ class FontReg:
     def ref_bitmap(self, file_id, height, asc, grid):
         """Provider auf eine vorhandene Textur (Vanilla oder eigene) mit eigenem Zeichenraster."""
         self.providers.append({'type': 'bitmap', 'file': file_id, 'height': height, 'ascent': asc, 'chars': grid})
+
+    def bitmap_wide(self, name, cv, ctx, top, height=None, x=None, file=None, slice_w=256):
+        """Breite Bilder (> 256 px) in Streifen zerlegen und als ein Eintrag (composite) registrieren.
+        Streifenbreite * height / Bildhöhe muss ganzzahlig sein (Abstände in Schrift-Einheiten)."""
+        h, w = cv.shape[:2]
+        height = h if height is None else height
+        if w <= slice_w:
+            return self.bitmap(name, cv, ctx, top, height=height, x=x, file=file)
+        k = h // height if h % height == 0 else 1
+        slice_w -= slice_w % max(1, k)
+        parts = []
+        for i, x0 in enumerate(range(0, w, slice_w)):
+            nm = '_%s_s%d' % (name, i)
+            self.bitmap(nm, cv[:, x0:x0 + slice_w], ctx, top, height=height, file='%s_%d' % (file or name, i))
+            parts.append((x0 * height // h, nm))
+        return self.composite(name, parts, w * height // h, x=x)

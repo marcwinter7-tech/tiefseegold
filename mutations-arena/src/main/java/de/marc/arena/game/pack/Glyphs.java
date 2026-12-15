@@ -23,8 +23,13 @@ import java.util.logging.Logger;
  */
 public final class Glyphs {
 
-    /** Ein Bild-Glyph: Zeichen und Vorschub (Bildbreite + 1). */
-    public record Glyph(String chars, int advance) {}
+    /**
+     * Ein Bild-Glyph: Zeichen, Vorschub (Bildbreite + 1), sichtbare Breite und optional die vom Pack
+     * vorgesehene x-Position ({@code x}, GUI-x bzw. relativ zur Bildschirmmitte), sonst {@link Integer#MIN_VALUE}.
+     */
+    public record Glyph(String chars, int advance, int width, int x) {
+        public boolean hasX() { return x != Integer.MIN_VALUE; }
+    }
 
     /** Ein versetztes Alphabet (Text auf einer festen Zeile). */
     public static final class Line {
@@ -64,7 +69,7 @@ public final class Glyphs {
     private final TreeMap<Integer, String> space = new TreeMap<>();
     private final Map<String, Glyph> glyphs = new HashMap<>();
     private final Map<String, Line> lines = new HashMap<>();
-    private final Map<String, String> icons = new HashMap<>();
+    private final Map<String, Glyph> icons = new HashMap<>();
     private final Map<String, JsonElement> layout = new HashMap<>();
     private boolean loaded;
 
@@ -86,7 +91,10 @@ public final class Glyphs {
             if (gl != null) for (var e : gl.entrySet()) {
                 try {
                     JsonObject o = e.getValue().getAsJsonObject();
-                    g.glyphs.put(e.getKey(), new Glyph(o.get("char").getAsString(), o.has("advance") ? o.get("advance").getAsInt() : 0));
+                    int adv = o.has("advance") ? o.get("advance").getAsInt() : 0;
+                    int width = o.has("width") ? (int) Math.round(o.get("width").getAsDouble()) : Math.max(0, adv - 1);
+                    int x = o.has("x") && o.get("x").isJsonPrimitive() ? (int) Math.round(o.get("x").getAsDouble()) : Integer.MIN_VALUE;
+                    g.glyphs.put(e.getKey(), new Glyph(o.get("char").getAsString(), adv, width, x));
                 } catch (Exception ignored) {}
             }
             JsonObject li = obj(root, "lines");
@@ -112,12 +120,28 @@ public final class Glyphs {
             if (ic != null) for (var e : ic.entrySet()) {
                 try {
                     JsonElement v = e.getValue();
-                    String c = v.isJsonObject() ? v.getAsJsonObject().get("char").getAsString() : v.getAsString();
-                    g.icons.put(e.getKey(), c);
+                    if (v.isJsonObject()) {
+                        JsonObject o = v.getAsJsonObject();
+                        int adv = o.has("advance") ? o.get("advance").getAsInt() : 0;
+                        int width = o.has("width") ? (int) Math.round(o.get("width").getAsDouble()) : Math.max(0, adv - 1);
+                        g.icons.put(e.getKey(), new Glyph(o.get("char").getAsString(), adv, width, Integer.MIN_VALUE));
+                    } else {
+                        g.icons.put(e.getKey(), new Glyph(v.getAsString(), 0, 0, Integer.MIN_VALUE));
+                    }
                 } catch (Exception ignored) {}
             }
             JsonObject la = obj(root, "layout");
             if (la != null) for (var e : la.entrySet()) g.layout.put(e.getKey(), e.getValue());
+            // Vorschub der Item-Symbole steht in layout.icon_advance
+            JsonObject ia = la == null ? null : obj(la, "icon_advance");
+            if (ia != null) for (var e : ia.entrySet()) {
+                Glyph old = g.icons.get(e.getKey());
+                if (old == null) continue;
+                try {
+                    int adv = e.getValue().getAsInt();
+                    g.icons.put(e.getKey(), new Glyph(old.chars(), adv, Math.max(0, adv - 1), Integer.MIN_VALUE));
+                } catch (Exception ignored) {}
+            }
             g.loaded = !g.glyphs.isEmpty();
             return g;
         } catch (Exception e) {
@@ -147,7 +171,8 @@ public final class Glyphs {
         return null;
     }
 
-    public String icon(String material) { return material == null ? null : icons.get(material); }
+    /** Item-Symbol (advance 0 = unbekannt, dann layout.hud_icon_advance verwenden). */
+    public Glyph icon(String material) { return material == null ? null : icons.get(material); }
 
     public Line line(String name) { return lines.get(name); }
 
@@ -171,6 +196,13 @@ public final class Glyphs {
     }
 
     public boolean hasLayout(String key) { return layout.containsKey(key); }
+
+    /** Position eines Glyphs: layout[key] → x aus der Glyphen-Tabelle → def. */
+    public int pos(String glyph, String layoutKey, int def) {
+        if (layoutKey != null && layout.containsKey(layoutKey)) return layoutInt(layoutKey, def);
+        Glyph g = glyph(glyph);
+        return g != null && g.hasX() ? g.x() : def;
+    }
 
     /** Abstand beliebiger Breite aus den vorhandenen Leerzeichen-Glyphen (Zweierpotenzen). */
     public String space(int px) {

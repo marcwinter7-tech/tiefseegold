@@ -79,18 +79,21 @@ public final class BossBarView {
         int start = match.config().ringStartSeconds, end = match.config().ringEndSeconds;
         int elapsed = match.combatTick() / 20;
         String prefix = ap != null && !ap.aliveInRound() ? "<gray>Zuschauer <dark_gray>· " : "";
+        String flame = "🔥 ";
+        var fg = de.marc.arena.game.pack.PackService.glyphs().glyph("boss_flame");
+        if (fg != null && de.marc.arena.game.pack.PackService.active(p)) flame = "<white><shadow:#00000000>" + fg.chars() + "</shadow></white> ";
         if (r >= initial - 0.05 && elapsed < start + 1) {
             int secs = Math.max(0, start - elapsed);
-            set(bar, prefix + "<#FFB13B>Feuerring schließt sich in <white><bold>" + secs + " s", secs / (float) Math.max(1, start), BossBar.Color.RED);
+            set(bar, prefix + flame + "<#FFB13B>Feuerring schließt sich in <white><bold>" + secs + " s", secs / (float) Math.max(1, start), BossBar.Color.RED);
         } else if (r > RING_MIN + 0.05) {
             int secs = Math.max(0, end - elapsed);
             float progress = (float) Math.max(0, Math.min(1, (r - RING_MIN) / Math.max(0.1, initial - RING_MIN)));
-            set(bar, prefix + "<#FF6B3B><bold>🔥 FEUERRING SCHRUMPFT</bold> <dark_gray>· <white>" + secs + " s", progress, BossBar.Color.RED);
+            set(bar, prefix + flame + "<#FF6B3B><bold>FEUERRING SCHRUMPFT</bold> <dark_gray>· <white>" + secs + " s", progress, BossBar.Color.RED);
             if (alarmed.add(bout.slot() + ":" + match.round() + ":" + p.getUniqueId())) {
                 de.marc.arena.game.pack.PackService.sound(p, "hud.ring_alarm", 1f, 1f);
             }
         } else {
-            set(bar, prefix + "<#FF3B3B><bold>🔥 FEUERRING AM MINIMUM</bold> <dark_gray>· <white>" + time, 0.02f, BossBar.Color.RED);
+            set(bar, prefix + flame + "<#FF3B3B><bold>FEUERRING AM MINIMUM</bold> <dark_gray>· <white>" + time, 0.02f, BossBar.Color.RED);
         }
     }
 

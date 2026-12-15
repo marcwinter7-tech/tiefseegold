@@ -51,7 +51,17 @@ public final class GlyphString {
     public GlyphString glyphCentered(String name, int cx) {
         Glyphs.Glyph gl = g.glyph(name);
         if (gl == null) return this;
-        return glyph(name, cx - (gl.advance() - 1) / 2);
+        return glyph(name, cx - gl.width() / 2);
+    }
+
+    /** Setzt einen Glyph an seine Standardposition (layout-Schlüssel, sonst x aus der Tabelle, sonst def). */
+    public GlyphString glyphAt(String name, String layoutKey, int def) {
+        return glyph(name, g.pos(name, layoutKey, def));
+    }
+
+    public int width(String name) {
+        Glyphs.Glyph gl = g.glyph(name);
+        return gl == null ? 0 : gl.width();
     }
 
     public int advance(String name) {

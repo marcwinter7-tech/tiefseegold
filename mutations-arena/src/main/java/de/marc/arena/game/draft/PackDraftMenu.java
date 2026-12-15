@@ -179,11 +179,11 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
     // ------------------------------------------------------------------ Titel (Glyphen)
 
-    private int cardX(int k) { return g.layoutListInt("card_x", k, 7 + k * 54); }
+    private int cardX(int k) { return g.layoutListInt("card_x", k, 9 + k * 54); }
 
-    private int cardW() { return g.layoutInt("card_w", 54); }
+    private int cardW() { return g.layoutInt("card_w", 50); }
 
-    private int cardCx(int k) { return cardX(k) + cardW() / 2; }
+    private int cardCx(int k) { return g.layoutListInt("card_center_x", k, cardX(k) + cardW() / 2); }
 
     /** Animierte Variante (Name_a … _d), sonst der Grundname. */
     private String anim(String base, int speed) {
@@ -191,11 +191,15 @@ public final class PackDraftMenu extends Menu implements DraftView {
         return g.has(a) ? a : base;
     }
 
-    private void centered(GlyphString t, String name, int cx, String dxKey) {
-        if (name == null || !g.has(name)) return;
-        int dx = g.layoutInt(dxKey, Integer.MIN_VALUE);
-        if (dx != Integer.MIN_VALUE) t.glyph(name, cx - cardW() / 2 + dx);
-        else t.glyphCentered(name, cx);
+    /**
+     * Karten-Glyph: das x der Glyphen-Tabelle ist relativ zum linken Kartenrand (card_x),
+     * ohne x wird der Glyph auf der Kartenmitte zentriert.
+     */
+    private void cardGlyph(GlyphString t, String name, int k, int dx) {
+        Glyphs.Glyph gl = g.glyph(name);
+        if (gl == null) return;
+        if (gl.hasX()) t.glyph(name, cardX(k) + gl.x() + dx);
+        else t.glyphCentered(name, cardCx(k) + dx);
     }
 
     private String buildTitle() {
@@ -204,29 +208,27 @@ public final class PackDraftMenu extends Menu implements DraftView {
         List<Mutation> cards = cards();
         DraftOffer offer = ap.draft();
 
-        t.glyph("draft_bg", g.layoutInt("draft_bg_x", 0) + qx);
+        t.glyph("draft_bg", g.pos("draft_bg", "draft_bg_x", -10) + qx);
 
         // Lichtstrahlen hinter allen Karten (Legendär/Mythisch offen)
         int rk = raysCard(cards);
-        if (rk >= 0) {
-            int tier = cards.get(rk).rarity().ordinal();
-            String rays = anim("rays_" + tier, 3);
-            int rx = g.layoutListInt("rays_x", rk, Integer.MIN_VALUE);
-            if (rx != Integer.MIN_VALUE) t.glyph(rays, rx + qx);
-            else t.glyphCentered(rays, cardCx(rk) + qx);
-        }
+        if (rk >= 0) cardGlyph(t, anim("rays_" + cards.get(rk).rarity().ordinal(), 3), rk, qx);
 
-        // Kopfzeile (optional, wenn das Pack eine Zeile dafür hat)
-        if (g.line("draft_title") != null && offer != null) {
-            t.textCentered("draft_title", "DRAFT " + offer.number() + " / " + match.config().draftRounds.size(),
-                    g.layoutInt("draft_title_x", 88) + qx);
+        // Kopfzeile + Restzeit (Vanilla-Zeile des Menütitels)
+        if (offer != null && g.line("title") != null) {
+            t.color("§7");
+            t.text("title", "Draft " + offer.number() + "/" + match.config().draftRounds.size() + " · Wähle eine Mutation", 8 + qx);
+            if (match.phase() == Phase.PREPARATION) {
+                int secs = match.phaseSecondsLeft();
+                t.color(secs <= 10 ? "§c" : "§6");
+                t.textRight("title", secs + " s", g.layoutInt("timer_text_right", 117) + qx);
+            }
+            t.white();
         }
 
         for (int k = 0; k < 3 && k < cards.size(); k++) {
             Mutation m = cards.get(k);
             int tier = m.rarity().ordinal();
-            int x = cardX(k) + qx;
-            int cx = x + cardW() / 2;
             if (phase[k] != OPEN) {
                 String back = "card_back";
                 int jitter = 0;
@@ -235,58 +237,84 @@ public final class PackDraftMenu extends Menu implements DraftView {
                     jitter = ((age - chargeFrom[k]) % 2 == 0) ? 1 : -1;
                     if (tier == 5) jitter *= 2;
                 }
-                t.glyph(back, x + g.layoutInt("card_back_dx", 0) + jitter);
+                cardGlyph(t, back, k, qx + jitter);
                 continue;
             }
-            String frame = tier >= 4 ? anim("card_frame_" + tier, 3) : "card_frame_" + tier;
-            t.glyph(frame, x + g.layoutInt("card_frame_dx", 0));
-            centered(t, m.kind() == MutationKind.ACTIVE ? "badge_active" : "badge_passive", cx, "badge_dx");
-            centered(t, "pips_" + m.rarity().tier(), cx, "pips_dx");
-            cardName(t, m, cx);
-            if (burstUntil[k] >= age && tier >= 2) centered(t, "card_burst_" + tier, cx, "card_burst_dx");
-            if (picked >= 0) {
-                if (picked == k) t.glyph("card_selected", x + g.layoutInt("card_selected_dx", 0));
-                else t.glyph("card_dim", x + g.layoutInt("card_dim_dx", 0));
-            }
+            cardGlyph(t, tier >= 4 ? anim("card_frame_" + tier, 3) : "card_frame_" + tier, k, qx);
+            cardGlyph(t, m.kind() == MutationKind.ACTIVE ? "badge_active" : "badge_passive", k, qx);
+            cardGlyph(t, "pips_" + m.rarity().tier(), k, qx);
+            cardName(t, m, cardCx(k) + qx);
+            if (burstUntil[k] >= age && tier >= 2) cardGlyph(t, "card_burst_" + tier, k, qx);
+            if (picked >= 0) cardGlyph(t, picked == k ? "card_selected" : "card_dim", k, qx);
         }
 
-        // Leiste: Timer + Reroll
-        t.glyph("timer_" + timerStage(), g.layoutInt("timer_x", 61) + qx);
-        t.glyph(canReroll() ? "reroll_on" : "reroll_off", g.layoutInt("reroll_x", 7) + qx);
+        // Leiste: Timer + Reroll + Status
+        String timer = "timer_" + timerStage();
+        t.glyph(timer, g.pos(timer, "timer_x", 120) + qx);
+        String reroll = canReroll() ? "reroll_on" : "reroll_off";
+        t.glyph(reroll, g.pos(reroll, "reroll_x", 7) + qx);
+        Glyphs.Line st = g.line("draft_status");
+        if (st != null) {
+            String status = picked >= 0 ? "Gewählt!" : !ready ? "Aufdecken …" : "Klick auf eine Karte";
+            int sx = g.layoutInt("draft_status_x", 84);
+            status = fit(st, status, g.layoutInt("draft_status_right", 170) - sx);
+            t.color(picked >= 0 ? "§a" : "§7");
+            t.text("draft_status", status, sx + qx);
+            t.white();
+        }
 
         // Mythisch: Vignette flackert, Banner knallt
         if (mythIntro) {
-            if ((age / 2) % 2 == 0) t.glyph("myth_flash", g.layoutInt("myth_flash_x", 0));
-            int bx = g.layoutInt("myth_banner_x", Integer.MIN_VALUE);
+            if ((age / 2) % 2 == 0) t.glyph("myth_flash", g.pos("myth_flash", "myth_flash_x", -10));
+            int bx = g.pos("myth_banner", "myth_banner_x", Integer.MIN_VALUE);
             if (bx != Integer.MIN_VALUE) t.glyph("myth_banner", bx + qx);
             else t.glyphCentered("myth_banner", 88 + qx);
         }
         return t.build();
     }
 
+    /** Name auf der Karte: eine Zeile, sonst zwei Zeilen, sonst klein (ein/zwei Zeilen), sonst gekürzt. */
     private void cardName(GlyphString t, Mutation m, int cx) {
-        Glyphs.Line line = g.line("card_name");
-        if (line == null) return;
-        String name = m.name().toUpperCase(java.util.Locale.GERMANY);
-        int max = g.layoutInt("card_name_max", cardW() - 4);
+        String name = m.name();
+        int max = g.layoutInt("card_name_max_width", g.layoutInt("card_name_max", cardW() - 8));
         String color = PackItems.legacy(m.rarity());
-        if (line.width(name) > max && g.line("card_name_2") != null && name.contains(" ")) {
-            // auf zwei Zeilen verteilen (am Leerzeichen nahe der Mitte)
-            int best = -1;
-            for (int i = 0; i < name.length(); i++) {
-                if (name.charAt(i) == ' ' && (best < 0 || Math.abs(i - name.length() / 2) < Math.abs(best - name.length() / 2))) best = i;
-            }
-            String a = fit(line, name.substring(0, best), max);
-            String b = fit(g.line("card_name_2"), name.substring(best + 1), max);
-            t.color(color);
-            t.textCentered("card_name", a, cx + g.layoutInt("card_name_dx", 0));
-            t.textCentered("card_name_2", b, cx + g.layoutInt("card_name_dx", 0));
-            t.white();
-            return;
-        }
         t.color(color);
-        t.textCentered("card_name", fit(line, name, max), cx + g.layoutInt("card_name_dx", 0));
-        t.white();
+        try {
+            if (fits("card_name", name, max)) { t.textCentered("card_name", name, cx); return; }
+            String[] two = split(name);
+            if (two != null && g.line("card_name_2") != null && fits("card_name", two[0], max) && fits("card_name_2", two[1], max)) {
+                t.textCentered("card_name", two[0], cx);
+                t.textCentered("card_name_2", two[1], cx);
+                return;
+            }
+            if (fits("card_name_small", name, max)) { t.textCentered("card_name_small", name, cx); return; }
+            if (two != null && g.line("card_name_small_2") != null && g.line("card_name_small") != null) {
+                t.textCentered("card_name_small", fit(g.line("card_name_small"), two[0], max), cx);
+                t.textCentered("card_name_small_2", fit(g.line("card_name_small_2"), two[1], max), cx);
+                return;
+            }
+            Glyphs.Line line = g.line("card_name");
+            if (line != null) t.textCentered("card_name", fit(line, name, max), cx);
+        } finally {
+            t.white();
+        }
+    }
+
+    private boolean fits(String line, String text, int max) {
+        Glyphs.Line l = g.line(line);
+        return l != null && l.width(text) <= max;
+    }
+
+    /** Teilt am Leerzeichen (oder Bindestrich) nahe der Mitte. */
+    private static String[] split(String name) {
+        int best = -1;
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if ((c == ' ' || c == '-') && (best < 0 || Math.abs(i - name.length() / 2) < Math.abs(best - name.length() / 2))) best = i;
+        }
+        if (best <= 0) return null;
+        boolean dash = name.charAt(best) == '-';
+        return new String[]{name.substring(0, dash ? best + 1 : best).trim(), name.substring(best + 1).trim()};
     }
 
     private static String fit(Glyphs.Line line, String text, int max) {
@@ -384,13 +412,14 @@ public final class PackDraftMenu extends Menu implements DraftView {
         rl.add(Text.lore("<gray>Reroll-Tokens: <white>" + ap.rerollTokens() + " <dark_gray>(Shop, " + match.config().rerollTokenPrice + " Gold)"));
         rl.add(Text.lore(canReroll() ? "<aqua>Klick: drei neue Karten" : !ready ? "<gray>Warte, bis alle Karten offen sind" : "<red>Kein Reroll mehr"));
         ItemStack reroll = PackItems.leer(Text.name(canReroll() ? "<aqua><bold>Neu würfeln" : "<gray>Neu würfeln"), rl, null);
-        for (int s = 45; s <= 47; s++) inventory.setItem(s, reroll);
+        for (int s = 45; s <= 48; s++) inventory.setItem(s, reroll);
         // Timer (Spalten 3–5)
         List<Component> tl = new ArrayList<>();
         tl.add(Text.lore("<gray>Restzeit: <white>" + Text.time(match.phaseSecondsLeft())));
         tl.add(Text.lore("<gray>Wer nicht wählt, bekommt eine zufällige Karte."));
         ItemStack timer = PackItems.leer(Text.name("<#FFB13B>Draft " + offer.number() + "/" + match.config().draftRounds.size()), tl, null);
-        for (int s = 48; s <= 50; s++) inventory.setItem(s, timer);
+        inventory.setItem(49, timer);
+        inventory.setItem(50, timer);
         // Status + eigene Mutationen (Spalten 6–7)
         List<Component> sl = new ArrayList<>();
         sl.add(Text.lore(picked >= 0 ? "<green>Gewählt – zurück in die Lobby" : !ready ? "<gray>Karten werden aufgedeckt …" : "<gray>Klick auf eine Karte"));
@@ -467,7 +496,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
             if (k < cards().size()) draft.choose(ap, viewer, k);
             return;
         }
-        if (slot >= 45 && slot <= 47) {
+        if (slot >= 45 && slot <= 48) {
             if (!canReroll()) { sfx("shop.error", 0.7f); return; }
             draft.reroll(ap, viewer);
         }
