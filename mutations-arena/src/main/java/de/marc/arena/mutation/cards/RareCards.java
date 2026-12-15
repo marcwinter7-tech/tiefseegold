@@ -254,8 +254,8 @@ public final class RareCards {
                     "<gray>Nahkampftreffer <dark_red>richten</dark_red> Gegner mit höchstens <red>3</red> Leben sofort <dark_red>hin</dark_red>.", "kampf");
         }
         @Override public void onAttack(DamageInfo info) {
-            Player v = info.victimPlayer();
-            if (!info.isMelee() || v == null || v.getHealth() > 3) return;
+            LivingEntity v = info.victim();
+            if (!info.isMelee() || !ctx.isEnemyTarget(owner, v) || v.getHealth() > 3) return;
             info.setDamage(1000);
             info.setTrueDamage(true);
             Fx.particle(Fx.center(v), Particle.SOUL, 20, 0.3, 0.05);

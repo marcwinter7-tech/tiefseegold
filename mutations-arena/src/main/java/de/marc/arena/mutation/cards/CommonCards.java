@@ -140,8 +140,8 @@ public final class CommonCards {
         }
         @Override public void onRoundStart() { hit.clear(); }
         @Override public void onAttack(DamageInfo info) {
-            Player v = info.victimPlayer();
-            if (v == null || info.isSummon() || !hit.add(v.getUniqueId())) return;
+            LivingEntity v = info.victim();
+            if (info.isSummon() || !ctx.isEnemyTarget(owner, v) || !hit.add(v.getUniqueId())) return;
             info.addDamage(3);
             Fx.particle(Fx.center(v), Particle.ENCHANTED_HIT, 20, 0.3, 0.3);
             Fx.sound(v.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG, 1f, 0.8f);
@@ -381,8 +381,8 @@ public final class CommonCards {
             if (info.attacker() != null) { grudge = info.attacker().getUniqueId(); until = System.currentTimeMillis() + 3000; }
         }
         @Override public void onAttack(DamageInfo info) {
-            Player v = info.victimPlayer();
-            if (v != null && v.getUniqueId().equals(grudge) && System.currentTimeMillis() < until) {
+            LivingEntity v = info.victim();
+            if (v.getUniqueId().equals(grudge) && System.currentTimeMillis() < until) {
                 info.addDamage(1.5);
                 grudge = null;
                 Fx.dust(Fx.center(v), Color.fromRGB(0x8B0000), 1.2f, 10, 0.3);
@@ -396,7 +396,7 @@ public final class CommonCards {
                     "<gray>Treffer gegen Gegner <yellow>in der Luft</yellow> verursachen <red>+15 %</red> Schaden.", "kampf", "kontrolle");
         }
         @Override public void onAttack(DamageInfo info) {
-            if (info.victimPlayer() != null && Checks.airborne(info.victimPlayer())) info.multiplyDamage(1.15);
+            if (Checks.airborne(info.victim())) info.multiplyDamage(1.15);
         }
     }
 
@@ -455,7 +455,7 @@ public final class CommonCards {
             super("bestienschreck", "Bestienschreck", COMMON, Material.LEAD,
                     "<gray>+50 % Schaden gegen Beschwörungen. Beschwörungen fügen dir <green>30 %</green> weniger Schaden zu.", "verteidigung", "kampf");
         }
-        @Override public void onAttack(DamageInfo info) { if (!(info.victim() instanceof Player)) info.multiplyDamage(1.5); }
+        @Override public void onAttack(DamageInfo info) { if (!(info.victim() instanceof Player) && !ctx.isEnemyTarget(owner, info.victim())) info.multiplyDamage(1.5); }
         @Override public void onDamaged(DamageInfo info) { if (info.isSummon()) info.multiplyDamage(0.7); }
     }
 

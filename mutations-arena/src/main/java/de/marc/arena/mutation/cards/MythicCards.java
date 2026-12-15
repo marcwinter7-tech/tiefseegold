@@ -111,10 +111,10 @@ public final class MythicCards {
         @Override public void onAcquire() { stat(StatType.MAX_HEALTH, -4); refresh(); }
         @Override public void onRoundStart() { infected.clear(); }
         @Override public void onAttack(DamageInfo info) {
-            Player v = info.victimPlayer();
-            if (v != null && !infected.containsKey(v.getUniqueId())) {
+            LivingEntity v = info.victim();
+            if (ctx.isEnemyTarget(owner, v) && !infected.containsKey(v.getUniqueId())) {
                 infected.put(v.getUniqueId(), v);
-                ctx.actionBar(v, "<dark_green>Du bist infiziert! Triff " + owner.getName() + ", um dich zu heilen.");
+                tell(v, "<dark_green>Du bist infiziert! Triff " + owner.getName() + ", um dich zu heilen.");
                 Fx.sound(v.getLocation(), Sound.ENTITY_ZOMBIE_VILLAGER_CURE, 0.6f, 1.6f);
             }
         }
@@ -180,13 +180,13 @@ public final class MythicCards {
             Fx.particle(c, Particle.FLAME, 150, 3, 0.2);
             Fx.sound(c, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.5f);
             Fx.sound(c, Sound.ENTITY_WITHER_DEATH, 0.6f, 1.4f);
-            List<Player> foes = ctx.enemies(owner);
+            List<LivingEntity> foes = ctx.enemyTargets(owner);
             if (foes.isEmpty()) { // Fallback, falls der Kern Tote keiner Arena mehr zuordnet
                 foes = new java.util.ArrayList<>();
                 for (org.bukkit.entity.Entity e : c.getWorld().getNearbyEntities(c, 6, 6, 6))
-                    if (e instanceof Player p && p != owner && ctx.isFighting(p) && ctx.isEnemy(owner, p)) foes.add(p);
+                    if (e instanceof LivingEntity le && e != owner && ctx.isEnemyTarget(owner, e) && inFight(le)) foes.add(le);
             }
-            for (Player p : Targeting.inRadius(foes, c, 6)) {
+            for (LivingEntity p : Targeting.inRadius(foes, c, 6)) {
                 ArenaMutation.deal(ctx, owner, p, 10, false, name());
                 Motion.knockAway(p, c, 1.6, 0.8);
             }

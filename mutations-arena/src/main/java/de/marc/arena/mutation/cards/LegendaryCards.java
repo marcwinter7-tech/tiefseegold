@@ -592,8 +592,7 @@ public final class LegendaryCards {
             return true;
         }
         @Override public void onAttack(DamageInfo info) {
-            Player v = info.victimPlayer();
-            if (v != null && v.getUniqueId().equals(marked)) stored += info.damage();
+            if (info.victim().getUniqueId().equals(marked)) stored += info.damage();
         }
     }
 

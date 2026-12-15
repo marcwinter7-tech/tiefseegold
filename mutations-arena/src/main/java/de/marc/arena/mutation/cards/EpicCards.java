@@ -144,8 +144,10 @@ public final class EpicCards {
                     "<gray><yellow>30 %</yellow> Chance, ein Projektil abprallen zu lassen: Es fliegt mit vollem Schaden zum Schützen zurück.", "verteidigung", "fernkampf");
         }
         @Override public void onDamaged(DamageInfo info) {
-            Player shooter = info.attacker();
-            if (!info.isProjectile() || shooter == null || ctx.random().nextDouble() >= 0.3) return;
+            if (!info.isProjectile()) return;
+            LivingEntity shooter = info.attacker();
+            if (shooter == null && info.projectile().getShooter() instanceof LivingEntity le && ctx.isEnemyTarget(owner, le)) shooter = le;
+            if (shooter == null || ctx.random().nextDouble() >= 0.3) return;
             info.setCancelled(true);
             double dmg = info.damage();
             Location from = eye();
@@ -420,8 +422,8 @@ public final class EpicCards {
             return true;
         }
         @Override public void onAttack(DamageInfo info) {
-            Player v = info.victimPlayer();
-            if (v != null && v.getUniqueId().equals(marked) && System.currentTimeMillis() < until) {
+            LivingEntity v = info.victim();
+            if (v.getUniqueId().equals(marked) && System.currentTimeMillis() < until) {
                 marked = null;
                 info.multiplyDamage(1.5);
                 Fx.particle(Fx.center(v), Particle.CRIT, 30, 0.3, 0.3);
