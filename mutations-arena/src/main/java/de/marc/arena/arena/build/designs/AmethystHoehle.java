@@ -25,6 +25,17 @@ public final class AmethystHoehle extends ArenaDesign {
     private static final Pal FLOOR = Pal.of("calcite", 3, "smooth_basalt", 2, "tuff", 3, "deepslate", 2, "cobbled_deepslate", 1,
             "amethyst_block", 1, "polished_deepslate", 1);
 
+    /** Natürliche Bodenflecken statt Schachbrett: Bereiche nach Rauschen, Ränder leicht gemischt. */
+    private static String floorAt(int x, int z, long seed) {
+        double n = Noise.f2(x, z, 6, seed + 1) + (Noise.rand(x, 0, z, seed) - 0.5) * 0.08;
+        double g = Noise.n2(x, z, 3, seed + 2);
+        if (n < 0.36) return g < 0.5 ? "deepslate" : "cobbled_deepslate";
+        if (n < 0.47) return "tuff";
+        if (n < 0.56) return g < 0.6 ? "smooth_basalt" : "polished_deepslate";
+        if (n < 0.66) return "calcite";
+        return g < 0.7 ? "amethyst_block" : "calcite";
+    }
+
     /** Höhe der Höhlendecke über dem Boden je Abstand zur Mitte. */
     static double ceiling(double d) { return 4 + 14 * Math.sqrt(Math.max(0, 1 - (d / 30.0) * (d / 30.0))); }
 
@@ -38,7 +49,7 @@ public final class AmethystHoehle extends ArenaDesign {
                 if (d > 33) continue;
                 int floorY = -1 + (d > 26 ? (int) Math.round((d - 26) * 0.8) : 0);
                 if (d <= 29.5) {
-                    c.set(x, floorY, z, d < 26.5 ? FLOOR.pick(c.rnd) : "tuff");
+                    c.set(x, floorY, z, d < 26.5 ? floorAt(x, z, seed) : "tuff");
                     c.set(x, floorY - 1, z, "deepslate");
                     c.set(x, floorY - 2, z, "smooth_basalt");
                 }
