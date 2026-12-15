@@ -16,6 +16,8 @@ public final class DraftOffer {
     private int freeRerolls;
     private int rerollsUsed;
     private String chosenId;
+    /** Admin-Draft: alle Karten in dieser Seltenheit (null = Tabelle). */
+    private de.marc.arena.api.Rarity forced;
 
     public DraftOffer(int number, int freeRerolls) {
         this.number = number;
@@ -23,6 +25,8 @@ public final class DraftOffer {
     }
 
     public int number() { return number; }
+    public de.marc.arena.api.Rarity forced() { return forced; }
+    public void setForced(de.marc.arena.api.Rarity forced) { this.forced = forced; }
     /** Prototypen (nur Metadaten lesen, nie binden). */
     public List<Mutation> cards() { return cards; }
     public Set<String> seen() { return seen; }

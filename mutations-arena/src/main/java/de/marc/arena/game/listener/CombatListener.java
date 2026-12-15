@@ -56,6 +56,11 @@ public final class CombatListener implements Listener {
         Match match = manager.match();
         if (match == null) return;
         Entity target = e.getTarget();
+        de.marc.arena.game.match.TrainingBot bot = match.training().get(e.getEntity());
+        if (bot != null) {
+            if (target != null && !match.training().validTarget(bot, target)) e.setCancelled(true);
+            return;
+        }
         UUID owner = match.resources().ownerOf(e.getEntity());
         if (owner == null) {
             // Fremde Mobs greifen keine Zuschauer/Lobby-Spieler an
@@ -70,6 +75,10 @@ public final class CombatListener implements Listener {
             }
             return;
         }
+        if (match.training().isBot(target)) {
+            if (ownerP == null || !match.context().isEnemyTarget(ownerP, target)) e.setCancelled(true);
+            return;
+        }
         UUID targetOwner = match.resources().ownerOf(target);
         if (targetOwner != null && ownerP != null) {
             Player to = org.bukkit.Bukkit.getPlayer(targetOwner);
@@ -77,10 +86,32 @@ public final class CombatListener implements Listener {
         }
     }
 
+    @EventHandler(ignoreCancelled = true)
+    public void onTransform(org.bukkit.event.entity.EntityTransformEvent e) {
+        Match match = manager.match();
+        if (match != null && (match.training().isBot(e.getEntity()) || match.resources().ownerOf(e.getEntity()) != null)) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onCombust(org.bukkit.event.entity.EntityCombustEvent e) {
+        // Trainingsgegner brennen nicht in der Sonne (Feuerring/Lava zünden weiterhin über Schaden)
+        Match match = manager.match();
+        if (match != null && match.training().isBot(e.getEntity()) && !(e instanceof org.bukkit.event.entity.EntityCombustByBlockEvent)
+                && !(e instanceof org.bukkit.event.entity.EntityCombustByEntityEvent)) {
+            e.setCancelled(true);
+        }
+    }
+
     @EventHandler
     public void onEntityDeath(EntityDeathEvent e) {
         if (e.getEntity() instanceof Player) return;
         Match match = manager.match();
+        if (match != null && match.training().isBot(e.getEntity())) {
+            e.getDrops().clear();
+            e.setDroppedExp(0);
+            match.training().handleDeath(e.getEntity());
+            return;
+        }
         if (match != null && match.resources().ownerOf(e.getEntity()) != null) {
             match.resources().forgetSummon(e.getEntity());
             e.getDrops().clear();

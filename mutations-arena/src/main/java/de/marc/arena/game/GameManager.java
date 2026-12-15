@@ -39,6 +39,7 @@ public final class GameManager {
     private final PlayerSnapshots snapshots;
     private final DamagePipeline pipeline;
     private final Map<UUID, Integer> teamSelection = new HashMap<>();
+    private final AdminSettings admin = new AdminSettings();
     private Match match;
     private boolean worldReady;
 
@@ -63,6 +64,34 @@ public final class GameManager {
     public DamagePipeline pipeline() { return pipeline; }
     public Map<UUID, Integer> teamSelection() { return teamSelection; }
     public Match match() { return match; }
+    public AdminSettings admin() { return admin; }
+
+    /** Sorgt für ein Match, in dem Admin-Werkzeuge greifen (startet sonst den Testmodus). */
+    public Match ensureMatchOrSandbox(CommandSender sender) {
+        if (match != null) return match;
+        if (!worldReady) { sender.sendMessage(Text.msg("<red>Die Arena-Welt wird noch vorbereitet …")); return null; }
+        match = Match.sandbox(this);
+        match.start();
+        sender.sendMessage(Text.msg("<yellow>Kein Match aktiv – <white>Testmodus</white> gestartet. <gray>(/arena stop beendet ihn)"));
+        return match;
+    }
+
+    /** /arena solo [2v2|ffa|team] – kompletter Ablauf gegen Trainingsgegner. */
+    public boolean startSolo(Player sender, ArenaMode mode, boolean withEveryone) {
+        if (!worldReady) { sender.sendMessage(Text.msg("<red>Die Arena-Welt wird noch vorbereitet …")); return false; }
+        if (match != null && !match.isSandbox()) { sender.sendMessage(Text.msg("<red>Es läuft bereits ein Match. <gray>(/arena stop)")); return false; }
+        if (match != null) match.stop("Testmodus beendet – Solo-Training startet.");
+        List<Player> humans = new ArrayList<>();
+        humans.add(sender);
+        if (withEveryone) {
+            for (Player p : Bukkit.getOnlinePlayers()) if (p != sender && humans.size() < (mode == ArenaMode.DUO ? 4 : 2)) humans.add(p);
+        }
+        for (Player p : humans) snapshots.saveIfAbsent(p);
+        match = Match.createSolo(this, mode, humans);
+        match.start();
+        match.broadcast("<aqua>Solo-Training</aqua> <gray>gegen Trainingsgegner. Admin-Werkzeuge: <white>/arena admin");
+        return true;
+    }
     public boolean worldReady() { return worldReady; }
     public void setWorldReady(boolean ready) { this.worldReady = ready; }
 

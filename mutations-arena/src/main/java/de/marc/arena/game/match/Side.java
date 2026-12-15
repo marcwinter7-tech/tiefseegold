@@ -34,6 +34,9 @@ public final class Side {
     private int lives;
     private int lossStreak;
     private int roundsWon;
+    /** KI-Seite aus Trainingsgegnern (Solo-Training), hat keine Spieler. */
+    private boolean ai;
+    private String aiName;
 
     public Side(int index, Color color, boolean team, int lives) {
         this.index = index;
@@ -43,6 +46,8 @@ public final class Side {
     }
 
     public int index() { return index; }
+    public boolean isAi() { return ai; }
+    public void setAi(String name) { this.ai = true; this.aiName = name; }
     public Color color() { return color; }
     public boolean isTeam() { return team; }
     public List<ArenaPlayer> members() { return members; }
@@ -56,6 +61,7 @@ public final class Side {
 
     /** Reiner Name ohne Farbe, z. B. "Team Rot" oder der Spielername. */
     public String plainName() {
+        if (ai) return aiName;
         if (team || members.isEmpty()) return "Team " + color.german;
         return members.get(0).name();
     }

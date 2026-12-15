@@ -118,7 +118,12 @@ public final class ScoreboardView {
             String name = s.plainName();
             if (name.length() > 14) name = name.substring(0, 14);
             String alive = "";
-            if (phase == Phase.COMBAT && !s.eliminated()) {
+            if (s.isAi()) {
+                // KI-Seite: Anzahl lebender Trainingsgegner
+                int bots = 0;
+                for (var b : match.bouts()) if (b.sides().contains(s)) bots += b.aliveBots(s).size();
+                alive = phase == Phase.COMBAT ? " <dark_gray>(" + bots + " KI)" : " <dark_gray>(KI)";
+            } else if (phase == Phase.COMBAT && !s.eliminated()) {
                 int a = 0;
                 for (ArenaPlayer ap : s.members()) if (ap.aliveInRound()) a++;
                 alive = match.mode() == ArenaMode.DUO ? " <dark_gray>(" + a + "/" + s.members().size() + ")" : (a == 0 ? " <dark_gray>✝" : "");

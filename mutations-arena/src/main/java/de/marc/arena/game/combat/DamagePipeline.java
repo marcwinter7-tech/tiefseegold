@@ -5,6 +5,7 @@ import de.marc.arena.api.StatType;
 import de.marc.arena.game.GameManager;
 import de.marc.arena.game.match.ArenaPlayer;
 import de.marc.arena.game.match.Match;
+import de.marc.arena.game.match.TrainingBot;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.damage.DamageSource;
@@ -33,7 +34,11 @@ import java.util.UUID;
  */
 public final class DamagePipeline implements Listener {
 
-    private record Attacker(Player player, Projectile projectile, boolean summon, boolean ability, String reason) {}
+    private record Attacker(Player player, Projectile projectile, boolean summon, boolean ability, String reason, TrainingBot bot) {
+        Attacker(Player player, Projectile projectile, boolean summon, boolean ability, String reason) {
+            this(player, projectile, summon, ability, reason, null);
+        }
+    }
 
     private final GameManager manager;
     /** Gerade laufender Fähigkeits-Schaden (dealDamage) – vom Listener erkannt und nicht erneut verarbeitet. */
@@ -79,11 +84,12 @@ public final class DamagePipeline implements Listener {
             if (manager.inLobby(victim.getLocation()) || manager.inArenaWorld(victim)) e.setCancelled(true);
             return;
         }
-        if (!match.isFighting(victim)) {
+        if (!match.isFighting(victim) || manager.admin().god(victim.getUniqueId())) {
             e.setCancelled(true);
             return;
         }
         Attacker att = resolve(match, e);
+        if (att.bot != null && !match.training().validTarget(att.bot, victim)) { e.setCancelled(true); return; }
         if (att.player != null && att.player.getUniqueId().equals(victim.getUniqueId())) {
             if (isExplosion(e.getCause())) { e.setCancelled(true); return; } // eigene Explosionen schaden nicht
             att = new Attacker(null, att.projectile, false, false, "selbst");
@@ -96,7 +102,10 @@ public final class DamagePipeline implements Listener {
             if (!allowed) { e.setCancelled(true); return; }
         }
         String reason = att.reason;
-        if (att.player == null && isRingDamage(match, vap, victim, e.getCause())) reason = "feuerring";
+        if (att.player == null && att.bot == null && isRingDamage(match, vap, victim, e.getCause())) {
+            reason = "feuerring";
+            if (manager.admin().ringPaused()) { e.setCancelled(true); return; } // Admin: Feuerring pausiert
+        }
         DamageInfo info = new DamageInfo(att.player, victim, att.projectile, e.getDamage(), att.ability, att.summon,
                 false, reason);
         if (!process(match, info)) {
@@ -104,6 +113,15 @@ public final class DamagePipeline implements Listener {
             return;
         }
         applyFinal(match, e, info);
+        // Dornen gegen Trainingsgegner im Nahkampf
+        if (att.bot != null && att.projectile == null && !e.isCancelled() && match.isFighting(victim)) {
+            double thorns = vap.stats().get(StatType.THORNS);
+            double dealt = Math.max(0, e.getFinalDamage());
+            LivingEntity botEntity = att.bot.entity();
+            if (thorns > 0 && dealt > 0) {
+                match.resources().schedule(() -> dealAbility(match, victim, botEntity, thorns * dealt, true, "dornen"), 1, 0);
+            }
+        }
     }
 
     /** Schaden ohne Quelle außerhalb des Feuerrings = Ring-Schaden des Arena-Pakets. */
@@ -116,10 +134,23 @@ public final class DamagePipeline implements Listener {
 
     private void handleEntity(Match match, EntityDamageEvent e, LivingEntity victim) {
         UUID owner = match.resources().ownerOf(victim);
+        TrainingBot victimBot = match.training().get(victim);
         Attacker att = resolve(match, e);
-        if (att.player == null) return; // Umwelt: normal
+        if (att.bot != null) {
+            // Bot gegen Bot / Beschwörung
+            if (!match.training().validTarget(att.bot, victim)) e.setCancelled(true);
+            return;
+        }
+        if (att.player == null) {
+            if (victimBot != null && victimBot.dummy() && e.getFinalDamage() >= victim.getHealth()) {
+                e.setCancelled(true);
+                match.training().resetDummy(victimBot);
+            }
+            return; // Umwelt: normal
+        }
         ArenaPlayer aap = match.player(att.player);
         if (aap == null) { e.setCancelled(true); return; }
+        if (victimBot != null && !match.training().canHit(aap, victimBot)) { e.setCancelled(true); return; }
         if (owner != null) {
             Player ownerP = org.bukkit.Bukkit.getPlayer(owner);
             if (owner.equals(att.player.getUniqueId()) || ownerP == null || !match.context().isEnemy(att.player, ownerP)) {
@@ -217,12 +248,21 @@ public final class DamagePipeline implements Listener {
                     postEffects(match, info, aap, vap, dealt, true);
                 } else {
                     postEffects(match, info, aap, vap, dealt, false);
-                    match.tracker().eliminate(vap, info.attacker(), info, "feuerring".equals(info.reason()) ? "wurde vom Feuerring verschlungen" : deathText(e.getCause()));
+                    match.tracker().eliminate(vap, info.attacker(), info, "feuerring".equals(info.reason()) ? "wurde vom Feuerring verschlungen"
+                            : "trainingsgegner".equals(info.reason()) ? "wurde von einem Trainingsgegner besiegt" : deathText(e.getCause()));
                 }
                 return;
             }
         } else if (aap != null) {
             aap.addDamageDealt(dealt);
+            TrainingBot bot = match.training().get(victim);
+            if (bot != null) {
+                match.training().recordHit(bot, aap, dealt, info.isCritical());
+                if (bot.dummy() && finalDamage >= before) {
+                    e.setCancelled(true);
+                    match.training().resetDummy(bot);
+                }
+            }
         }
         postEffects(match, info, aap, vap, dealt, true);
     }
@@ -268,6 +308,8 @@ public final class DamagePipeline implements Listener {
                 Player ownerP = org.bukkit.Bukkit.getPlayer(owner);
                 if (owner.equals(source.getUniqueId()) || ownerP == null || !match.context().isEnemy(source, ownerP)) return;
             }
+            TrainingBot bot = match.training().get(victim);
+            if (bot != null && !match.training().canHit(sap, bot)) return;
         }
         DamageInfo info = new DamageInfo(source, victim, null, amount, true, false, trueDamage,
                 reason == null ? "fähigkeit" : reason);
@@ -312,6 +354,8 @@ public final class DamagePipeline implements Listener {
                 ProjectileSource shooter = pr.getShooter();
                 if (shooter instanceof Player p) return new Attacker(p, pr, false, false, "projektil");
                 if (shooter instanceof Entity se) {
+                    TrainingBot bot = match.training().get(se);
+                    if (bot != null) return new Attacker(null, pr, false, false, "trainingsgegner", bot);
                     Player owner = ownerOf(match, se);
                     if (owner != null) return new Attacker(owner, pr, true, false, "beschwörung");
                 }
@@ -325,6 +369,8 @@ public final class DamagePipeline implements Listener {
                 Player tntOwner = ownerOf(match, tnt);
                 if (tntOwner != null) return new Attacker(tntOwner, null, false, true, "tnt");
             }
+            TrainingBot dBot = match.training().get(d);
+            if (dBot != null) return new Attacker(null, null, false, false, "trainingsgegner", dBot);
             if (d instanceof EvokerFangs fangs && fangs.getOwner() instanceof Player p) return new Attacker(p, null, false, true, "fangzähne");
             Player owner = ownerOf(match, d);
             if (owner != null) return new Attacker(owner, null, true, false, "beschwörung");

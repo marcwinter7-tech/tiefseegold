@@ -70,6 +70,19 @@ public final class DraftService {
         }
     }
 
+    /** Admin: Draft sofort erzwingen (forced = feste Seltenheit oder null für die Tabelle). */
+    public boolean force(ArenaPlayer ap, Player player, Rarity forced) {
+        if (registry.size() == 0) return false;
+        int number = Math.max(1, Math.min(6, ap.mutations().size() + 1));
+        DraftOffer offer = new DraftOffer(number, cfg.freeRerolls);
+        offer.setForced(forced);
+        roll(ap, offer);
+        if (offer.cards().isEmpty()) return false;
+        ap.setDraft(offer);
+        if (player != null) open(ap, player);
+        return true;
+    }
+
     public boolean pending(ArenaPlayer ap) { return ap.draft() != null && !ap.draft().chosen() && !ap.draft().cards().isEmpty(); }
 
     public boolean allChosen() {
@@ -95,7 +108,7 @@ public final class DraftService {
         withSeen.addAll(offer.seen());
         int[] weights = cfg.draftWeights(offer.number());
         for (int i = 0; i < 3; i++) {
-            Rarity rarity = rollRarity(weights);
+            Rarity rarity = offer.forced() != null ? offer.forced() : rollRarity(weights);
             Mutation m = rollWithFallback(rarity, withSeen);
             if (m == null) m = rollWithFallback(rarity, exclude); // falls alles schon gesehen wurde
             if (m == null) break;

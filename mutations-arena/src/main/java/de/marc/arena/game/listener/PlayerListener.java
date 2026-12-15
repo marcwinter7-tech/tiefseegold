@@ -57,6 +57,11 @@ public final class PlayerListener implements Listener {
             match.onJoin(p);
             return;
         }
+        if (manager.config().localJoinLobby && manager.worldReady() && match == null) {
+            manager.bringToLobby(p);
+            greet(p);
+            return;
+        }
         if (manager.inArenaWorld(p)) {
             de.marc.arena.game.combat.StatApplier.clearPluginModifiers(p);
             de.marc.arena.game.combat.OldPvp.disable(p);
@@ -64,6 +69,16 @@ public final class PlayerListener implements Listener {
             LobbyItems.giveIdle(p);
             if (manager.snapshots().has(p)) p.sendMessage(Text.msg("<gray>Mit <white>/arena verlassen</white> kommst du zurück zu deinem alten Ort."));
         }
+    }
+
+    /** Kurze Begrüßung für den Lokaltest. */
+    public static void greet(Player p) {
+        p.sendMessage(Text.msg("<gold><bold>Willkommen in der MutationsArena!</bold>"));
+        p.sendMessage(Text.mm(" <yellow>/arena solo <dark_gray>– <gray>allein gegen Trainingsgegner (ganzer Ablauf)"));
+        p.sendMessage(Text.mm(" <yellow>/arena admin <dark_gray>– <gray>Admin-Werkzeuge (Gold, Mutationen, Gegner …)"));
+        p.sendMessage(Text.mm(" <yellow>/arena mutations <dark_gray>– <gray>alle Mutationen ansehen"));
+        p.sendMessage(Text.mm(" <yellow>/arena build <id> <dark_gray>– <gray>eine Arena anschauen"));
+        p.sendMessage(Text.mm(" <gray>Alle Befehle: <yellow>/arena hilfe"));
     }
 
     @EventHandler

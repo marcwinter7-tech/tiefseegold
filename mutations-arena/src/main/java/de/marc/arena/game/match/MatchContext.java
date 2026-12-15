@@ -79,6 +79,38 @@ public final class MatchContext implements GameContext {
     }
 
     @Override
+    public List<LivingEntity> enemyTargets(Player player) {
+        List<LivingEntity> list = new ArrayList<>(enemies(player));
+        list.addAll(match.training().enemyBotsOf(player));
+        return list;
+    }
+
+    @Override
+    public boolean isEnemyTarget(Player player, Entity entity) {
+        if (player == null || entity == null) return false;
+        if (entity instanceof Player other) return isEnemy(player, other) && match.isFighting(other);
+        TrainingBot bot = match.training().get(entity);
+        return bot != null && match.training().canHit(match.player(player), bot);
+    }
+
+    @Override
+    public LivingEntity nearestEnemyTarget(Player player, double maxDistance) {
+        return nearestTargetFrom(player, player.getLocation(), maxDistance);
+    }
+
+    /** Nächstes Ziel (Spieler oder Trainingsgegner) des Spielers, gemessen von einem beliebigen Punkt. */
+    public LivingEntity nearestTargetFrom(Player player, Location from, double maxDistance) {
+        LivingEntity best = null;
+        double bestSq = maxDistance * maxDistance;
+        for (LivingEntity e : enemyTargets(player)) {
+            if (!e.getWorld().equals(from.getWorld())) continue;
+            double d = e.getLocation().distanceSquared(from);
+            if (d <= bestSq) { bestSq = d; best = e; }
+        }
+        return best;
+    }
+
+    @Override
     public Player nearestEnemy(Player player, double maxDistance) {
         return nearestEnemyFrom(player, player.getLocation(), maxDistance);
     }

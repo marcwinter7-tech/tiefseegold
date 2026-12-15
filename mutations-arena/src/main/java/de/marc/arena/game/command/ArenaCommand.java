@@ -22,8 +22,8 @@ import java.util.Locale;
 /** /arena &lt;start|stop|teams|skip|lobby|build|tp|list|give|mutations|verlassen&gt; */
 public final class ArenaCommand implements TabExecutor {
 
-    private static final List<String> ADMIN = List.of("start", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give");
-    private static final List<String> PUBLIC = List.of("mutations", "verlassen");
+    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give");
+    private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen");
 
     private final GameManager manager;
 
@@ -46,6 +46,18 @@ public final class ArenaCommand implements TabExecutor {
                 if (mode == null) { sender.sendMessage(Text.msg("<red>Modus: 2v2 oder ffa")); return true; }
                 manager.startMatch(sender, mode);
             }
+            case "solo" -> {
+                if (!(sender instanceof Player p)) return playerOnly(sender);
+                String m = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "2v2";
+                boolean team = m.equals("team") || (args.length > 2 && args[2].equalsIgnoreCase("team"));
+                ArenaMode mode = m.equals("ffa") || m.equals("1v1v1v1") ? ArenaMode.FFA : ArenaMode.DUO;
+                manager.startSolo(p, mode, team);
+            }
+            case "admin" -> {
+                if (!(sender instanceof Player p)) return playerOnly(sender);
+                new de.marc.arena.game.ui.AdminMenu(p, manager).open();
+            }
+            case "hilfe", "help" -> fullHelp(sender);
             case "stop" -> manager.stopMatch(sender);
             case "teams" -> {
                 if (!(sender instanceof Player p)) return playerOnly(sender);
@@ -160,6 +172,38 @@ public final class ArenaCommand implements TabExecutor {
         return true;
     }
 
+    /** /arena hilfe: alle Befehle mit Kurzbeschreibung. */
+    public static void fullHelp(CommandSender sender) {
+        sender.sendMessage(Text.msg("<gold><bold>MutationsArena – alle Befehle</bold>"));
+        String[][] admin = {
+                {"/arena solo [2v2|ffa|team]", "Solo-Training gegen Trainingsgegner (team = alle Online-Spieler als Team)"},
+                {"/arena admin", "Admin-Menü: Gold, Mutationen, Draft, Schalter, Gegner, Arena"},
+                {"/arena start <2v2|ffa>", "Match mit allen Online-Spielern starten"},
+                {"/arena stop", "Match, Training oder Testmodus beenden"},
+                {"/arena teams", "Team-Einteilung für 2v2"},
+                {"/arena skip", "aktuelle Phase überspringen"},
+                {"/arena lobby", "alle in die Lobby holen"},
+                {"/arena build <id>", "Arena in Slot 4 bauen und hinteleportieren"},
+                {"/arena tp <id|lobby>", "zu einer aufgebauten Arena oder in die Lobby"},
+                {"/arena list", "Arenen und Rotation"},
+                {"/arena give <spieler> <id>", "Mutation geben (ohne Match: Testmodus)"},
+        };
+        String[][] all = {
+                {"/arena hilfe", "diese Übersicht"},
+                {"/arena mutations", "Katalog aller Mutationen"},
+                {"/arena verlassen", "zurück zu altem Ort und Inventar"},
+                {"/shop", "Shop (in der Vorbereitung)"},
+                {"/draft", "Draft-Menü wieder öffnen"},
+                {"/stats [spieler]", "Statistik und Hall of Fame"},
+        };
+        if (sender.hasPermission("arena.admin")) {
+            sender.sendMessage(Text.mm(" <dark_red>Admin:"));
+            for (String[] c : admin) sender.sendMessage(Text.mm("  <yellow>" + c[0] + " <dark_gray>– <gray>" + c[1]));
+        }
+        sender.sendMessage(Text.mm(" <green>Für alle:"));
+        for (String[] c : all) sender.sendMessage(Text.mm("  <yellow>" + c[0] + " <dark_gray>– <gray>" + c[1]));
+    }
+
     private void help(CommandSender sender) {
         sender.sendMessage(Text.msg("<gold><bold>MutationsArena</bold>"));
         if (sender.hasPermission("arena.admin")) {
@@ -176,6 +220,7 @@ public final class ArenaCommand implements TabExecutor {
         sender.sendMessage(Text.mm(" <yellow>/arena mutations <gray>– Katalog"));
         sender.sendMessage(Text.mm(" <yellow>/arena verlassen <gray>– zurück zum alten Ort/Inventar"));
         sender.sendMessage(Text.mm(" <yellow>/shop /draft /stats"));
+        sender.sendMessage(Text.mm(" <gray>Alle Befehle: <yellow>/arena hilfe"));
     }
 
     @Override
@@ -189,6 +234,7 @@ public final class ArenaCommand implements TabExecutor {
             if (args.length == 2) {
                 switch (sub) {
                     case "start" -> options.addAll(List.of("2v2", "ffa"));
+                    case "solo" -> options.addAll(List.of("2v2", "ffa", "team"));
                     case "build", "tp" -> {
                         if (manager.worldReady()) for (ArenaInfo a : manager.arenas().arenas()) options.add(a.id());
                         if (sub.equals("tp")) options.add("lobby");

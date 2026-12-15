@@ -51,3 +51,17 @@ shop:
   #   schwert: [150, 350, 700, 1100]
   #   goldapfel: [150]
   preise: {}
+
+# Solo-Training (/arena solo): Trainingsgegner pro KI-Seite und Runde
+training:
+  gegner-anfangs: 1          # Gegner pro Runde zu Beginn
+  gegner-spaeter: 2          # Gegner pro Runde ab "mehr-gegner-ab-runde"
+  mehr-gegner-ab-runde: 4
+  bogen-anteil: 0.3          # Anteil Skelett/Eiswanderer mit Bogen
+  leben-basis: 20            # Lebenspunkte eines Gegners in Runde 1
+  leben-pro-runde: 3         # + pro Runde (Rüstung steigt alle 3 Runden: Leder → Kette → Eisen → Diamant → Netherit)
+  leben-max: 80
+
+# Komfort für einen lokalen Testserver
+lokaltest:
+  lobby-beim-join: false     # true = jeder Spieler kommt beim Betreten in die Arena-Lobby (mit Begrüßung)

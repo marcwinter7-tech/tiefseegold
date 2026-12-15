@@ -6,7 +6,7 @@ description: Rundenbasiertes PvP mit Shop, Gold und Mutations-Draft (2v2 und Jed
 authors: [Marc]
 commands:
   arena:
-    description: MutationsArena verwalten (start, stop, teams, skip, lobby, build, tp, list, give, mutations, verlassen)
+    description: MutationsArena (hilfe, solo, admin, start, stop, teams, skip, lobby, build, tp, list, give, mutations, verlassen)
     usage: /arena <unterbefehl>
     aliases: [ma, mutationsarena]
   shop:

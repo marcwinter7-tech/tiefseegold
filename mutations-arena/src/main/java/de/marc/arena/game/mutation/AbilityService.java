@@ -107,6 +107,7 @@ public final class AbilityService {
         if (used) {
             double cdr = Math.min(0.6, Math.max(0, ap.stats().get(StatType.COOLDOWN_REDUCTION)));
             int ticks = (int) Math.round(m.cooldownSeconds() * (1 - cdr) * 20);
+            if (match.manager().admin().noCooldown(player.getUniqueId())) ticks = 0;
             setCooldown(ap, player, m, ticks);
         } else {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.5f, 1.2f);

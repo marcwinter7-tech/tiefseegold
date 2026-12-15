@@ -63,7 +63,12 @@ public final class MutationsArenaPlugin extends JavaPlugin {
                 if (w != null && w.getDifficulty() == Difficulty.PEACEFUL) w.setDifficulty(Difficulty.NORMAL);
                 getLogger().info("Arena-Welt bereit (" + arenas.arenas().size() + " Arenen).");
                 for (Player p : getServer().getOnlinePlayers()) {
-                    if (manager.inArenaWorld(p)) manager.bringToLobby(p);
+                    if (config.localJoinLobby) {
+                        manager.bringToLobby(p);
+                        PlayerListener.greet(p);
+                    } else if (manager.inArenaWorld(p)) {
+                        manager.bringToLobby(p);
+                    }
                 }
             });
         } catch (Throwable t) {

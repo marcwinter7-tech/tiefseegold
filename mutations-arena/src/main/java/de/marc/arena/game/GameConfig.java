@@ -23,6 +23,9 @@ public final class GameConfig {
     public final double sellFactor;
     public final int maxTalismans;
     public final Map<String, int[]> priceOverrides;
+    public final int trainingBotsEarly, trainingBotsLate, trainingSecondBotRound;
+    public final double trainingBowShare, trainingHealthBase, trainingHealthPerRound, trainingHealthMax;
+    public final boolean localJoinLobby;
 
     private static final int[][] DEFAULT_TABLE = {
             {55, 35, 10, 0, 0, 0},
@@ -92,6 +95,15 @@ public final class GameConfig {
             }
         }
         priceOverrides = overrides;
+
+        trainingBotsEarly = c.getInt("training.gegner-anfangs", 1);
+        trainingBotsLate = c.getInt("training.gegner-spaeter", 2);
+        trainingSecondBotRound = c.getInt("training.mehr-gegner-ab-runde", 4);
+        trainingBowShare = c.getDouble("training.bogen-anteil", 0.3);
+        trainingHealthBase = c.getDouble("training.leben-basis", 20);
+        trainingHealthPerRound = c.getDouble("training.leben-pro-runde", 3);
+        trainingHealthMax = c.getDouble("training.leben-max", 80);
+        localJoinLobby = c.getBoolean("lokaltest.lobby-beim-join", false);
     }
 
     /** Nummer des Drafts (1..6) vor dieser Runde oder 0, wenn kein Draft fällig ist. */

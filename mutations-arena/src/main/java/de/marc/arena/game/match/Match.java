@@ -83,6 +83,8 @@ public final class Match {
     private final ScoreboardView board;
     private final BossBarView bossbar;
     private final Pairings pairings;
+    private final TrainingManager training;
+    private boolean trainingMatch;
 
     private Phase phase;
     private int phaseTicks, phaseTotal;
@@ -122,6 +124,7 @@ public final class Match {
         this.board = new ScoreboardView(this);
         this.bossbar = new BossBarView(this);
         this.pairings = new Pairings(random);
+        this.training = new TrainingManager(this);
         this.phase = sandbox ? Phase.SANDBOX : Phase.PREPARATION;
     }
 
@@ -141,6 +144,49 @@ public final class Match {
             }
             m.sides.add(side);
             idx++;
+        }
+        return m;
+    }
+
+    /**
+     * Solo-Training: Menschen gegen KI-Seiten aus Trainingsgegnern.
+     * DUO: eine Seite Menschen (Team Rot) gegen "Trainingsgegner" (Team Blau).
+     * FFA: jeder Mensch eine eigene Seite, aufgefüllt mit KI-Seiten auf 3 Seiten (Dreier-Kampf).
+     */
+    public static Match createSolo(GameManager manager, ArenaMode mode, List<Player> humans) {
+        Match m = new Match(manager, mode, false);
+        m.trainingMatch = true;
+        Side.Color[] colors = Side.Color.values();
+        if (mode == ArenaMode.DUO) {
+            Side human = new Side(0, Side.Color.RED, true, m.cfg.startLives);
+            for (Player p : humans) {
+                ArenaPlayer ap = new ArenaPlayer(p);
+                ap.setSide(human);
+                human.members().add(ap);
+                m.players.put(p.getUniqueId(), ap);
+            }
+            m.sides.add(human);
+            Side ai = new Side(1, Side.Color.BLUE, true, m.cfg.startLives);
+            ai.setAi("Trainingsgegner");
+            m.sides.add(ai);
+        } else {
+            int idx = 0;
+            for (Player p : humans) {
+                if (idx >= 3) break;
+                Side s = new Side(idx, colors[idx], false, m.cfg.startLives);
+                ArenaPlayer ap = new ArenaPlayer(p);
+                ap.setSide(s);
+                s.members().add(ap);
+                m.players.put(p.getUniqueId(), ap);
+                m.sides.add(s);
+                idx++;
+            }
+            while (m.sides.size() < 3) {
+                Side ai = new Side(idx, colors[idx], false, m.cfg.startLives);
+                ai.setAi("KI " + colors[idx].german);
+                m.sides.add(ai);
+                idx++;
+            }
         }
         return m;
     }
@@ -168,6 +214,11 @@ public final class Match {
     public LoadoutBuilder loadouts() { return loadouts; }
     public RoundResources resources() { return resources; }
     public CombatTracker tracker() { return tracker; }
+    public TrainingManager training() { return training; }
+    public boolean isTraining() { return trainingMatch; }
+
+    /** Admin: Rundennummer setzen. */
+    public void setRound(int round) { this.round = Math.max(1, round); }
     public Phase phase() { return phase; }
     public int round() { return Math.max(1, round); }
     public int combatTick() { return combatTick; }
@@ -255,7 +306,7 @@ public final class Match {
         StringBuilder sb = new StringBuilder();
         for (Side s : sides) {
             if (sb.length() > 0) sb.append(" <dark_gray>vs ");
-            if (s.isTeam()) {
+            if (s.isTeam() && !s.isAi()) {
                 List<String> names = new ArrayList<>();
                 for (ArenaPlayer ap : s.members()) names.add(ap.name());
                 sb.append(s.displayName()).append(" <gray>(").append(String.join(", ", names)).append(")");
@@ -319,6 +370,7 @@ public final class Match {
         if (ticker != null) ticker.cancel();
         generation++;
         for (Bout b : bouts) stopInstance(b);
+        training.clearAll();
         resources.cleanup();
         clearGoldPiles();
         frozen.clear();
@@ -453,7 +505,9 @@ public final class Match {
         int gen = ++generation;
         prepareFailed = false;
         try {
-            arena = arenas.nextInRotation();
+            String forced = manager.admin().consumeForcedArena();
+            ArenaInfo f = forced == null ? null : arenas.byId(forced);
+            arena = f != null ? f : arenas.nextInRotation();
         } catch (Exception e) {
             plugin.getLogger().log(Level.SEVERE, "Keine Arena verfügbar", e);
             stop("Keine Arena verfügbar – Match abgebrochen.");
@@ -550,8 +604,17 @@ public final class Match {
         for (Bout bout : bouts) {
             ArenaInstance inst = bout.instance();
             int sideCount = bout.sides().size();
+            int humans = 0;
+            for (Side s : bout.sides()) for (ArenaPlayer ap : s.members()) if (ap.isOnline()) humans++;
             for (int i = 0; i < sideCount; i++) {
                 Side side = bout.sides().get(i);
+                if (side.isAi()) {
+                    int count = training.botCount(round, humans);
+                    List<Location> botSpawns;
+                    try { botSpawns = inst.spawns(i, sideCount, count); } catch (Exception e) { botSpawns = List.of(); }
+                    training.spawnRound(bout, side, botSpawns, count, round);
+                    continue;
+                }
                 List<ArenaPlayer> online = new ArrayList<>();
                 for (ArenaPlayer ap : side.members()) {
                     ap.setBout(bout);
@@ -663,6 +726,7 @@ public final class Match {
         phase = Phase.COMBAT;
         combatTick = 0;
         frozen.clear();
+        training.activateRound();
         for (Bout bout : bouts) {
             List<Player> fighters = new ArrayList<>();
             for (ArenaPlayer ap : bout.alive()) fighters.add(ap.player());
@@ -699,6 +763,13 @@ public final class Match {
                 if (p == null || !ap.aliveInRound()) continue;
                 double voidY;
                 try { voidY = inst.voidY(); } catch (Exception e) { voidY = inst.center().getY() - 25; }
+                if (p.getLocation().getY() < voidY && manager.admin().god(p.getUniqueId())) {
+                    Location safe;
+                    try { safe = inst.randomPointInRing(); } catch (Exception e) { safe = null; }
+                    p.teleport(safe != null ? safe.clone().add(0, 1, 0) : inst.center().clone().add(0, 2, 0));
+                    p.setFallDistance(0);
+                    continue;
+                }
                 if (p.getLocation().getY() < voidY || !p.getWorld().equals(inst.center().getWorld())) {
                     tracker.eliminate(ap, null, null, "ist ins Nichts gestürzt");
                     continue;
@@ -716,12 +787,15 @@ public final class Match {
             }
         }
         if (phase != Phase.COMBAT) return;
+        training.tick(combatTick);
+        if (phase != Phase.COMBAT) return;
         tickGoldPiles();
         if (combatTick % 20 == 0) retargetSummons();
         if (phase == Phase.COMBAT && combatTick >= cfg.combatLimitSeconds * 20) resolveByHealth();
     }
 
     private void tickSandbox() {
+        training.tick(ticks);
         for (ArenaPlayer ap : players.values()) {
             Player p = ap.player();
             if (p == null || !isFighting(p)) continue;
@@ -782,9 +856,8 @@ public final class Match {
             UUID owner = resources.ownerOf(e);
             Player ownerP = owner == null ? null : Bukkit.getPlayer(owner);
             if (ownerP == null) continue;
-            if (mob.getTarget() instanceof Player t && isFighting(t) && ctx.isEnemy(ownerP, t)) continue;
-            Player target = ctx.nearestEnemyFrom(ownerP, mob.getLocation(), 32);
-            mob.setTarget(target);
+            if (mob.getTarget() != null && ctx.isEnemyTarget(ownerP, mob.getTarget())) continue;
+            mob.setTarget(ctx.nearestTargetFrom(ownerP, mob.getLocation(), 32));
         }
     }
 
@@ -828,7 +901,7 @@ public final class Match {
             Side best = null;
             double bestScore = -1;
             for (Side s : bout.aliveSides()) {
-                double score = 0;
+                double score = s.isAi() ? training.healthScore(bout, s) : 0;
                 for (ArenaPlayer ap : s.members()) {
                     Player p = ap.player();
                     if (p != null && ap.aliveInRound()) score += p.getHealth() / StatApplier.maxHealth(p);
@@ -891,6 +964,7 @@ public final class Match {
             int g = ctx.giveGold(ap, cfg.baseIncome, null, true);
             income.computeIfAbsent(ap, k -> new ArrayList<>()).add(0, "<yellow>+" + g + " Einkommen");
         }
+        training.clearRound();
         resources.cleanup();
         clearGoldPiles();
 
@@ -926,6 +1000,13 @@ public final class Match {
     private void afterRoundEnd() {
         List<Side> alive = new ArrayList<>();
         for (Side s : sides) if (!s.eliminated()) alive.add(s);
+        if (trainingMatch && alive.stream().allMatch(Side::isAi) && !alive.isEmpty()) {
+            // Training: alle Menschen raus – die KI-Seite mit den meisten Leben gewinnt
+            Side best = alive.get(0);
+            for (Side s : alive) if (s.lives() > best.lives()) best = s;
+            endMatch(best);
+            return;
+        }
         if (alive.size() <= 1) {
             endMatch(alive.isEmpty() ? null : alive.get(0));
         } else {
@@ -966,7 +1047,8 @@ public final class Match {
                 if (!muts.isEmpty()) broadcast("   <dark_gray>Mutationen: " + String.join("<dark_gray>, ", muts));
             }
         }
-        for (ArenaPlayer ap : players.values()) {
+        if (trainingMatch) broadcast("<gray>Solo-Training – zählt nicht für die Hall of Fame.");
+        else for (ArenaPlayer ap : players.values()) {
             manager.hallOfFame().record(ap.uuid(), ap.name(), winner != null && ap.side() == winner, ap.kills(), ap.deaths(),
                     ap.assists(), ap.damageDealt(), ap.goldEarned(), ap.side().roundsWon());
         }

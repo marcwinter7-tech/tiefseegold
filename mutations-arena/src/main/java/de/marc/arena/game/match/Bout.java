@@ -15,6 +15,8 @@ public final class Bout {
     private Side winner;
     private double initialRadius = 1;
     private boolean goldPileSpawned;
+    /** Lebende Trainingsgegner pro KI-Seite. */
+    private final java.util.Map<Side, List<org.bukkit.entity.LivingEntity>> bots = new java.util.HashMap<>();
 
     public Bout(int slot, List<Side> sides) {
         this.slot = slot;
@@ -48,9 +50,23 @@ public final class Bout {
         return list;
     }
 
+    public List<org.bukkit.entity.LivingEntity> bots(Side side) {
+        return bots.computeIfAbsent(side, k -> new ArrayList<>());
+    }
+
+    public List<org.bukkit.entity.LivingEntity> aliveBots(Side side) {
+        List<org.bukkit.entity.LivingEntity> list = new ArrayList<>();
+        for (org.bukkit.entity.LivingEntity e : bots(side)) if (e.isValid() && !e.isDead()) list.add(e);
+        return list;
+    }
+
     public List<Side> aliveSides() {
         List<Side> list = new ArrayList<>();
         for (Side s : sides) {
+            if (s.isAi()) {
+                if (!aliveBots(s).isEmpty()) list.add(s);
+                continue;
+            }
             for (ArenaPlayer ap : s.members()) {
                 if (ap.aliveInRound() && ap.isOnline()) { list.add(s); break; }
             }
