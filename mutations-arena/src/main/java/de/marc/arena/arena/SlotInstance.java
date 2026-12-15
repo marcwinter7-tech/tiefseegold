@@ -57,7 +57,7 @@ public final class SlotInstance implements ArenaInstance {
     private final World world;
     private final int ox, oy, oz;
     private final Location center;
-    final Random random = new Random();
+    public final Random random = new Random();
 
     private final List<UUID> fighters = new ArrayList<>();
     private final Map<UUID, Integer> outsideSeconds = new HashMap<>();

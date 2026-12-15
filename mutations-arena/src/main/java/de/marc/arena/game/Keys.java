@@ -34,19 +34,19 @@ public final class Keys {
         LOBBY_ITEM = new NamespacedKey(plugin, "lobby_item");
         CONSUMABLE = new NamespacedKey(plugin, "consumable");
         GEAR = new NamespacedKey(plugin, "gear");
-        OLD_PVP = new NamespacedKey(plugin, "old_pvp");
-        WEAPON_DAMAGE = new NamespacedKey(plugin, "weapon_damage");
-        WEAPON_SPEED = new NamespacedKey(plugin, "weapon_speed");
+        OLD_PVP = new NamespacedKey(plugin, "core_old_pvp");
+        WEAPON_DAMAGE = new NamespacedKey(plugin, "core_weapon_damage");
+        WEAPON_SPEED = new NamespacedKey(plugin, "core_weapon_speed");
         namespace = OLD_PVP.getNamespace();
         for (StatType t : StatType.values()) {
-            STAT_KEYS.put(t, new NamespacedKey(plugin, "stat_" + t.name().toLowerCase()));
+            STAT_KEYS.put(t, new NamespacedKey(plugin, "core_stat_" + t.name().toLowerCase()));
         }
     }
 
     public static NamespacedKey stat(StatType type) { return STAT_KEYS.get(type); }
 
     public static NamespacedKey abilityCooldownGroup(String mutationId) {
-        return new NamespacedKey(namespace, "cd_" + mutationId.replaceAll("[^a-z0-9_.-]", "_"));
+        return new NamespacedKey(namespace, "core_cd_" + mutationId.replaceAll("[^a-z0-9_.-]", "_"));
     }
 
     public static String namespace() { return namespace; }

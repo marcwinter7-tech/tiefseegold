@@ -95,13 +95,23 @@ public final class DamagePipeline implements Listener {
                     && (match.isSandbox() || aap.bout() == vap.bout());
             if (!allowed) { e.setCancelled(true); return; }
         }
+        String reason = att.reason;
+        if (att.player == null && isRingDamage(match, vap, victim, e.getCause())) reason = "feuerring";
         DamageInfo info = new DamageInfo(att.player, victim, att.projectile, e.getDamage(), att.ability, att.summon,
-                false, att.reason);
+                false, reason);
         if (!process(match, info)) {
             e.setCancelled(true);
             return;
         }
         applyFinal(match, e, info);
+    }
+
+    /** Schaden ohne Quelle außerhalb des Feuerrings = Ring-Schaden des Arena-Pakets. */
+    private static boolean isRingDamage(Match match, ArenaPlayer vap, Player victim, DamageCause cause) {
+        if (cause == DamageCause.WORLD_BORDER) return true;
+        if (cause != DamageCause.CUSTOM && cause != DamageCause.FIRE && cause != DamageCause.FIRE_TICK && cause != DamageCause.KILL) return false;
+        if (vap.bout() == null || vap.bout().instance() == null) return false;
+        try { return !vap.bout().instance().insideRing(victim.getLocation()); } catch (Exception ex) { return false; }
     }
 
     private void handleEntity(Match match, EntityDamageEvent e, LivingEntity victim) {
@@ -290,7 +300,7 @@ public final class DamagePipeline implements Listener {
 
     private Attacker resolve(Match match, EntityDamageEvent e) {
         DamageCause cause = e.getCause();
-        String env = "umwelt:" + cause.name().toLowerCase();
+        String env = cause.name();
         if (e instanceof EntityDamageByEntityEvent ee) {
             Entity d = ee.getDamager();
             if (cause == DamageCause.THORNS && d instanceof Player p) return new Attacker(p, null, false, true, "dornen:vanilla");
@@ -343,7 +353,7 @@ public final class DamagePipeline implements Listener {
             case FALL -> "ist zu tief gefallen";
             case LAVA -> "ist in der Lava verglüht";
             case FIRE, FIRE_TICK, HOT_FLOOR, CAMPFIRE -> "ist verbrannt";
-            case WORLD_BORDER -> "wurde vom Feuerring verschlungen";
+            case WORLD_BORDER, CUSTOM -> "wurde vom Feuerring verschlungen";
             case VOID -> "ist ins Nichts gestürzt";
             case DROWNING -> "ist ertrunken";
             case ENTITY_EXPLOSION, BLOCK_EXPLOSION -> "wurde in die Luft gesprengt";

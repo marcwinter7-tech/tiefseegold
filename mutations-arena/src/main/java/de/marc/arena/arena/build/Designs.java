@@ -1,5 +1,6 @@
 package de.marc.arena.arena.build;
 
+import de.marc.arena.arena.build.designs.Lobby;
 import de.marc.arena.arena.build.designs.Saeulenhalle;
 
 import java.util.List;
@@ -13,6 +14,6 @@ public final class Designs {
     }
 
     public static ArenaDesign lobby() {
-        return null;
+        return new Lobby();
     }
 }
