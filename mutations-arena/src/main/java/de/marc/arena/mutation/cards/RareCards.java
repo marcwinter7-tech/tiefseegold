@@ -110,7 +110,7 @@ public final class RareCards {
             Fx.bolt(owner.getEyeLocation(), Fx.center(v), c);
             Fx.sound(v.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 0.6f, 1.8f);
             later(1, () -> hurtTrue(v, 3));
-            for (Player p : Targeting.inRadius(enemies(), v.getLocation(), 6)) {
+            for (LivingEntity p : Targeting.inRadius(enemies(), v.getLocation(), 6)) {
                 if (p == v) continue;
                 Fx.bolt(Fx.center(v), Fx.center(p), c);
                 later(3, () -> hurt(p, 2));
@@ -190,7 +190,7 @@ public final class RareCards {
             Fx.particle(c, Particle.EXPLOSION, 2, 0.3, 0);
             Fx.particle(c, Particle.FLAME, 20, 0.6, 0.05);
             Fx.sound(c, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 1.3f);
-            for (Player e : Targeting.inRadius(enemies(), c, 3)) {
+            for (LivingEntity e : Targeting.inRadius(enemies(), c, 3)) {
                 hurt(e, 3);
                 Motion.knockAway(e, c, 0.5, 0.35);
             }
@@ -303,7 +303,7 @@ public final class RareCards {
                 later((long) r, () -> Fx.ring(c.clone().add(0, 0.3, 0), rr, (int) (rr * 10), l -> Fx.particle(l, Particle.SWEEP_ATTACK, 1, 0, 0)));
             }
             Fx.sound(c, Sound.ENTITY_WARDEN_ATTACK_IMPACT, 1f, 1f);
-            for (Player p : Targeting.inRadius(enemies(), c, 5)) {
+            for (LivingEntity p : Targeting.inRadius(enemies(), c, 5)) {
                 hurt(p, 3);
                 Motion.knockAway(p, c, 1.4, 0.5);
             }
@@ -407,7 +407,7 @@ public final class RareCards {
             Material g = ground;
             for (double r = 0.5; r <= 5; r += 0.75) Fx.ring(c.clone().add(0, 0.1, 0), r, (int) (r * 8), l -> Fx.blockDust(l, g, 2, 0.1));
             Fx.sound(c, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1f, 0.8f);
-            for (Player p : Targeting.inRadius(enemies(), c, 5)) {
+            for (LivingEntity p : Targeting.inRadius(enemies(), c, 5)) {
                 hurt(p, 3);
                 Motion.launchUp(p, 0.95);
             }
@@ -436,13 +436,13 @@ public final class RareCards {
                     "<gray>Wirble herum: <red>4</red> Schaden an allen Gegnern in 3,5 Blöcken.", 12, "kampf");
         }
         @Override protected boolean activate() {
-            List<Player> hit = Targeting.inRadius(enemies(), loc(), 3.5);
+            List<LivingEntity> hit = Targeting.inRadius(enemies(), loc(), 3.5);
             if (hit.isEmpty()) return noTarget();
             Location c = loc().add(0, 1, 0);
             Fx.ring(c, 2.2, 10, l -> Fx.particle(l, Particle.SWEEP_ATTACK, 1, 0, 0));
             Fx.sound(c, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 0.7f);
             owner.swingMainHand();
-            for (Player p : hit) {
+            for (LivingEntity p : hit) {
                 hurt(p, 4);
                 Motion.knockAway(p, c, 0.4, 0.2);
             }
@@ -456,13 +456,13 @@ public final class RareCards {
                     "<gray>Friert alle Gegner in <yellow>5 Blöcken</yellow> für 1,5 s ein und verursacht <red>2</red> Schaden.", 22, "kontrolle");
         }
         @Override protected boolean activate() {
-            List<Player> hit = Targeting.inRadius(enemies(), loc(), 5);
+            List<LivingEntity> hit = Targeting.inRadius(enemies(), loc(), 5);
             if (hit.isEmpty()) return noTarget();
             Location c = loc();
             for (double r = 1; r <= 5; r += 1) Fx.ring(c.clone().add(0, 0.2, 0), r, (int) (r * 10), l -> Fx.particle(l, Particle.SNOWFLAKE, 1, 0.05, 0));
             Fx.sound(c, Sound.BLOCK_GLASS_BREAK, 1f, 0.6f);
             Fx.sound(c, Sound.ENTITY_PLAYER_HURT_FREEZE, 1f, 1f);
-            for (Player p : hit) {
+            for (LivingEntity p : hit) {
                 hurt(p, 2);
                 freeze(p, 30);
                 Fx.blockDust(Fx.center(p), Material.ICE, 20, 0.4);
@@ -494,7 +494,7 @@ public final class RareCards {
             repeat(20, 4, 150, true, i -> {
                 if (!m.isValid()) return;
                 if (i % 5 == 0) Fx.dust(at.clone().add(0, 0.15, 0), Color.RED, 0.6f, 1, 0);
-                for (Player p : Targeting.inRadius(enemies(), at, 1.8)) {
+                for (LivingEntity p : Targeting.inRadius(enemies(), at, 1.8)) {
                     m.remove();
                     Fx.particle(at, Particle.EXPLOSION, 3, 0.4, 0);
                     Fx.sound(at, Sound.ENTITY_GENERIC_EXPLODE, 1f, 1f);
@@ -528,7 +528,7 @@ public final class RareCards {
                     "<gray>Tausche den Platz mit dem anvisierten Gegner (bis 20 Blöcke).", 25, "bewegung", "chaos");
         }
         @Override protected boolean activate() {
-            Player t = Targeting.looked(owner, enemies(), 20, 8);
+            LivingEntity t = Targeting.looked(owner, enemies(), 20, 8);
             if (t == null) return noTarget();
             Location a = loc(), b = t.getLocation();
             Location newA = b.clone(); newA.setYaw(a.getYaw()); newA.setPitch(a.getPitch());
@@ -540,7 +540,7 @@ public final class RareCards {
             t.setFallDistance(0);
             Fx.sound(newA, Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 0.8f);
             Fx.sound(newB, Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 0.8f);
-            ctx.actionBar(t, "<light_purple>" + owner.getName() + " hat mit dir den Platz getauscht!");
+            tell(t, "<light_purple>" + owner.getName() + " hat mit dir den Platz getauscht!");
             return true;
         }
     }

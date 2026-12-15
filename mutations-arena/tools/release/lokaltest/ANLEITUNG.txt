@@ -1,0 +1,41 @@
+MUTATIONSARENA – LOKALER TESTSERVER
+====================================
+
+Damit kannst du MutationsArena allein auf deinem eigenen PC ausprobieren.
+(Ein Server-Plugin läuft nicht in der normalen Einzelspieler-Welt – deshalb
+startest du hier einen kleinen Server, auf den nur du dich verbindest.)
+
+VORAUSSETZUNGEN
+  * Minecraft Java Edition 1.21.11
+  * Java 21 (kostenlos: https://adoptium.net/de/temurin/releases/?version=21)
+
+STARTEN
+  1. Ordner entpacken.
+  2. Windows:      Doppelklick auf  start-windows.bat
+     Mac / Linux:  start-mac-linux.sh im Terminal starten
+     Beim ersten Start wird Paper (der Server) automatisch heruntergeladen und
+     du wirst einmal gefragt, ob du die Minecraft-EULA akzeptierst.
+  3. Warten, bis im Fenster "Done" steht.
+  4. Im Server-Fenster eintippen:   op DEIN_MINECRAFT_NAME
+  5. Minecraft starten → Mehrspieler → Direktverbindung → localhost
+  Du landest direkt in der Arena-Lobby.
+
+ALLEIN SPIELEN
+  /arena solo            Kompletter Match-Ablauf gegen KI-Trainingsgegner
+                         (Shop, Draft, alle Arenen, Feuerring, Leben, Gold)
+  /arena admin           Admin-Menü: Gold, Mutationen geben, Draft mit
+                         Wunsch-Seltenheit, Unverwundbar, keine Abklingzeiten,
+                         Feuerring pausieren, nächste Arena wählen,
+                         Trainingsgegner/Schlagpuppen spawnen …
+  /arena mutations       Katalog aller Mutationen (Admins: Shift-Klick = geben)
+  /arena build <arena>   Eine Arena aufbauen und hinteleportieren
+  /arena tp lobby        Zurück in die Lobby
+  /arena stop            Match / Training beenden
+  /arena hilfe           Alle Befehle
+
+MIT FREUNDEN (im selben Netzwerk)
+  Freunde verbinden sich mit deiner lokalen IP statt "localhost".
+  /arena start 2v2   oder   /arena start ffa
+
+STOPPEN
+  Im Server-Fenster:  stop

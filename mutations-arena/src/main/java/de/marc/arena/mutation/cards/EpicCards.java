@@ -100,7 +100,7 @@ public final class EpicCards {
             later(1, () -> hurtTrue(first, 3));
             LivingEntity prev = first;
             int delay = 3;
-            for (Player p : Targeting.inRadius(enemies(), first.getLocation(), 8)) {
+            for (LivingEntity p : Targeting.inRadius(enemies(), first.getLocation(), 8)) {
                 if (p == first) continue;
                 LivingEntity from = prev;
                 later(delay, () -> {
@@ -178,7 +178,7 @@ public final class EpicCards {
                     "<gray>Gegner im Umkreis von <yellow>6 Blöcken</yellow> um dich sind ständig verlangsamt.", "kontrolle");
         }
         @Override public void onTick(int tick) {
-            for (Player p : Targeting.inRadius(enemies(), loc(), 6)) Fx.potionQuiet(p, PotionEffectType.SLOWNESS, 10, 0);
+            for (LivingEntity p : Targeting.inRadius(enemies(), loc(), 6)) Fx.potionQuiet(p, PotionEffectType.SLOWNESS, 10, 0);
             if (tick % 10 == 0) Fx.ring(loc().add(0, 0.15, 0), 6, 36, l -> Fx.dust(l, Color.fromRGB(0xC0A0FF), 0.7f, 1, 0));
         }
     }
@@ -338,7 +338,7 @@ public final class EpicCards {
             Fx.sound(c, Sound.BLOCK_BELL_RESONATE, 1f, 0.5f);
             repeat(0, 2, 40, true, i -> {
                 if (i % 5 == 0) Fx.sphere(c, 7, 120, l -> Fx.dust(l, Color.fromRGB(0xE0D080), 1f, 1, 0));
-                for (Player p : Targeting.inRadius(enemies(), c, 7)) {
+                for (LivingEntity p : Targeting.inRadius(enemies(), c, 7)) {
                     Fx.potionQuiet(p, PotionEffectType.SLOWNESS, 6, 2);
                     Fx.potionQuiet(p, PotionEffectType.MINING_FATIGUE, 6, 1);
                 }
@@ -390,7 +390,7 @@ public final class EpicCards {
             Fx.particle(c, Particle.EXPLOSION_EMITTER, 1, 0, 0);
             Fx.particle(c, Particle.FLAME, 50, 1.2, 0.1);
             Fx.sound(c, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.9f);
-            for (Player p : Targeting.inRadius(enemies(), c, 3)) {
+            for (LivingEntity p : Targeting.inRadius(enemies(), c, 3)) {
                 double d = Fx.center(p).distance(c);
                 hurt(p, Math.max(3, 6 - d));
                 p.setFireTicks(Math.max(p.getFireTicks(), 60));
@@ -407,7 +407,7 @@ public final class EpicCards {
                     "<gray>Springe hinter den anvisierten Gegner (15 Blöcke). Dein nächster Treffer gegen ihn innerhalb 3 s verursacht <red>+50 %</red> Schaden.", 16, "bewegung", "kampf");
         }
         @Override protected boolean activate() {
-            Player t = Targeting.looked(owner, enemies(), 15, 10);
+            LivingEntity t = Targeting.looked(owner, enemies(), 15, 10);
             if (t == null) return noTarget();
             Fx.particle(loc().add(0, 1, 0), Particle.LARGE_SMOKE, 30, 0.3, 0.05);
             Location to = Targeting.behind(t, 1.3);
@@ -448,7 +448,7 @@ public final class EpicCards {
                     Fx.particle(pos.clone().add(Math.cos(a) * r, h, Math.sin(a) * r), Particle.CLOUD, 2, 0.05, 0);
                 }
                 if (i % 4 == 0) Fx.sound(pos, Sound.ENTITY_BREEZE_IDLE_AIR, 0.6f, 0.6f);
-                for (Player p : Targeting.inRadius(enemies(), pos.clone().add(0, 1, 0), 2.2)) {
+                for (LivingEntity p : Targeting.inRadius(enemies(), pos.clone().add(0, 1, 0), 2.2)) {
                     Vector v = pos.toVector().subtract(p.getLocation().toVector()).setY(0).multiply(0.15);
                     v.setY(0.35);
                     p.setVelocity(Motion.clamp(v.add(new Vector(-v.getZ(), 0, v.getX()))));
@@ -472,11 +472,11 @@ public final class EpicCards {
             repeat(0, 2, 30, true, i -> {
                 Fx.sphere(c, 6 - (i % 10) * 0.55, 40, l -> Fx.particle(l, Particle.REVERSE_PORTAL, 1, 0, 0));
                 Fx.dust(c, Color.fromRGB(0x2A0A3A), 2f, 4, 0.2);
-                for (Player p : Targeting.inRadius(enemies(), c, 6)) Motion.suck(p, c, 0.22);
+                for (LivingEntity p : Targeting.inRadius(enemies(), c, 6)) Motion.suck(p, c, 0.22);
                 if (i == 29) {
                     Fx.particle(c, Particle.EXPLOSION, 3, 0.5, 0);
                     Fx.sound(c, Sound.ENTITY_GENERIC_EXPLODE, 1f, 1.5f);
-                    for (Player p : Targeting.inRadius(enemies(), c, 2.5)) hurt(p, 4);
+                    for (LivingEntity p : Targeting.inRadius(enemies(), c, 2.5)) hurt(p, 4);
                 }
             });
             return true;
@@ -489,7 +489,7 @@ public final class EpicCards {
                     "<gray>Sperrt den anvisierten Gegner (20 Blöcke) <yellow>2,5 s</yellow> in einen Eisblock. Er kann weder raus noch angreifen.", 30, "kontrolle");
         }
         @Override protected boolean activate() {
-            Player t = Targeting.looked(owner, enemies(), 20, 8);
+            LivingEntity t = Targeting.looked(owner, enemies(), 20, 8);
             if (t == null) return noTarget();
             Location l = t.getLocation();
             Location center = l.getBlock().getLocation().add(0.5, 0, 0.5);
@@ -532,17 +532,17 @@ public final class EpicCards {
                 Location eye = eye();
                 Vector dir = eye.getDirection().normalize();
                 Location end = eye.clone();
-                Set<Player> hit = new HashSet<>();
+                Set<LivingEntity> hit = new HashSet<>();
                 for (double d = 0; d < 25; d += 0.4) {
                     end = eye.clone().add(dir.clone().multiply(d));
                     if (!end.getBlock().isPassable()) break;
                     Fx.dust(end, Color.fromRGB(0xFFF2A8), 1.4f, 1, 0.02);
                     if (((int) (d * 10)) % 12 == 0) Fx.particle(end, Particle.END_ROD, 1, 0.05, 0.01);
-                    for (Player p : enemies()) if (p.getWorld() == end.getWorld() && p.getBoundingBox().expand(0.4).contains(end.toVector())) hit.add(p);
+                    for (LivingEntity p : enemies()) if (p.getWorld() == end.getWorld() && p.getBoundingBox().expand(0.4).contains(end.toVector())) hit.add(p);
                 }
                 end.getWorld().spawnParticle(Particle.FLASH, end, 1, 0, 0, 0, 0, Color.WHITE);
                 Fx.sound(eye, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.8f, 1.6f);
-                for (Player p : hit) hurt(p, 7);
+                for (LivingEntity p : hit) hurt(p, 7);
             });
             return true;
         }
@@ -575,13 +575,13 @@ public final class EpicCards {
         }
         @Override protected boolean activate() {
             Vector dir = loc().getDirection().setY(0).normalize();
-            Set<Player> hit = new HashSet<>();
+            Set<LivingEntity> hit = new HashSet<>();
             Fx.sound(loc(), Sound.ENTITY_GOAT_RAM_IMPACT, 1f, 0.8f);
             repeat(0, 1, 10, i -> {
                 owner.setVelocity(dir.clone().multiply(1.1).setY(owner.getVelocity().getY() > 0 ? 0.05 : -0.1));
                 Fx.particle(loc().add(0, 0.2, 0), Particle.CLOUD, 4, 0.2, 0.02);
                 Fx.blockDust(loc(), Material.DIRT, 3, 0.2);
-                for (Player p : Targeting.inRadius(enemies(), loc().add(0, 1, 0), 1.9)) {
+                for (LivingEntity p : Targeting.inRadius(enemies(), loc().add(0, 1, 0), 1.9)) {
                     if (!hit.add(p)) continue;
                     hurt(p, 4);
                     Vector side = new Vector(-dir.getZ(), 0, dir.getX());
@@ -615,7 +615,7 @@ public final class EpicCards {
                 Fx.particle(c.clone().add(0, 1, 0), Particle.EXPLOSION, 4, 1, 0);
                 Fx.ring(c.clone().add(0, 0.3, 0), 5, 40, l -> Fx.particle(l, Particle.SOUL_FIRE_FLAME, 1, 0, 0.02));
                 Fx.sound(c, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 1f, 0.8f);
-                for (Player p : Targeting.inRadius(enemies(), c, 5)) {
+                for (LivingEntity p : Targeting.inRadius(enemies(), c, 5)) {
                     hurt(p, dmg);
                     Motion.knockAway(p, c, 1, 0.4);
                 }

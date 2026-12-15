@@ -20,6 +20,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Wolf;
 import org.bukkit.inventory.ItemStack;
@@ -92,7 +93,7 @@ public final class LegendaryCards {
             Fx.particle(c, Particle.EXPLOSION_EMITTER, 1, 0, 0);
             Fx.sound(c, Sound.ENTITY_BLAZE_DEATH, 1f, 0.6f);
             Fx.sound(c, Sound.ITEM_TOTEM_USE, 1f, 0.8f);
-            for (Player p : Targeting.inRadius(enemies(), c, 5)) {
+            for (LivingEntity p : Targeting.inRadius(enemies(), c, 5)) {
                 hurt(p, 5);
                 p.setFireTicks(Math.max(p.getFireTicks(), 80));
                 Motion.knockAway(p, c, 1.1, 0.5);
@@ -136,7 +137,7 @@ public final class LegendaryCards {
                 if (!fighting()) return;
                 if (redeemed) return;
                 Player killer = null;
-                for (Player p : enemies()) {
+                for (LivingEntity p : enemies()) {
                     if (killer == null || p.getUniqueId().equals(executioner)) killer = p;
                 }
                 Fx.particle(Fx.center(owner), Particle.SOUL, 30, 0.4, 0.05);
@@ -201,7 +202,7 @@ public final class LegendaryCards {
         @Override public void onTick(int tick) {
             if (tick % 20 == 0) Fx.ring(owner.getEyeLocation().add(0, 0.6, 0), 0.35, 8, l -> Fx.particle(l, Particle.ELECTRIC_SPARK, 1, 0, 0));
             if (tick == 0 || tick % 60 != 0) return;
-            List<Player> near = Targeting.inRadius(enemies(), loc(), 10);
+            List<LivingEntity> near = Targeting.inRadius(enemies(), loc(), 10);
             if (near.isEmpty()) return;
             Player t = near.get(ctx.random().nextInt(near.size()));
             t.getWorld().strikeLightningEffect(t.getLocation());
@@ -329,7 +330,7 @@ public final class LegendaryCards {
             Fx.particle(c, Particle.FLAME, 120, 2.5, 0.15);
             Fx.blockDust(c, Material.MAGMA_BLOCK, 60, 2);
             Fx.sound(c, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.6f);
-            for (Player p : Targeting.inRadius(enemies(), c, 4)) {
+            for (LivingEntity p : Targeting.inRadius(enemies(), c, 4)) {
                 double d = p.getLocation().distance(c);
                 hurt(p, Math.max(4, 10 - d * 1.5));
                 p.setFireTicks(Math.max(p.getFireTicks(), 80));
@@ -344,7 +345,7 @@ public final class LegendaryCards {
                     "<gray>Tausche deinen Lebens-Anteil mit dem anvisierten Gegner (20 Blöcke). Nur, wenn er mehr Leben hat als du.", 60, "chaos", "heilung");
         }
         @Override protected boolean activate() {
-            Player t = Targeting.looked(owner, enemies(), 20, 8);
+            LivingEntity t = Targeting.looked(owner, enemies(), 20, 8);
             if (t == null) return noTarget();
             double mine = healthPct(), theirs = Fx.healthPct(t);
             if (theirs <= mine + 0.05) return fail("Der Gegner hat nicht mehr Leben als du!");
@@ -354,7 +355,7 @@ public final class LegendaryCards {
             Fx.line(Fx.center(owner), Fx.center(t), 0.3, l -> Fx.particle(l, Particle.SOUL, 1, 0.05, 0.01));
             Fx.sound(loc(), Sound.PARTICLE_SOUL_ESCAPE, 2f, 0.6f);
             Fx.sound(t.getLocation(), Sound.ENTITY_WITHER_HURT, 1f, 1.2f);
-            ctx.actionBar(t, "<dark_aqua>" + owner.getName() + " hat deine Seele getauscht!");
+            tell(t, "<dark_aqua>" + owner.getName() + " hat deine Seele getauscht!");
             return true;
         }
     }
@@ -375,7 +376,7 @@ public final class LegendaryCards {
                     eye.getWorld().spawnParticle(Particle.DRAGON_BREATH, eye, 0, v.getX(), v.getY(), v.getZ(), 0.5 + ctx.random().nextDouble() * 0.3, 1.0f);
                 }
                 if (i % 10 == 0) Fx.sound(eye, Sound.ENTITY_ENDER_DRAGON_SHOOT, 0.6f, 1.2f);
-                if (i % 5 == 0) for (Player p : Targeting.inCone(owner, enemies(), 7, 30)) hurtTrue(p, 0.75);
+                if (i % 5 == 0) for (LivingEntity p : Targeting.inCone(owner, enemies(), 7, 30)) hurtTrue(p, 0.75);
             });
             return true;
         }
@@ -436,7 +437,7 @@ public final class LegendaryCards {
                     d.teleport(p);
                 }
                 if (i > 0 && i % 12 == 0 && !swords.isEmpty() && fighting()) {
-                    Player t = nearest(15);
+                    LivingEntity t = nearest(15);
                     if (t != null) {
                         ItemDisplay d = swords.remove(swords.size() - 1);
                         Location from = d.getLocation();
@@ -501,7 +502,7 @@ public final class LegendaryCards {
             Location c = at.clone().add(0, 1, 0);
             Fx.particle(c, Particle.FIREWORK, 30, 0.3, 0.15);
             Fx.sound(c, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1f, 1.4f);
-            for (Player p : Targeting.inRadius(enemies(), c, 2.5)) hurt(p, 3);
+            for (LivingEntity p : Targeting.inRadius(enemies(), c, 2.5)) hurt(p, 3);
         }
     }
 
@@ -523,7 +524,7 @@ public final class LegendaryCards {
                         Fx.blockDust(l, m.isAir() ? Material.STONE : m, 2, 0.1);
                     }));
                 }
-                for (Player p : Targeting.inRadius(enemies(), c, 8)) {
+                for (LivingEntity p : Targeting.inRadius(enemies(), c, 8)) {
                     if (!Targeting.onGround(p)) continue;
                     hurt(p, 3);
                     Motion.launchUp(p, 0.75);
@@ -570,19 +571,19 @@ public final class LegendaryCards {
                     "<gray>Markiere den anvisierten Gegner (20 Blöcke) für 5 s. Danach erleidet er <red>50 %</red> des Schadens, den du ihm in der Zeit zugefügt hast, erneut als wahren Schaden.", 30, "kampf");
         }
         @Override protected boolean activate() {
-            Player t = Targeting.looked(owner, enemies(), 20, 8);
+            LivingEntity t = Targeting.looked(owner, enemies(), 20, 8);
             if (t == null) return noTarget();
             marked = t.getUniqueId();
             stored = 0;
             Fx.sound(t.getLocation(), Sound.ENTITY_WITHER_AMBIENT, 1f, 1.4f);
-            ctx.actionBar(t, "<dark_red>Du wurdest zum Tode verurteilt!");
+            tell(t, "<dark_red>Du wurdest zum Tode verurteilt!");
             repeat(0, 5, 20, true, i -> {
                 if (Checks.alive(t)) Fx.ring(t.getLocation().add(0, 2.3, 0), 0.5, 12, l -> Fx.dust(l, Color.fromRGB(0x220000), 1f, 1, 0));
             });
             later(100, () -> {
                 double dmg = stored * 0.5;
                 marked = null;
-                if (!Checks.alive(t) || !ctx.isFighting(t)) return;
+                if (!inFight(t)) return;
                 Fx.particle(Fx.center(t), Particle.SOUL, 40, 0.4, 0.05);
                 Fx.particle(Fx.center(t), Particle.EXPLOSION, 1, 0, 0);
                 Fx.sound(t.getLocation(), Sound.ENTITY_WITHER_BREAK_BLOCK, 1f, 0.7f);

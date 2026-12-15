@@ -39,11 +39,11 @@ public final class Checks {
     }
 
     /** Spieler ist in der Luft (nicht auf festem Boden, nicht im Wasser). */
-    public static boolean airborne(Player p) {
+    public static boolean airborne(LivingEntity p) {
         return !Targeting.onGround(p) && !p.isInWater() && !p.isClimbing();
     }
 
-    public static boolean falling(Player p) {
+    public static boolean falling(LivingEntity p) {
         return airborne(p) && p.getFallDistance() > 0.4f;
     }
 

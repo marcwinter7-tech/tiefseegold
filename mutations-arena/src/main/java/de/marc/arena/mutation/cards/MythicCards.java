@@ -21,6 +21,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
 import org.bukkit.entity.IronGolem;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
@@ -77,10 +78,10 @@ public final class MythicCards {
             whenCombat(() -> {
                 tempAttribute(owner, Attribute.GRAVITY, -0.6, AttributeModifier.Operation.ADD_SCALAR, 0);
                 tempAttribute(owner, Attribute.FALL_DAMAGE_MULTIPLIER, -1, AttributeModifier.Operation.ADD_SCALAR, 0);
-                for (Player p : enemies()) tempAttribute(p, Attribute.GRAVITY, -0.6, AttributeModifier.Operation.ADD_SCALAR, 0);
+                for (LivingEntity p : enemies()) tempAttribute(p, Attribute.GRAVITY, -0.6, AttributeModifier.Operation.ADD_SCALAR, 0);
                 for (Player p : allies()) tempAttribute(p, Attribute.GRAVITY, -0.6, AttributeModifier.Operation.ADD_SCALAR, 0);
                 Fx.sound(loc(), Sound.BLOCK_END_PORTAL_SPAWN, 0.6f, 1.6f);
-                for (Player p : enemies()) ctx.actionBar(p, "<light_purple>Mondgravitation! (" + owner.getName() + ")");
+                for (LivingEntity p : enemies()) tell(p, "<light_purple>Mondgravitation! (" + owner.getName() + ")");
             });
         }
         @Override public void onTick(int tick) {
@@ -102,7 +103,7 @@ public final class MythicCards {
     }
 
     static final class Seuchentraeger extends ArenaMutation {
-        private final Map<UUID, Player> infected = new HashMap<>();
+        private final Map<UUID, LivingEntity> infected = new HashMap<>();
         Seuchentraeger() {
             super("seuchentraeger", "Seuchenträger", MYTHIC, Material.ROTTEN_FLESH,
                     "<gray>Deine Treffer <dark_green>infizieren</dark_green>: Infizierte verlieren 1 Leben pro Sekunde, können nicht geheilt werden und stecken Gegner in 3 Blöcken an – bis sie dich treffen. <red>Nachteil:</red> −4 Max. Leben.", "kampf", "kontrolle", "chaos");
@@ -123,18 +124,18 @@ public final class MythicCards {
         }
         @Override public void onTick(int tick) {
             if (infected.isEmpty()) return;
-            List<Player> foes = enemies();
+            List<LivingEntity> foes = enemies();
             infected.values().removeIf(p -> !foes.contains(p));
-            Set<Player> spread = new HashSet<>();
-            for (Player p : infected.values()) {
+            Set<LivingEntity> spread = new HashSet<>();
+            for (LivingEntity p : infected.values()) {
                 Fx.dust(Fx.center(p), Color.fromRGB(0x3F6E1F), 1.2f, 4, 0.35);
-                ctx.blockHealing(p, 10);
+                if (p instanceof Player pl) ctx.blockHealing(pl, 10);
                 if (tick % 20 == 0) hurtTrue(p, 1);
-                for (Player o : Targeting.inRadius(foes, p.getLocation(), 3)) if (!infected.containsKey(o.getUniqueId())) spread.add(o);
+                for (LivingEntity o : Targeting.inRadius(foes, p.getLocation(), 3)) if (!infected.containsKey(o.getUniqueId())) spread.add(o);
             }
-            for (Player o : spread) {
+            for (LivingEntity o : spread) {
                 infected.put(o.getUniqueId(), o);
-                ctx.actionBar(o, "<dark_green>Du wurdest angesteckt!");
+                tell(o, "<dark_green>Du wurdest angesteckt!");
             }
         }
     }
@@ -280,22 +281,22 @@ public final class MythicCards {
                     "<gray><white>Hält die Zeit an:</white> Alle Gegner in 12 Blöcken sind 3 s eingefroren und richten keinen Schaden an. <red>Bedingung:</red> mind. ein Gegner in Reichweite.", 60, "kontrolle");
         }
         @Override protected boolean activate() {
-            List<Player> hit = Targeting.inRadius(enemies(), loc(), 12);
+            List<LivingEntity> hit = Targeting.inRadius(enemies(), loc(), 12);
             if (hit.isEmpty()) return noTarget();
             frozen.clear();
             until = System.currentTimeMillis() + 3000;
             Fx.sound(loc(), Sound.BLOCK_BELL_USE, 2f, 0.5f);
             Fx.sound(loc(), Sound.BLOCK_BEACON_DEACTIVATE, 1.5f, 0.5f);
             Fx.sphere(loc().add(0, 1, 0), 12, 200, l -> Fx.dust(l, Color.fromRGB(0xDDDDDD), 1.2f, 1, 0));
-            for (Player p : hit) {
+            for (LivingEntity p : hit) {
                 frozen.add(p.getUniqueId());
                 freeze(p, 60);
                 Fx.potion(p, PotionEffectType.WEAKNESS, 60, 9);
                 Fx.potion(p, PotionEffectType.MINING_FATIGUE, 60, 4);
-                ctx.actionBar(p, "<gray>Die Zeit steht still …");
+                tell(p, "<gray>Die Zeit steht still …");
             }
             repeat(0, 4, 15, true, i -> {
-                for (Player p : hit) if (Checks.alive(p)) Fx.particle(Fx.center(p), Particle.WHITE_ASH, 6, 0.4, 0);
+                for (LivingEntity p : hit) if (Checks.alive(p)) Fx.particle(Fx.center(p), Particle.WHITE_ASH, 6, 0.4, 0);
             });
             return true;
         }
@@ -314,7 +315,7 @@ public final class MythicCards {
             if (Targeting.inRadius(enemies(), loc(), 25).isEmpty()) return noTarget();
             Fx.sound(loc(), Sound.ENTITY_WITHER_SPAWN, 1f, 0.7f);
             repeat(0, 20, 6, true, i -> {
-                for (Player p : Targeting.inRadius(enemies(), loc(), 25)) {
+                for (LivingEntity p : Targeting.inRadius(enemies(), loc(), 25)) {
                     Location target = Targeting.groundBelow(p.getLocation(), 8);
                     Fx.ring(target.clone().add(0, 0.1, 0), 2.5, 24, l -> Fx.dust(l, Color.fromRGB(0xFF3300), 1.2f, 1, 0));
                     Location start = target.clone().add(ctx.random().nextDouble() * 6 - 3, 18, ctx.random().nextDouble() * 6 - 3);
@@ -325,7 +326,7 @@ public final class MythicCards {
                                 Fx.particle(c, Particle.EXPLOSION, 3, 0.6, 0);
                                 Fx.particle(c, Particle.LAVA, 10, 1, 0);
                                 Fx.sound(c, Sound.ENTITY_GENERIC_EXPLODE, 1f, 1.1f);
-                                for (Player e : Targeting.inRadius(enemies(), c, 2.5)) {
+                                for (LivingEntity e : Targeting.inRadius(enemies(), c, 2.5)) {
                                     hurt(e, 4);
                                     e.setFireTicks(Math.max(e.getFireTicks(), 40));
                                 }
@@ -345,11 +346,11 @@ public final class MythicCards {
             int roll = ctx.random().nextInt(6);
             Fx.sound(loc(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1f, 0.5f + roll * 0.25f);
             Fx.particle(loc().add(0, 2.2, 0), Particle.FIREWORK, 30, 0.3, 0.1);
-            List<Player> near = Targeting.inRadius(enemies(), loc(), 15);
+            List<LivingEntity> near = Targeting.inRadius(enemies(), loc(), 15);
             switch (roll) {
                 case 0 -> {
                     bar("<light_purple>⚄ 1 – Abflug!");
-                    for (Player p : near) { Motion.launchUp(p, Motion.upFor(12)); Fx.particle(p.getLocation(), Particle.GUST_EMITTER_SMALL, 1, 0, 0); }
+                    for (LivingEntity p : near) { Motion.launchUp(p, Motion.upFor(12)); Fx.particle(p.getLocation(), Particle.GUST_EMITTER_SMALL, 1, 0, 0); }
                     Fx.sound(loc(), Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1.5f, 0.6f);
                 }
                 case 1 -> {
@@ -359,7 +360,7 @@ public final class MythicCards {
                 }
                 case 2 -> {
                     bar("<dark_gray>⚄ 3 – Finsternis!");
-                    for (Player p : near) {
+                    for (LivingEntity p : near) {
                         Fx.potion(p, PotionEffectType.BLINDNESS, 80, 0);
                         Fx.potion(p, PotionEffectType.NAUSEA, 120, 0);
                     }
@@ -405,16 +406,16 @@ public final class MythicCards {
                     c.getWorld().spawnParticle(Particle.REVERSE_PORTAL, from, 0, to.getX(), to.getY(), to.getZ(), 0.8);
                 }
                 if (i % 10 == 0) Fx.sound(c, Sound.BLOCK_RESPAWN_ANCHOR_AMBIENT, 1.5f, 0.5f);
-                List<Player> pulled = new java.util.ArrayList<>(Targeting.inRadius(enemies(), c, 10));
+                List<LivingEntity> pulled = new java.util.ArrayList<>(Targeting.inRadius(enemies(), c, 10));
                 pulled.addAll(Targeting.inRadius(allies(), c, 10));
                 if (fighting() && loc().distanceSquared(c) < 100) pulled.add(owner);
                 for (Player p : pulled) Motion.suck(p, c, 0.18);
-                if (i % 10 == 0) for (Player p : Targeting.inRadius(enemies(), c, 2)) hurtTrue(p, 2);
+                if (i % 10 == 0) for (LivingEntity p : Targeting.inRadius(enemies(), c, 2)) hurtTrue(p, 2);
                 if (i == 39) {
                     Fx.particle(c, Particle.EXPLOSION_EMITTER, 2, 0.5, 0);
                     Fx.particle(c, Particle.REVERSE_PORTAL, 200, 1, 0.8);
                     Fx.sound(c, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.6f);
-                    for (Player p : Targeting.inRadius(enemies(), c, 4)) {
+                    for (LivingEntity p : Targeting.inRadius(enemies(), c, 4)) {
                         hurt(p, 6);
                         Motion.knockAway(p, c, 1.4, 0.6);
                     }
@@ -449,7 +450,7 @@ public final class MythicCards {
                 }
                 if (i % 4 == 0) {
                     if (i % 8 == 0) Fx.sound(loc(), Sound.ENTITY_ENDER_DRAGON_FLAP, 0.8f, 1f);
-                    Player t = nearest(20);
+                    LivingEntity t = nearest(20);
                     if (t != null) {
                         Vector v = Fx.center(t).toVector().subtract(eye().toVector()).normalize().multiply(1.4);
                         Missile.of(ctx, owner, eye(), v).life(25).radius(0.6).homing(t, 0.12).item(Material.FIRE_CHARGE, 0.6f)

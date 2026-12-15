@@ -5,6 +5,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
@@ -35,16 +36,16 @@ public final class Missile implements Runnable {
     private int life = 60;
     private boolean pierce;
     private boolean passBlocks;
-    private Player homingTarget;
+    private LivingEntity homingTarget;
     private double homing;
     private Consumer<Location> trail = l -> {};
-    private BiConsumer<Location, Player> onHit = (l, p) -> {};
+    private BiConsumer<Location, LivingEntity> onHit = (l, p) -> {};
     private Consumer<Location> onEnd = l -> {};
     private Material displayItem;
     private float displayScale = 0.6f;
     private ItemDisplay display;
     private BukkitTask task;
-    private final Set<Player> alreadyHit = new HashSet<>();
+    private final Set<LivingEntity> alreadyHit = new HashSet<>();
     private boolean done;
 
     private Missile(GameContext ctx, Player owner, Location from, Vector velocity) {
@@ -71,10 +72,10 @@ public final class Missile implements Runnable {
     public Missile pierce() { this.pierce = true; return this; }
     /** Ignoriert Blöcke (z. B. Geister-Geschosse). */
     public Missile passBlocks() { this.passBlocks = true; return this; }
-    public Missile homing(Player target, double strength) { this.homingTarget = target; this.homing = strength; return this; }
+    public Missile homing(LivingEntity target, double strength) { this.homingTarget = target; this.homing = strength; return this; }
     public Missile trail(Consumer<Location> trail) { this.trail = trail; return this; }
-    /** Treffer: Player = getroffener Gegner, null = Block. */
-    public Missile onHit(BiConsumer<Location, Player> onHit) { this.onHit = onHit; return this; }
+    /** Treffer: getroffener Gegner (Spieler oder Trainingsgegner), null = Block. */
+    public Missile onHit(BiConsumer<Location, LivingEntity> onHit) { this.onHit = onHit; return this; }
     /** Läuft am Ende immer (Treffer, Block oder Ablauf). */
     public Missile onEnd(Consumer<Location> onEnd) { this.onEnd = onEnd; return this; }
     public Missile item(Material item, float scale) { this.displayItem = item; this.displayScale = scale; return this; }
@@ -115,7 +116,7 @@ public final class Missile implements Runnable {
                 finish();
                 return;
             }
-            for (Player enemy : ctx.enemies(owner)) {
+            for (LivingEntity enemy : ctx.enemyTargets(owner)) {
                 if (alreadyHit.contains(enemy) || enemy.getWorld() != pos.getWorld()) continue;
                 BoundingBox box = enemy.getBoundingBox().expand(radius);
                 if (box.contains(pos.toVector())) {

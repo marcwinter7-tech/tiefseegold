@@ -145,11 +145,26 @@ public abstract class ArenaMutation extends Mutation {
 
     protected final boolean fighting() { return ctx != null && owner != null && owner.isOnline() && ctx.isFighting(owner); }
 
-    protected final List<Player> enemies() { return ctx.enemies(owner); }
+    /** Angreifbare Ziele: gegnerische Spieler und Trainingsgegner der Arena. */
+    protected final List<LivingEntity> enemies() { return ctx.enemyTargets(owner); }
+
+    /** Nur gegnerische Spieler (für Effekte, die zwingend einen Spieler brauchen). */
+    protected final List<Player> enemyPlayers() { return ctx.enemies(owner); }
 
     protected final List<Player> allies() { return ctx.allies(owner); }
 
-    protected final Player nearest(double range) { return ctx.nearestEnemy(owner, range); }
+    protected final LivingEntity nearest(double range) { return ctx.nearestEnemyTarget(owner, range); }
+
+    /** Actionbar-Text an ein Ziel – nur wenn es ein Spieler ist (Trainingsgegner haben keine Anzeige). */
+    protected final void tell(org.bukkit.entity.Entity target, String miniMessage) {
+        if (target instanceof Player p) ctx.actionBar(p, miniMessage);
+    }
+
+    /** Ziel ist noch im Kampf: Spieler kämpft lebend bzw. Trainingsgegner lebt. */
+    protected final boolean inFight(LivingEntity target) {
+        if (target == null || !target.isValid() || target.isDead()) return false;
+        return !(target instanceof Player p) || ctx.isFighting(p);
+    }
 
     protected final Location loc() { return owner.getLocation(); }
 

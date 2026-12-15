@@ -68,13 +68,14 @@ public final class Summons {
         t[0] = ctx.schedule(() -> {
             if (!mob.isValid() || mob.isDead()) { t[0].cancel(); return; }
             LivingEntity current = mob.getTarget();
-            boolean ok = current instanceof Player p && ctx.isFighting(p) && ctx.isEnemy(owner, p)
-                    && p.getWorld() == mob.getWorld() && p.getLocation().distanceSquared(mob.getLocation()) < 30 * 30;
+            boolean ok = current != null && current.isValid() && !current.isDead() && ctx.isEnemyTarget(owner, current)
+                    && (!(current instanceof Player p) || ctx.isFighting(p))
+                    && current.getWorld() == mob.getWorld() && current.getLocation().distanceSquared(mob.getLocation()) < 30 * 30;
             if (!ok) {
-                Player best = null;
+                LivingEntity best = null;
                 double bestD = Double.MAX_VALUE;
-                for (Player p : ctx.enemies(owner)) {
-                    if (p.getWorld() != mob.getWorld()) continue;
+                for (LivingEntity p : ctx.enemyTargets(owner)) {
+                    if (p == mob || p.getWorld() != mob.getWorld()) continue;
                     double d = p.getLocation().distanceSquared(mob.getLocation());
                     if (d < bestD) { bestD = d; best = p; }
                 }

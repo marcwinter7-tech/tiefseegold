@@ -16,10 +16,10 @@ public final class Targeting {
 
     private Targeting() {}
 
-    public static List<Player> inRadius(List<Player> candidates, Location center, double radius) {
-        List<Player> out = new ArrayList<>();
+    public static <T extends LivingEntity> List<T> inRadius(List<T> candidates, Location center, double radius) {
+        List<T> out = new ArrayList<>();
         double r2 = radius * radius;
-        for (Player p : candidates) {
+        for (T p : candidates) {
             if (p.getWorld() != center.getWorld()) continue;
             if (Fx.center(p).distanceSquared(center) <= r2 || p.getLocation().distanceSquared(center) <= r2) out.add(p);
         }
@@ -27,12 +27,12 @@ public final class Targeting {
     }
 
     /** Gegner in einem Kegel vor dem Spieler (halber Öffnungswinkel in Grad), mit Sichtlinie. */
-    public static List<Player> inCone(Player source, List<Player> candidates, double range, double halfAngleDeg) {
-        List<Player> out = new ArrayList<>();
+    public static <T extends LivingEntity> List<T> inCone(Player source, List<T> candidates, double range, double halfAngleDeg) {
+        List<T> out = new ArrayList<>();
         Location eye = source.getEyeLocation();
         Vector look = eye.getDirection().normalize();
         double cos = Math.cos(Math.toRadians(halfAngleDeg));
-        for (Player p : candidates) {
+        for (T p : candidates) {
             if (p.getWorld() != eye.getWorld()) continue;
             Vector to = Fx.center(p).toVector().subtract(eye.toVector());
             double dist = to.length();
@@ -45,12 +45,12 @@ public final class Targeting {
     }
 
     /** Gegner, auf den der Spieler am genauesten schaut (Toleranz in Grad), mit Sichtlinie. */
-    public static Player looked(Player source, List<Player> candidates, double range, double toleranceDeg) {
+    public static <T extends LivingEntity> T looked(Player source, List<T> candidates, double range, double toleranceDeg) {
         Location eye = source.getEyeLocation();
         Vector look = eye.getDirection().normalize();
-        Player best = null;
+        T best = null;
         double bestAngle = Double.MAX_VALUE;
-        for (Player p : candidates) {
+        for (T p : candidates) {
             if (p.getWorld() != eye.getWorld()) continue;
             Vector to = Fx.center(p).toVector().subtract(eye.toVector());
             double dist = to.length();
@@ -145,7 +145,7 @@ public final class Targeting {
         return facing.normalize().dot(toAttacker.normalize()) > 0.5;
     }
 
-    public static boolean onGround(Player p) {
+    public static boolean onGround(LivingEntity p) {
         return !p.getLocation().clone().add(0, -0.2, 0).getBlock().isPassable();
     }
 

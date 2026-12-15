@@ -191,7 +191,7 @@ public final class UncommonCards {
                     "<gray>Gegner unter <red>40 %</red> Leben leuchten. Gegen leuchtende Gegner <red>+10 %</red> Schaden.", "kampf");
         }
         @Override public void onTick(int tick) {
-            for (Player p : enemies()) if (Fx.healthPct(p) < 0.4) Fx.potionQuiet(p, PotionEffectType.GLOWING, 12, 0);
+            for (LivingEntity p : enemies()) if (Fx.healthPct(p) < 0.4) Fx.potionQuiet(p, PotionEffectType.GLOWING, 12, 0);
         }
         @Override public void onAttack(DamageInfo info) {
             if (info.victim().hasPotionEffect(PotionEffectType.GLOWING) || info.victim().isGlowing()) info.multiplyDamage(1.10);
@@ -465,7 +465,7 @@ public final class UncommonCards {
                 Fx.particle(c.clone().add(0, 0.5, 0), Particle.SPLASH, 60, 1.2, 0.2);
                 Fx.particle(c.clone().add(0, 0.5, 0), Particle.BUBBLE_POP, 30, 1, 0.1);
                 Fx.sound(c, Sound.ENTITY_PLAYER_SPLASH_HIGH_SPEED, 1f, 1f);
-                for (Player p : Targeting.inRadius(enemies(), c, 2.5)) if (p != info.victim()) hurt(p, 2);
+                for (LivingEntity p : Targeting.inRadius(enemies(), c, 2.5)) if (p != info.victim()) hurt(p, 2);
             }
         }
     }
@@ -540,7 +540,7 @@ public final class UncommonCards {
                     double a = ctx.random().nextDouble() * Math.PI * 2, r = ctx.random().nextDouble() * 4;
                     Fx.dust(c.clone().add(Math.cos(a) * r, 0.3 + ctx.random().nextDouble(), Math.sin(a) * r), Color.fromRGB(0x5FA02E), 1.6f, 1, 0.05);
                 }
-                for (Player p : Targeting.inRadius(enemies(), c, 4)) {
+                for (LivingEntity p : Targeting.inRadius(enemies(), c, 4)) {
                     Fx.potion(p, PotionEffectType.SLOWNESS, 15, 0);
                     if (i % 4 == 0) hurt(p, 1);
                 }
@@ -562,7 +562,7 @@ public final class UncommonCards {
                 eye.getWorld().spawnParticle(Particle.FLAME, eye, 0, v.getX(), v.getY(), v.getZ(), 0.35 + ctx.random().nextDouble() * 0.2);
             }
             Fx.sound(eye, Sound.ENTITY_BLAZE_SHOOT, 1f, 0.8f);
-            for (Player p : Targeting.inCone(owner, enemies(), 5, 40)) {
+            for (LivingEntity p : Targeting.inCone(owner, enemies(), 5, 40)) {
                 hurt(p, 3);
                 p.setFireTicks(Math.max(p.getFireTicks(), 60));
             }

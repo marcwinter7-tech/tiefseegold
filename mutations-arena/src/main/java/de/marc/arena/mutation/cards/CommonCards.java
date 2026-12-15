@@ -18,6 +18,7 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
@@ -504,7 +505,7 @@ public final class CommonCards {
             Fx.particle(c, Particle.CAMPFIRE_COSY_SMOKE, 60, 1.8, 0.02);
             Fx.particle(c, Particle.LARGE_SMOKE, 40, 1.5, 0.05);
             Fx.sound(c, Sound.ENTITY_GENERIC_EXTINGUISH_FIRE, 1f, 0.6f);
-            for (Player p : hit) Fx.potion(p, PotionEffectType.BLINDNESS, 50, 0);
+            for (LivingEntity p : hit) Fx.potion(p, PotionEffectType.BLINDNESS, 50, 0);
             return true;
         }
     }
@@ -537,7 +538,7 @@ public final class CommonCards {
             Vector dir = eye.getDirection();
             for (int i = 1; i <= 6; i++) Fx.particle(eye.clone().add(dir.clone().multiply(i)), Particle.GUST, 1, 0.2, 0);
             Fx.sound(eye, Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1f, 1f);
-            for (Player p : hit) Motion.knockAway(p, loc(), 1.6, 0.45);
+            for (LivingEntity p : hit) Motion.knockAway(p, loc(), 1.6, 0.45);
             return true;
         }
     }

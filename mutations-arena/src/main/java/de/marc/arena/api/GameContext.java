@@ -35,6 +35,30 @@ public interface GameContext {
     /** Nächster lebender Gegner in Reichweite oder null. */
     Player nearestEnemy(Player player, double maxDistance);
 
+    /**
+     * Alle angreifbaren Ziele des Spielers in seiner Arena: gegnerische Spieler UND (im Solo-Training)
+     * Trainingsgegner. Fähigkeiten, die Gegner treffen/verlangsamen/ziehen, sollen DIESE Liste benutzen,
+     * damit sie auch im Einzelspieler-Training funktionieren.
+     */
+    default List<LivingEntity> enemyTargets(Player player) { return new java.util.ArrayList<>(enemies(player)); }
+
+    /** Ist die Entität ein angreifbares Ziel des Spielers (gegnerischer Spieler oder Trainingsgegner)? */
+    default boolean isEnemyTarget(Player player, Entity entity) {
+        return entity instanceof Player other && isEnemy(player, other);
+    }
+
+    /** Nächstes angreifbares Ziel (Spieler oder Trainingsgegner) in Reichweite oder null. */
+    default LivingEntity nearestEnemyTarget(Player player, double maxDistance) {
+        LivingEntity best = null;
+        double bestSq = maxDistance * maxDistance;
+        for (LivingEntity e : enemyTargets(player)) {
+            if (!e.getWorld().equals(player.getWorld())) continue;
+            double d = e.getLocation().distanceSquared(player.getLocation());
+            if (d <= bestSq) { bestSq = d; best = e; }
+        }
+        return best;
+    }
+
     /** Mittelpunkt der Arena, in der der Spieler kämpft (oder Lobby-Spawn). */
     Location arenaCenter(Player player);
     /** Aktueller Radius des Feuerrings dieser Arena. */
