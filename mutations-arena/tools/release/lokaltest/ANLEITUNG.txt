@@ -6,8 +6,8 @@ Damit kannst du MutationsArena allein auf deinem eigenen PC ausprobieren.
 startest du hier einen kleinen Server, auf den nur du dich verbindest.)
 
 VORAUSSETZUNGEN
-  * Minecraft Java Edition 1.21.11
-  * Java 21 (kostenlos: https://adoptium.net/de/temurin/releases/?version=21)
+  * Minecraft Java Edition 26.3
+  * Java 25 (kostenlos: https://adoptium.net/de/temurin/releases/?version=25)
 
 STARTEN
   1. Ordner entpacken.
@@ -17,7 +17,8 @@ STARTEN
      du wirst einmal gefragt, ob du die Minecraft-EULA akzeptierst.
   3. Warten, bis im Fenster "Done" steht.
   4. Im Server-Fenster eintippen:   op DEIN_MINECRAFT_NAME
-  5. Minecraft starten → Mehrspieler → Direktverbindung → localhost
+  5. Minecraft 26.3 starten (CurseForge: neue Vanilla-Instanz "Minecraft 26.3",
+     keine Mods nötig) → Mehrspieler → Direktverbindung → localhost
   Du landest direkt in der Arena-Lobby.
 
 ALLEIN SPIELEN

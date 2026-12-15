@@ -166,7 +166,7 @@ public final class SlotInstance implements ArenaInstance {
             double size = type.design().playRadius() * 2.0;
             wb.setSize(size + 0.6);
             // leicht schrumpfend => der Client färbt die Wand rot
-            wb.setSize(size, java.util.concurrent.TimeUnit.SECONDS, RING_FULL_TICKS / 20);
+            wb.changeSize(size, (long) (RING_FULL_TICKS / 20) * 20L);
             wb.setWarningDistance(3);
             wb.setWarningTimeTicks(0);
             wb.setDamageAmount(0);
@@ -292,12 +292,12 @@ public final class SlotInstance implements ArenaInstance {
             for (Player p : fighters()) p.playSound(p.getLocation(), Sound.BLOCK_FIRE_AMBIENT, 1f, 0.7f);
             int seconds = (RING_END_TICKS - RING_FULL_TICKS) / 20;
             for (WorldBorder wb : borders.values())
-                wb.setSize(RING_MIN * 2, java.util.concurrent.TimeUnit.SECONDS, seconds);
+                wb.changeSize(RING_MIN * 2, (long) (seconds) * 20L);
         } else if (age == RING_END_TICKS) {
             // weiter minimal schrumpfen, damit die Wand rot bleibt
             for (WorldBorder wb : borders.values()) {
                 wb.setSize(RING_MIN * 2 + 0.5);
-                wb.setSize(RING_MIN * 2, java.util.concurrent.TimeUnit.SECONDS, 600);
+                wb.changeSize(RING_MIN * 2, (long) (600) * 20L);
             }
         } else if (age == RING_FULL_TICKS - 100) {
             announce("<#ffb347>Der Feuerring schließt sich in <bold>5</bold> Sekunden …", Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f);

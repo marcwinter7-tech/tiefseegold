@@ -1,6 +1,6 @@
 # MutationsArena – Design-Dokument (verbindlich für alle Mitwirkenden)
 
-Paper-Plugin für Minecraft **1.21.x** (kompiliert gegen paper-api 1.21.11, Java 21), läuft als
+Paper-Plugin für Minecraft **26.3** (kompiliert gegen paper-api 26.3, Java 25), läuft als
 eigenständiges Plugin neben "ChallengeMC". Sprache aller Texte im Spiel: **Deutsch**.
 Texte im Spiel nutzen Adventure/MiniMessage (`net.kyori.adventure`), nie `ChatColor`/`§`.
 

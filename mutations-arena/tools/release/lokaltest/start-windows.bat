@@ -5,16 +5,16 @@ cd /d "%~dp0"
 
 where java >nul 2>nul
 if errorlevel 1 (
-  echo [!] Java wurde nicht gefunden. Bitte Java 21 installieren: https://adoptium.net/de/temurin/releases/?version=21
+  echo [!] Java wurde nicht gefunden. Bitte Java 25 installieren: https://adoptium.net/de/temurin/releases/?version=25
   pause
   exit /b 1
 )
 
 if not exist paper.jar (
-  echo Lade Paper 1.21.11 herunter ^(einmalig, ca. 55 MB^) ...
-  curl -L -o paper.jar "https://fill-data.papermc.io/v1/objects/2b1e11c038d4ea44d7932c3bbd00c41b120f7e5b7824dd008fdc4dd18e5e8db1/paper-1.21.11-133.jar"
+  echo Lade Paper 26.3 herunter ^(einmalig, ca. 55 MB^) ...
+  curl -L -o paper.jar "https://fill-data.papermc.io/v1/objects/7b1ede07ecd07adea3b6fa1f6438a4e05c9ad7884306f9f91529e702be66c425/paper-26.3-277.jar"
   if errorlevel 1 (
-    echo [!] Download fehlgeschlagen. Lade paper-1.21.11 selbst von https://papermc.io/downloads/paper und speichere sie hier als paper.jar
+    echo [!] Download fehlgeschlagen. Lade paper-26.3 selbst von https://papermc.io/downloads/paper und speichere sie hier als paper.jar
     pause
     exit /b 1
   )
@@ -36,7 +36,7 @@ exit /b 1
 :eulaok
 
 echo.
-echo Server startet ... In Minecraft 1.21.11: Mehrspieler - Direktverbindung - localhost
+echo Server startet ... In Minecraft 26.3: Mehrspieler - Direktverbindung - localhost
 echo Beim ersten Mal hier unten eintippen:  op DEIN_NAME
 echo Stoppen mit:  stop
 echo.
