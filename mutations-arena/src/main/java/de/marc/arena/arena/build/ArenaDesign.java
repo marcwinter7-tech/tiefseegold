@@ -35,6 +35,9 @@ public abstract class ArenaDesign {
     /** Himmelsfarben für die Vorschaubilder (oben, unten). */
     public int[] skyColors() { return new int[]{0x6E9FE6, 0xC9DDF2}; }
 
+    /** Hinweise für den Offline-Renderer (z. B. "xray" = Wasser ausblenden). */
+    public String renderHints() { return ""; }
+
     /** Seed für alle Zufallsentscheidungen – Arenen sind damit bei jedem Bau identisch. */
     public long seed() { return id().hashCode() * 31L + 17; }
 

@@ -36,6 +36,7 @@ public class RenderExport {
                 int[] sky = d.skyColors();
                 w.write(String.format("# sky=%06X,%06X%n", sky[0], sky[1]));
                 w.write("# radius=" + d.playRadius() + "\n");
+                w.write("# hints=" + d.renderHints() + "\n");
                 for (int sides = 2; sides <= 3; sides++)
                     for (int side = 0; side < sides; side++)
                         for (double[] s : b.spawns(side, sides, sides == 2 ? 2 : 1))

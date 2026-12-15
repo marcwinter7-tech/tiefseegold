@@ -678,6 +678,12 @@ def main():
         cols = [(230, 50, 50), (60, 110, 240), (60, 200, 80)]
         markers = [(x, y, z, cols[side], f"{sides}:{side}") for (x, y, z, side, sides) in spawns]
     imgs = []
+    if "xray" in meta.get("hints", ""):
+        # Meerwasser ausblenden (nur Kanäle im Dom bleiben), damit man Riff und Kuppel sieht
+        WET = ("water", "bubble_column", "kelp", "kelp_plant")
+        blocks = {p: st for p, st in blocks.items()
+                  if not (p[1] > -1 and parse_state(st)[0] in WET) and not (p[1] > -1 and p[0] * p[0] + p[2] * p[2] > 27 * 27
+                                                                          and parse_state(st)[0] in ("water",))}
     rad0 = int(meta.get('radius', '26')) + 1
     scale = float(meta.get("scale", "1.0"))
     if views in ("both", "top"):
@@ -689,6 +695,8 @@ def main():
     if views in ("both", "close"):
         rad = int(meta.get("radius", "26")) + 2
         near = {p: st for p, st in blocks.items() if p[0] * p[0] + p[2] * p[2] <= rad * rad and p[1] >= -8}
+        if "xray" in meta.get("hints", ""):
+            near = {p: st for p, st in near.items() if p[1] <= 4 or not ("glass" in st or "prismarine" in st or "sea_lantern" in st)}
         A = round(22 * 26 / rad)
         imgs.append(render(near, biome, A, round(A * 0.5), round(A * 1.2), (az + 1) % 4, sky, None, None, markers))
     W = max(i.size[0] for i in imgs)

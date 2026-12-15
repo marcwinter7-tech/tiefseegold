@@ -113,6 +113,16 @@ public final class Eisfeld extends ArenaDesign {
             c.set(d[0] + 3, 0, d[1], "snow[layers=3]");
             c.set(d[0] - 3, 0, d[1], "snow[layers=2]");
         }
+        // angehobene Eisschollen (verkantet, 1 hoch) – Höhenunterschiede für Sprünge
+        for (int[] f : new int[][]{{13, -10, 3, 2}, {4, 20, 2, 3}}) {
+            for (int dx = -f[2]; dx <= f[2]; dx++)
+                for (int dz = -f[3]; dz <= f[3]; dz++) {
+                    boolean edge = Math.abs(dx) == f[2] || Math.abs(dz) == f[3];
+                    if (edge && (dx + dz & 1) == 0) continue;
+                    c.set(f[0] + dx, 0, f[1] + dz, edge ? "packed_ice" : Pal.of("packed_ice", 3, "blue_ice", 1).pick(c.rnd));
+                    if (!edge && c.rnd.nextInt(3) == 0) c.set(f[0] + dx, 1, f[1] + dz, "snow[layers=1]");
+                }
+        }
         // verschneiter Felsen mit Fichte
         Kit.boulder(c, 22, 0, -13, 1.8, SNOWROCK, 5);
         c.set(22, 2, -13, "snow[layers=2]");
