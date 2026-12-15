@@ -183,7 +183,7 @@ public final class LegendaryCards {
         @Override public void onAcquire() { stat(StatType.MAX_HEALTH, 8); refresh(); }
         @Override public void onTick(int tick) {
             Fx.potionQuiet(owner, PotionEffectType.FIRE_RESISTANCE, 30, 0);
-            if (tick % 20 == 0) Fx.particle(loc().add(0, 1, 0), Particle.DRAGON_BREATH, 2, 0.3, 0.01);
+            if (tick % 20 == 0) owner.getWorld().spawnParticle(Particle.DRAGON_BREATH, loc().add(0, 1, 0), 2, 0.3, 0.3, 0.3, 0.01, 1.0f);
         }
         @Override public void onDamaged(DamageInfo info) {
             if (Checks.isFireLike(ctx, owner, info) && !Checks.outsideRing(ctx, owner)) info.setCancelled(true);

@@ -714,7 +714,6 @@ public final class Match {
     }
 
     private void tickSandbox() {
-        ticks++;
         for (ArenaPlayer ap : players.values()) {
             Player p = ap.player();
             if (p == null || !isFighting(p)) continue;

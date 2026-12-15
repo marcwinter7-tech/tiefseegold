@@ -40,7 +40,7 @@ public final class MythicCards {
     private MythicCards() {}
 
     public static void register(MutationRegistry r) {
-        r.register(() -> new StatMutation("riese", "Riese", MYTHIC, Material.GIANT_SPAWN_EGG_OR_FALLBACK(),
+        r.register(() -> new StatMutation("riese", "Riese", MYTHIC, Material.IRON_GOLEM_SPAWN_EGG,
                 "<gray>Du wirst <gold>doppelt so groß</gold>: +16 Max. Leben, +40 % Nahkampfschaden, kein Rückstoß. <red>Nachteil:</red> −15 % Tempo, kein Ausweichen, riesige Trefferfläche.", "kampf", "verteidigung", "chaos")
                 .with(StatType.SIZE, 1.0).with(StatType.MAX_HEALTH, 16).with(StatType.MELEE_DAMAGE, 0.40)
                 .with(StatType.KNOCKBACK_RESIST, 1.0).with(StatType.MOVE_SPEED, -0.15).with(StatType.DODGE_CHANCE, -1.0));
@@ -169,8 +169,7 @@ public final class MythicCards {
         private Location last;
         Maertyrer() {
             super("maertyrer", "Märtyrer", MYTHIC, Material.TNT_MINECART,
-                    "<gray>Wenn du fällst, explodierst du gewaltig: <red>10</red> Schaden (Radius 6), und dein Verbündeter wird voll geheilt. <red>Nachteil:</red> −4 Max. Leben.", "kampf", "team")
-            ;
+                    "<gray>Wenn du fällst, explodierst du gewaltig: <red>10</red> Schaden (Radius 6), und dein Verbündeter wird voll geheilt. <red>Nachteil:</red> −4 Max. Leben.", "kampf", "team");
         }
         @Override public void onAcquire() { stat(StatType.MAX_HEALTH, -4); refresh(); }
         @Override public void onTick(int tick) { last = loc(); }
@@ -180,7 +179,13 @@ public final class MythicCards {
             Fx.particle(c, Particle.FLAME, 150, 3, 0.2);
             Fx.sound(c, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.5f);
             Fx.sound(c, Sound.ENTITY_WITHER_DEATH, 0.6f, 1.4f);
-            for (Player p : Targeting.inRadius(ctx.enemies(owner), c, 6)) {
+            List<Player> foes = ctx.enemies(owner);
+            if (foes.isEmpty()) { // Fallback, falls der Kern Tote keiner Arena mehr zuordnet
+                foes = new java.util.ArrayList<>();
+                for (org.bukkit.entity.Entity e : c.getWorld().getNearbyEntities(c, 6, 6, 6))
+                    if (e instanceof Player p && p != owner && ctx.isFighting(p) && ctx.isEnemy(owner, p)) foes.add(p);
+            }
+            for (Player p : Targeting.inRadius(foes, c, 6)) {
                 ctx.dealDamage(owner, p, 10, false, name());
                 Motion.knockAway(p, c, 1.6, 0.8);
             }
@@ -435,7 +440,7 @@ public final class MythicCards {
             Fx.sound(loc(), Sound.ENTITY_ENDER_DRAGON_FLAP, 1.5f, 0.8f);
             Fx.sound(loc(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.8f, 1.4f);
             repeat(0, 5, 32, i -> {
-                Fx.particle(loc().add(0, 1, 0), Particle.DRAGON_BREATH, 0, 0, 0, 0);
+                owner.getWorld().spawnParticle(Particle.DRAGON_BREATH, loc().add(0, 1, 0), 3, 0.3, 0.2, 0.3, 0.01, 1.0f);
                 Location back = loc().add(0, 1.2, 0).subtract(loc().getDirection().setY(0).normalize().multiply(0.4));
                 Vector side = loc().getDirection().setY(0).normalize().rotateAroundY(Math.PI / 2);
                 for (double s = 0.3; s <= 1.5; s += 0.3) {

@@ -269,8 +269,8 @@ public abstract class ArenaMutation extends Mutation {
 
     /** Friert ein Ziel für {@code ticks} ein (keine Bewegung, kein Springen) mit Frost-Optik. */
     protected final void freeze(LivingEntity target, long ticks) {
-        tempAttribute(target, Attribute.MOVEMENT_SPEED, -1, AttributeModifier.Operation.ADD_SCALAR, ticks);
-        tempAttribute(target, Attribute.JUMP_STRENGTH, -1, AttributeModifier.Operation.ADD_SCALAR, ticks);
+        tempAttribute(target, Attribute.MOVEMENT_SPEED, -1, AttributeModifier.Operation.MULTIPLY_SCALAR_1, ticks);
+        tempAttribute(target, Attribute.JUMP_STRENGTH, -1, AttributeModifier.Operation.MULTIPLY_SCALAR_1, ticks);
         target.setFreezeTicks(Math.max(target.getFreezeTicks(), (int) ticks + 140));
         target.setVelocity(target.getVelocity().setX(0).setZ(0));
     }
