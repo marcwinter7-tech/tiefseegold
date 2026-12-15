@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kampf-HUD – Vollbild</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated;display:block}
+.spr{background-image:url(/_blob/28ca29a1cedae92e5c2327ab3e1e93e1);background-repeat:no-repeat;background-size:384px 384px;image-rendering:pixelated;width:48px;height:48px}
+.mc{font-family:'Pixelify Sans',sans-serif;text-shadow:3px 3px 0 #3F3F3F}
+.pick{cursor:pointer;border:0;font:inherit}.pick:hover{filter:brightness(1.18)}
+.shake{animation:shake .3s linear}.flashred{animation:flashred .45s ease-out both}.pop{animation:pop .4s cubic-bezier(.2,1.5,.4,1) both}
+.dmg{animation:dmg 1s ease-out both}.feed{animation:feed .35s ease-out both}.pulse{animation:pulse 1s ease-in-out infinite}.fade{animation:fade 2.6s ease-out both}
+.spin{animation:spin 3s linear infinite}.sweep{background-image:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.4) 50%,transparent 60%);background-size:300% 100%;animation:sweep 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes sweep{from{background-position:150% 0}to{background-position:-150% 0}}
+.flames{background:repeating-linear-gradient(90deg,#FF3B1F 0 10px,#FF8A1F 10px 20px,#FFC93B 20px 26px);background-size:52px 100%;animation:flames .6s linear infinite}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,3px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-3px,-2px)}}
+@keyframes flashred{0%{opacity:.75}100%{opacity:0}}@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes dmg{0%{transform:translateY(0) scale(.8);opacity:0}15%{transform:translateY(-10px) scale(1.15);opacity:1}100%{transform:translateY(-70px) scale(1);opacity:0}}
+@keyframes feed{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+@keyframes fade{0%{opacity:0;transform:scale(1.3)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}@keyframes flames{from{background-position:0 0}to{background-position:52px 0}}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1240px; background: #0E0C14; font-family: Inter, sans-serif; color: #FFFFFF; display: flex; flex-direction: column">
+  <div class="{{screenAnim}}" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #3D4E8C">
+    <img class="px" src="/_blob/f1ae180a58d9277a3db5edca8134c8e8" alt="Ansicht der Säulenhalle aus Spielersicht" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px">
+
+    <sc-if value="{{enemyAlive}}" hint-placeholder-val="{{true}}">
+      <div style="position: absolute; left: 790px; top: 402px; width: 120px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+        <div class="mc" style="background: rgba(0,0,0,.35); padding: 2px 8px; font-size: 22px; color: #6FA0FF">Bot_Ben</div>
+        <div style="width: 100px; height: 8px; background: rgba(0,0,0,.55); border: 2px solid #000"><div style="width: {{enemyPct}}; height: 100%; background: {{enemyBarCol}}; transition: width .25s"></div></div>
+      </div>
+      <sc-if value="{{enemyHit}}" hint-placeholder-val="{{false}}"><div class="flashred" style="position: absolute; left: 812px; top: 470px; width: 78px; height: 160px; background: rgba(255,0,0,.55)"></div></sc-if>
+    </sc-if>
+    <sc-for list="{{dmgNums}}" as="d" hint-placeholder-count="0">
+      <div class="dmg mc" style="position: absolute; left: {{d.x}}; top: {{d.y}}; font-size: {{d.size}}; font-weight: 700; color: {{d.col}}">{{d.txt}}</div>
+    </sc-for>
+
+    <sc-if value="{{ringOn}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 {{ringGlow}} rgba(255,40,20,.55)"></div>
+    </sc-if>
+    <sc-if value="{{outside}}" hint-placeholder-val="{{false}}">
+      <div class="pulse" style="position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 260px 90px rgba(255,60,0,.8)"></div>
+      <div class="mc pulse" style="position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 46px; font-weight: 700; color: #FF5A2A">DU STEHST IM FEUERRING!</div>
+    </sc-if>
+    <sc-if value="{{hurt}}" hint-placeholder-val="{{false}}"><div class="flashred" style="position: absolute; inset: 0; box-shadow: inset 0 0 220px 60px rgba(255,0,0,.7)"></div></sc-if>
+    <sc-if value="{{lowHp}}" hint-placeholder-val="{{false}}"><div class="pulse" style="position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 180px 40px rgba(170,0,0,.55)"></div></sc-if>
+
+    <div style="position: absolute; left: 937px; top: 517px; width: 45px; height: 45px">
+      <img class="px" src="/_blob/53787f987f107f8007e98763beb1d3fe" alt="" style="width: 45px; height: 45px">
+      <sc-if value="{{hitMarker}}" hint-placeholder-val="{{false}}">
+        <svg class="pop" width="45" height="45" viewBox="0 0 45 45" style="position: absolute; left: 0; top: 0" aria-hidden="true"><path d="M6 6l10 10M39 6L29 16M6 39l10-10M39 39L29 29" stroke="{{hitCol}}" stroke-width="5"></path></svg>
+      </sc-if>
+    </div>
+
+    <div style="position: absolute; left: 687px; top: 18px; width: 546px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+      <div class="mc" style="display: flex; align-items: center; gap: 10px; font-size: 24px; color: {{ringTitleCol}}">
+        <svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M11 0c2 5 9 8 9 15a9 9 0 01-18 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 2-12z" fill="#FF7A2A"></path></svg>
+        {{ringTitle}}
+      </div>
+      <div style="position: relative; width: 546px; height: 18px; background: #2A0E08; border: 3px solid #000; box-shadow: inset 0 0 0 2px #6B2410">
+        <div class="flames" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ringPct}}; transition: width 1s linear"></div>
+        <div style="position: absolute; left: 0; right: 0; top: 0; height: 5px; background: rgba(255,255,255,.18)"></div>
+      </div>
+    </div>
+
+    <div style="position: absolute; left: 24px; top: 24px; width: 300px; background: rgba(14,12,20,.72); border: 3px solid #07060B; box-shadow: inset 0 0 0 2px #3F3950; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+      <div class="mc" style="font-size: 16px; letter-spacing: 2px; color: #FFB13B">RUNDE 5 · {{clock}}</div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div class="mc" style="width: 64px; font-size: 18px; color: #FF6B6B">ROT</div>
+        <div style="flex-grow: 1; height: 12px; background: #2A1018; border: 2px solid #000"><div style="width: {{redLivesPct}}; height: 100%; background: #FF4D5E"></div></div>
+        <div class="mc" style="width: 44px; text-align: right; font-size: 18px">{{redLives}}</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div class="mc" style="width: 64px; font-size: 18px; color: #6FA0FF">BLAU</div>
+        <div style="flex-grow: 1; height: 12px; background: #101A2E; border: 2px solid #000"><div style="width: {{blueLivesPct}}; height: 100%; background: #4F8DFF"></div></div>
+        <div class="mc" style="width: 44px; text-align: right; font-size: 18px">{{blueLives}}</div>
+      </div>
+      <div style="height: 2px; background: #3F3950"></div>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <div style="width: 10px; height: 10px; background: #FF4D5E"></div>
+        <div class="mc" style="font-size: 17px; flex-grow: 1">Bot_Anna</div>
+        <div style="width: 110px; height: 8px; background: #2A1018; border: 2px solid #000"><div style="width: {{allyPct}}; height: 100%; background: #7BEA88"></div></div>
+      </div>
+      <div class="mc" style="display: flex; justify-content: space-between; font-size: 16px; color: #CFC9DE"><span>K/D {{kills}} / 0</span><span>Schaden {{dealt}}</span></div>
+    </div>
+
+    <div style="position: absolute; right: 24px; top: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+      <sc-for list="{{feed}}" as="f" hint-placeholder-count="0">
+        <div class="feed mc" style="display: flex; align-items: center; gap: 10px; background: rgba(14,12,20,.75); border-left: 4px solid {{f.bar}}; padding: 6px 12px; font-size: 20px">
+          <span style="color: {{f.c1}}">{{f.a}}</span>
+          <div class="spr" style="width: 30px; height: 30px; background-size: 240px 240px; background-position: {{f.icon}}"></div>
+          <span style="color: {{f.c2}}">{{f.b}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{bigKill}}" hint-placeholder-val="{{false}}">
+      <div class="fade" style="position: absolute; left: 0; right: 0; top: 330px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <div class="mc" style="font-size: 26px; letter-spacing: 6px; color: #FFB13B">AUSGESCHALTET</div>
+        <div class="mc" style="font-size: 58px; font-weight: 700; color: #6FA0FF">Bot_Ben</div>
+        <div class="mc" style="font-size: 24px; color: #FFD15C">+150 Gold</div>
+      </div>
+    </sc-if>
+
+    <div class="mc" style="position: absolute; left: 0; right: 0; top: 862px; text-align: center; font-size: 26px; color: {{actionCol}}">{{actionbar}}</div>
+
+    <div style="position: absolute; left: 1243px; top: 919px; display: flex; gap: 7px; align-items: flex-end">
+      <sc-for list="{{muts}}" as="m" hint-placeholder-count="6">
+        <div class="{{m.anim}}" style="position: relative; width: 44px; height: 58px; padding: 3px; box-sizing: border-box; background: {{m.frame}}; box-shadow: {{m.glow}}; overflow: hidden">
+          <sc-if value="{{m.ring}}" hint-placeholder-val="{{false}}"><div class="spin" style="position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; background: {{m.ringGrad}}"></div></sc-if>
+          <div style="position: relative; height: 100%; background: radial-gradient(circle at 50% 40%, {{m.tint}}, #0E0C14 75%); border: 1px solid #07060B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
+            <div class="spr" style="width: 30px; height: 30px; background-size: 240px 240px; background-position: {{m.pos}}"></div>
+            <div style="display: flex; gap: 2px">
+              <sc-for list="{{m.pips}}" as="p" hint-placeholder-count="3"><div style="width: 4px; height: 4px; background: {{m.col}}"></div></sc-for>
+            </div>
+            <sc-if value="{{m.sheen}}" hint-placeholder-val="{{false}}"><div class="sweep" style="position: absolute; inset: 0"></div></sc-if>
+            <sc-if value="{{m.cooling}}" hint-placeholder-val="{{false}}">
+              <div style="position: absolute; left: 0; right: 0; bottom: 0; height: {{m.cdPct}}; background: rgba(8,6,12,.72)"></div>
+              <div class="mc" style="position: absolute; left: 0; right: 0; top: 13px; text-align: center; font-size: 18px; color: #FFFFFF">{{m.cdText}}</div>
+            </sc-if>
+          </div>
+          <sc-if value="{{m.active}}" hint-placeholder-val="{{false}}"><div class="mc" style="position: absolute; right: 1px; top: 0; padding: 0 3px; background: #F4F1FA; color: #0E0C14; font-size: 12px; text-shadow: none">{{m.key}}</div></sc-if>
+          <sc-if value="{{m.flash}}" hint-placeholder-val="{{false}}"><div class="flashred" style="position: absolute; inset: 0; background: #FFFFFF"></div></sc-if>
+        </div>
+      </sc-for>
+    </div>
+
+    <div class="{{heartAnim}}" style="position: absolute; left: 687px; top: 963px; display: flex; gap: 0">
+      <sc-for list="{{hearts}}" as="h" hint-placeholder-count="10">
+        <div style="position: relative; width: 24px; height: 27px; margin-top: {{h.jig}}">
+          <img class="px" src="/_blob/86dcbab8582e08c69f81b28659e00626" alt="" style="position: absolute; width: 27px; height: 27px">
+          <sc-if value="{{h.full}}" hint-placeholder-val="{{true}}"><img class="px" src="/_blob/38043d5c11fa4793f33668c00980e907" alt="" style="position: absolute; width: 27px; height: 27px"></sc-if>
+          <sc-if value="{{h.half}}" hint-placeholder-val="{{false}}"><img class="px" src="/_blob/5e21717f23c5ba815ed18677a5f4f6e9" alt="" style="position: absolute; width: 27px; height: 27px"></sc-if>
+        </div>
+      </sc-for>
+      <sc-for list="{{absorb}}" as="h" hint-placeholder-count="0">
+        <div style="position: relative; width: 24px; height: 27px"><img class="px" src="/_blob/473b4410019fec8b1f25bc932ae2244f" alt="" style="position: absolute; width: 27px; height: 27px"></div>
+      </sc-for>
+    </div>
+    <div style="position: absolute; left: 687px; top: 933px; display: flex">
+      <sc-for list="{{armor}}" as="a" hint-placeholder-count="10">
+        <div style="position: relative; width: 24px; height: 27px">
+          <sc-if value="{{a.full}}" hint-placeholder-val="{{true}}"><img class="px" src="/_blob/b9a40266fc6f88bc663462989e7f6543" alt="" style="width: 27px; height: 27px"></sc-if>
+          <sc-if value="{{a.half}}" hint-placeholder-val="{{false}}"><img class="px" src="/_blob/f4853c6cc40e9a48eb0243e7c0899963" alt="" style="width: 27px; height: 27px"></sc-if>
+          <sc-if value="{{a.empty}}" hint-placeholder-val="{{false}}"><img class="px" src="/_blob/72063e47218ae07db8e013ec4fbcf4e0" alt="" style="width: 27px; height: 27px"></sc-if>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="position: absolute; left: 687px; top: 993px; width: 546px; height: 15px">
+      <img class="px" src="/_blob/9188187e5042022ed2d1ace78ef8d79c" alt="" style="position: absolute; width: 546px; height: 15px">
+      <div style="position: absolute; left: 0; top: 0; height: 15px; width: {{xpPct}}; overflow: hidden; transition: width 1s linear"><img class="px" src="/_blob/1ddb1d4556a8a3be1432829b71d2fd38" alt="" style="width: 546px; height: 15px"></div>
+    </div>
+    <div class="{{goldAnim}}" style="position: absolute; left: 0; right: 0; top: 960px; display: flex; justify-content: center; align-items: center; gap: 6px">
+      <div style="width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFF1B8, #FFB13B 55%, #A86A10); box-shadow: 0 0 0 2px #3F2A05"></div>
+      <div class="mc" style="font-size: 26px; color: #80FF20; text-shadow: 3px 3px 0 #1F3F08">{{gold}}</div>
+      <sc-for list="{{goldFloats}}" as="g" hint-placeholder-count="0"><div class="dmg mc" style="position: absolute; left: 1000px; top: -16px; font-size: 26px; font-weight: 700; color: #FFD15C">{{g.txt}}</div></sc-for>
+      <sc-for list="{{goldSparks}}" as="p" hint-placeholder-count="0"><div class="dmg" style="position: absolute; left: {{p.x}}; top: {{p.y}}; width: 8px; height: 8px; background: #FFE58A; box-shadow: 0 0 8px #FFB13B; animation-delay: {{p.d}}"></div></sc-for>
+    </div>
+
+    <div style="position: absolute; left: 687px; top: 1014px; width: 546px; height: 66px">
+      <img class="px" src="/_blob/cf1a11bf396a7408e873ec9ec37ea9cc" alt="" style="position: absolute; width: 546px; height: 66px">
+      <sc-for list="{{slots}}" as="s" hint-placeholder-count="9">
+        <div onClick="{{s.select}}" style="position: absolute; left: {{s.x}}; top: 9px; width: 48px; height: 48px; cursor: pointer">
+          <sc-if value="{{s.has}}" hint-placeholder-val="{{true}}"><div class="spr" style="background-position: {{s.pos}}"></div></sc-if>
+          <sc-if value="{{s.cooling}}" hint-placeholder-val="{{false}}">
+            <div style="position: absolute; left: 0; right: 0; bottom: 0; height: {{s.cdPct}}; background: rgba(255,255,255,.45)"></div>
+            <div class="mc" style="position: absolute; left: 0; right: 0; top: 10px; text-align: center; font-size: 22px; color: #FFFFFF">{{s.cdText}}</div>
+          </sc-if>
+          <sc-if value="{{s.count}}" hint-placeholder-val="{{false}}"><div class="mc" style="position: absolute; right: -4px; bottom: -6px; font-size: 22px">{{s.countText}}</div></sc-if>
+          <sc-if value="{{s.ready}}" hint-placeholder-val="{{false}}"><div class="pulse" style="position: absolute; inset: -3px; border: 3px solid {{s.readyCol}}"></div></sc-if>
+        </div>
+      </sc-for>
+      <img class="px" src="/_blob/7a64d18717ce1c022cc0bdebd5e0643e" alt="" style="position: absolute; left: {{selX}}; top: -3px; width: 72px; height: 69px">
+    </div>
+    <div class="mc" style="position: absolute; left: 0; right: 0; top: 925px; text-align: center; font-size: 22px; color: #FFFFFF; opacity: {{selNameOp}}; transition: opacity .4s">{{selName}}</div>
+  </div>
+
+  <div style="height: 160px; box-sizing: border-box; padding: 16px 28px; display: flex; align-items: center; align-content: center; gap: 10px; flex-wrap: wrap; background: #15121C; border-top: 3px solid #3F3950">
+    <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 14px; letter-spacing: 2px; color: #9C95B0; width: 150px">TEST-STEUERUNG<br>(nicht im Spiel)</div>
+    <sc-for list="{{controls}}" as="c" hint-placeholder-count="10">
+      <button class="pick" type="button" onClick="{{c.go}}" style="background: {{c.bg}}; color: #0E0C14; font-family: 'Pixelify Sans', sans-serif; font-size: 17px; font-weight: 700; padding: 10px 14px; min-height: 48px; border: 3px solid #07060B">{{c.label}}</button>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1240}}'>
+class Sfx {
+  constructor() { this.ac = null; this.on = false; }
+  unlock() {
+    if (!this.ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ac = this.ac = new AC();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(ac.destination);
+      this.out = ac.createGain(); this.out.gain.value = 0.8; this.out.connect(comp);
+      this.verb = ac.createConvolver(); const len = ac.sampleRate * 3, buf = ac.createBuffer(2, len, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      this.verb.buffer = buf; this.wet = ac.createGain(); this.wet.gain.value = 0.45; this.verb.connect(this.wet); this.wet.connect(this.out);
+      const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; this.noiseBuf = nb;
+    }
+    if (this.ac.state === 'suspended') this.ac.resume();
+    if (typeof loadMc === 'function') loadMc(this.ac);
+  }
+  get t() { return this.ac.currentTime + 0.02; }
+  env(g, t, dur, peak, att, rel) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + Math.max(att, dur - rel)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+  osc(type, f, t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t);
+    if (o.f2) os.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur)); if (o.det) os.detune.value = o.det;
+    let node = os; if (o.lp) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(o.lp, t); if (o.lp2) fl.frequency.exponentialRampToValueAtTime(o.lp2, t + dur * 0.7); fl.Q.value = o.q || 1; os.connect(fl); node = fl; }
+    node.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.8); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    os.start(t); os.stop(t + dur + 0.05);
+  }
+  noise(t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(); src.buffer = this.noiseBuf; src.loop = true;
+    fl.type = o.type || 'lowpass'; fl.frequency.setValueAtTime(o.f || 2000, t); if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dur); fl.Q.value = o.q || 0.8;
+    src.connect(fl); fl.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.9); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  play(name, arg) { if (!this.on || !this.ac) return; try { this[name](this.t, arg); } catch (e) { } }
+  gold(t) {
+    [1046, 1318, 1568, 2093, 2637, 3136].forEach((f, i) => { this.osc('sine', f, t + i * 0.045, 0.5, 0.08, { verb: true }); this.osc('triangle', f * 2, t + i * 0.045, 0.12, 0.03); });
+    this.noise(t, 0.5, 0.07, { type: 'highpass', f: 7000, f2: 11000, verb: true });
+    [784, 988, 1175].forEach((f) => this.osc('sawtooth', f, t + 0.28, 0.6, 0.025, { lp: 3200, verb: true }));
+  }
+  alarm(t) { for (let i = 0; i < 3; i++) this.osc('square', 440, t + i * 0.3, 0.15, 0.05, { lp: 1600 }); }
+  select(t) { this.osc('sine', 1200, t, 0.04, 0.04); }
+}
+const SFX = new Sfx();
+
+// Original-Minecraft-Sounds (unverändert), Pitch leicht zufällig wie im Spiel
+const MCS = {
+  snow: '/_blob/b6690eef16bdfdeed24357e6ee2bec51', hit1: '/_blob/6e419b135dd23dd67154b74fd9b6ebd0', hit2: '/_blob/465eae3913b375442291c94ed80261cf',
+  crit1: '/_blob/01d802737b8b9a665dc7491a3e5f6896', crit2: '/_blob/e5fc5fe618b5f756d03cddf1d754361d', strong1: '/_blob/50dc1195002ac219d9a2122f7ffe7ce6',
+  strong2: '/_blob/56d9810a6ec2bfa37d6eabdc7664c51d', firehurt1: '/_blob/8a72932140285b406df9b574465d66e1', firehurt2: '/_blob/9cf34bfab805c3159c6b2d283b54af7d',
+  fire: '/_blob/e0d5d7ceb396990920cd59bcb46ff9e1', fireball: '/_blob/8b35c9fc6d22b19491ba2a86a486bc42', bow: '/_blob/ded93941a3c505f2097899a264eec3f8',
+  bowhit: '/_blob/d1d96166495988924d509488a96ff6ed', burp: '/_blob/b97b1b46b80095136ab96b42da1e1f97', eat1: '/_blob/2ce733ff9c85fec26bdaa79c41979a8c',
+  eat2: '/_blob/3a4631a0e7f7b1c1cc692c823bcba55e', eat3: '/_blob/dc8fd4aac5236d458e925509b22dc1c2', explode: '/_blob/8b21787fc7d2a510a76afc1d01dab461',
+  glass: '/_blob/bd5e053165ac1fb1f47c8e9d18f61637', levelup: '/_blob/a7b16246aab2259a2574a30a344d16db', orb: '/_blob/b9860279f99056b3c3c0d68572a0e4b1',
+  ding: '/_blob/c8b0fded3e9734617aae67bd009bd822'
+};
+const BUF = {};
+function loadMc(ac) { Object.keys(MCS).forEach((k) => { if (BUF[k]) return; BUF[k] = 'lade'; fetch(MCS[k]).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((d) => { BUF[k] = d; }).catch(() => { BUF[k] = null; }); }); }
+function mc(name, vol, pitch, delay) {
+  if (!SFX.on || !SFX.ac) return; const b = BUF[name]; if (!b || b === 'lade') return;
+  const src = SFX.ac.createBufferSource(); src.buffer = b; src.playbackRate.value = pitch || (0.9 + Math.random() * 0.2);
+  const g = SFX.ac.createGain(); g.gain.value = vol == null ? 0.9 : vol; src.connect(g); g.connect(SFX.out); src.start(SFX.ac.currentTime + (delay || 0));
+}
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+const CELL = (c, r, size) => (-c * size) + 'px ' + (-r * size) + 'px';
+const HOT = [
+  { key: 'sword', name: 'Netherit-Schwert', c: 7, r: 0 }, { key: 'bow', name: 'Bogen', c: 7, r: 3 }, { key: 'apple', name: 'Goldener Apfel', c: 5, r: 4, count: 2 },
+  { key: 'heal', name: 'Wurftrank der Heilung', c: 4, r: 6 }, { key: 'pearl', name: 'Enderperle', c: 6, r: 4 }, { key: 'arrows', name: 'Pfeile', c: 2, r: 4, count: 16 },
+  null, { key: 'frost', name: 'Frostnova · Aktiv (22 s)', c: 0, r: 5, cd: 22, col: '#4F8DFF' }, { key: 'fire', name: 'Feuerball · Aktiv (18 s)', c: 2, r: 6, cd: 18, col: '#B067FF' }
+];
+const MUTS = [
+  { name: 'Federfall', t: 0, c: 2, r: 5 }, { name: 'Blutdurst', t: 1, c: 5, r: 6 }, { name: 'Präzision', t: 2, c: 3, r: 4 },
+  { name: 'Frostnova', t: 2, c: 0, r: 5, key: 'frost', k: '8', cd: 22 }, { name: 'Feuerball', t: 3, c: 2, r: 6, key: 'fire', k: '9', cd: 18 },
+  { name: 'Phönixasche', t: 4, c: 7, r: 5 }
+];
+const RCOL = ['#C9CED6', '#5BD16B', '#4F8DFF', '#B067FF', '#FFB13B', '#FF3B6B'];
+const RFRAME = ['linear-gradient(135deg,#8C929B,#5A5F67)', 'linear-gradient(135deg,#7BEA88,#2F7A3A 60%,#5BD16B)', 'linear-gradient(135deg,#B9D2FF,#4F8DFF 40%,#1E3A6E 70%,#7FAEFF)', 'linear-gradient(135deg,#E6C9FF,#B067FF 35%,#4B1E86 65%,#D4A6FF)', '#7A4A0E', '#4A0A1C'];
+const RRING = { 4: 'conic-gradient(#FFF3C4,#FFB13B,#8A5A12,#FFB13B,#FFF3C4,#C8761A,#FFF3C4)', 5: 'conic-gradient(#FF3B6B,#FFE2A8,#FF3B6B,#3A0C18,#FF7A9A,#FFE2A8,#FF3B6B)' };
+class Component extends DCLogic {
+  constructor(props) { super(props); this.timers = []; this.state = this.fresh(); }
+  fresh() { return { hp: 20, absorb: 0, armorPts: 14, enemyHp: 20, enemyAlive: true, gold: 1450, kills: 0, dealt: 0, sel: 0, selShow: 0, cd: { frost: 0, fire: 0 }, apples: 2, secs: 0, ring: 'voll', outside: false, feed: [], dmg: [], gf: [], fx: {}, key: 0, red: 14, blue: 9, ally: 0.7 }; }
+  componentDidMount() {
+    this.tick = setInterval(() => {
+      const s = this.state; const cd = { frost: Math.max(0, s.cd.frost - 1), fire: Math.max(0, s.cd.fire - 1) };
+      const secs = s.secs + 1; let ring = s.ring;
+      if (ring === 'voll' && secs >= 35) { ring = 'schrumpft'; SFX.play('alarm'); }
+      const upd = { cd, secs, ring };
+      if (cd.frost === 0 && s.cd.frost > 0) this.flash('mutready_frost', 600); if (cd.fire === 0 && s.cd.fire > 0) this.flash('mutready_fire', 600);
+      if (s.outside) { upd.hp = Math.max(1, s.hp - 2); mc(pickOne(['firehurt1', 'firehurt2'])); mc('fire', 0.35); this.flash('hurt'); }
+      this.setState(upd);
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.tick); this.timers.forEach(clearTimeout); }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  flash(name, ms) { const k = Math.random(); this.setState({ fx: Object.assign({}, this.state.fx, { [name]: k }) }); this.later(() => { if (this.state.fx[name] === k) this.setState({ fx: Object.assign({}, this.state.fx, { [name]: 0 }) }); }, ms || 500); }
+  addDmg(txt, col, size) { const k = this.state.key + 1; const d = { k, txt, col, size, x: (830 + Math.random() * 60) + 'px', y: (440 + Math.random() * 30) + 'px' }; this.setState({ key: k, dmg: this.state.dmg.concat(d).slice(-6) }); this.later(() => this.setState({ dmg: this.state.dmg.filter((x) => x.k !== k) }), 1000); }
+  addFeed(a, b, c, icon) { const k = this.state.key + 1; this.setState({ key: k, feed: [{ k, a, b, icon, c1: c[0], c2: c[1], bar: c[0] }].concat(this.state.feed).slice(0, 4) }); this.later(() => this.setState({ feed: this.state.feed.filter((x) => x.k !== k) }), 6000); }
+  addGold(n) { const k = this.state.key + 1; SFX.play('gold'); mc('orb', 0.6, 1.25); const sp = Array.from({ length: 10 }, (_, i) => ({ x: (955 + (i % 5) * 9) + 'px', y: (-4 - (i % 3) * 6) + 'px', d: (i * 0.05) + 's' })); this.setState({ key: k, gold: this.state.gold + n, gf: [{ k, txt: '+' + n + ' Gold' }], gs: sp }); this.later(() => this.setState({ gs: [] }), 1100); this.flash('gold', 600); this.later(() => this.setState({ gf: this.state.gf.filter((x) => x.k !== k) }), 1000); }
+  hitEnemy(amount, crit, src) {
+    const s = this.state; if (!s.enemyAlive) return;
+    const hp = Math.max(0, s.enemyHp - amount);
+    this.setState({ enemyHp: hp, dealt: s.dealt + amount });
+    this.addDmg((crit ? '✦ ' : '−') + amount.toString().replace('.', ','), crit ? '#FFD15C' : '#FFFFFF', crit ? '44px' : '32px');
+    this.flash('hit', 250); this.flash('ehit', 200); if (!this.silentHit) { mc(crit ? pickOne(['crit1', 'crit2']) : pickOne(['strong1', 'strong2'])); mc(pickOne(['hit1', 'hit2']), 0.5, 1.0); }
+    if (hp <= 0) this.later(() => this.kill(src), 150);
+  }
+  kill(src) {
+    const s = this.state; if (!s.enemyAlive) return;
+    this.setState({ enemyAlive: false, kills: s.kills + 1, blue: Math.max(0, s.blue) });
+    this.addFeed('Tester', 'Bot_Ben', ['#FF6B6B', '#6FA0FF'], src || CELL(7, 0, 30)); this.later(() => this.addGold(150), 250); this.flash('kill', 2600);
+    this.later(() => this.setState({ enemyAlive: true, enemyHp: 20 }), 3200);
+  }
+  takeHit(n) { const s = this.state; const absorbHit = Math.min(s.absorb, n); this.setState({ absorb: s.absorb - absorbHit, hp: Math.max(1, s.hp - (n - absorbHit)) }); this.flash('hurt', 450); this.flash('hearts', 300); mc(pickOne(['hit1', 'hit2'])); }
+  select(i) { SFX.unlock(); this.setState({ sel: i, selShow: Date.now() }); this.later(() => this.forceUpdate(), 1600); }
+  use(key) {
+    SFX.unlock(); const s = this.state; const idx = HOT.findIndex((h) => h && h.key === key); this.setState({ sel: idx, selShow: Date.now() });
+    if (key === 'frost' || key === 'fire') {
+      if (s.cd[key] > 0) { this.flash('noready', 900); return; }
+      this.setState({ cd: Object.assign({}, s.cd, { [key]: HOT[idx].cd }) }); if (key === 'frost') { mc('glass', 0.8, 1.3); mc('snow', 1.0, 0.8); } else { mc('fireball', 0.9); mc('explode', 0.8, 1.0, 0.45); }
+      this.flash('mut_' + key, 500);
+      this.flash(key === 'frost' ? 'frostfx' : 'firefx', 900);
+      this.later(() => { this.silentHit = true; this.hitEnemy(key === 'frost' ? 2 : 6, false, CELL(HOT[idx].c, HOT[idx].r, 30)); this.silentHit = false; mc(pickOne(['hit1', 'hit2']), 0.5, 1.0); }, key === 'frost' ? 150 : 450);
+    }
+    if (key === 'apple') { if (s.apples <= 0) return; [0, 0.2, 0.4, 0.6, 0.8].forEach((d) => mc(pickOne(['eat1', 'eat2', 'eat3']), 0.6, 0.9 + Math.random() * 0.2, d)); mc('burp', 0.5, 1.0, 1.05); this.later(() => this.setState({ apples: this.state.apples - 1, absorb: 4, hp: Math.min(20, this.state.hp + 4) }), 800); }
+  }
+  shootBow() {
+    SFX.unlock(); this.setState({ sel: 1, selShow: Date.now() }); mc('bow', 0.9, 1 / (1.1 + Math.random() * 0.2));
+    this.later(() => { this.silentHit = true; this.hitEnemy(5, false, CELL(7, 3, 30)); this.silentHit = false; mc('bowhit', 0.8); mc('ding', 0.6, 0.6); }, 420);
+  }
+  auto() {
+    SFX.unlock(); this.timers.forEach(clearTimeout); this.timers = []; this.setState(this.fresh());
+    const seq = [[400, () => this.hitEnemy(4, false)], [900, () => this.hitEnemy(4, false)], [1500, () => this.takeHit(3)], [2100, () => this.hitEnemy(7, true)],
+      [2900, () => this.use('frost')], [3600, () => this.takeHit(4)], [4300, () => this.use('apple')], [5600, () => this.use('fire')], [6600, () => this.shootBow()],
+      [7500, () => this.setState({ secs: 34 })], [9200, () => this.setState({ outside: true })], [12000, () => this.setState({ outside: false })], [12600, () => this.hitEnemy(5, true)]];
+    seq.forEach(([ms, fn]) => this.later(fn, ms));
+  }
+  renderVals() {
+    const s = this.state; const fx = s.fx;
+    const hearts = Array.from({ length: 10 }, (_, i) => ({ full: s.hp >= (i + 1) * 2, half: s.hp === i * 2 + 1, jig: s.hp <= 4 && i % 2 ? '-3px' : '0px' }));
+    const armor = Array.from({ length: 10 }, (_, i) => ({ full: s.armorPts >= (i + 1) * 2, half: s.armorPts === i * 2 + 1, empty: s.armorPts < i * 2 + 1 }));
+    const slots = HOT.map((h, i) => {
+      if (!h) return { x: (9 + i * 60) + 'px', has: false, cooling: false, count: false, ready: false, select: () => this.select(i) };
+      const cd = h.cd ? s.cd[h.key] : 0; const cnt = h.key === 'apple' ? s.apples : h.count;
+      return { x: (9 + i * 60) + 'px', has: h.key !== 'apple' || s.apples > 0, pos: CELL(h.c, h.r, 48), cooling: cd > 0, cdPct: Math.round(cd / (h.cd || 1) * 100) + '%', cdText: cd + '',
+        count: !!cnt && cnt > 1, countText: cnt + '', ready: !!h.cd && cd === 0, readyCol: h.col || '#fff', select: () => (h.cd || h.key === 'apple' ? this.use(h.key) : this.select(i)) };
+    });
+    const selItem = HOT[s.sel];
+    const ringLeft = s.ring === 'voll' ? 35 - s.secs : Math.max(0, 80 - s.secs);
+    const mm = Math.floor(s.secs / 60), ss = s.secs % 60;
+    let action = ''; let actionCol = '#FFFFFF';
+    if (fx.noready) { action = 'Noch nicht bereit!'; actionCol = '#FF7A9A'; }
+    else if (fx.frostfx) { action = 'Frostnova!'; actionCol = '#9DBEFF'; }
+    else if (fx.firefx) { action = 'Feuerball!'; actionCol = '#FFB13B'; }
+    else if (s.cd.frost === 0 && s.cd.fire === 0) { action = 'Frostnova bereit · Feuerball bereit'; actionCol = '#B9E6FF'; }
+    else action = 'Frostnova ' + (s.cd.frost ? s.cd.frost + ' s' : 'bereit') + ' · Feuerball ' + (s.cd.fire ? s.cd.fire + ' s' : 'bereit');
+    const btn = (label, bg, go) => ({ label, bg, go: () => { SFX.unlock(); go(); } });
+    return {
+      screenAnim: fx.hurt ? 'shake' : '', hurt: !!fx.hurt, lowHp: s.hp <= 6, heartAnim: fx.hearts ? 'shake' : '',
+      hearts, armor, absorb: Array.from({ length: s.absorb / 2 }, () => ({})),
+      enemyAlive: s.enemyAlive, enemyPct: (s.enemyHp / 20 * 100) + '%', enemyBarCol: s.enemyHp > 10 ? '#7BEA88' : (s.enemyHp > 5 ? '#FFD15C' : '#FF4D5E'), enemyHit: !!fx.ehit,
+      dmgNums: s.dmg, hitMarker: !!fx.hit, hitCol: '#FFFFFF',
+      ringOn: s.ring !== 'voll', ringGlow: s.ring === 'schrumpft' ? (60 + Math.min(45, s.secs - 35) * 4) + 'px' : '0px', outside: s.outside,
+      ringTitle: s.ring === 'voll' ? 'Feuerring schließt sich in ' + ringLeft + ' s' : (ringLeft > 0 ? 'FEUERRING SCHRUMPFT · ' + ringLeft + ' s' : 'FEUERRING AM MINIMUM'),
+      ringTitleCol: s.ring === 'voll' ? '#FFD9A8' : '#FF7A2A', ringPct: (s.ring === 'voll' ? 100 : Math.max(6, 100 - (s.secs - 35) / 45 * 94)) + '%',
+      clock: mm + ':' + (ss < 10 ? '0' : '') + ss, redLives: s.red, blueLives: s.blue, redLivesPct: (s.red / 20 * 100) + '%', blueLivesPct: (s.blue / 20 * 100) + '%',
+      allyPct: (s.ally * 100) + '%', kills: s.kills, dealt: s.dealt.toString().replace('.', ','),
+      feed: s.feed, bigKill: !!fx.kill, actionbar: action, actionCol,
+      muts: MUTS.map((m) => {
+        const cd = m.key ? s.cd[m.key] : 0; const col = RCOL[m.t];
+        return { col, frame: RFRAME[m.t], ring: !!RRING[m.t], ringGrad: RRING[m.t] || 'none', sheen: m.t >= 4, tint: col + '55', pos: CELL(m.c, m.r, 30),
+          pips: Array.from({ length: m.t + 1 }, () => ({})), glow: m.t >= 3 ? '0 0 12px ' + col + 'AA' : '0 3px 0 #000',
+          active: !!m.key, key: m.k || '', cooling: cd > 0, cdPct: Math.round(cd / (m.cd || 1) * 100) + '%', cdText: cd + '',
+          anim: fx['mut_' + m.key] ? 'pop' : '', flash: !!fx['mutready_' + m.key] };
+      }),
+      xpPct: Math.min(100, s.secs / 80 * 100) + '%', gold: s.gold, goldFloats: s.gf, goldSparks: s.gs || [], goldAnim: fx.gold ? 'pop' : '',
+      slots, selX: (-3 + s.sel * 60) + 'px', selName: selItem ? selItem.name : '', selNameOp: Date.now() - s.selShow < 1500 ? 1 : 0,
+      controls: [
+        btn('Automatisch abspielen', '#FFB13B', () => this.auto()),
+        btn('Treffer', '#ECE8F4', () => this.hitEnemy(4, false)), btn('Kritischer Treffer', '#FFD15C', () => this.hitEnemy(7, true)),
+        btn('Schaden nehmen', '#FF7A9A', () => this.takeHit(3)), btn('Bogen schießen', '#C89B5C', () => this.shootBow()), btn('Frostnova (8)', '#4F8DFF', () => this.use('frost')),
+        btn('Feuerball (9)', '#B067FF', () => this.use('fire')), btn('Goldapfel essen', '#FFB13B', () => this.use('apple')),
+        btn('Feuerring starten', '#FF5A2A', () => this.setState({ secs: Math.max(this.state.secs, 32) })),
+        btn(s.outside ? 'Zurück in den Ring' : 'Aus dem Ring laufen', '#FF8A1F', () => this.setState({ outside: !this.state.outside })),
+        btn(SFX.on ? 'Ton: an' : 'Ton anschalten', SFX.on ? '#5BD16B' : '#F4F1FA', () => { SFX.on = !SFX.on; if (SFX.on) SFX.play('select'); this.forceUpdate(); }),
+        btn('Zurücksetzen', '#9C95B0', () => { this.timers.forEach(clearTimeout); this.setState(this.fresh()); })
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
