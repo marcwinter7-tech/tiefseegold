@@ -324,7 +324,7 @@ public final class UncommonCards {
 
     static final class SeiteAnSeite extends ArenaMutation {
         SeiteAnSeite() {
-            super("seite-an-seite", "Seite an Seite", UNCOMMON, Material.IRON_CHAIN,
+            super("seite-an-seite", "Seite an Seite", UNCOMMON, Material.WHITE_BANNER,
                     "<gray>Bist du höchstens 6 Blöcke von deinem Verbündeten entfernt: <red>+8 %</red> Schaden und <green>+8 %</green> Schadensreduktion.", "team");
         }
         @Override public boolean requiresAlly() { return true; }
@@ -492,7 +492,7 @@ public final class UncommonCards {
 
     static final class Enterhaken extends ActiveMutation {
         Enterhaken() {
-            super("enterhaken", "Enterhaken", UNCOMMON, Material.FISHING_ROD,
+            super("enterhaken", "Enterhaken", UNCOMMON, Material.IRON_CHAIN,
                     "<gray>Wirf einen Haken auf einen Block (bis <yellow>25 Blöcke</yellow>) und zieh dich hin.", 14, "bewegung");
         }
         @Override protected boolean activate() {
@@ -529,7 +529,7 @@ public final class UncommonCards {
 
     static final class Giftwolke extends ActiveMutation {
         Giftwolke() {
-            super("giftwolke", "Giftwolke", UNCOMMON, Material.SPIDER_EYE,
+            super("giftwolke", "Giftwolke", UNCOMMON, Material.FERMENTED_SPIDER_EYE,
                     "<gray>Hinterlässt 5 s eine Giftwolke (Radius 4): Gegner darin erleiden <red>1</red> Schaden pro Sekunde und werden verlangsamt.", 22, "kontrolle");
         }
         @Override protected boolean activate() {
@@ -635,8 +635,8 @@ public final class UncommonCards {
                     .onHit((l, p) -> {
                         if (p == null) return;
                         Block feet = p.getLocation().getBlock();
-                        placeTemp(feet, Material.COBWEB, 40);
-                        placeTemp(feet.getRelative(0, 1, 0), Material.COBWEB, 40);
+                        placeTemp(feet, Material.COBWEB, 40, true);
+                        placeTemp(feet.getRelative(0, 1, 0), Material.COBWEB, 40, true);
                         p.setVelocity(new Vector());
                         Fx.sound(p.getLocation(), Sound.BLOCK_WOOL_PLACE, 1f, 0.6f);
                     }).launch();
@@ -681,7 +681,7 @@ public final class UncommonCards {
 
     static final class Lebensfunke extends ActiveMutation {
         Lebensfunke() {
-            super("lebensfunke", "Lebensfunke", UNCOMMON, Material.GLOW_BERRIES,
+            super("lebensfunke", "Lebensfunke", UNCOMMON, Material.GLOWSTONE_DUST,
                     "<gray>Schicke deinem Verbündeten (bis 25 Blöcke) einen Lebensfunken: Er heilt sofort <green>5</green> Leben.", 25, "team", "heilung");
         }
         @Override public boolean requiresAlly() { return true; }

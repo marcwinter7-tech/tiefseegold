@@ -197,6 +197,19 @@ public final class ShopMenu extends Menu {
     }
 
     @Override
+    public void onClose() {
+        var match = shop.match();
+        if (!match.finished() && viewer.isOnline() && match.phase() == de.marc.arena.game.match.Phase.PREPARATION) {
+            match.plugin().getServer().getScheduler().runTask(match.plugin(), () -> {
+                if (!match.finished() && viewer.isOnline() && match.phase() == de.marc.arena.game.match.Phase.PREPARATION
+                        && !(viewer.getOpenInventory().getTopInventory().getHolder() instanceof Menu)) {
+                    de.marc.arena.game.ui.LobbyItems.give(viewer, ap, match);
+                }
+            });
+        }
+    }
+
+    @Override
     public void click(int slot, ClickType type) {
         if (slot >= 0 && slot < Category.values().length) {
             category = Category.values()[slot];

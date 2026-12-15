@@ -357,7 +357,7 @@ public final class RareCards {
 
     static final class Blinzeln extends ActiveMutation {
         Blinzeln() {
-            super("blinzeln", "Blinzeln", RARE, Material.ENDER_PEARL,
+            super("blinzeln", "Blinzeln", RARE, Material.PURPLE_DYE,
                     "<gray>Teleportiere dich bis zu <yellow>8 Blöcke</yellow> in Blickrichtung.", 12, "bewegung");
         }
         @Override protected boolean activate() {
@@ -510,7 +510,7 @@ public final class RareCards {
 
     static final class Eisenwaechter extends ActiveMutation {
         Eisenwaechter() {
-            super("eisenwaechter", "Eisenwächter", RARE, Material.CARVED_PUMPKIN,
+            super("eisenwaechter", "Eisenwächter", RARE, Material.POPPY,
                     "<gray>Ruft einen <yellow>Eisengolem</yellow> für 15 s (40 Leben, 5 Schaden).", 50, "beschwoerung");
         }
         @Override protected boolean activate() {
@@ -524,7 +524,7 @@ public final class RareCards {
 
     static final class Platztausch extends ActiveMutation {
         Platztausch() {
-            super("platztausch", "Platztausch", RARE, Material.ENDER_EYE,
+            super("platztausch", "Platztausch", RARE, Material.CHORUS_FLOWER,
                     "<gray>Tausche den Platz mit dem anvisierten Gegner (bis 20 Blöcke).", 25, "bewegung", "chaos");
         }
         @Override protected boolean activate() {
@@ -621,7 +621,7 @@ public final class RareCards {
 
     static final class Partnertausch extends ActiveMutation {
         Partnertausch() {
-            super("partnertausch", "Partnertausch", RARE, Material.CHORUS_FRUIT,
+            super("partnertausch", "Partnertausch", RARE, Material.POPPED_CHORUS_FRUIT,
                     "<gray>Tausche den Platz mit deinem Verbündeten (bis 30 Blöcke). Ihr beide erhaltet 2 s lang <green>25 %</green> Schadensreduktion.", 20, "team", "bewegung");
         }
         @Override public boolean requiresAlly() { return true; }

@@ -23,6 +23,8 @@ public final class ShopService {
 
     public ShopCatalog catalog() { return catalog; }
 
+    public Match match() { return match; }
+
     public double sellFactor() { return cfg.sellFactor; }
 
     /** Darf der Spieler gerade einkaufen? Gibt eine Fehlermeldung oder null zurück. */

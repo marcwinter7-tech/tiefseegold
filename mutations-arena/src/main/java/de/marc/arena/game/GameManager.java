@@ -1,0 +1,185 @@
+package de.marc.arena.game;
+
+import de.marc.arena.api.ArenaMode;
+import de.marc.arena.api.ArenaService;
+import de.marc.arena.api.Mutation;
+import de.marc.arena.api.MutationRegistry;
+import de.marc.arena.game.combat.DamagePipeline;
+import de.marc.arena.game.match.ArenaPlayer;
+import de.marc.arena.game.match.Match;
+import de.marc.arena.game.match.PlayerStates;
+import de.marc.arena.game.shop.ShopCatalog;
+import de.marc.arena.game.stats.HallOfFame;
+import de.marc.arena.game.ui.LobbyItems;
+import de.marc.arena.game.util.Text;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Zentrale: hält das laufende Match und die Dienste, startet/stoppt Matches. */
+public final class GameManager {
+
+    private final JavaPlugin plugin;
+    private final GameConfig config;
+    private final ArenaService arenas;
+    private final MutationRegistry registry;
+    private final ShopCatalog catalog;
+    private final HallOfFame hallOfFame;
+    private final PlayerSnapshots snapshots;
+    private final DamagePipeline pipeline;
+    private final Map<UUID, Integer> teamSelection = new HashMap<>();
+    private Match match;
+    private boolean worldReady;
+
+    public GameManager(JavaPlugin plugin, GameConfig config, ArenaService arenas, MutationRegistry registry) {
+        this.plugin = plugin;
+        this.config = config;
+        this.arenas = arenas;
+        this.registry = registry;
+        this.catalog = new ShopCatalog(config.priceOverrides, config.rerollTokenPrice);
+        this.hallOfFame = new HallOfFame(plugin);
+        this.snapshots = new PlayerSnapshots(plugin);
+        this.pipeline = new DamagePipeline(this);
+    }
+
+    public JavaPlugin plugin() { return plugin; }
+    public GameConfig config() { return config; }
+    public ArenaService arenas() { return arenas; }
+    public MutationRegistry registry() { return registry; }
+    public ShopCatalog catalog() { return catalog; }
+    public HallOfFame hallOfFame() { return hallOfFame; }
+    public PlayerSnapshots snapshots() { return snapshots; }
+    public DamagePipeline pipeline() { return pipeline; }
+    public Map<UUID, Integer> teamSelection() { return teamSelection; }
+    public Match match() { return match; }
+    public boolean worldReady() { return worldReady; }
+    public void setWorldReady(boolean ready) { this.worldReady = ready; }
+
+    public World world() {
+        if (!worldReady) return null;
+        try { return arenas.world(); } catch (Exception e) { return null; }
+    }
+
+    public boolean inArenaWorld(Entity e) { return e != null && inArenaWorld(e.getLocation()); }
+
+    public boolean inArenaWorld(Location loc) {
+        World w = world();
+        return w != null && loc != null && w.equals(loc.getWorld());
+    }
+
+    public boolean inLobby(Location loc) {
+        if (!inArenaWorld(loc)) return false;
+        try { return arenas.isInLobby(loc); } catch (Exception e) { return false; }
+    }
+
+    // ------------------------------------------------------------------ Match
+
+    public boolean startMatch(CommandSender sender, ArenaMode mode) {
+        if (!worldReady) { sender.sendMessage(Text.msg("<red>Die Arena-Welt wird noch vorbereitet …")); return false; }
+        if (match != null && !match.isSandbox()) { sender.sendMessage(Text.msg("<red>Es läuft bereits ein Match. <gray>(/arena stop)")); return false; }
+        if (match != null) match.stop("Testmodus beendet – ein Match startet.");
+        List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());
+        if (online.size() < 2) { sender.sendMessage(Text.msg("<red>Mindestens 2 Spieler nötig.")); return false; }
+        List<List<Player>> teams = new ArrayList<>();
+        if (mode == ArenaMode.FFA) {
+            if (online.size() > 4) {
+                sender.sendMessage(Text.msg("<red>Jeder gegen jeden geht mit höchstens 4 Spielern."));
+                return false;
+            }
+            Collections.shuffle(online);
+            for (Player p : online) teams.add(new ArrayList<>(List.of(p)));
+        } else {
+            List<Player> red = new ArrayList<>(), blue = new ArrayList<>(), rest = new ArrayList<>();
+            for (Player p : online) {
+                Integer t = teamSelection.get(p.getUniqueId());
+                if (t == null) rest.add(p); else (t == 0 ? red : blue).add(p);
+            }
+            Collections.shuffle(rest);
+            for (Player p : rest) (red.size() <= blue.size() ? red : blue).add(p);
+            if (red.isEmpty()) red.add(blue.remove(blue.size() - 1));
+            if (blue.isEmpty()) blue.add(red.remove(red.size() - 1));
+            teams.add(red);
+            teams.add(blue);
+            if (red.size() != blue.size()) sender.sendMessage(Text.msg("<yellow>Hinweis: Die Teams sind ungleich groß."));
+        }
+        for (Player p : online) snapshots.saveIfAbsent(p);
+        match = Match.create(this, mode, teams);
+        match.start();
+        return true;
+    }
+
+    public void stopMatch(CommandSender sender) {
+        if (match == null) { sender.sendMessage(Text.msg("<gray>Es läuft kein Match.")); return; }
+        match.stop("Das Match wurde von " + sender.getName() + " abgebrochen.");
+    }
+
+    /** Vom Match aufgerufen, wenn es vorbei/abgebrochen ist. */
+    public void onMatchFinished(Match finished) {
+        if (match == finished) match = null;
+    }
+
+    /** /arena give – auch ohne Match (startet dann den Testmodus). */
+    public void giveMutation(CommandSender sender, Player target, String id) {
+        Mutation proto = registry.prototype(id);
+        if (proto == null) { sender.sendMessage(Text.msg("<red>Unbekannte Mutation: " + id)); return; }
+        if (match == null) {
+            if (!worldReady) { sender.sendMessage(Text.msg("<red>Die Arena-Welt wird noch vorbereitet …")); return; }
+            match = Match.sandbox(this);
+            match.start();
+            sender.sendMessage(Text.msg("<yellow>Kein Match aktiv – <white>Testmodus</white> gestartet. Fähigkeiten und Hooks funktionieren überall außerhalb der Lobby. <gray>(/arena stop)"));
+        }
+        ArenaPlayer ap = match.player(target);
+        if (ap == null) {
+            if (!match.isSandbox()) { sender.sendMessage(Text.msg("<red>" + target.getName() + " spielt nicht im Match mit.")); return; }
+            ap = match.addSandboxPlayer(target);
+        }
+        if (ap.hasMutation(id)) { sender.sendMessage(Text.msg("<red>" + target.getName() + " hat " + proto.name() + " schon.")); return; }
+        Mutation m = match.acquireMutation(ap, id);
+        if (m == null) { sender.sendMessage(Text.msg("<red>Mutation konnte nicht erzeugt werden (siehe Konsole).")); return; }
+        String c = Text.color(m.rarity());
+        sender.sendMessage(Text.msg("<green>" + target.getName() + " hat " + c + m.name() + " <green>erhalten."));
+        if (sender != target) target.sendMessage(Text.msg("Du hast " + c + m.name() + " <gray>erhalten."));
+    }
+
+    /** Holt einen Spieler in die Lobby (mit Sicherung seines bisherigen Zustands). */
+    public void bringToLobby(Player p) {
+        if (!worldReady) return;
+        if (!inArenaWorld(p)) snapshots.saveIfAbsent(p);
+        if (match != null && match.player(p) != null) return;
+        PlayerStates.lobby(p, arenas, true);
+        LobbyItems.giveIdle(p);
+    }
+
+    /** /arena verlassen: Sicherung wiederherstellen. */
+    public void leave(Player p) {
+        if (match != null && !match.isSandbox() && match.player(p) != null) {
+            p.sendMessage(Text.msg("<red>Du spielst gerade im Match mit."));
+            return;
+        }
+        if (match != null && match.isSandbox() && match.player(p) != null) {
+            p.sendMessage(Text.msg("<gray>Testmodus: nutze /arena stop, um ihn zu beenden."));
+        }
+        if (snapshots.restore(p)) p.sendMessage(Text.msg("<green>Willkommen zurück – Inventar und Ort wiederhergestellt."));
+        else p.sendMessage(Text.msg("<gray>Keine Sicherung vorhanden."));
+    }
+
+    public void shutdown() {
+        if (match != null) match.stop("Das Plugin wird beendet – Match abgebrochen.");
+        match = null;
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (inArenaWorld(p) && snapshots.has(p)) snapshots.restore(p);
+        }
+        hallOfFame.save();
+    }
+}

@@ -464,7 +464,7 @@ public final class CommonCards {
 
     static final class Ansturm extends ActiveMutation {
         Ansturm() {
-            super("ansturm", "Ansturm", COMMON, Material.LEATHER_BOOTS,
+            super("ansturm", "Ansturm", COMMON, Material.SADDLE,
                     "<gray>Sprinte ruckartig ca. <yellow>6 Blöcke</yellow> nach vorn.", 12, "bewegung");
         }
         @Override protected boolean activate() {
@@ -477,7 +477,7 @@ public final class CommonCards {
 
     static final class Verschnaufpause extends ActiveMutation {
         Verschnaufpause() {
-            super("verschnaufpause", "Verschnaufpause", COMMON, Material.BREAD,
+            super("verschnaufpause", "Verschnaufpause", COMMON, Material.BOWL,
                     "<gray>Heile <green>5</green> Leben über 2,5 s. Dabei bist du 30 % langsamer.", 25, "heilung");
         }
         @Override protected boolean activate() {
@@ -511,7 +511,7 @@ public final class CommonCards {
 
     static final class Kampfschrei extends ActiveMutation {
         Kampfschrei() {
-            super("kampfschrei", "Kampfschrei", COMMON, Material.GOAT_HORN,
+            super("kampfschrei", "Kampfschrei", COMMON, Material.RED_BANNER,
                     "<gray>5 s lang <red>+12 %</red> Schaden für dich und Verbündete in 8 Blöcken.", 25, "kampf", "team");
         }
         @Override protected boolean activate() {
@@ -528,7 +528,7 @@ public final class CommonCards {
 
     static final class Windstoss extends ActiveMutation {
         Windstoss() {
-            super("windstoss", "Windstoß", COMMON, Material.WIND_CHARGE,
+            super("windstoss", "Windstoß", COMMON, Material.WHITE_DYE,
                     "<gray>Ein Windstoß schleudert Gegner in einem Kegel vor dir (<yellow>6 Blöcke</yellow>) kräftig zurück.", 14, "kontrolle");
         }
         @Override protected boolean activate() {
@@ -544,7 +544,7 @@ public final class CommonCards {
 
     static final class Schneegestoeber extends ActiveMutation {
         Schneegestoeber() {
-            super("schneegestoeber", "Schneegestöber", COMMON, Material.SNOWBALL,
+            super("schneegestoeber", "Schneegestöber", COMMON, Material.SNOW,
                     "<gray>Wirf <yellow>5 Schneebälle</yellow> im Fächer. Jeder trifft für <red>1</red> Schaden und stößt leicht zurück.", 10, "fernkampf", "kontrolle");
         }
         @Override protected boolean activate() {

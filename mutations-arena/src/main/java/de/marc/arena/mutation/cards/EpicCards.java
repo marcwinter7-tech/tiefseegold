@@ -355,7 +355,7 @@ public final class EpicCards {
 
     static final class Spiegelbilder extends ActiveMutation {
         Spiegelbilder() {
-            super("spiegelbilder", "Spiegelbilder", EPIC, Material.ARMOR_STAND,
+            super("spiegelbilder", "Spiegelbilder", EPIC, Material.TINTED_GLASS,
                     "<gray>Erschaffe <yellow>2 Spiegelbilder</yellow> (8 s, je 10 Leben, 3 Schaden) und werde 2 s unsichtbar.", 40, "beschwoerung", "chaos");
         }
         @Override protected boolean activate() {
@@ -376,7 +376,7 @@ public final class EpicCards {
 
     static final class Feuerball extends ActiveMutation {
         Feuerball() {
-            super("feuerball", "Feuerball", EPIC, Material.FIRE_CHARGE,
+            super("feuerball", "Feuerball", EPIC, Material.SHROOMLIGHT,
                     "<gray>Schleudert einen Feuerball: Explosion mit bis zu <red>6</red> Schaden (Radius 3), Rückstoß und 3 s Brand. Keine Blockschäden.", 18, "kampf", "fernkampf");
         }
         @Override protected boolean activate() {
@@ -570,7 +570,7 @@ public final class EpicCards {
 
     static final class Stieransturm extends ActiveMutation {
         Stieransturm() {
-            super("stieransturm", "Stieransturm", EPIC, Material.GOAT_SPAWN_EGG,
+            super("stieransturm", "Stieransturm", EPIC, Material.IRON_HORSE_ARMOR,
                     "<gray>Stürme ca. 10 Blöcke nach vorn: Gegner auf dem Weg erleiden <red>4</red> Schaden und werden weggeschleudert.", 16, "bewegung", "kontrolle");
         }
         @Override protected boolean activate() {
@@ -640,13 +640,23 @@ public final class EpicCards {
             List<Player> near = Targeting.inRadius(allies(), loc(), 12);
             if (near.isEmpty()) return fail("Dein Verbündeter ist zu weit weg!");
             Player ally = near.get(0);
+            String src = source() + ":band";
+            ctx.stats(owner).addTimed(src, StatType.DAMAGE_REDUCTION, 0.30, 120);
+            ctx.stats(ally).addTimed(src, StatType.DAMAGE_REDUCTION, 0.30, 120);
             Fx.sound(loc(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 0.6f);
             Fx.sound(ally.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 0.6f);
+            boolean[] broken = {false};
             repeat(0, 5, 24, i -> {
-                if (!ctx.isFighting(ally) || ally.getLocation().distanceSquared(loc()) > 144) return;
+                if (broken[0]) return;
+                if (!ctx.isFighting(ally) || ally.getWorld() != owner.getWorld() || ally.getLocation().distanceSquared(loc()) > 144) {
+                    broken[0] = true;
+                    ctx.stats(owner).removeSource(src);
+                    ctx.stats(ally).removeSource(src);
+                    Fx.sound(loc(), Sound.BLOCK_CHAIN_BREAK, 1f, 0.8f);
+                    bar("<gray>Das Seelenband ist gerissen.");
+                    return;
+                }
                 Fx.line(Fx.center(owner), Fx.center(ally), 0.5, l -> Fx.dust(l, Color.fromRGB(0x66FFCC), 0.8f, 1, 0));
-                ctx.stats(owner).addTimed(source() + ":band", StatType.DAMAGE_REDUCTION, 0.30, 6);
-                ctx.stats(ally).addTimed(source() + ":band", StatType.DAMAGE_REDUCTION, 0.30, 6);
                 if (i % 4 == 0) {
                     heal(1);
                     ctx.heal(ally, 1);

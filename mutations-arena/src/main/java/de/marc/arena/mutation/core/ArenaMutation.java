@@ -159,12 +159,30 @@ public abstract class ArenaMutation extends Mutation {
 
     /** Fähigkeitsschaden (läuft durch die Pipeline, Kill wird zugeschrieben). */
     protected final void hurt(LivingEntity victim, double amount) {
-        if (amount > 0 && victim.isValid() && !victim.isDead()) ctx.dealDamage(owner, victim, amount, false, name());
+        deal(ctx, owner, victim, amount, false, name());
     }
 
     /** Wahrer Fähigkeitsschaden (ignoriert Schadensreduktion). */
     protected final void hurtTrue(LivingEntity victim, double amount) {
-        if (amount > 0 && victim.isValid() && !victim.isDead()) ctx.dealDamage(owner, victim, amount, true, name());
+        deal(ctx, owner, victim, amount, true, name());
+    }
+
+    /**
+     * Schaden über {@link de.marc.arena.api.GameContext#dealDamage}, ohne dass die Vanilla-Unverwundbarkeits-
+     * Ticks des Opfers ihn verschlucken. Die Treffer-Takt-Werte (noDamageTicks, lastDamage) werden danach
+     * wiederhergestellt, damit Nahkampf-Rhythmus und altes PvP unverändert bleiben.
+     */
+    public static void deal(de.marc.arena.api.GameContext ctx, Player source, LivingEntity victim, double amount,
+                            boolean trueDamage, String reason) {
+        if (amount <= 0 || victim == null || !victim.isValid() || victim.isDead()) return;
+        int noDamage = victim.getNoDamageTicks();
+        double lastDamage = victim.getLastDamage();
+        victim.setNoDamageTicks(0);
+        ctx.dealDamage(source, victim, amount, trueDamage, reason);
+        if (victim.isValid() && !victim.isDead()) {
+            victim.setNoDamageTicks(noDamage);
+            victim.setLastDamage(lastDamage);
+        }
     }
 
     protected final double heal(double amount) { return ctx.heal(owner, amount); }
@@ -226,7 +244,21 @@ public abstract class ArenaMutation extends Mutation {
      * {@code ticks} (spätestens am Rundenende) wieder her. Gibt true zurück, wenn gesetzt.
      */
     protected final boolean placeTemp(Block block, Material type, long ticks) {
+        return placeTemp(block, type, ticks, false);
+    }
+
+    /**
+     * Wie {@link #placeTemp(Block, Material, long)}; mit {@code allowOccupied = false} werden Blöcke
+     * übersprungen, in denen ein Lebewesen steht (niemand soll in einer Wand ersticken).
+     */
+    protected final boolean placeTemp(Block block, Material type, long ticks, boolean allowOccupied) {
         if (tempBlocks.containsKey(block)) return false;
+        if (!allowOccupied) {
+            org.bukkit.util.BoundingBox box = org.bukkit.util.BoundingBox.of(block);
+            for (org.bukkit.entity.Entity e : block.getWorld().getNearbyEntities(box)) {
+                if (e instanceof LivingEntity && e.getBoundingBox().overlaps(box)) return false;
+            }
+        }
         Material before = block.getType();
         boolean free = before.isAir() || (block.isReplaceable() && before != Material.WATER
                 && before != Material.LAVA && before != Material.FIRE && before != Material.SOUL_FIRE);

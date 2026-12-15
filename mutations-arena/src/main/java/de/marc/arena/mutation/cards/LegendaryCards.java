@@ -140,7 +140,7 @@ public final class LegendaryCards {
                     if (killer == null || p.getUniqueId().equals(executioner)) killer = p;
                 }
                 Fx.particle(Fx.center(owner), Particle.SOUL, 30, 0.4, 0.05);
-                if (killer != null) ctx.dealDamage(killer, owner, 1000, true, name());
+                if (killer != null) ArenaMutation.deal(ctx, killer, owner, 1000, true, name());
                 else owner.setHealth(1);
             });
             return true;
@@ -177,7 +177,7 @@ public final class LegendaryCards {
 
     static final class Drachenblut extends ArenaMutation {
         Drachenblut() {
-            super("drachenblut", "Drachenblut", LEGENDARY, Material.DRAGON_BREATH,
+            super("drachenblut", "Drachenblut", LEGENDARY, Material.DRAGON_HEAD,
                     "<gray>+8 Max. Leben. <gold>Immun</gold> gegen Feuer und Lava (nicht gegen den Feuerring). Nahkampftreffer setzen Ziele 2 s in Brand.", "verteidigung", "kampf");
         }
         @Override public void onAcquire() { stat(StatType.MAX_HEALTH, 8); refresh(); }
@@ -361,7 +361,7 @@ public final class LegendaryCards {
 
     static final class Drachenatem extends ActiveMutation {
         Drachenatem() {
-            super("drachenatem", "Drachenatem", LEGENDARY, Material.DRAGON_HEAD,
+            super("drachenatem", "Drachenatem", LEGENDARY, Material.DRAGON_BREATH,
                     "<gray>Speie 3 s lang Drachenfeuer (Kegel, 7 Blöcke): <red>0,75</red> wahrer Schaden alle 0,25 s an Gegnern darin.", 35, "kampf");
         }
         @Override protected boolean activate() {
@@ -400,7 +400,7 @@ public final class LegendaryCards {
 
     static final class Schwertkranz extends ActiveMutation {
         Schwertkranz() {
-            super("schwertkranz", "Schwertkranz", LEGENDARY, Material.DIAMOND_SWORD,
+            super("schwertkranz", "Schwertkranz", LEGENDARY, Material.NETHERITE_SWORD,
                     "<gray>6 Schwerter kreisen 8 s um dich. Alle 1,2 s schießt eines auf den nächsten Gegner (15 Blöcke): <red>3</red> Schaden.", 35, "kampf", "fernkampf");
         }
         @Override protected boolean activate() {
@@ -458,7 +458,7 @@ public final class LegendaryCards {
         private int charges;
         private long windowUntil, lockedUntil;
         Sternenschritt() {
-            super("sternenschritt", "Sternenschritt", LEGENDARY, Material.NETHER_STAR,
+            super("sternenschritt", "Sternenschritt", LEGENDARY, Material.FIREWORK_STAR,
                     "<gray>Bis zu <yellow>3 Teleports</yellow> (je 10 Blöcke) innerhalb von 6 s. Jeder hinterlässt eine Sternexplosion: <red>3</red> Schaden (Radius 2,5).", 30, "bewegung", "kampf");
         }
         @Override public void onRoundStart() { charges = 0; windowUntil = 0; lockedUntil = 0; }
@@ -536,7 +536,7 @@ public final class LegendaryCards {
     static final class Schutzfluegel extends ActiveMutation {
         private long invulnUntil;
         Schutzfluegel() {
-            super("schutzfluegel", "Schutzflügel", LEGENDARY, Material.ELYTRA,
+            super("schutzfluegel", "Schutzflügel", LEGENDARY, Material.PHANTOM_MEMBRANE,
                     "<gray>Fliege sofort zu deinem Verbündeten (bis 40 Blöcke). Ihr beide seid <yellow>3 s unverwundbar</yellow>.", 45, "team", "verteidigung", "bewegung");
         }
         @Override public boolean requiresAlly() { return true; }
@@ -598,7 +598,7 @@ public final class LegendaryCards {
 
     static final class RufDerWildnis extends ActiveMutation {
         RufDerWildnis() {
-            super("ruf-der-wildnis", "Ruf der Wildnis", LEGENDARY, Material.GOAT_HORN,
+            super("ruf-der-wildnis", "Ruf der Wildnis", LEGENDARY, Material.WOLF_ARMOR,
                     "<gray>Ruft <yellow>3 Wölfe</yellow> (12 Leben, 3 Schaden) und einen <yellow>Eisengolem</yellow> (40 Leben, 5 Schaden) für 15 s.", 60, "beschwoerung");
         }
         @Override protected boolean activate() {

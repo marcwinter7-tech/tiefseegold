@@ -186,7 +186,7 @@ public final class MythicCards {
                     if (e instanceof Player p && p != owner && ctx.isFighting(p) && ctx.isEnemy(owner, p)) foes.add(p);
             }
             for (Player p : Targeting.inRadius(foes, c, 6)) {
-                ctx.dealDamage(owner, p, 10, false, name());
+                ArenaMutation.deal(ctx, owner, p, 10, false, name());
                 Motion.knockAway(p, c, 1.6, 0.8);
             }
             for (Player a : ctx.allies(owner)) {
@@ -203,7 +203,7 @@ public final class MythicCards {
     static final class Gottmodus extends ActiveMutation {
         private long until;
         Gottmodus() {
-            super("gottmodus", "Gottmodus", MYTHIC, Material.ENCHANTED_GOLDEN_APPLE,
+            super("gottmodus", "Gottmodus", MYTHIC, Material.TOTEM_OF_UNDYING,
                     "<gray><gold>5 s unverwundbar</gold> mit +30 % Schaden. <red>Nachteil:</red> Danach 5 s lang 30 % langsamer und keine Heilung.", 60, "verteidigung", "kampf");
         }
         @Override public void onRoundStart() { until = 0; }
@@ -348,34 +348,34 @@ public final class MythicCards {
             List<Player> near = Targeting.inRadius(enemies(), loc(), 15);
             switch (roll) {
                 case 0 -> {
-                    bar("<light_purple>🎲 1 – Abflug!");
+                    bar("<light_purple>⚄ 1 – Abflug!");
                     for (Player p : near) { Motion.launchUp(p, Motion.upFor(12)); Fx.particle(p.getLocation(), Particle.GUST_EMITTER_SMALL, 1, 0, 0); }
                     Fx.sound(loc(), Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1.5f, 0.6f);
                 }
                 case 1 -> {
-                    bar("<green>🎲 2 – Volle Heilung!");
+                    bar("<green>⚄ 2 – Volle Heilung!");
                     heal(maxHealth());
                     Fx.particle(loc().add(0, 1, 0), Particle.HEART, 10, 0.6, 0);
                 }
                 case 2 -> {
-                    bar("<dark_gray>🎲 3 – Finsternis!");
+                    bar("<dark_gray>⚄ 3 – Finsternis!");
                     for (Player p : near) {
                         Fx.potion(p, PotionEffectType.BLINDNESS, 80, 0);
                         Fx.potion(p, PotionEffectType.NAUSEA, 120, 0);
                     }
                 }
                 case 3 -> {
-                    bar("<gold>🎲 4 – Goldregen! +250 Gold");
+                    bar("<gold>⚄ 4 – Goldregen! +250 Gold");
                     ctx.addGold(owner, 250, name(), false);
                     Fx.item(loc().add(0, 2.5, 0), Material.GOLD_INGOT, 40, 0.8, 0.15);
                     Fx.sound(loc(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
                 }
                 case 4 -> {
-                    bar("<white>🎲 5 – Eiserne Freunde!");
+                    bar("<white>⚄ 5 – Eiserne Freunde!");
                     for (int i = 0; i < 2; i++) Summons.spawn(ctx, owner, Targeting.blinkTarget(owner, 2), IronGolem.class, "Chaosgolem", 30, 5, 200, x -> x.setPlayerCreated(true));
                 }
                 default -> {
-                    bar("<red>🎲 6 – Pech gehabt!");
+                    bar("<red>⚄ 6 – Pech gehabt!");
                     buff(StatType.SIZE, -0.4, 120);
                     buff(StatType.DAMAGE, -0.3, 120);
                     buff(StatType.MOVE_SPEED, 0.3, 120);
@@ -429,7 +429,7 @@ public final class MythicCards {
         private boolean hadFlight;
         Drachenschwingen() {
             super("drachenschwingen", "Drachenschwingen", MYTHIC, Material.DRAGON_EGG,
-                    "<gray>8 s lang kannst du <gold>fliegen</gold> und speist jede Sekunde Feuer auf den nächsten Gegner (20 Blöcke): <red>3</red> Schaden + Brand. Danach gleitest du sanft zu Boden.", 60, "bewegung", "fernkampf");
+                    "<gray>8 s lang kannst du <gold>fliegen</gold> und spuckst jede Sekunde Feuer auf den nächsten Gegner (20 Blöcke): <red>3</red> Schaden + Brand. Danach gleitest du sanft zu Boden.", 60, "bewegung", "fernkampf");
         }
         @Override protected boolean activate() {
             hadFlight = owner.getAllowFlight();

@@ -209,5 +209,5 @@ Tags: `beschwoerung` 10 · `bewegung` 23 · `chaos` 11 · `fernkampf` 19 · `gol
 | **Apokalypse** | `apokalypse` | Aktiv · 60 s | 6 s lang stürzt jede Sekunde ein Meteor auf jeden Gegner in 25 Blöcken (Warnung 0,75 s): je 4 Schaden, Radius 2,5. Bedingung: Gegner in Reichweite. | chaos, kampf |
 | **Chaoswürfel** | `chaoswuerfel` | Aktiv · 40 s | Würfle! Zufällig: Gegner fliegen 12 Blöcke hoch · volle Heilung · Gegner blind und benommen · +250 Gold · 2 Eisengolems · Pech: du schrumpfst und machst −30 % Schaden. | chaos |
 | **Schwarzes Loch** | `schwarzes-loch` | Aktiv · 60 s | Öffnet am Zielort (25 Blöcke) 4 s eine Singularität, die alle Spieler im Radius 10 anzieht. Gegner im Kern erleiden 2 wahren Schaden pro 0,5 s, am Ende explodiert sie (6 Schaden, Radius 4). Nachteil: zieht auch dich und Verbündete an. | chaos, kontrolle |
-| **Drachenschwingen** | `drachenschwingen` | Aktiv · 60 s | 8 s lang kannst du fliegen und speist jede Sekunde Feuer auf den nächsten Gegner (20 Blöcke): 3 Schaden + Brand. Danach gleitest du sanft zu Boden. | bewegung, fernkampf |
+| **Drachenschwingen** | `drachenschwingen` | Aktiv · 60 s | 8 s lang kannst du fliegen und spuckst jede Sekunde Feuer auf den nächsten Gegner (20 Blöcke): 3 Schaden + Brand. Danach gleitest du sanft zu Boden. | bewegung, fernkampf |
 
