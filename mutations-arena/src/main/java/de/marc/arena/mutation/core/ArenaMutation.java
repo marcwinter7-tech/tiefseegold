@@ -42,6 +42,7 @@ public abstract class ArenaMutation extends Mutation {
     private final Map<Block, BlockData> tempBlocks = new LinkedHashMap<>();
     private final List<TempMod> tempMods = new ArrayList<>();
     private int tempCounter;
+    private final java.util.Set<String> toggles = new java.util.HashSet<>();
 
     protected ArenaMutation(String id, String name, Rarity rarity, Material icon, String description,
                             MutationKind kind, int cooldownSeconds, String... tags) {
@@ -59,6 +60,11 @@ public abstract class ArenaMutation extends Mutation {
     public final void onRoundEnd(boolean won) {
         restoreTempBlocks();
         clearTempAttributes();
+        if (!toggles.isEmpty()) {
+            for (String t : toggles) ctx.stats(owner).removeSource(source() + ":t-" + t);
+            toggles.clear();
+            refresh();
+        }
         roundEnd(won);
     }
 
@@ -109,6 +115,31 @@ public abstract class ArenaMutation extends Mutation {
     }
 
     protected final void refresh() { ctx.refreshStats(owner); }
+
+    /**
+     * Schaltet einen bedingten Wert an/aus (z. B. "unter 40 % Leben"). Wird am Rundenende
+     * automatisch ausgeschaltet. Gibt true zurück, wenn sich der Zustand geändert hat.
+     */
+    protected final boolean toggle(String sub, boolean on, StatType type, double value) {
+        return toggle(sub, on, type, value, null, 0);
+    }
+
+    protected final boolean toggle(String sub, boolean on, StatType t1, double v1, StatType t2, double v2) {
+        boolean active = toggles.contains(sub);
+        if (on == active) return false;
+        if (on) {
+            toggles.add(sub);
+            subStat("t-" + sub, t1, v1);
+            if (t2 != null) subStat("t-" + sub, t2, v2);
+        } else {
+            toggles.remove(sub);
+            ctx.stats(owner).removeSource(source() + ":t-" + sub);
+        }
+        refresh();
+        return true;
+    }
+
+    protected final boolean isToggled(String sub) { return toggles.contains(sub); }
 
     // ------------------------------------------------------------------ Kampf-Helfer
 
@@ -169,6 +200,23 @@ public abstract class ArenaMutation extends Mutation {
 
     protected final void repeat(long delay, long period, int times, IntConsumer body) {
         repeat(delay, period, times, false, body);
+    }
+
+    /**
+     * Führt die Aufgabe aus, sobald die Kampfphase läuft (nach dem Countdown). Für onRoundStart,
+     * falls der Kern den Hook schon vor dem 3-2-1 aufruft.
+     */
+    protected final void whenCombat(Runnable task) {
+        final BukkitTask[] holder = new BukkitTask[1];
+        final int[] waited = {0};
+        holder[0] = ctx.schedule(() -> {
+            if (ctx.isCombatPhase() && fighting()) {
+                holder[0].cancel();
+                task.run();
+            } else if (++waited[0] > 300) {
+                holder[0].cancel();
+            }
+        }, 1, 2);
     }
 
     // ------------------------------------------------------------------ Temporäre Blöcke

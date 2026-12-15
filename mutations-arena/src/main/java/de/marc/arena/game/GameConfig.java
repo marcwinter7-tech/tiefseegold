@@ -3,7 +3,6 @@ package de.marc.arena.game;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -107,5 +106,4 @@ public final class GameConfig {
         return draftTable[i];
     }
 
-    public static List<String> sanitize(List<String> in) { return new ArrayList<>(in); }
 }
