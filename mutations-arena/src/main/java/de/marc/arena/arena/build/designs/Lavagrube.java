@@ -27,7 +27,7 @@ public final class Lavagrube extends ArenaDesign {
     private static final Pal FLOOR = Pal.of("polished_blackstone_bricks", 6, "cracked_polished_blackstone_bricks", 3,
             "polished_blackstone", 2, "blackstone", 1, "gilded_blackstone", 1);
     private static final Pal RIM = Pal.of("blackstone", 4, "basalt[axis=y]", 3, "smooth_basalt", 2, "polished_blackstone", 2,
-            "cracked_polished_blackstone_bricks", 1, "magma_block", 1);
+            "cracked_polished_blackstone_bricks", 1, "polished_blackstone_bricks", 1);
 
     @Override
     protected void build(Canvas c) {
@@ -47,6 +47,9 @@ public final class Lavagrube extends ArenaDesign {
             if (d < 21.5) return depth == 0 ? "basalt[axis=y]" : "blackstone";
             if (d <= 26.5 && depth == 0) return RIM.pick(c.rnd);
             if (top > 12 && depth == 0) return Noise.rand(x, y, z, 2) < 0.5 ? "smooth_basalt" : "tuff";
+            double vein = Noise.n3(x, y, z, 3.0, 55);
+            if (vein > 0.78) return "magma_block";
+            if (vein < 0.12 && depth > 0) return "lava";
             int band = Math.floorMod(y + (int) (Noise.n2(x, z, 6, 3) * 4), 6);
             return band < 2 ? "basalt[axis=y]" : band < 4 ? "blackstone" : band < 5 ? "tuff" : "smooth_basalt";
         });
@@ -103,7 +106,6 @@ public final class Lavagrube extends ArenaDesign {
             c.set(1, 0, 3, "blackstone_wall");
         });
         // Glut-Schale in der Mitte
-        c.set(0, 0, 0, "magma_block");
         c.mark("geyser", 0, 0, 3);
     }
 
@@ -218,6 +220,15 @@ public final class Lavagrube extends ArenaDesign {
                         c.set(x + d[0], nt, z + d[1], "magma_block");
                 }
             }
+        }
+        // Basaltorgeln an der Außenseite der Kraterwand
+        for (int i = 0; i < 40; i++) {
+            double a = c.rnd.nextDouble() * Math.PI * 2, r = 27.5 + c.rnd.nextDouble() * 10;
+            int x = (int) Math.round(Math.cos(a) * r), z = (int) Math.round(Math.sin(a) * r);
+            int t = c.top(x, z, -12, 40);
+            if (t == Integer.MIN_VALUE) continue;
+            int h = 1 + c.rnd.nextInt(4);
+            for (int y = 1; y <= h; y++) c.set(x, t + y, z, y == h && c.rnd.nextBoolean() ? "polished_basalt[axis=y]" : "basalt[axis=y]");
         }
         // Rauchende Schlote (Lagerfeuer auf Gipfeln) und Gesteinsspitzen
         for (int i = 0; i < 26; i++) {

@@ -458,12 +458,23 @@ DIRV = {"up": (0, 1, 0), "down": (0, -1, 0), "north": (0, 0, -1), "south": (0, 0
         "west": (-1, 0, 0)}
 
 
-def render(blocks, biome, A, B, C, azimuth, sky, title=None, subtitle=None, markers=None, shadow=True):
+def render(blocks, biome, A, B, C, azimuth, sky, title=None, subtitle=None, markers=None, shadow=True, cut=None):
     # Azimut-Drehung (0..3, 90°-Schritte) der Welt um die y-Achse
     def rw(x, z):
         for _ in range(azimuth):
             x, z = -z, x
         return x, z
+
+    if cut is not None:
+        # Schnittansicht: Kulisse im vorderen Bereich (zur Kamera hin) oberhalb des Bodens weglassen
+        rad, ymin = cut
+        kept = {}
+        for (x, y, z), st in blocks.items():
+            X, Z = rw(x, z)
+            if x * x + z * z > rad * rad and (X + Z) > rad * 0.35 and y > ymin:
+                continue
+            kept[(x, y, z)] = st
+        blocks = kept
 
     def rwf(x, z):
         for _ in range(azimuth):
@@ -667,13 +678,14 @@ def main():
         cols = [(230, 50, 50), (60, 110, 240), (60, 200, 80)]
         markers = [(x, y, z, cols[side], f"{sides}:{side}") for (x, y, z, side, sides) in spawns]
     imgs = []
+    rad0 = int(meta.get('radius', '26')) + 1
     scale = float(meta.get("scale", "1.0"))
     if views in ("both", "top"):
         A = round(14 * scale)
-        imgs.append(render(blocks, biome, A, round(A * 0.58), round(A * 1.15), az, sky, title, sub, markers))
+        imgs.append(render(blocks, biome, A, round(A * 0.58), round(A * 1.15), az, sky, title, sub, markers, cut=(rad0, -2)))
     if views in ("both", "side"):
         A = round(14 * scale)
-        imgs.append(render(blocks, biome, A, round(A * 0.34), round(A * 1.33), (az + 2) % 4, sky, None, None, markers))
+        imgs.append(render(blocks, biome, A, round(A * 0.34), round(A * 1.33), (az + 2) % 4, sky, None, None, markers, cut=(rad0, -2)))
     if views in ("both", "close"):
         rad = int(meta.get("radius", "26")) + 2
         near = {p: st for p, st in blocks.items() if p[0] * p[0] + p[2] * p[2] <= rad * rad and p[1] >= -8}
