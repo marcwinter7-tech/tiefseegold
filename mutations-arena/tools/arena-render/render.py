@@ -132,6 +132,10 @@ def match_when(when, props):
 
 
 def pick_models(name, props):
+    if name.endswith("mushroom_block") or name == "mushroom_stem":
+        props = dict(props)
+        for k in ("north", "south", "east", "west", "up", "down"):
+            props.setdefault(k, "true")
     bs = load_json("blockstates/" + name + ".json")
     if bs is None:
         return []
