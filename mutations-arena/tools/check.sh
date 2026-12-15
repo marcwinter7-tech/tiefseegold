@@ -13,7 +13,8 @@ case "$PKG" in
   all) FILES=$(find $SRC -name '*.java') ;;
   *) echo "unbekannt: $PKG"; exit 2 ;;
 esac
-javac -J-Xmx1g -Xmaxerrs 200 -nowarn -encoding UTF-8 --release 25 -cp "$CP" -d "$OUT" $FILES 2>&1 | grep -v '^Picked up'
+JAVAC="${JAVAC:-$(ls -d /tmp/claude-0/s/882507340786/scratchpad/jdk25/jdk-*/bin/javac 2>/dev/null | head -1)}"; JAVAC="${JAVAC:-javac}"
+"$JAVAC" -J-Xmx1g -Xmaxerrs 200 -nowarn -encoding UTF-8 --release 25 -cp "$CP" -d "$OUT" $FILES 2>&1 | grep -v '^Picked up'
 STATUS=${PIPESTATUS[0]}
 rm -rf "$OUT"
 [ "$STATUS" -eq 0 ] && echo "OK ($PKG)" || echo "FEHLER ($PKG)"
