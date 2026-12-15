@@ -361,10 +361,30 @@ public final class Kit {
                 int low = top - skin;
                 for (int[] d : DIR) {
                     int n = hm[(x + d[0] + ir + 1) * size + (z + d[1] + ir + 1)];
-                    if (n == Integer.MIN_VALUE) n = top - 40;
+                    if (n == Integer.MIN_VALUE) n = top - skin - 3;
                     low = Math.min(low, n - 1);
                 }
                 for (int y = low; y <= top; y++) c.set(x, y, z, layers.at(x, y, z, top - y, top));
+            }
+    }
+
+    /**
+     * Felsiger Unterbau unter einer Fläche (schwebende Insel): füllt unter dem tiefsten vorhandenen
+     * Block jeder Säule bis zu einer verrauschten, zur Mitte hin tiefer werdenden Spitze.
+     */
+    public static void underside(Canvas c, double rMax, int refY, double depth, Pal rock, long seed) {
+        int ir = (int) Math.ceil(rMax);
+        for (int x = -ir; x <= ir; x++)
+            for (int z = -ir; z <= ir; z++) {
+                double d = Math.sqrt(x * x + z * z);
+                if (d > rMax) continue;
+                int low = Integer.MIN_VALUE;
+                for (int y = refY - 70; y <= refY + 60; y++) if (!c.isEmpty(x, y, z)) { low = y; break; }
+                if (low == Integer.MIN_VALUE) continue;
+                double t = d / rMax;
+                double n = Noise.f2(x, z, 6, seed);
+                int bottom = (int) Math.round(refY - depth * Math.pow(Math.max(0, 1 - t * t), 0.8) * (0.6 + 0.7 * n)) ;
+                for (int y = bottom; y < low; y++) c.set(x, y, z, rock);
             }
     }
 }

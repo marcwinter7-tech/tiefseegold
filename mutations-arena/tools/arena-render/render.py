@@ -181,7 +181,7 @@ def load_tex(path, leaves=False):
             img = img.resize((16, 16), Image.NEAREST)
     if leaves:
         # Blätter undurchsichtig darstellen ("schnelle Grafik"): Löcher mit dunkler Durchschnittsfarbe füllen
-        px = [p for p in img.getdata() if p[3] > 0]
+        px = [p for p in img.convert('RGBA').get_flattened_data() if p[3] > 0] if hasattr(img, 'get_flattened_data') else [p for p in img.getdata() if p[3] > 0]
         if px:
             avg = tuple(int(sum(c[i] for c in px) / len(px) * 0.55) for i in range(3))
             bg = Image.new("RGBA", img.size, avg + (255,))
@@ -624,9 +624,9 @@ def render(blocks, biome, A, B, C, azimuth, sky, title=None, subtitle=None, mark
     if title:
         dr = ImageDraw.Draw(img)
         try:
-            f1 = ImageFont.load_default(size=40)
-            f2 = ImageFont.load_default(size=20)
-        except TypeError:
+            f1 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", 40)
+            f2 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
+        except OSError:
             f1 = f2 = ImageFont.load_default()
         dr.text((28, 18), title, font=f1, fill=(255, 255, 255), stroke_width=3, stroke_fill=(20, 20, 30))
         if subtitle:

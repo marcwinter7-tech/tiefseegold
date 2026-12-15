@@ -1,0 +1,237 @@
+package de.marc.arena.game.draft;
+
+import de.marc.arena.api.Mutation;
+import de.marc.arena.api.MutationRegistry;
+import de.marc.arena.api.Rarity;
+import de.marc.arena.game.GameConfig;
+import de.marc.arena.game.match.ArenaPlayer;
+import de.marc.arena.game.match.Match;
+import de.marc.arena.game.util.Text;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Color;
+import org.bukkit.FireworkEffect;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.entity.Firework;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.meta.FireworkMeta;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+
+/** Draft-Runden: Karten würfeln (Seltenheits-Tabelle), Reroll, Auswahl, Auto-Wahl, Effekte. */
+public final class DraftService {
+
+    private final Match match;
+    private final MutationRegistry registry;
+    private final GameConfig cfg;
+    private final Random random;
+    private int currentNumber;
+
+    public DraftService(Match match, MutationRegistry registry, GameConfig cfg, Random random) {
+        this.match = match;
+        this.registry = registry;
+        this.cfg = cfg;
+        this.random = random;
+    }
+
+    public int currentNumber() { return currentNumber; }
+
+    /** Startet einen Draft für alle Spieler, deren Seite noch lebt. */
+    public void start(int number) {
+        currentNumber = number;
+        if (registry.size() == 0) {
+            match.broadcast("<red>Keine Mutationen registriert – Draft übersprungen.");
+            return;
+        }
+        for (ArenaPlayer ap : match.activePlayers()) {
+            DraftOffer offer = new DraftOffer(number, cfg.freeRerolls);
+            roll(ap, offer);
+            ap.setDraft(offer.cards().isEmpty() ? null : offer);
+        }
+        for (ArenaPlayer ap : match.activePlayers()) {
+            Player p = ap.player();
+            if (p == null || ap.draft() == null) continue;
+            p.showTitle(Title.title(Text.mm("<gradient:#ffd36b:#ff6bd5><bold>DRAFT!</bold></gradient>"),
+                    Text.mm("<gray>Wähle eine Mutation <dark_gray>(" + number + "/" + cfg.draftRounds.size() + ")"),
+                    Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1800), Duration.ofMillis(400))));
+            p.playSound(p.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 1f);
+            p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 0.8f);
+            final ArenaPlayer fap = ap;
+            match.plugin().getServer().getScheduler().runTaskLater(match.plugin(), () -> {
+                Player pp = fap.player();
+                if (pp != null && pending(fap)) open(fap, pp);
+            }, 25L);
+        }
+    }
+
+    public boolean pending(ArenaPlayer ap) { return ap.draft() != null && !ap.draft().chosen() && !ap.draft().cards().isEmpty(); }
+
+    public boolean allChosen() {
+        for (ArenaPlayer ap : match.activePlayers()) if (pending(ap) && ap.isOnline()) return false;
+        return true;
+    }
+
+    public void open(ArenaPlayer ap, Player player) {
+        if (!pending(ap)) {
+            player.sendMessage(Text.msg("<gray>Gerade ist kein Draft für dich offen."));
+            return;
+        }
+        new DraftMenu(player, ap, this, match).open();
+        boolean shiny = false;
+        for (Mutation m : ap.draft().cards()) if (m.rarity().ordinal() >= Rarity.LEGENDARY.ordinal()) shiny = true;
+        if (shiny) player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.8f, 1.6f);
+    }
+
+    private void roll(ArenaPlayer ap, DraftOffer offer) {
+        offer.cards().clear();
+        Set<String> exclude = new HashSet<>(ap.mutationIds());
+        Set<String> withSeen = new HashSet<>(exclude);
+        withSeen.addAll(offer.seen());
+        int[] weights = cfg.draftWeights(offer.number());
+        for (int i = 0; i < 3; i++) {
+            Rarity rarity = rollRarity(weights);
+            Mutation m = rollWithFallback(rarity, withSeen);
+            if (m == null) m = rollWithFallback(rarity, exclude); // falls alles schon gesehen wurde
+            if (m == null) break;
+            offer.cards().add(m);
+            exclude.add(m.id());
+            withSeen.add(m.id());
+            offer.seen().add(m.id());
+        }
+    }
+
+    private Rarity rollRarity(int[] weights) {
+        int sum = 0;
+        for (int w : weights) sum += w;
+        if (sum <= 0) return Rarity.COMMON;
+        int r = random.nextInt(sum);
+        for (int i = 0; i < weights.length; i++) {
+            r -= weights[i];
+            if (r < 0) return Rarity.values()[i];
+        }
+        return Rarity.COMMON;
+    }
+
+    /** Gewünschte Seltenheit, sonst die nächstgelegene (erst niedriger, dann höher). */
+    private Mutation rollWithFallback(Rarity rarity, Set<String> exclude) {
+        Rarity[] all = Rarity.values();
+        int base = rarity.ordinal();
+        for (int d = 0; d < all.length; d++) {
+            int[] tries = d == 0 ? new int[]{base} : new int[]{base - d, base + d};
+            for (int idx : tries) {
+                if (idx < 0 || idx >= all.length) continue;
+                Mutation m = registry.roll(all[idx], match.mode(), exclude, random);
+                if (m != null) return m;
+            }
+        }
+        return null;
+    }
+
+    /** Neue drei Karten: erst freier Reroll, dann Token. */
+    public void reroll(ArenaPlayer ap, Player player) {
+        DraftOffer offer = ap.draft();
+        if (offer == null || offer.chosen()) return;
+        if (offer.freeRerolls() > 0) {
+            offer.useFreeReroll();
+        } else if (ap.rerollTokens() > 0) {
+            ap.setRerollTokens(ap.rerollTokens() - 1);
+            offer.countReroll();
+        } else {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 1f);
+            player.sendActionBar(Text.mm("<red>Kein Reroll mehr – kaufe ein Reroll-Token im Shop."));
+            return;
+        }
+        roll(ap, offer);
+        player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1f, 1f);
+        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8f, 1.4f);
+        refreshPartners(ap);
+    }
+
+    public void choose(ArenaPlayer ap, Player player, int index) {
+        DraftOffer offer = ap.draft();
+        if (offer == null || offer.chosen() || index < 0 || index >= offer.cards().size()) return;
+        Mutation proto = offer.cards().get(index);
+        offer.choose(proto.id());
+        Mutation m = match.acquireMutation(ap, proto.id());
+        if (player != null) {
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof DraftMenu) player.closeInventory();
+            celebrate(ap, player, m != null ? m : proto);
+        }
+        refreshPartners(ap);
+        match.onDraftChoice(ap);
+    }
+
+    /** Wer bis zum Ende nicht gewählt hat, bekommt eine zufällige der drei Karten. */
+    public void autoChooseAll() {
+        for (ArenaPlayer ap : new ArrayList<>(match.activePlayers())) {
+            if (!pending(ap)) continue;
+            int idx = random.nextInt(ap.draft().cards().size());
+            Player p = ap.player();
+            if (p != null) p.sendMessage(Text.msg("<yellow>Zeit abgelaufen – zufällige Wahl."));
+            choose(ap, p, idx);
+        }
+    }
+
+    private void refreshPartners(ArenaPlayer ap) {
+        for (ArenaPlayer other : match.activePlayers()) {
+            Player p = other.player();
+            if (p == null) continue;
+            if (p.getOpenInventory().getTopInventory().getHolder() instanceof DraftMenu menu
+                    && (other == ap || other.side() == ap.side())) {
+                if (pending(other)) menu.render(); else p.closeInventory();
+            }
+        }
+    }
+
+    private void celebrate(ArenaPlayer ap, Player player, Mutation m) {
+        Rarity r = m.rarity();
+        String c = Text.color(r);
+        Location loc = player.getLocation().add(0, 1, 0);
+        player.sendMessage(Text.msg("Du hast " + c + "<bold>" + m.name() + "</bold> <gray>(" + c + r.displayName() + "<gray>) gezogen."));
+        for (ArenaPlayer ally : ap.side().members()) {
+            Player p = ally.player();
+            if (p != null && ally != ap) p.sendMessage(Text.msg(ap.name() + " hat " + c + m.name() + " <gray>gezogen."));
+        }
+        player.playSound(loc, Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f + r.ordinal() * 0.08f);
+        player.getWorld().spawnParticle(Particle.ENCHANT, loc, 40 + r.ordinal() * 20, 0.6, 0.8, 0.6, 1);
+        if (r == Rarity.EPIC) {
+            player.getWorld().spawnParticle(Particle.WITCH, loc, 40, 0.5, 0.8, 0.5, 0.05);
+            player.playSound(loc, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 0.7f);
+        }
+        if (r.ordinal() >= Rarity.LEGENDARY.ordinal()) {
+            boolean mythic = r == Rarity.MYTHIC;
+            String label = mythic ? "<gradient:#ff2d55:#b300ff><bold>✦ MYTHISCH ✦</bold></gradient>" : "<gradient:#ffd700:#ff8c00><bold>✦ LEGENDÄR ✦</bold></gradient>";
+            player.showTitle(Title.title(Text.mm(label), Text.mm(c + m.name()),
+                    Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2500), Duration.ofMillis(600))));
+            match.broadcast(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat " + c + "<bold>" + m.name() + "</bold> <gray>gezogen!");
+            for (ArenaPlayer other : match.players()) {
+                Player p = other.player();
+                if (p == null) continue;
+                p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, mythic ? 0.7f : 1f);
+                if (mythic) p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.6f, 1.2f);
+            }
+            player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, loc, 120, 0.6, 1, 0.6, 0.5);
+            if (mythic) {
+                player.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, loc, 80, 0.8, 1.2, 0.8, 0.05);
+                player.getWorld().spawnParticle(Particle.END_ROD, loc, 60, 0.4, 1.5, 0.4, 0.15);
+            }
+            try {
+                Firework fw = player.getWorld().spawn(player.getLocation().add(0, 1.5, 0), Firework.class, f -> {
+                    FireworkMeta meta = f.getFireworkMeta();
+                    meta.addEffect(FireworkEffect.builder().with(mythic ? FireworkEffect.Type.STAR : FireworkEffect.Type.BALL_LARGE)
+                            .withColor(mythic ? Color.fromRGB(0xFF2D55) : Color.ORANGE, mythic ? Color.PURPLE : Color.YELLOW)
+                            .withFade(Color.WHITE).flicker(true).trail(true).build());
+                    meta.setPower(0);
+                    f.setFireworkMeta(meta);
+                });
+                fw.detonate();
+            } catch (Exception ignored) {}
+        }
+    }
+}

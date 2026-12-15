@@ -1,0 +1,18 @@
+package de.marc.arena.arena.build;
+
+import de.marc.arena.arena.build.designs.Saeulenhalle;
+
+import java.util.List;
+
+/** Verzeichnis aller Arena-Baupläne (und der Lobby). */
+public final class Designs {
+    private Designs() {}
+
+    public static List<ArenaDesign> arenas() {
+        return List.of(new Saeulenhalle());
+    }
+
+    public static ArenaDesign lobby() {
+        return null;
+    }
+}

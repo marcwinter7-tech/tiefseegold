@@ -180,7 +180,7 @@ public final class RareCards {
             if (!(p instanceof AbstractArrow) || Projectiles.isExtra(ctx, p)) return;
             if (++shots % 3 == 0) {
                 armed.add(p.getUniqueId());
-                ctx.schedule(() -> { if (p.isValid() && armed.contains(p.getUniqueId())) Fx.particle(p.getLocation(), Particle.SMOKE, 2, 0.05, 0); }, 1, 2);
+                repeat(1, 2, 100, true, i -> { if (p.isValid() && armed.contains(p.getUniqueId())) Fx.particle(p.getLocation(), Particle.SMOKE, 2, 0.05, 0); });
             }
         }
         @Override public void onProjectileHit(Projectile p, Entity hit) {

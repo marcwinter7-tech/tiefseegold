@@ -23,6 +23,8 @@ public final class ShopService {
 
     public ShopCatalog catalog() { return catalog; }
 
+    public double sellFactor() { return cfg.sellFactor; }
+
     /** Darf der Spieler gerade einkaufen? Gibt eine Fehlermeldung oder null zurück. */
     public String denyReason(ArenaPlayer ap) {
         if (ap == null) return "Du spielst in keinem Match mit.";
