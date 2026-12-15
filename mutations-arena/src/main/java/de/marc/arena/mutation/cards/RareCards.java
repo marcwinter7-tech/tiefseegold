@@ -86,6 +86,7 @@ public final class RareCards {
         r.register(Windmauer::new);
         r.register(Heilquelle::new);
         r.register(Pfeilhagel::new);
+        r.register(Partnertausch::new);
     }
 
     // =====================================================================================
@@ -614,6 +615,33 @@ public final class RareCards {
                             Fx.sound(l, Sound.ENTITY_ARROW_HIT, 0.5f, 1f);
                         }).launch();
             });
+            return true;
+        }
+    }
+
+    static final class Partnertausch extends ActiveMutation {
+        Partnertausch() {
+            super("partnertausch", "Partnertausch", RARE, Material.CHORUS_FRUIT,
+                    "<gray>Tausche den Platz mit deinem Verbündeten (bis 30 Blöcke). Ihr beide erhaltet 2 s lang <green>25 %</green> Schadensreduktion.", 20, "team", "bewegung");
+        }
+        @Override public boolean requiresAlly() { return true; }
+        @Override protected boolean activate() {
+            List<Player> near = Targeting.inRadius(allies(), loc(), 30);
+            if (near.isEmpty()) return fail("Kein Verbündeter in Reichweite!");
+            Player a = near.get(0);
+            Location mine = loc(), theirs = a.getLocation();
+            Location newMine = theirs.clone(); newMine.setYaw(mine.getYaw()); newMine.setPitch(mine.getPitch());
+            Location newTheirs = mine.clone(); newTheirs.setYaw(theirs.getYaw()); newTheirs.setPitch(theirs.getPitch());
+            Fx.line(mine.clone().add(0, 1, 0), theirs.clone().add(0, 1, 0), 0.4, l -> Fx.particle(l, Particle.PORTAL, 2, 0.05, 0));
+            owner.teleport(newMine);
+            a.teleport(newTheirs);
+            owner.setFallDistance(0);
+            a.setFallDistance(0);
+            buff(StatType.DAMAGE_REDUCTION, 0.25, 40);
+            ctx.stats(a).addTimed(source() + ":ally", StatType.DAMAGE_REDUCTION, 0.25, 40);
+            Fx.sound(newMine, Sound.ITEM_CHORUS_FRUIT_TELEPORT, 1f, 1f);
+            Fx.sound(newTheirs, Sound.ITEM_CHORUS_FRUIT_TELEPORT, 1f, 1f);
+            ctx.actionBar(a, "<light_purple>" + owner.getName() + " hat mit dir den Platz getauscht!");
             return true;
         }
     }

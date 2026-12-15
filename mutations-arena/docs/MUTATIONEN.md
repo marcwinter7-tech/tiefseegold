@@ -5,14 +5,14 @@ Automatisch erzeugt aus `MutationCatalog.registerAll` (`tools/mutation-catalog/g
 | Seltenheit | Gesamt | Aktiv | Passiv | nur 2v2 |
 |---|---:|---:|---:|---:|
 | ★ Gewöhnlich | 38 | 6 | 32 | 0 |
-| ★★ Ungewöhnlich | 37 | 10 | 27 | 3 |
-| ★★★ Selten | 29 | 12 | 17 | 2 |
+| ★★ Ungewöhnlich | 38 | 11 | 27 | 4 |
+| ★★★ Selten | 30 | 13 | 17 | 3 |
 | ★★★★ Episch | 26 | 12 | 14 | 1 |
 | ★★★★★ Legendär | 20 | 10 | 10 | 2 |
 | ★★★★★★ Mythisch | 15 | 7 | 8 | 0 |
-| **Summe** | **165** | **57** | **108** | |
+| **Summe** | **167** | **59** | **108** | |
 
-Tags: `beschwoerung` 10 · `bewegung` 22 · `chaos` 11 · `fernkampf` 19 · `gold` 8 · `heilung` 17 · `kampf` 66 · `kontrolle` 30 · `team` 12 · `verteidigung` 38
+Tags: `beschwoerung` 10 · `bewegung` 23 · `chaos` 11 · `fernkampf` 19 · `gold` 8 · `heilung` 18 · `kampf` 66 · `kontrolle` 30 · `team` 14 · `verteidigung` 38
 
 ## ★ Gewöhnlich (38)
 
@@ -57,7 +57,7 @@ Tags: `beschwoerung` 10 · `bewegung` 22 · `chaos` 11 · `fernkampf` 19 · `gol
 | **Windstoß** | `windstoss` | Aktiv · 14 s | Ein Windstoß schleudert Gegner in einem Kegel vor dir (6 Blöcke) kräftig zurück. | kontrolle |
 | **Schneegestöber** | `schneegestoeber` | Aktiv · 10 s | Wirf 5 Schneebälle im Fächer. Jeder trifft für 1 Schaden und stößt leicht zurück. | fernkampf, kontrolle |
 
-## ★★ Ungewöhnlich (37)
+## ★★ Ungewöhnlich (38)
 
 | Name | ID | Art | Beschreibung | Tags |
 |---|---|---|---|---|
@@ -98,8 +98,9 @@ Tags: `beschwoerung` 10 · `bewegung` 22 · `chaos` 11 · `fernkampf` 19 · `gol
 | **Netzwurf** | `netzwurf` | Aktiv · 18 s | Wirf ein Netz: Ein getroffener Gegner hängt 2 s in Spinnweben fest. | kontrolle |
 | **Sanfter Regen** | `sanfter-regen` | Aktiv · 30 s | Heilt dich und Verbündete in 6 Blöcken um 5 Leben über 3 s. | heilung, team |
 | **Treuer Wolf** | `treuer-wolf` | Aktiv · 40 s | Ruft einen Kampfwolf für 20 s (12 Leben, 3 Schaden). | beschwoerung |
+| **Lebensfunke** | `lebensfunke` | Aktiv · 25 s · nur 2v2 | Schicke deinem Verbündeten (bis 25 Blöcke) einen Lebensfunken: Er heilt sofort 5 Leben. | heilung, team |
 
-## ★★★ Selten (29)
+## ★★★ Selten (30)
 
 | Name | ID | Art | Beschreibung | Tags |
 |---|---|---|---|---|
@@ -132,6 +133,7 @@ Tags: `beschwoerung` 10 · `bewegung` 22 · `chaos` 11 · `fernkampf` 19 · `gol
 | **Windmauer** | `windmauer` | Aktiv · 22 s | Errichte für 4 s eine Wand aus Wind vor dir (5 Blöcke breit), die gegnerische Projektile verschluckt. | fernkampf, verteidigung |
 | **Heilquelle** | `heilquelle` | Aktiv · 30 s | Erschafft für 8 s eine Quelle (Radius 3), die dich und Verbündete darin um 1 Leben pro Sekunde heilt. | heilung, team |
 | **Pfeilhagel** | `pfeilhagel` | Aktiv · 22 s | Markiere einen Ort (30 Blöcke): Nach 1 s regnen 12 Pfeile herab (Radius 3, je 2 Schaden). | fernkampf |
+| **Partnertausch** | `partnertausch` | Aktiv · 20 s · nur 2v2 | Tausche den Platz mit deinem Verbündeten (bis 30 Blöcke). Ihr beide erhaltet 2 s lang 25 % Schadensreduktion. | bewegung, team |
 
 ## ★★★★ Episch (26)
 

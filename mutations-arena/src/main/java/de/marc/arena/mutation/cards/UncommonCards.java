@@ -79,6 +79,7 @@ public final class UncommonCards {
         r.register(Netzwurf::new);
         r.register(SanfterRegen::new);
         r.register(TreuerWolf::new);
+        r.register(Lebensfunke::new);
     }
 
     // =====================================================================================
@@ -674,6 +675,28 @@ public final class UncommonCards {
             Fx.sound(loc(), Sound.ENTITY_WOLF_GROWL, 1f, 1f);
             Summons.spawn(ctx, owner, loc().add(owner.getLocation().getDirection().setY(0).normalize()), Wolf.class,
                     "Kampfwolf", 12, 3, 400, w -> w.setAngry(true));
+            return true;
+        }
+    }
+
+    static final class Lebensfunke extends ActiveMutation {
+        Lebensfunke() {
+            super("lebensfunke", "Lebensfunke", UNCOMMON, Material.GLOW_BERRIES,
+                    "<gray>Schicke deinem Verbündeten (bis 25 Blöcke) einen Lebensfunken: Er heilt sofort <green>5</green> Leben.", 25, "team", "heilung");
+        }
+        @Override public boolean requiresAlly() { return true; }
+        @Override protected boolean activate() {
+            Player target = null;
+            for (Player a : Targeting.inRadius(allies(), loc(), 25)) {
+                if (a.getHealth() < Fx.maxHealth(a) && (target == null || Fx.healthPct(a) < Fx.healthPct(target))) target = a;
+            }
+            if (target == null) return fail("Kein verletzter Verbündeter in Reichweite!");
+            Player t = target;
+            Fx.line(Fx.center(owner), Fx.center(t), 0.3, l -> Fx.dust(l, Color.fromRGB(0x7CFC00), 0.9f, 1, 0));
+            Fx.sound(loc(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.8f);
+            ctx.heal(t, 5);
+            Fx.particle(t.getLocation().add(0, 1.2, 0), Particle.HEART, 5, 0.4, 0);
+            Fx.sound(t.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.8f);
             return true;
         }
     }

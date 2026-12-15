@@ -419,6 +419,11 @@ public final class LegendaryCards {
             }
             Fx.sound(loc(), Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1f, 1.6f);
             repeat(0, 2, 80, true, i -> {
+                if (!fighting()) { // Besitzer gefallen: Schwerter verschwinden
+                    for (ItemDisplay d : swords) d.remove();
+                    swords.clear();
+                    return;
+                }
                 double base = i * 0.25;
                 Location c = loc().add(0, 1.1, 0);
                 int n = swords.size();
