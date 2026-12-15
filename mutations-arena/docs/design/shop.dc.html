@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Shop – Händler</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.pick{cursor:pointer;border:0;font:inherit}.pick:hover{filter:brightness(1.18)}.pick:disabled{cursor:default;filter:none}
+.tile{cursor:pointer;transition:transform .12s ease,border-color .12s}.tile:hover{transform:translateY(-2px)}
+.shake{animation:shake .35s linear}.pop{animation:pop .45s cubic-bezier(.2,1.5,.4,1) both}.flash{animation:flash .6s ease-out both}
+.pulse{animation:pulse 1.2s ease-in-out infinite}.floatup{animation:floatup 1.1s ease-out both}.coin{animation:coin .8s cubic-bezier(.3,.1,.2,1) both}
+.spr{background-image:url(/_blob/28ca29a1cedae92e5c2327ab3e1e93e1);background-repeat:no-repeat;image-rendering:pixelated;flex-shrink:0}
+.sweep{background-image:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);background-size:300% 100%;animation:sweep 2.4s linear infinite}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}@keyframes floatup{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
+@keyframes coin{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.6);opacity:0}}@keyframes sweep{from{background-position:150% 0}to{background-position:-150% 0}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 820px; box-sizing: border-box; padding: 32px 40px; background: #0E0C14; color: #ECE8F4; font-family: Inter, sans-serif; display: flex; gap: 28px">
+  <div style="width: 916px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 14px; letter-spacing: 2px; color: #9C95B0">ABSPIELBAR · SO SIEHT DER SHOP IM SPIEL AUS</div>
+    <div style="position: relative; background: #221E2B; border: 4px solid #07060B; box-shadow: inset 4px 4px 0 #3F3950, inset -4px -4px 0 #15121C, 0 0 0 2px #3F3950; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+        <div style="display: flex; align-items: baseline; gap: 14px">
+          <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: 2px; text-shadow: 2px 2px 0 #000">HÄNDLER</div>
+          <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 16px; color: #9C95B0">Runde 5 · Vorbereitung</div>
+        </div>
+        <div style="position: relative; display: flex; align-items: center; gap: 10px; background: #15121C; border: 3px solid #07060B; box-shadow: inset 0 0 0 2px #5A4214; padding: 6px 14px 6px 10px">
+          <div class="{{coinSpin}}" style="width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFF1B8, #FFB13B 55%, #A86A10); box-shadow: 0 0 12px #FFB13B88"></div>
+          <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 28px; font-weight: 700; color: #FFD15C; text-shadow: 2px 2px 0 #000; min-width: 84px; text-align: right">{{goldShown}}</div>
+          <sc-for list="{{floats}}" as="f" hint-placeholder-count="0">
+            <div class="floatup" style="position: absolute; right: 12px; top: 40px; font-family: 'Pixelify Sans', sans-serif; font-size: 20px; font-weight: 700; color: {{f.col}}; text-shadow: 2px 2px 0 #000">{{f.txt}}</div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; gap: 14px; height: 486px">
+        <div style="width: 148px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="7">
+            <button class="pick" type="button" onClick="{{t.go}}" style="position: relative; display: flex; align-items: center; gap: 8px; height: 62px; padding: 0 10px; background: {{t.bg}}; color: {{t.fg}}; border: 3px solid {{t.border}}; font-family: 'Pixelify Sans', sans-serif; font-size: 13.5px; text-align: left">
+              <div style="position: absolute; left: -3px; top: -3px; bottom: -3px; width: 5px; background: {{t.bar}}"></div>
+              <div style="color: {{t.color}}; display: flex"><div class="spr" style="width: 26px; height: 26px; background-size: {{t.ic.sp.size}}; background-position: {{t.ic.sp.pos}}; filter: {{t.ic.sp.filter}}"></div></div>
+              <span>{{t.name}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="width: 432px; flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 88px; gap: 8px; align-content: start">
+          <sc-for list="{{tiles}}" as="it" hint-placeholder-count="8">
+            <div class="tile" onClick="{{it.select}}" style="position: relative; display: flex; gap: 10px; align-items: center; padding: 8px; background: {{it.bg}}; border: 3px solid {{it.border}}; box-shadow: {{it.glow}}; box-sizing: border-box; opacity: {{it.op}}">
+              <div style="width: 60px; height: 60px; flex-shrink: 0; background: radial-gradient(circle, {{it.tint}}, #100E16 75%); border: 2px solid #07060B; display: flex; align-items: center; justify-content: center; color: {{it.color}}"><div class="spr" style="width: 44px; height: 44px; background-size: {{it.ic.sp.size}}; background-position: {{it.ic.sp.pos}}; filter: {{it.ic.sp.filter}}"></div></div>
+              <div style="min-width: 0; flex-grow: 1; display: flex; flex-direction: column; gap: 3px">
+                <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.name}}</div>
+                <div style="font-size: 11.5px; color: {{it.subCol}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.sub}}</div>
+                <div style="display: flex; align-items: center; gap: 5px; font-family: 'Pixelify Sans', sans-serif; font-size: 15px; color: {{it.priceCol}}">
+                  <sc-if value="{{it.showCoin}}" hint-placeholder-val="{{true}}"><div style="width: 12px; height: 12px; border-radius: 50%; background: #FFB13B; box-shadow: inset -2px -2px 0 #A86A10"></div></sc-if>{{it.price}}
+                </div>
+              </div>
+              <sc-if value="{{it.flash}}" hint-placeholder-val="{{false}}"><div class="flash" style="position: absolute; inset: 0; background: {{it.flashCol}}"></div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div class="{{detailAnim}}" style="flex-grow: 1; min-width: 0; background: #18151F; border: 3px solid {{dBorder}}; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box">
+          <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 12px; letter-spacing: 3px; color: {{dCatCol}}">{{dCat}}</div>
+          <div style="position: relative; height: 112px; flex-shrink: 0; background: radial-gradient(circle, {{dTint}}, #100E16 72%); border: 2px solid #07060B; display: flex; align-items: center; justify-content: center; color: {{dColor}}; overflow: hidden">
+            <div class="sweep" style="position: absolute; inset: 0"></div>
+            <div class="{{dIconAnim}}" style="display: flex"><div class="spr" style="width: 84px; height: 84px; background-size: {{dIc.sp.size}}; background-position: {{dIc.sp.pos}}; filter: {{dIc.sp.filter}}"></div></div>
+          </div>
+          <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 25px; font-weight: 700; line-height: 1.05; text-shadow: 2px 2px 0 #000">{{dName}}</div>
+          <sc-if value="{{dHasLadder}}" hint-placeholder-val="{{true}}">
+            <div style="display: flex; flex-wrap: wrap; gap: 4px">
+              <sc-for list="{{ladder}}" as="l" hint-placeholder-count="5">
+                <div class="{{l.anim}}" style="display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 3px; font-family: 'Pixelify Sans', sans-serif; font-size: 12px; background: {{l.bg}}; color: {{l.fg}}; border: 2px solid {{l.border}}"><div class="spr" style="width: 18px; height: 18px; background-size: {{l.sp.size}}; background-position: {{l.sp.pos}}; filter: {{l.sp.filter}}"></div>{{l.name}}</div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <div style="font-size: 13px; line-height: 1.5; color: #CFC9DE; flex-grow: 1">{{dDesc}}</div>
+          <sc-if value="{{dWarn}}" hint-placeholder-val="{{false}}"><div style="font-size: 12.5px; font-weight: 600; color: #FF7A9A">{{dWarnText}}</div></sc-if>
+          <button class="pick" type="button" onClick="{{buy}}" style="position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; background: {{buyBg}}; color: {{buyFg}}; font-family: 'Pixelify Sans', sans-serif; font-size: 18px; font-weight: 700; padding: 10px; min-height: 48px; border: 3px solid #07060B; box-shadow: inset 0 -4px 0 rgba(0,0,0,.28)">
+            {{buyLabel}}
+            <sc-for list="{{coins}}" as="c" hint-placeholder-count="0">
+              <div class="coin" style="position: absolute; left: {{c.x}}; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: #FFD15C; box-shadow: inset -2px -2px 0 #A86A10; --dx: {{c.dx}}; --dy: {{c.dy}}; animation-delay: {{c.d}}"></div>
+            </sc-for>
+          </button>
+          <button class="pick" type="button" onClick="{{sell}}" disabled="{{sellLocked}}" style="background: #2E2A3A; color: {{sellFg}}; font-family: 'Pixelify Sans', sans-serif; font-size: 14px; padding: 7px; min-height: 44px; border: 3px solid #07060B">{{sellLabel}}</button>
+        </div>
+      </div>
+      <div style="display: flex; gap: 14px; align-items: center; background: #15121C; border: 3px solid #07060B; padding: 8px 12px">
+        <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 11px; letter-spacing: 1px; color: #9C95B0; width: 70px">DEINE AUSRÜSTUNG</div>
+        <div style="display: flex; gap: 4px">
+          <sc-for list="{{gear}}" as="g" hint-placeholder-count="8">
+            <div class="{{g.anim}}" style="width: 40px; height: 40px; background: #221E2B; border: 2px solid {{g.border}}; display: flex; align-items: center; justify-content: center; color: {{g.color}}; opacity: {{g.op}}"><div class="spr" style="width: 30px; height: 30px; background-size: {{g.ic.sp.size}}; background-position: {{g.ic.sp.pos}}; filter: {{g.ic.sp.filter}}"></div></div>
+          </sc-for>
+        </div>
+        <div style="width: 2px; height: 40px; background: #2E2A3A"></div>
+        <div style="display: flex; gap: 4px; align-items: center">
+          <sc-for list="{{talSlots}}" as="s" hint-placeholder-count="3">
+            <div class="{{s.anim}}" style="width: 40px; height: 40px; border: 2px {{s.style}} {{s.border}}; background: {{s.bg}}; display: flex; align-items: center; justify-content: center; color: #FF7AD9">
+              <sc-if value="{{s.full}}" hint-placeholder-val="{{false}}"><div class="spr" style="width: 30px; height: 30px; background-size: {{s.sp.size}}; background-position: {{s.sp.pos}}"></div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div style="flex-grow: 1; font-size: 12px; color: #B9B2CC; text-align: right; line-height: 1.4">{{consText}}</div>
+      </div>
+    </div>
+  </div>
+  <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 24px">
+    <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 14px; letter-spacing: 2px; color: #FFB13B">SHOP · NEUES DESIGN</div>
+    <h1 style="margin: 0; font-family: 'Pixelify Sans', sans-serif; font-size: 40px; line-height: 1.05">Händler</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #D9D4E6">Gleiches Prinzip wie der Draft: eigener Hintergrund, Kategorien links, Waren in der Mitte, rechts die Details mit Stufenleiter und großem Kauf-Knopf.</p>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <button class="pick" type="button" onClick="{{toggleSound}}" style="background: {{soundBg}}; color: #0E0C14; font-family: 'Pixelify Sans', sans-serif; font-size: 17px; font-weight: 700; padding: 10px 16px; min-height: 44px; border: 3px solid #07060B">{{soundLabel}}</button>
+      <button class="pick" type="button" onClick="{{addGold}}" style="background: #FFB13B; color: #0E0C14; font-family: 'Pixelify Sans', sans-serif; font-size: 17px; font-weight: 700; padding: 10px 16px; min-height: 44px; border: 3px solid #07060B">+1000 Gold (Test)</button>
+      <button class="pick" type="button" onClick="{{reset}}" style="background: #3B354A; color: #ECE8F4; font-family: 'Pixelify Sans', sans-serif; font-size: 16px; padding: 10px 16px; min-height: 44px; border: 3px solid #07060B">Zurücksetzen</button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: #B9B2CC; margin-top: auto">
+      <div><b style="color: #ECE8F4">Klick</b> auf eine Ware = auswählen, <b style="color: #ECE8F4">Shift-Klick</b> = sofort kaufen.</div>
+      <div><b style="color: #ECE8F4">Kaufen:</b> Münzen fliegen zum Goldzähler. <b style="color: #ECE8F4">Upgrade:</b> Stufe leuchtet auf.</div>
+      <div><b style="color: #ECE8F4">Zu wenig Gold:</b> Panel wackelt, Preis wird rot.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Sfx {
+  constructor() { this.ac = null; this.on = false; }
+  unlock() {
+    if (!this.ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ac = this.ac = new AC();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(ac.destination);
+      this.out = ac.createGain(); this.out.gain.value = 0.8; this.out.connect(comp);
+      this.verb = ac.createConvolver(); const len = ac.sampleRate * 3, buf = ac.createBuffer(2, len, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      this.verb.buffer = buf; this.wet = ac.createGain(); this.wet.gain.value = 0.45; this.verb.connect(this.wet); this.wet.connect(this.out);
+      const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; this.noiseBuf = nb;
+    }
+    if (this.ac.state === 'suspended') this.ac.resume();
+  }
+  get t() { return this.ac.currentTime + 0.02; }
+  env(g, t, dur, peak, att, rel) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + Math.max(att, dur - rel)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+  osc(type, f, t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t);
+    if (o.f2) os.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur)); if (o.det) os.detune.value = o.det;
+    let node = os; if (o.lp) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(o.lp, t); if (o.lp2) fl.frequency.exponentialRampToValueAtTime(o.lp2, t + dur * 0.7); fl.Q.value = o.q || 1; os.connect(fl); node = fl; }
+    node.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.8); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    os.start(t); os.stop(t + dur + 0.05);
+  }
+  noise(t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(); src.buffer = this.noiseBuf; src.loop = true;
+    fl.type = o.type || 'lowpass'; fl.frequency.setValueAtTime(o.f || 2000, t); if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dur); fl.Q.value = o.q || 0.8;
+    src.connect(fl); fl.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.9); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  play(name, arg) { if (!this.on || !this.ac) return; try { this[name](this.t, arg); } catch (e) { } }
+  coin(t) { [1568, 2093, 2637, 3136].forEach((f, i) => this.osc('sine', f, t + i * 0.055, 0.35, 0.09, { verb: true })); this.noise(t, 0.2, 0.06, { type: 'highpass', f: 7000 }); }
+  upgrade(t) { [1100, 1650, 2470].forEach((f) => this.osc('triangle', f, t, 0.7, 0.07, { verb: true })); this.noise(t, 0.08, 0.3, { type: 'bandpass', f: 2500, q: 3 }); [523, 659, 784, 1046].forEach((f, i) => this.osc('square', f, t + 0.12 + i * 0.06, 0.25, 0.035, { lp: 3000 })); }
+  max(t) { [523, 659, 784, 1046, 1318].forEach((f, i) => this.osc('sawtooth', f, t + i * 0.07, 0.9, 0.05, { lp: 2600, verb: true })); this.osc('sine', 90, t, 0.5, 0.4, { f2: 50 }); }
+  error(t) { this.osc('square', 110, t, 0.22, 0.12, { lp: 700 }); this.osc('square', 92, t + 0.12, 0.25, 0.12, { lp: 700 }); }
+  sell(t) { [2637, 2093, 1568].forEach((f, i) => this.osc('sine', f, t + i * 0.06, 0.3, 0.07)); }
+  talisman(t) { [784, 988, 1175, 1568, 1976].forEach((f, i) => this.osc('sine', f, t + i * 0.07, 1.2, 0.06, { verb: true })); this.noise(t, 0.8, 0.04, { type: 'highpass', f: 6000, verb: true }); }
+  tab(t) { this.osc('triangle', 520, t, 0.06, 0.08, { f2: 380 }); }
+  select(t) { this.osc('sine', 880, t, 0.06, 0.05); }
+}
+const SFX = new Sfx();
+const IC_KEYS = ['sword', 'axe', 'mace', 'trident', 'bow', 'crossbow', 'rod', 'arrow', 'helmet', 'chest', 'legs', 'boots', 'book', 'apple', 'potion', 'pearl', 'wind', 'block', 'gem', 'die'];
+const icon = (k) => Object.fromEntries(IC_KEYS.map((x) => [x, x === k]));
+const TIER = { Holz: '#C89B5C', Stein: '#A7A7A7', Leder: '#B8743F', Kette: '#C4C9D2', Eisen: '#EDEDED', Diamant: '#5EE8E0', Netherit: '#9C8796' };
+const CATS = [
+  { id: 'waffen', name: 'Waffen', color: '#FF6B6B', ic: 'sword' }, { id: 'fern', name: 'Fernkampf', color: '#5BD16B', ic: 'bow' },
+  { id: 'ruestung', name: 'Rüstung', color: '#4FD4FF', ic: 'chest' }, { id: 'zauber', name: 'Verzauberung', color: '#C58BFF', ic: 'book' },
+  { id: 'verbrauch', name: 'Verbrauch', color: '#FFB13B', ic: 'apple' }, { id: 'talisman', name: 'Talismane', color: '#FF7AD9', ic: 'gem' },
+  { id: 'draft', name: 'Draft', color: '#FFE14D', ic: 'die' }
+];
+const MAT5 = ['Leder', 'Kette', 'Eisen', 'Diamant', 'Netherit'];
+const ITEMS = [
+  { id: 'schwert', cat: 'waffen', kind: 'track', name: 'Schwert', ic: 'sword', levels: ['Holz', 'Stein', 'Eisen', 'Diamant', 'Netherit'], prices: [0, 150, 350, 700, 1100], start: 0, desc: 'Schnelle, verlässliche Nahkampfwaffe. 2 Treffer pro Sekunde im klassischen Takt.' },
+  { id: 'axt', cat: 'waffen', kind: 'track', name: 'Axt', ic: 'axe', levels: ['Stein', 'Eisen', 'Diamant', 'Netherit'], prices: [200, 420, 780, 1150], desc: 'Langsamer, aber +2 Schaden pro Schlag. Für harte Einzeltreffer und Krits aus dem Sprung.' },
+  { id: 'kolben', cat: 'waffen', kind: 'track', name: 'Streitkolben', ic: 'mace', levels: ['Streitkolben'], prices: [900], col: '#9EA4B0', desc: 'Schaden steigt mit der Fallhöhe. Mit Windkugeln eine Naturgewalt.' },
+  { id: 'dreizack', cat: 'waffen', kind: 'track', name: 'Dreizack', ic: 'trident', levels: ['Dreizack'], prices: [650], col: '#5EE8C8', desc: 'Nahkampf- und Wurfwaffe (8 Schaden geworfen). Muss nach dem Wurf aufgehoben werden – oder Loyalität.' },
+  { id: 'bogen', cat: 'fern', kind: 'track', name: 'Bogen', ic: 'bow', levels: ['Bogen'], prices: [250], col: '#C89B5C', desc: 'Klassischer Fernkampf. Braucht Pfeile.' },
+  { id: 'armbrust', cat: 'fern', kind: 'track', name: 'Armbrust', ic: 'crossbow', levels: ['Armbrust'], prices: [300], col: '#C89B5C', desc: 'Lädt langsam, trifft hart. Braucht Pfeile.' },
+  { id: 'angel', cat: 'fern', kind: 'track', name: 'Angel', ic: 'rod', levels: ['Angel'], prices: [120], col: '#C89B5C', desc: 'Der Klassiker: Gegner heranziehen und Kombos unterbrechen.' },
+  { id: 'pfeile', cat: 'fern', kind: 'cons', name: 'Pfeile', ic: 'arrow', price: 40, bundle: 16, max: 128, col: '#EDEDED', desc: '16 normale Pfeile.' },
+  { id: 'giftpfeile', cat: 'fern', kind: 'cons', name: 'Giftpfeile', ic: 'arrow', price: 120, bundle: 6, max: 32, col: '#7BD35A', desc: '6 Pfeile mit Vergiftung.' },
+  { id: 'spektral', cat: 'fern', kind: 'cons', name: 'Spektralpfeile', ic: 'arrow', price: 60, bundle: 12, max: 64, col: '#FFE14D', desc: '12 Pfeile, die Getroffene leuchten lassen.' },
+  { id: 'helm', cat: 'ruestung', kind: 'track', name: 'Helm', ic: 'helmet', levels: MAT5, prices: [60, 150, 300, 550, 850], desc: 'Jede Stufe ersetzt die vorige. Leder in Teamfarbe.' },
+  { id: 'brust', cat: 'ruestung', kind: 'track', name: 'Brustpanzer', ic: 'chest', levels: MAT5, prices: [100, 250, 450, 800, 1200], desc: 'Jede Stufe ersetzt die vorige. Leder in Teamfarbe.' },
+  { id: 'hose', cat: 'ruestung', kind: 'track', name: 'Hose', ic: 'legs', levels: MAT5, prices: [90, 220, 400, 700, 1050], desc: 'Jede Stufe ersetzt die vorige. Leder in Teamfarbe.' },
+  { id: 'stiefel', cat: 'ruestung', kind: 'track', name: 'Stiefel', ic: 'boots', levels: MAT5, prices: [60, 150, 300, 550, 850], desc: 'Jede Stufe ersetzt die vorige. Leder in Teamfarbe.' },
+  { id: 'schaerfe', cat: 'zauber', kind: 'track', name: 'Schärfe', ic: 'book', levels: ['I', 'II', 'III', 'IV', 'V'], prices: [200, 300, 400, 550, 700], col: '#C58BFF', desc: 'Mehr Schaden für Schwert, Axt und Dreizack.' },
+  { id: 'verbrennung', cat: 'zauber', kind: 'track', name: 'Verbrennung', ic: 'book', levels: ['I', 'II'], prices: [300, 450], col: '#C58BFF', desc: 'Schwert und Axt setzen Gegner in Brand.' },
+  { id: 'rueckstoss', cat: 'zauber', kind: 'track', name: 'Rückstoß', ic: 'book', levels: ['I', 'II'], prices: [150, 260], col: '#C58BFF', desc: 'Das Schwert schleudert Gegner weg. Tödlich bei Abgründen.' },
+  { id: 'schutz', cat: 'zauber', kind: 'track', name: 'Schutz', ic: 'book', levels: ['I', 'II', 'III', 'IV'], prices: [250, 350, 500, 700], col: '#C58BFF', req: (s) => ['helm', 'brust', 'hose', 'stiefel'].some((k) => s.lvl[k] >= 0), reqText: 'Benötigt ein Rüstungsteil', desc: 'Weniger Schaden auf allen Rüstungsteilen.' },
+  { id: 'staerke', cat: 'zauber', kind: 'track', name: 'Stärke', ic: 'book', levels: ['I', 'II', 'III', 'IV', 'V'], prices: [150, 220, 300, 400, 550], col: '#C58BFF', req: (s) => s.lvl.bogen >= 0, reqText: 'Benötigt einen Bogen', desc: 'Mehr Pfeilschaden (Bogen).' },
+  { id: 'flamme', cat: 'zauber', kind: 'track', name: 'Flamme', ic: 'book', levels: ['I'], prices: [300], col: '#C58BFF', req: (s) => s.lvl.bogen >= 0, reqText: 'Benötigt einen Bogen', desc: 'Pfeile setzen in Brand (Bogen).' },
+  { id: 'mehrfach', cat: 'zauber', kind: 'track', name: 'Mehrfachschuss', ic: 'book', levels: ['I'], prices: [400], col: '#C58BFF', req: (s) => s.lvl.armbrust >= 0, reqText: 'Benötigt eine Armbrust', desc: 'Armbrust feuert drei Pfeile.' },
+  { id: 'loyal', cat: 'zauber', kind: 'track', name: 'Loyalität', ic: 'book', levels: ['I', 'II', 'III'], prices: [150, 200, 250], col: '#C58BFF', req: (s) => s.lvl.dreizack >= 0, reqText: 'Benötigt einen Dreizack', desc: 'Der Dreizack kehrt nach dem Wurf zurück.' },
+  { id: 'apfel', cat: 'verbrauch', kind: 'cons', name: 'Goldener Apfel', ic: 'apple', price: 150, bundle: 1, max: 6, col: '#FFD15C', desc: 'Regeneration II und 2 Absorptionsherzen.' },
+  { id: 'heiltrank', cat: 'verbrauch', kind: 'cons', name: 'Wurftrank der Heilung', ic: 'potion', price: 120, bundle: 1, max: 6, col: '#FF6B8A', desc: 'Heilt sofort 4 Herzen (auch Verbündete).' },
+  { id: 'staerketrank', cat: 'verbrauch', kind: 'cons', name: 'Trank der Stärke', ic: 'potion', price: 250, bundle: 1, max: 3, col: '#C8463C', desc: '+3 Nahkampfschaden für 3 Minuten.' },
+  { id: 'tempotrank', cat: 'verbrauch', kind: 'cons', name: 'Trank der Schnelligkeit', ic: 'potion', price: 120, bundle: 1, max: 3, col: '#7CC8FF', desc: '+20 % Tempo für 3 Minuten.' },
+  { id: 'perle', cat: 'verbrauch', kind: 'cons', name: 'Enderperle', ic: 'pearl', price: 175, bundle: 1, max: 4, col: '#3FB89A', desc: 'Teleportiere dich, wohin sie fällt.' },
+  { id: 'wind', cat: 'verbrauch', kind: 'cons', name: 'Windkugeln', ic: 'wind', price: 120, bundle: 4, max: 16, col: '#B9E6FF', desc: '4 Stück. Katapultieren dich und Gegner.' },
+  { id: 'netz', cat: 'verbrauch', kind: 'cons', name: 'Spinnennetz', ic: 'block', price: 80, bundle: 2, max: 8, col: '#EDEDED', desc: '2 Stück. Fängt Verfolger.' },
+  { id: 'tnt', cat: 'verbrauch', kind: 'cons', name: 'TNT', ic: 'block', price: 150, bundle: 1, max: 4, col: '#FF5C5C', desc: 'Zündet beim Platzieren (2 s). Zerstört keine Blöcke.' },
+  { id: 'vampir', cat: 'talisman', kind: 'tal', name: 'Vampirzahn', ic: 'gem', price: 600, desc: '+8 % Lebensraub: Ein Teil deines Schadens heilt dich.' },
+  { id: 'eisenherz', cat: 'talisman', kind: 'tal', name: 'Eisenherz', ic: 'gem', price: 500, desc: '+2 Herzen maximales Leben.' },
+  { id: 'windfeder', cat: 'talisman', kind: 'tal', name: 'Windfeder', ic: 'gem', price: 450, desc: '+10 % Tempo.' },
+  { id: 'klingenstein', cat: 'talisman', kind: 'tal', name: 'Klingenstein', ic: 'gem', price: 650, desc: '+8 % Schaden auf alles.' },
+  { id: 'panzer', cat: 'talisman', kind: 'tal', name: 'Schildkrötenpanzer', ic: 'gem', price: 600, desc: '8 % weniger Schaden von allem.' },
+  { id: 'klee', cat: 'talisman', kind: 'tal', name: 'Glücksklee', ic: 'gem', price: 550, desc: '+12 % Chance auf kritische Treffer.' },
+  { id: 'sanduhr', cat: 'talisman', kind: 'tal', name: 'Sanduhr', ic: 'gem', price: 550, desc: '15 % kürzere Abklingzeiten aktiver Mutationen.' },
+  { id: 'muenze', cat: 'talisman', kind: 'tal', name: 'Goldmünze', ic: 'gem', price: 400, desc: '+15 % Gold aus allen Einnahmen.' },
+  { id: 'reroll', cat: 'draft', kind: 'cons', name: 'Reroll-Token', ic: 'die', price: 400, bundle: 1, max: 9, col: '#FFE14D', desc: 'Würfle im Draft alle drei Karten neu – zusätzlich zum freien Reroll.' }
+];
+const SPR = {"wooden_sword":[0,0],"stone_sword":[1,0],"stone_axe":[2,0],"iron_sword":[3,0],"iron_axe":[4,0],"diamond_sword":[5,0],"diamond_axe":[6,0],"netherite_sword":[7,0],"netherite_axe":[0,1],"leather_helmet":[1,1],"chainmail_helmet":[2,1],"iron_helmet":[3,1],"diamond_helmet":[4,1],"netherite_helmet":[5,1],"leather_chestplate":[6,1],"chainmail_chestplate":[7,1],"iron_chestplate":[0,2],"diamond_chestplate":[1,2],"netherite_chestplate":[2,2],"leather_leggings":[3,2],"chainmail_leggings":[4,2],"iron_leggings":[5,2],"diamond_leggings":[6,2],"netherite_leggings":[7,2],"leather_boots":[0,3],"chainmail_boots":[1,3],"iron_boots":[2,3],"diamond_boots":[3,3],"netherite_boots":[4,3],"mace":[5,3],"trident":[6,3],"bow":[7,3],"crossbow_standby":[0,4],"fishing_rod":[1,4],"arrow":[2,4],"spectral_arrow":[3,4],"enchanted_book":[4,4],"golden_apple":[5,4],"ender_pearl":[6,4],"wind_charge":[7,4],"snowball":[0,5],"ghast_tear":[1,5],"feather":[2,5],"quartz":[3,5],"turtle_scute":[4,5],"clock_00":[5,5],"heart_of_the_sea":[6,5],"nether_star":[7,5],"ender_eye":[0,6],"amethyst_shard":[1,6],"blaze_powder":[2,6],"poison_arrow":[3,6],"splash_healing":[4,6],"potion_strength":[5,6],"potion_swiftness":[6,6],"cobweb":[7,6],"lily_pad":[0,7],"sunflower":[1,7],"tnt":[2,7],"white_wool":[3,7],"iron_block":[4,7]};
+const SCOLS = 8, SROWS = 8;
+function sp(key, size, dim) { const p = SPR[key] || [0, 0]; return { size: (SCOLS * size) + 'px ' + (SROWS * size) + 'px', pos: (-p[0] * size) + 'px ' + (-p[1] * size) + 'px', filter: dim ? 'grayscale(1) brightness(.55)' : (key === 'enchanted_book' ? 'drop-shadow(0 0 3px #B46CFF)' : 'none') }; }
+const MATKEY = { Holz: 'wooden', Stein: 'stone', Eisen: 'iron', Diamant: 'diamond', Netherit: 'netherite', Leder: 'leather', Kette: 'chainmail' };
+const PIECE = { helm: 'helmet', brust: 'chestplate', hose: 'leggings', stiefel: 'boots', schwert: 'sword', axt: 'axe' };
+const FIX = { kolben: 'mace', dreizack: 'trident', bogen: 'bow', armbrust: 'crossbow_standby', angel: 'fishing_rod', pfeile: 'arrow', giftpfeile: 'poison_arrow', spektral: 'spectral_arrow', apfel: 'golden_apple', heiltrank: 'splash_healing', staerketrank: 'potion_strength', tempotrank: 'potion_swiftness', perle: 'ender_pearl', wind: 'wind_charge', netz: 'cobweb', tnt: 'tnt', vampir: 'ghast_tear', eisenherz: 'iron_block', windfeder: 'feather', klingenstein: 'quartz', panzer: 'turtle_scute', klee: 'lily_pad', sanduhr: 'clock_00', muenze: 'sunflower', reroll: 'nether_star' };
+const CATKEY = { waffen: 'iron_sword', fern: 'bow', ruestung: 'iron_chestplate', zauber: 'enchanted_book', verbrauch: 'golden_apple', talisman: 'heart_of_the_sea', draft: 'nether_star' };
+function keyFor(it, level) { if (it.cat === 'zauber') return 'enchanted_book'; if (PIECE[it.id]) return MATKEY[it.levels[Math.max(0, level)]] + '_' + PIECE[it.id]; return FIX[it.id] || 'nether_star'; }
+const BYID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+function fresh() { const lvl = {}; const cnt = {}; ITEMS.forEach((i) => { if (i.kind === 'track') lvl[i.id] = i.start === 0 ? 0 : -1; else cnt[i.id] = 0; }); return { gold: 1450, lvl, cnt, tals: [] }; }
+function info(it, s) {
+  const can = (p) => s.gold >= p;
+  if (it.kind === 'track') {
+    const l = s.lvl[it.id]; const next = l + 1; const max = next >= it.levels.length;
+    const ok = !it.req || it.req(s);
+    const cur = l >= 0 ? it.levels[l] : null;
+    const color = TIER[cur] || TIER[it.levels[Math.max(0, l)]] || it.col || '#ECE8F4';
+    return { max, ok, price: max ? null : it.prices[next], can: !max && ok && can(it.prices[next]), owned: l >= 0, color: l >= 0 ? color : '#8E86A6',
+      sub: max ? (it.levels.length > 1 ? 'Höchste Stufe · ' + cur : 'Gekauft') : (!ok ? it.reqText : (l >= 0 && it.levels.length > 1 ? 'Stufe ' + (l + 1) + '/' + it.levels.length + ' · nächste: ' + it.levels[next] : (it.levels.length > 1 ? 'Neu · ' + it.levels[next] : 'Noch nicht gekauft'))),
+      sellValue: l >= 0 && !(it.start === 0 && l === 0) ? Math.floor(it.prices[l] / 2) : 0, verb: l >= 0 ? 'UPGRADE' : 'KAUFEN', nextName: max ? '' : it.levels[next] };
+  }
+  if (it.kind === 'cons') {
+    const n = s.cnt[it.id]; const max = n + it.bundle > it.max;
+    return { max, ok: true, price: max ? null : it.price, can: !max && can(it.price), owned: n > 0, color: it.col, sub: n > 0 ? 'Im Inventar: ' + n + ' / ' + it.max : 'Bündel: ' + it.bundle + ' Stück', sellValue: n >= it.bundle ? Math.floor(it.price / 2) : 0, verb: 'KAUFEN' };
+  }
+  const has = s.tals.includes(it.id); const full = s.tals.length >= 3;
+  return { max: has, ok: has || !full, price: has ? null : it.price, can: !has && !full && can(it.price), owned: has, color: has ? '#FF7AD9' : '#8E86A6', sub: has ? 'Ausgerüstet' : (full ? 'Alle 3 Plätze belegt' : 'Talisman · max. 3'), sellValue: has ? Math.floor(it.price / 2) : 0, verb: 'AUSRÜSTEN' };
+}
+class Component extends DCLogic {
+  constructor(props) { super(props); this.timers = []; this.state = Object.assign(fresh(), { shown: 1450, cat: 'waffen', sel: 'schwert', fx: null, floats: [], coins: [], shake: false, key: 0 }); }
+  componentDidMount() { this.roll = setInterval(() => { const s = this.state; if (s.shown !== s.gold) { const d = s.gold - s.shown; this.setState({ shown: s.shown + (Math.abs(d) < 6 ? d : Math.round(d / 5)) }); } }, 30); }
+  componentWillUnmount() { clearInterval(this.roll); this.timers.forEach(clearTimeout); }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  fx(id, type, delta) {
+    const k = this.state.key + 1;
+    const floats = delta ? [{ k, txt: (delta > 0 ? '+' : '−') + Math.abs(delta), col: delta > 0 ? '#7BEA88' : '#FF7A9A' }] : [];
+    const coins = delta < 0 ? Array.from({ length: 9 }, (_, i) => ({ x: (30 + i * 8) + '%', dx: (60 + i * 6) + 'px', dy: (-520 - (i % 3) * 30) + 'px', d: (i * 0.04) + 's' })) : [];
+    this.setState({ key: k, fx: { id, type, k }, floats, coins, shake: type === 'err' });
+    this.later(() => { if (this.state.key === k) this.setState({ fx: null, floats: [], coins: [], shake: false }); }, 1150);
+  }
+  buy(id) {
+    SFX.unlock(); const it = BYID[id]; const s = this.state; const inf = info(it, s);
+    if (inf.max) { SFX.play('error'); this.fx(id, 'err'); return; }
+    if (!inf.ok || !inf.can) { SFX.play('error'); this.fx(id, 'err'); return; }
+    const gold = s.gold - inf.price;
+    if (it.kind === 'track') {
+      const lvl = Object.assign({}, s.lvl, { [id]: s.lvl[id] + 1 }); const nowMax = lvl[id] + 1 >= it.levels.length;
+      this.setState({ gold, lvl }); SFX.play(nowMax && it.levels.length > 1 ? 'max' : (s.lvl[id] >= 0 ? 'upgrade' : 'coin')); if (s.lvl[id] < 0) SFX.play('coin');
+      this.fx(id, s.lvl[id] >= 0 ? 'up' : 'buy', -inf.price);
+    } else if (it.kind === 'cons') { this.setState({ gold, cnt: Object.assign({}, s.cnt, { [id]: s.cnt[id] + it.bundle }) }); SFX.play('coin'); this.fx(id, 'buy', -inf.price); }
+    else { this.setState({ gold, tals: s.tals.concat(id) }); SFX.play('talisman'); SFX.play('coin'); this.fx(id, 'tal', -inf.price); }
+  }
+  sell(id) {
+    SFX.unlock(); const it = BYID[id]; const s = this.state; const inf = info(it, s); if (!inf.sellValue) return;
+    if (it.kind === 'track') this.setState({ gold: s.gold + inf.sellValue, lvl: Object.assign({}, s.lvl, { [id]: s.lvl[id] - 1 }) });
+    else if (it.kind === 'cons') this.setState({ gold: s.gold + inf.sellValue, cnt: Object.assign({}, s.cnt, { [id]: s.cnt[id] - it.bundle }) });
+    else this.setState({ gold: s.gold + inf.sellValue, tals: s.tals.filter((x) => x !== id) });
+    SFX.play('sell'); this.fx(id, 'sell', inf.sellValue);
+  }
+  renderVals() {
+    const s = this.state; const cat = CATS.find((c) => c.id === s.cat); const it = BYID[s.sel]; const inf = info(it, s);
+    const fxOn = (id) => s.fx && s.fx.id === id;
+    const tiles = ITEMS.filter((i) => i.cat === s.cat).map((i) => {
+      const f = info(i, s); const on = s.sel === i.id;
+      const lv = i.kind === 'track' ? (f.max ? s.lvl[i.id] : s.lvl[i.id] + 1) : 0;
+      return { name: i.name, sub: f.sub, subCol: !f.ok ? '#FF7A9A' : '#B9B2CC', ic: { sp: sp(keyFor(i, lv), 44, !f.ok) }, color: f.owned || i.kind !== 'track' ? f.color : '#8E86A6', tint: f.owned ? f.color + '55' : '#2E2A3A',
+        price: f.max ? (i.kind === 'tal' ? 'AKTIV' : 'MAX') : f.price, showCoin: !f.max, priceCol: f.max ? '#7BEA88' : (f.can ? '#FFD15C' : '#FF6B6B'),
+        bg: on ? '#2A2534' : '#18151F', border: on ? cat.color : (f.owned ? '#3F3950' : '#2E2A3A'), glow: on ? '0 0 16px ' + cat.color + '66' : 'none', op: f.ok ? 1 : 0.55,
+        flash: fxOn(i.id), flashCol: s.fx && s.fx.type === 'err' ? '#FF3B6B' : (s.fx && s.fx.type === 'sell' ? '#7BEA88' : '#FFD15C'),
+        select: (e) => { SFX.unlock(); if (e && e.shiftKey) { this.setState({ sel: i.id }); this.buy(i.id); } else { SFX.play('select'); this.setState({ sel: i.id }); } } };
+    });
+    const ladder = it.kind === 'track' && it.levels.length > 1 ? it.levels.map((n, idx) => {
+      const l = s.lvl[it.id]; const done = idx <= l; const next = idx === l + 1; const c = TIER[n] || it.col || '#C58BFF';
+      return { name: n, sp: sp(keyFor(it, idx), 18, !done && !next), bg: done ? c : 'transparent', fg: done ? '#0E0C14' : (next ? c : '#6E6684'), border: done || next ? c : '#3A3548', anim: next ? 'pulse' : (done && idx === l && fxOn(it.id) ? 'pop' : '') };
+    }) : [];
+    const gear = ['schwert', 'axt', 'kolben', 'dreizack', 'bogen', 'helm', 'brust', 'hose', 'stiefel'].map((id) => { const g = BYID[id]; const f = info(g, s); return { ic: { sp: sp(keyFor(g, Math.max(0, s.lvl[id])), 30, !f.owned) }, color: f.owned ? f.color : '#3A3548', border: f.owned ? '#4A4458' : '#2E2A3A', op: f.owned ? 1 : 0.6, anim: fxOn(id) ? 'pop' : '' }; });
+    const talSlots = [0, 1, 2].map((n) => { const id = s.tals[n]; return { full: !!id, sp: sp(id ? FIX[id] : 'nether_star', 30), border: id ? '#FF7AD9' : '#4A4458', style: id ? 'solid' : 'dashed', bg: id ? '#3A1430' : 'transparent', anim: id && fxOn(id) ? 'pop' : '' }; });
+    const cons = ITEMS.filter((i) => i.kind === 'cons' && s.cnt[i.id] > 0).map((i) => i.name + ' ×' + s.cnt[i.id]);
+    let buyLabel = inf.verb + ' · ' + inf.price; let buyBg = cat.color; let buyFg = '#0E0C14';
+    if (inf.max) { buyLabel = it.kind === 'tal' ? 'AUSGERÜSTET' : (it.kind === 'cons' ? 'VOLL' : 'MAXIMAL'); buyBg = '#2E2A3A'; buyFg = '#7BEA88'; }
+    else if (!inf.ok) { buyLabel = it.kind === 'tal' ? 'PLÄTZE VOLL' : 'GESPERRT'; buyBg = '#2E2A3A'; buyFg = '#FF7A9A'; }
+    else if (!inf.can) { buyLabel = 'ZU WENIG GOLD · ' + inf.price; buyBg = '#3A1622'; buyFg = '#FF7A9A'; }
+    else if (it.kind === 'track' && s.lvl[it.id] >= 0) buyLabel = 'UPGRADE → ' + inf.nextName + ' · ' + inf.price;
+    return {
+      goldShown: s.shown, coinSpin: s.fx && s.fx.type !== 'err' ? 'pop' : '', floats: s.floats, coins: s.coins,
+      tabs: CATS.map((c) => ({ name: c.name, ic: { sp: sp(CATKEY[c.id], 26) }, color: c.color, bg: c.id === s.cat ? '#2E2838' : '#18151F', fg: c.id === s.cat ? '#FFFFFF' : '#B9B2CC', border: c.id === s.cat ? '#4A4458' : '#2A2633', bar: c.id === s.cat ? c.color : 'transparent',
+        go: () => { SFX.unlock(); SFX.play('tab'); this.setState({ cat: c.id, sel: ITEMS.find((i) => i.cat === c.id).id }); } })),
+      tiles, ladder, dHasLadder: ladder.length > 0,
+      dCat: cat.name.toUpperCase(), dCatCol: cat.color, dName: it.name + (it.kind === 'track' && it.levels.length > 1 && it.cat !== 'zauber' ? ' · ' + it.levels[inf.max ? s.lvl[it.id] : s.lvl[it.id] + 1] : (it.cat === 'zauber' && it.levels.length > 1 ? ' ' + it.levels[inf.max ? s.lvl[it.id] : s.lvl[it.id] + 1] : '')), dDesc: it.desc,
+      dIc: { sp: sp(keyFor(it, it.kind === 'track' ? (inf.max ? s.lvl[it.id] : s.lvl[it.id] + 1) : 0), 84) }, dColor: inf.owned || it.kind !== 'track' ? inf.color : '#B9B2CC', dTint: (inf.owned ? inf.color : cat.color) + '55', dIconAnim: fxOn(it.id) && s.fx.type !== 'err' ? 'pop' : '',
+      dBorder: s.shake ? '#FF3B6B' : '#2E2A3A', detailAnim: s.shake ? 'shake' : '',
+      dWarn: !inf.ok && !inf.max, dWarnText: it.reqText || 'Alle 3 Talisman-Plätze sind belegt – verkaufe zuerst einen.',
+      buyLabel, buyBg, buyFg, buy: () => this.buy(it.id),
+      sell: () => this.sell(it.id), sellLocked: !inf.sellValue, sellLabel: inf.sellValue ? 'Verkaufen · +' + inf.sellValue : 'Nichts zu verkaufen', sellFg: inf.sellValue ? '#ECE8F4' : '#6E6684',
+      gear, talSlots, consText: cons.length ? cons.join(' · ') : 'Noch keine Verbrauchsgüter',
+      toggleSound: () => { SFX.unlock(); SFX.on = !SFX.on; if (SFX.on) SFX.play('coin'); this.forceUpdate(); }, soundLabel: SFX.on ? 'Ton: an' : 'Ton anschalten', soundBg: SFX.on ? '#5BD16B' : '#F4F1FA',
+      addGold: () => { SFX.unlock(); SFX.play('coin'); this.setState({ gold: this.state.gold + 1000 }); this.fx(null, 'gold', 1000); },
+      reset: () => this.setState(Object.assign(fresh(), { cat: 'waffen', sel: 'schwert', fx: null, floats: [], coins: [] }))
+    };
+  }
+}
+</script>
+</body>
+</html>
