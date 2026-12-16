@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Runden-Start – Vollbild</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mc{font-family:'Pixelify Sans',sans-serif;text-shadow:3px 3px 0 #2A2A2A}
+.pick{cursor:pointer;border:0;font:inherit}.pick:hover{filter:brightness(1.18)}
+.fadein{animation:fadein .6s ease-out both}.slam{animation:slam .55s cubic-bezier(.2,1.5,.4,1) both}.drop{animation:drop .5s cubic-bezier(.2,1.4,.4,1) both}
+.wipe{animation:wipe .7s ease-out both}.slideL{animation:slideL .5s cubic-bezier(.2,1.2,.4,1) both}.slideR{animation:slideR .5s cubic-bezier(.2,1.2,.4,1) both}
+.count{animation:count 1s ease-out both}.ring{animation:ring 1s ease-out both}.flash{animation:flash .5s ease-out both}.fight{animation:fight 1.6s ease-out both}
+.blackout{animation:blackout 1s ease-out both}.zoom{animation:zoom 7s ease-out both}.spin{animation:spin 14s linear infinite}.out{animation:out .45s ease-in both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes slam{0%{transform:scale(2.6);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes drop{0%{transform:translateY(-40px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes wipe{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}@keyframes slideL{from{transform:translateX(-260px);opacity:0}to{transform:none;opacity:1}}@keyframes slideR{from{transform:translateX(260px);opacity:0}to{transform:none;opacity:1}}
+@keyframes count{0%{transform:scale(2.4);opacity:0}18%{transform:scale(1);opacity:1}75%{transform:scale(.92);opacity:1}100%{transform:scale(.7);opacity:0}}
+@keyframes ring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}@keyframes flash{from{opacity:.85}to{opacity:0}}
+@keyframes fight{0%{transform:scale(3);opacity:0}12%{transform:scale(1);opacity:1}70%{transform:scale(1.04);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes blackout{from{opacity:1}to{opacity:0}}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes out{to{opacity:0;transform:translateY(-20px)}}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1240px; background: #0E0C14; font-family: Inter, sans-serif; color: #FFFFFF; display: flex; flex-direction: column">
+  <div style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000">
+    <div class="{{zoomCls}}" style="position: absolute; inset: 0"><sc-if value="{{bgOn.saeulenhalle}}" hint-placeholder-val="{{false}}"><img src="/_blob/f1ae180a58d9277a3db5edca8134c8e8" alt="Arena aus Spielersicht" style="position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; object-fit: cover"></sc-if><sc-if value="{{bgOn.schwebende_inseln}}" hint-placeholder-val="{{false}}"><img src="/_blob/25a4d5a329abf401b278a04532d4a4b4" alt="Arena aus Spielersicht" style="position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; object-fit: cover"></sc-if><sc-if value="{{bgOn.lavagrube}}" hint-placeholder-val="{{false}}"><img src="/_blob/38bf0434f9c55f77d57db4a65874f287" alt="Arena aus Spielersicht" style="position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; object-fit: cover"></sc-if><sc-if value="{{bgOn.labyrinth}}" hint-placeholder-val="{{false}}"><img src="/_blob/ce9faa1481fd3a20df5a86500a4f9f1e" alt="Arena aus Spielersicht" style="position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; object-fit: cover"></sc-if><sc-if value="{{bgOn.eisfeld}}" hint-placeholder-val="{{false}}"><img src="/_blob/c055dcb3fcf939dda40e3721cb4b350b" alt="Arena aus Spielersicht" style="position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; object-fit: cover"></sc-if><sc-if value="{{bgOn.unterwasser_dom}}" hint-placeholder-val="{{false}}"><img src="/_blob/ed80407d7f9f48bcbed23abb0154cc78" alt="Arena aus Spielersicht" style="position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; object-fit: cover"></sc-if><sc-if value="{{bgOn.pilzwald}}" hint-placeholder-val="{{false}}"><img src="/_blob/e4ea64c4734307b2f2d818c32e5a3cbf" alt="Arena aus Spielersicht" style="position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; object-fit: cover"></sc-if><sc-if value="{{bgOn.amethyst_hoehle}}" hint-placeholder-val="{{false}}"><img src="/_blob/ce02f5639b2f958b7bfc2bf54891c612" alt="Arena aus Spielersicht" style="position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; object-fit: cover"></sc-if></div>
+    <div style="position: absolute; inset: 0; background: rgba(6,4,10,{{dim}}); transition: background .8s"></div>
+    <div style="position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 300px 80px rgba(0,0,0,.65)"></div>
+
+    <sc-if value="{{showTitle}}" hint-placeholder-val="{{true}}">
+      <div class="{{titleCls}}" style="position: absolute; left: 0; right: 0; top: 170px; display: flex; flex-direction: column; align-items: center; gap: 14px">
+        <div class="drop mc" style="display: flex; align-items: center; gap: 14px; font-size: 24px; letter-spacing: 8px; color: #E8E2F4">
+          <div style="width: 80px; height: 3px; background: {{col}}"></div>RUNDE {{round}}<div style="width: 80px; height: 3px; background: {{col}}"></div>
+        </div>
+        <div class="slam" style="position: relative; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: {{col}}">
+          <div class="spin" style="position: absolute; inset: -40px; background: repeating-conic-gradient(from 0deg, {{colA}} 0deg 6deg, transparent 6deg 20deg); -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 70%); mask-image: radial-gradient(circle, #000 25%, transparent 70%)"></div>
+          <div style="position: absolute; inset: 0; transform: rotate(45deg); background: rgba(14,12,20,.85); border: 5px solid {{col}}; box-shadow: 0 0 40px {{col}}"></div>
+          <div style="position: relative; filter: drop-shadow(0 0 12px {{col}})"><sc-if value="{{emb.saeulenhalle}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21h14M6 18h12M7 18V8M12 18V8M17 18V8M4 8h16L12 3z"></path></svg></sc-if><sc-if value="{{emb.schwebende_inseln}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10h18l-3 4h-3l-3 6-3-6H6zM9 6a3 3 0 016 0"></path></svg></sc-if><sc-if value="{{emb.lavagrube}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 21l7-13 3 5 3-4 7 12zM12 3v3M9 4l1 2M15 4l-1 2"></path></svg></sc-if><sc-if value="{{emb.labyrinth}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h18v18H3zM7 7h10v10H7M11 11h2v6M3 12h4M17 7v6"></path></svg></sc-if><sc-if value="{{emb.eisfeld}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19M9 3l3 3 3-3M9 21l3-3 3 3"></path></svg></sc-if><sc-if value="{{emb.unterwasser_dom}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 18a9 9 0 0118 0zM3 18h18M8 18v-4M12 18V9M16 18v-4M2 21c2-1 4 1 6 0s4 1 6 0 4 1 6 0"></path></svg></sc-if><sc-if value="{{emb.pilzwald}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11a8 6 0 0116 0zM10 11v9h4v-9M8 8h1M14 7h1M11 5h1"></path></svg></sc-if><sc-if value="{{emb.amethyst_hoehle}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2l4 6-4 14-4-14zM4 10l3 4-1 7-3-6zM20 10l-3 4 1 7 3-6"></path></svg></sc-if></div>
+        </div>
+        <div class="wipe mc" style="font-size: 104px; font-weight: 700; letter-spacing: 6px; line-height: 1; color: #FFFFFF; text-shadow: 6px 6px 0 #1A1A1A, 0 0 40px {{col}}">{{nameUp}}</div>
+        <div class="fadein" style="font-size: 26px; color: #E8E2F4; text-shadow: 2px 2px 0 #000; max-width: 1100px; text-align: center">{{desc}}</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showVs}}" hint-placeholder-val="{{true}}">
+      <div class="{{vsCls}}" style="position: absolute; left: 0; right: 0; top: 650px; display: flex; justify-content: center; align-items: center; gap: 0">
+        <div class="slideL" style="width: 520px; height: 96px; background: linear-gradient(90deg, transparent, rgba(160,24,40,.92) 30%); clip-path: polygon(0 0,100% 0,92% 100%,0 100%); display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding-right: 54px; box-sizing: border-box">
+          <div style="display: flex; flex-direction: column; align-items: flex-end">
+            <div class="mc" style="font-size: 30px; font-weight: 700">{{leftName}}</div>
+            <div class="mc" style="font-size: 20px; color: #FFD0D6">{{leftSub}}</div>
+          </div>
+          <sc-for list="{{leftHeads}}" as="h" hint-placeholder-count="2"><div style="width: 56px; height: 56px; border: 3px solid #1A0508; box-shadow: 0 0 0 2px rgba(255,255,255,.25), 4px 4px 0 rgba(0,0,0,.35)"><sc-if value="{{h.steve}}" hint-placeholder-val="{{false}}"><img src="/_blob/32cfb899ed9149ea91ed42bbe246d344" alt="Spielerkopf" style="width: 56px; height: 56px; display: block; image-rendering: pixelated"></sc-if><sc-if value="{{h.alex}}" hint-placeholder-val="{{false}}"><img src="/_blob/d1f1b2e54fd725e478c074efe6b52080" alt="Spielerkopf" style="width: 56px; height: 56px; display: block; image-rendering: pixelated"></sc-if><sc-if value="{{h.kai}}" hint-placeholder-val="{{false}}"><img src="/_blob/f2e3292cf29ba0cf25220149007d15a3" alt="Spielerkopf" style="width: 56px; height: 56px; display: block; image-rendering: pixelated"></sc-if><sc-if value="{{h.zuri}}" hint-placeholder-val="{{false}}"><img src="/_blob/301cbf619ae91eff35840772556bda33" alt="Spielerkopf" style="width: 56px; height: 56px; display: block; image-rendering: pixelated"></sc-if></div></sc-for>
+        </div>
+        <div class="slam mc" style="width: 120px; text-align: center; font-size: 64px; font-weight: 700; color: #FFD15C; text-shadow: 4px 4px 0 #3A2200, 0 0 30px #FFB13B">VS</div>
+        <div class="slideR" style="width: 520px; height: 96px; background: linear-gradient(270deg, transparent, rgba(30,70,170,.92) 30%); clip-path: polygon(8% 0,100% 0,100% 100%,0 100%); display: flex; align-items: center; gap: 16px; padding-left: 54px; box-sizing: border-box">
+          <sc-for list="{{rightHeads}}" as="h" hint-placeholder-count="2"><div style="width: 56px; height: 56px; border: 3px solid #05081A; box-shadow: 0 0 0 2px rgba(255,255,255,.25), 4px 4px 0 rgba(0,0,0,.35)"><sc-if value="{{h.steve}}" hint-placeholder-val="{{false}}"><img src="/_blob/32cfb899ed9149ea91ed42bbe246d344" alt="Spielerkopf" style="width: 56px; height: 56px; display: block; image-rendering: pixelated"></sc-if><sc-if value="{{h.alex}}" hint-placeholder-val="{{false}}"><img src="/_blob/d1f1b2e54fd725e478c074efe6b52080" alt="Spielerkopf" style="width: 56px; height: 56px; display: block; image-rendering: pixelated"></sc-if><sc-if value="{{h.kai}}" hint-placeholder-val="{{false}}"><img src="/_blob/f2e3292cf29ba0cf25220149007d15a3" alt="Spielerkopf" style="width: 56px; height: 56px; display: block; image-rendering: pixelated"></sc-if><sc-if value="{{h.zuri}}" hint-placeholder-val="{{false}}"><img src="/_blob/301cbf619ae91eff35840772556bda33" alt="Spielerkopf" style="width: 56px; height: 56px; display: block; image-rendering: pixelated"></sc-if></div></sc-for>
+          <div style="display: flex; flex-direction: column">
+            <div class="mc" style="font-size: 30px; font-weight: 700">{{rightName}}</div>
+            <div class="mc" style="font-size: 20px; color: #CFE0FF">{{rightSub}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="fadein mc" style="position: absolute; left: 0; right: 0; top: 780px; text-align: center; font-size: 22px; color: {{col}}">{{hint}}</div>
+    </sc-if>
+
+    <sc-if value="{{show3}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; left: 0; right: 0; top: 300px; height: 360px; display: flex; align-items: center; justify-content: center">
+        <div class="ring" style="position: absolute; width: 300px; height: 300px; border-radius: 50%; border: 12px solid #FFD15C; box-shadow: 0 0 40px #FFD15C"></div>
+        <div class="count mc" style="font-size: 260px; font-weight: 700; color: #FFD15C; text-shadow: 10px 10px 0 #1A1A1A, 0 0 60px #FFD15C">3</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{show2}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; left: 0; right: 0; top: 300px; height: 360px; display: flex; align-items: center; justify-content: center">
+        <div class="ring" style="position: absolute; width: 300px; height: 300px; border-radius: 50%; border: 12px solid #FF9A3A; box-shadow: 0 0 40px #FF9A3A"></div>
+        <div class="count mc" style="font-size: 260px; font-weight: 700; color: #FF9A3A; text-shadow: 10px 10px 0 #1A1A1A, 0 0 60px #FF9A3A">2</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{show1}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; left: 0; right: 0; top: 300px; height: 360px; display: flex; align-items: center; justify-content: center">
+        <div class="ring" style="position: absolute; width: 300px; height: 300px; border-radius: 50%; border: 12px solid #FF4D3A; box-shadow: 0 0 40px #FF4D3A"></div>
+        <div class="count mc" style="font-size: 260px; font-weight: 700; color: #FF4D3A; text-shadow: 10px 10px 0 #1A1A1A, 0 0 60px #FF4D3A">1</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{showCount}}" hint-placeholder-val="{{false}}">
+      <div class="mc" style="position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-size: 26px; color: #E8E2F4">Mach dich bereit …</div>
+    </sc-if>
+
+    <sc-if value="{{showFight}}" hint-placeholder-val="{{false}}">
+      <div class="flash" style="position: absolute; inset: 0; background: #FFFFFF"></div>
+      <div class="ring" style="position: absolute; left: 660px; top: 240px; width: 600px; height: 600px; border-radius: 50%; border: 18px solid #FFD15C"></div>
+      <div class="fight mc" style="position: absolute; left: 0; right: 0; top: 380px; text-align: center; font-size: 220px; font-weight: 700; color: #FF4D3A; text-shadow: 10px 10px 0 #2A0500, 0 0 80px #FF6A2A">KAMPF!</div>
+    </sc-if>
+
+    <sc-if value="{{showFrozen}}" hint-placeholder-val="{{true}}">
+      <div class="mc" style="position: absolute; left: 0; right: 0; top: 880px; text-align: center; font-size: 22px; color: #B9E6FF">Eingefroren bis zum Start</div>
+    </sc-if>
+
+    <div style="position: absolute; left: 687px; top: 963px; display: flex; opacity: {{hudOp}}; transition: opacity .6s">
+      <sc-for list="{{hearts}}" as="h" hint-placeholder-count="10"><img src="/_blob/38043d5c11fa4793f33668c00980e907" alt="" style="width: 27px; height: 27px; margin-right: -3px; image-rendering: pixelated"></sc-for>
+    </div>
+    <img src="/_blob/cf1a11bf396a7408e873ec9ec37ea9cc" alt="" style="position: absolute; left: 687px; top: 1014px; width: 546px; height: 66px; image-rendering: pixelated; opacity: {{hudOp}}; transition: opacity .6s">
+
+    <sc-if value="{{showBlack}}" hint-placeholder-val="{{false}}"><div class="blackout" style="position: absolute; inset: 0; background: #000"></div></sc-if>
+    <sc-if value="{{idle}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; inset: 0; background: rgba(6,4,10,.78); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+        <div class="mc" style="font-size: 44px; color: #FFD15C">Runden-Start</div>
+        <div style="font-size: 22px; color: #E8E2F4">Arena und Modus unten wählen, dann „Abspielen“.</div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="height: 160px; box-sizing: border-box; padding: 16px 28px; display: flex; align-items: center; align-content: center; gap: 10px; flex-wrap: wrap; background: #15121C; border-top: 3px solid #3F3950">
+    <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 14px; letter-spacing: 2px; color: #9C95B0; width: 150px">TEST-STEUERUNG<br>(nicht im Spiel)</div>
+    <sc-for list="{{controls}}" as="c" hint-placeholder-count="6">
+      <button class="pick" type="button" onClick="{{c.go}}" style="background: {{c.bg}}; color: #0E0C14; font-family: 'Pixelify Sans', sans-serif; font-size: 17px; font-weight: 700; padding: 10px 14px; min-height: 48px; border: 3px solid {{c.border}}">{{c.label}}</button>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1240}}'>
+class Sfx {
+  constructor() { this.ac = null; this.on = false; }
+  unlock() {
+    if (!this.ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ac = this.ac = new AC();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(ac.destination);
+      this.out = ac.createGain(); this.out.gain.value = 0.8; this.out.connect(comp);
+      this.verb = ac.createConvolver(); const len = ac.sampleRate * 3, buf = ac.createBuffer(2, len, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      this.verb.buffer = buf; this.wet = ac.createGain(); this.wet.gain.value = 0.45; this.verb.connect(this.wet); this.wet.connect(this.out);
+      const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; this.noiseBuf = nb;
+    }
+    if (this.ac.state === 'suspended') this.ac.resume();
+  }
+  get t() { return this.ac.currentTime + 0.02; }
+  env(g, t, dur, peak, att, rel) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + Math.max(att, dur - rel)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+  osc(type, f, t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t);
+    if (o.f2) os.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur)); if (o.det) os.detune.value = o.det;
+    let node = os; if (o.lp) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(o.lp, t); if (o.lp2) fl.frequency.exponentialRampToValueAtTime(o.lp2, t + dur * 0.7); fl.Q.value = o.q || 1; os.connect(fl); node = fl; }
+    node.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.8); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    os.start(t); os.stop(t + dur + 0.05);
+  }
+  noise(t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(); src.buffer = this.noiseBuf; src.loop = true;
+    fl.type = o.type || 'lowpass'; fl.frequency.setValueAtTime(o.f || 2000, t); if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dur); fl.Q.value = o.q || 0.8;
+    src.connect(fl); fl.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.9); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  play(name, arg) { if (!this.on || !this.ac) return; try { this[name](this.t, arg); } catch (e) { } }
+  whoosh(t) { this.noise(t, 0.9, 0.35, { type: 'bandpass', f: 200, f2: 4000, q: 1.2, att: 0.5, rel: 0.3 }); this.osc('sine', 60, t + 0.6, 0.8, 0.5, { f2: 35 }); }
+  title(t, root) {
+    this.osc('sine', 70, t, 1.4, 0.9, { f2: 32 }); this.noise(t, 0.5, 0.4, { f: 6000, f2: 300 });
+    [1, 1.5, 2, 3].forEach((m, i) => this.osc('sawtooth', root * m, t + 0.05, 2.4, 0.06, { lp: 400, lp2: 2600, att: 0.12, det: i * 5, verb: true }));
+    [4, 5, 6].forEach((m, i) => this.osc('sine', root * m, t + 0.25 + i * 0.1, 1.6, 0.05, { verb: true }));
+  }
+  vs(t) { this.osc('sine', 110, t, 0.4, 0.7, { f2: 55 }); this.noise(t, 0.15, 0.4, { f: 3000 }); this.osc('sine', 110, t + 0.18, 0.4, 0.6, { f2: 55 }); this.noise(t + 0.18, 0.15, 0.35, { f: 3000 }); }
+  count(t, n) {
+    const f = { 3: 440, 2: 554, 1: 659 }[n];
+    this.osc('sine', 120, t, 0.35, 0.9, { f2: 50 }); this.noise(t, 0.06, 0.4, { type: 'highpass', f: 2000 });
+    this.osc('square', f, t, 0.35, 0.06, { lp: 2400, verb: true }); this.osc('triangle', f * 2, t, 0.6, 0.05, { verb: true });
+  }
+  fight(t) {
+    this.osc('sine', 55, t, 1.6, 1.0, { f2: 28 }); this.noise(t, 2.2, 0.45, { f: 9000, f2: 400, rel: 2 });
+    [220, 277, 330, 440, 554].forEach((f, i) => { this.osc('sawtooth', f, t, 1.8, 0.07, { lp: 600, lp2: 3000, att: 0.04, det: i * 6, verb: true }); this.osc('sawtooth', f, t, 1.8, 0.05, { lp: 600, lp2: 3000, att: 0.04, det: -8, verb: true }); });
+  }
+}
+const SFX = new Sfx();
+const ARENAS = [
+  { id: 'saeulenhalle', name: 'Säulenhalle', desc: 'Ein verfallener Marmortempel – Säulenreihen geben Deckung für den Nahkampf.', col: '#F2E3B3', root: 110, hint: 'Besonderheit: Zorn der Götter – Blitze schlagen in markierte Kreise ein' },
+  { id: 'schwebende_inseln', name: 'Schwebende Inseln', desc: 'Inseln über dem Nichts, schmale Brücken – Rückstoß ist hier tödlich.', col: '#8FE3FF', root: 131, hint: 'Besonderheit: Windböen und bröckelnde Brücken' },
+  { id: 'lavagrube', name: 'Lavagrube', desc: 'Ein Vulkankrater: Brücken über glühender Lava – und die Geysire brodeln.', col: '#FF7A2A', root: 98, hint: 'Besonderheit: Lava-Geysire an markierten Spalten' },
+  { id: 'labyrinth', name: 'Labyrinth', desc: 'Enge Heckengänge, wenig Sicht – und das Labyrinth verändert sich.', col: '#7BEA88', root: 117, hint: 'Besonderheit: Geheime Durchgänge öffnen sich' },
+  { id: 'eisfeld', name: 'Eisfeld', desc: 'Ein zugefrorener Bergsee – rutschiges Eis, offene Risse und fallende Eiszapfen.', col: '#B9E6FF', root: 147, hint: 'Besonderheit: Fallende Eiszapfen – achte auf die Warnkreise' },
+  { id: 'unterwasser_dom', name: 'Unterwasser-Dom', desc: 'Eine Glaskuppel am Meeresgrund – Wasserkanäle, Strömungen und Platz für den Dreizack.', col: '#5EE8C8', root: 123, hint: 'Besonderheit: Strömungen und Blasenfontänen' },
+  { id: 'pilzwald', name: 'Pilzwald', desc: 'Riesenpilze mit begehbaren Hüten – kämpft oben oder unten, aber meidet die Sporen.', col: '#FF6B8A', root: 104, hint: 'Besonderheit: Giftige Sporenwolken' },
+  { id: 'amethyst_hoehle', name: 'Amethyst-Höhle', desc: 'Eine leuchtende Geode tief im Fels – Kristalle singen, Tropfsteine fallen.', col: '#C58BFF', root: 139, hint: 'Besonderheit: Fallende Tropfsteine und Kristallresonanz' }
+];
+const KEYS = ARENAS.map((a) => a.id);
+class Component extends DCLogic {
+  constructor(props) { super(props); this.timers = []; this.state = { arena: 0, mode: 'duo', step: 'idle', count: 3, key: 0 }; }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  play() {
+    SFX.unlock(); this.timers.forEach(clearTimeout); this.timers = [];
+    const a = ARENAS[this.state.arena];
+    this.setState({ step: 'black', key: this.state.key + 1 }); SFX.play('whoosh');
+    this.later(() => { this.setState({ step: 'title' }); SFX.play('title', a.root); }, 600);
+    this.later(() => { this.setState({ step: 'vs' }); SFX.play('vs'); }, 1900);
+    [3, 2, 1].forEach((n, i) => this.later(() => { this.setState({ step: 'count', count: n }); SFX.play('count', n); }, 3600 + i * 1000));
+    this.later(() => { this.setState({ step: 'fight' }); SFX.play('fight'); }, 6600);
+    this.later(() => this.setState({ step: 'done' }), 8300);
+  }
+  renderVals() {
+    const s = this.state; const a = ARENAS[s.arena]; const st = s.step;
+    const duo = s.mode === 'duo';
+    const heads = (ns) => ns.map((n) => ({ steve: n === 'steve', alex: n === 'alex', kai: n === 'kai', zuri: n === 'zuri' }));
+    const btn = (label, bg, go, on) => ({ label, bg: on ? bg : '#3B354A', border: on ? '#FFFFFF' : '#07060B', go: () => { SFX.unlock(); go(); } });
+    const titleSteps = ['title', 'vs'];
+    return {
+      bgOn: Object.fromEntries(KEYS.map((k) => [k, k === a.id])), emb: Object.fromEntries(KEYS.map((k) => [k, k === a.id])),
+      zoomCls: st === 'idle' ? '' : 'zoom', dim: st === 'title' || st === 'vs' ? '.55' : (st === 'count' ? '.35' : (st === 'black' ? '.8' : '0')),
+      showBlack: st === 'black', idle: st === 'idle',
+      showTitle: titleSteps.includes(st), titleCls: '', showVs: st === 'vs', vsCls: '',
+      round: 5, col: a.col, colA: a.col + '55', nameUp: a.name.toUpperCase(), desc: a.desc, hint: a.hint,
+      leftName: duo ? 'TEAM ROT' : 'Tester', leftSub: duo ? 'Tester · Bot_Anna · 14 ♥ Leben' : '11 ♥ Leben',
+      rightName: duo ? 'TEAM BLAU' : 'Bot_Ben', rightSub: duo ? 'Bot_Ben · Bot_Cleo · 9 ♥ Leben' : '8 ♥ Leben',
+      leftHeads: heads(duo ? ['steve', 'alex'] : ['steve']), rightHeads: heads(duo ? ['kai', 'zuri'] : ['kai']),
+      showCount: st === 'count', show3: st === 'count' && s.count === 3, show2: st === 'count' && s.count === 2, show1: st === 'count' && s.count === 1,
+      showFight: st === 'fight', showFrozen: ['title', 'vs', 'count'].includes(st),
+      hudOp: st === 'done' || st === 'fight' ? 1 : 0.25, hearts: Array.from({ length: 10 }, () => ({})),
+      controls: [
+        btn('Abspielen', '#FFB13B', () => this.play(), true),
+        btn(SFX.on ? 'Ton: an' : 'Ton anschalten', SFX.on ? '#5BD16B' : '#F4F1FA', () => { SFX.on = !SFX.on; if (SFX.on) SFX.play('vs'); this.forceUpdate(); }, true),
+        btn('2 gegen 2', '#F4F1FA', () => this.setState({ mode: 'duo' }), duo),
+        btn('Jeder gegen jeden', '#F4F1FA', () => this.setState({ mode: 'ffa' }), !duo)
+      ].concat(ARENAS.map((x, i) => btn(x.name, x.col, () => { this.setState({ arena: i }); this.later(() => this.play(), 30); }, s.arena === i)))
+    };
+  }
+}
+</script>
+</body>
+</html>
