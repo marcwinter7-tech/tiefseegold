@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Matchende – Siegerehrung</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mc{font-family:'Pixelify Sans',sans-serif;text-shadow:3px 3px 0 #1E1E1E}
+.pick{cursor:pointer;border:0;font:inherit}.pick:hover{filter:brightness(1.18)}
+.fadein{animation:fadein .6s ease-out both}.slam{animation:slam .6s cubic-bezier(.2,1.5,.4,1) both}.rise{animation:rise .5s cubic-bezier(.2,1.3,.4,1) both}
+.flash{animation:flash .7s ease-out both}.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}.unblack{animation:unblack 1.4s ease-out both}
+.slidein{animation:slidein .55s cubic-bezier(.2,1.25,.4,1) both}.pulse{animation:pulse 1.2s ease-in-out infinite}.blackout{animation:blackin .8s ease-in both}
+.bob{animation:bob 2.4s ease-in-out infinite}.glowp{animation:glowp 1.6s ease-in-out infinite}
+.spark{animation:spark 1.3s cubic-bezier(.1,.7,.3,1) both}.trail{animation:trail .55s ease-in both}
+.shine{background-image:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.45) 50%,transparent 60%);background-size:300% 100%;animation:sweep 2.6s linear infinite}
+@keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes slam{0%{transform:scale(2.6);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes rise{from{transform:translateY(34px);opacity:0}to{transform:none;opacity:1}}
+@keyframes flash{from{opacity:.95}to{opacity:0}}@keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes unblack{from{opacity:1}to{opacity:0}}
+@keyframes slidein{from{transform:translateY(160px);opacity:0}to{transform:none;opacity:1}}@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}@keyframes blackin{from{opacity:0}to{opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes glowp{0%,100%{filter:drop-shadow(0 0 10px rgba(255,209,92,.5))}50%{filter:drop-shadow(0 0 26px rgba(255,209,92,1))}}
+@keyframes spark{0%{transform:translateX(0) scale(1.4);opacity:1}70%{opacity:1}100%{transform:translateX(170px) translateY(40px) scale(.4);opacity:0}}
+@keyframes trail{0%{transform:translateY(420px);opacity:1}100%{transform:translateY(0);opacity:.2}}
+@keyframes sweep{from{background-position:150% 0}to{background-position:-150% 0}}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1240px; background: #0E0C14; font-family: Inter, sans-serif; color: #FFFFFF; display: flex; flex-direction: column">
+  <div style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000">
+    <img src="/_blob/502c7b4176de5c3509710a621416a9b6" alt="Ruhmeshalle in der Lobby mit Siegerpodest" style="position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; transform-origin: 50% 40%; transform: scale({{bgScale}}); filter: {{bgFilter}}; transition: transform 9s ease-out, filter 1s">
+    <div style="position: absolute; inset: 0; background: rgba(6,4,10,{{dim}}); transition: background .8s"></div>
+    <div style="position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 300px 80px {{vignette}}; transition: box-shadow 1s"></div>
+
+    <sc-for list="{{bursts}}" as="b" hint-placeholder-count="0">
+      <sc-if value="{{b.on}}" hint-placeholder-val="{{false}}">
+        <div style="position: absolute; left: {{b.x}}; top: {{b.y}}; width: 0; height: 0">
+          <div class="trail" style="position: absolute; left: -3px; top: 0; width: 6px; height: 90px; background: linear-gradient(to bottom, {{b.col}}, transparent)"></div>
+          <sc-for list="{{b.parts}}" as="p" hint-placeholder-count="0">
+            <div style="position: absolute; left: 0; top: 0; transform: rotate({{p.a}})">
+              <div class="spark" style="width: 10px; height: 10px; margin: -5px 0 0 -5px; background: {{p.col}}; box-shadow: 0 0 12px {{p.col}}; animation-delay: .5s"></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </sc-for>
+
+    <sc-for list="{{tags}}" as="g" hint-placeholder-count="0">
+      <sc-if value="{{g.on}}" hint-placeholder-val="{{false}}">
+        <div class="pop" style="position: absolute; left: {{g.left}}; top: {{g.top}}; width: 420px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <div class="mc {{g.cls}}" style="font-size: {{g.placeSize}}; font-weight: 700; letter-spacing: 3px; color: {{g.placeCol}}">{{g.place}}</div>
+          <div style="background: rgba(0,0,0,.45); padding: 4px 12px 6px; font-family: 'Pixelify Sans', sans-serif; font-size: 26px; color: {{g.nameCol}}; text-shadow: 2px 2px 0 #222">{{g.name}}</div>
+        </div>
+      </sc-if>
+    </sc-for>
+
+    <sc-if value="{{showBanner}}" hint-placeholder-val="{{true}}">
+      <div style="position: absolute; left: 0; right: 0; top: 46px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+        <div class="rise mc" style="display: flex; align-items: center; gap: 14px; font-size: 24px; letter-spacing: 8px; color: #E8E2F4"><div style="width: 90px; height: 3px; background: #FFD15C"></div>{{kicker}}<div style="width: 90px; height: 3px; background: #FFD15C"></div></div>
+        <div class="slam mc" style="font-size: 104px; font-weight: 700; letter-spacing: 6px; line-height: 1; color: {{winCol}}; text-shadow: 7px 7px 0 #1A1A1A, 0 0 60px {{winGlow}}">{{winText}}</div>
+        <div class="fadein mc" style="font-size: 28px; color: #F4F1FA; background: rgba(10,8,14,.6); padding: 6px 18px">{{scoreText}}</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showAwards}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; left: 0; right: 0; top: 790px; display: flex; justify-content: center; gap: 22px">
+        <sc-for list="{{awards}}" as="a" hint-placeholder-count="4">
+          <sc-if value="{{a.on}}" hint-placeholder-val="{{true}}">
+            <div class="slidein" style="position: relative; width: 330px; height: 200px; box-sizing: border-box; background: linear-gradient(to bottom, #221C2E, #120F18); border: 4px solid #07060B; box-shadow: inset 0 0 0 3px {{a.col}}, 0 0 28px {{a.glow}}; padding: 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; overflow: hidden">
+              <div class="shine" style="position: absolute; inset: 0; pointer-events: none"></div>
+              <div style="height: 54px; display: flex; align-items: center; justify-content: center">
+                <sc-if value="{{a.isCrown}}" hint-placeholder-val="{{false}}"><div class="mc glowp" style="font-size: 54px; line-height: 1; color: #FFD15C">♛</div></sc-if>
+                <sc-if value="{{a.isItem}}" hint-placeholder-val="{{false}}"><div style="width: 52px; height: 52px; background-image: url(/_blob/28ca29a1cedae92e5c2327ab3e1e93e1); background-repeat: no-repeat; background-size: 416px 416px; background-position: {{a.pos}}; image-rendering: pixelated"></div></sc-if>
+                <sc-if value="{{a.isCoin}}" hint-placeholder-val="{{false}}"><div style="width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFF1B8, #FFB13B 55%, #A86A10); box-shadow: 0 0 18px rgba(255,177,59,.7)"></div></sc-if>
+                <sc-if value="{{a.isCard}}" hint-placeholder-val="{{false}}"><div style="width: 36px; height: 50px; box-sizing: border-box; background: #2A1420; border: 4px solid #FF5C82; box-shadow: 0 0 18px rgba(255,92,130,.8)"></div></sc-if>
+              </div>
+              <div class="mc" style="font-size: 16px; letter-spacing: 4px; color: {{a.col}}">{{a.title}}</div>
+              <div class="mc" style="font-size: 32px; font-weight: 700; color: #FFFFFF">{{a.who}}</div>
+              <div style="font-size: 17px; color: #C9C2DA">{{a.what}}</div>
+            </div>
+          </sc-if>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showStats}}" hint-placeholder-val="{{false}}">
+      <div class="rise" style="position: absolute; left: 150px; top: 270px; width: 1620px; box-sizing: border-box; background: rgba(14,12,20,.93); border: 4px solid #07060B; box-shadow: inset 0 0 0 3px #5A4214; padding: 22px 28px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px">
+          <div class="mc" style="font-size: 30px; font-weight: 700; color: #FFD15C; letter-spacing: 3px">MATCH-STATISTIK</div>
+          <div class="mc" style="font-size: 20px; color: #9C95B0">{{metaText}}</div>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; font-size: 24px">
+          <thead>
+            <tr style="color: #9C95B0; font-family: 'Pixelify Sans', sans-serif; font-size: 17px; letter-spacing: 2px; text-align: left">
+              <th style="padding: 8px 10px; font-weight: 400">PLATZ</th><th style="padding: 8px 10px; font-weight: 400">SPIELER</th><th style="padding: 8px 10px; font-weight: 400; text-align: right">KILLS</th><th style="padding: 8px 10px; font-weight: 400; text-align: right">TODE</th><th style="padding: 8px 10px; font-weight: 400; text-align: right">ASSISTS</th><th style="padding: 8px 10px; font-weight: 400; text-align: right">SCHADEN</th><th style="padding: 8px 10px; font-weight: 400; text-align: right">GOLD</th><th style="padding: 8px 10px 8px 26px; font-weight: 400">MUTATIONEN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+              <tr class="rise" style="background: {{r.bg}}; border-top: 2px solid #2A2536">
+                <td class="mc" style="padding: 20px 10px; font-size: 26px; font-weight: 700; color: {{r.placeCol}}">{{r.place}}</td>
+                <td style="padding: 20px 10px"><span class="mc" style="font-size: 24px; color: {{r.col}}">{{r.name}}</span><span style="margin-left: 10px; font-size: 15px; color: #9C95B0">{{r.team}}</span></td>
+                <td class="mc" style="padding: 20px 10px; text-align: right">{{r.k}}</td>
+                <td class="mc" style="padding: 20px 10px; text-align: right">{{r.d}}</td>
+                <td class="mc" style="padding: 20px 10px; text-align: right">{{r.a}}</td>
+                <td class="mc" style="padding: 20px 10px; text-align: right">{{r.dmg}}</td>
+                <td class="mc" style="padding: 20px 10px; text-align: right; color: #FFD15C">{{r.gold}}</td>
+                <td style="padding: 20px 10px 12px 26px">
+                  <div style="display: flex; flex-wrap: wrap; gap: 5px; max-width: 760px">
+                    <sc-for list="{{r.muts}}" as="m" hint-placeholder-count="6">
+                      <div style="padding: 4px 8px; font-size: 16px; font-weight: 600; color: {{m.col}}; background: #1B1724; border: 2px solid {{m.col}}">{{m.n}}</div>
+                    </sc-for>
+                  </div>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showFinal}}" hint-placeholder-val="{{false}}">
+      <div class="fadein" style="position: absolute; left: 0; right: 0; top: 960px; display: flex; justify-content: center; align-items: center; gap: 22px">
+        <div class="mc" style="font-size: 26px; color: #F4F1FA; background: rgba(10,8,14,.75); padding: 10px 20px">Zurück in die Lobby in <span style="color: #FFD15C">{{left}} s</span></div>
+        <div class="mc pulse" style="font-size: 24px; color: #0E0C14; background: #5BD16B; padding: 10px 18px; border: 3px solid #07060B">REVANCHE? {{votes}}/4 · Rechtsklick auf Smaragd</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showMatchOver}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; inset: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+        <div class="slam mc" style="font-size: 120px; font-weight: 700; letter-spacing: 10px; color: #F4F1FA; text-shadow: 8px 8px 0 #2A2A2A">MATCH VORBEI</div>
+        <div class="fadein mc" style="font-size: 30px; color: #FF6B6B">{{lastText}}</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{showUnblack}}" hint-placeholder-val="{{false}}"><div class="unblack" style="position: absolute; inset: 0; background: #000; pointer-events: none"></div></sc-if>
+    <sc-if value="{{showFlash}}" hint-placeholder-val="{{false}}"><div class="flash" style="position: absolute; inset: 0; background: #FFFFFF; pointer-events: none"></div></sc-if>
+    <sc-if value="{{showBlack}}" hint-placeholder-val="{{false}}">
+      <div class="blackout" style="position: absolute; inset: 0; background: #000; display: flex; align-items: center; justify-content: center">
+        <div class="fadein mc" style="font-size: 36px; color: #FFD15C">Willkommen zurück in der Lobby</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{idle}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; inset: 0; background: rgba(6,4,10,.8); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+        <div class="mc" style="font-size: 48px; color: #FFD15C">Matchende · Siegerehrung</div>
+        <div style="font-size: 22px; color: #E8E2F4">Variante unten wählen – sie spielt sofort ab. Ton vorher anschalten.</div>
+      </div>
+    </sc-if>
+  </div>
+  <div style="height: 160px; box-sizing: border-box; padding: 16px 28px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #15121C; border-top: 3px solid #3F3950">
+    <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 14px; letter-spacing: 2px; color: #9C95B0; width: 150px">TEST-STEUERUNG<br>(nicht im Spiel)</div>
+    <sc-for list="{{controls}}" as="c" hint-placeholder-count="5">
+      <button class="pick" type="button" onClick="{{c.go}}" style="background: {{c.bg}}; color: #0E0C14; font-family: 'Pixelify Sans', sans-serif; font-size: 17px; font-weight: 700; padding: 10px 14px; min-height: 48px; border: 3px solid {{c.border}}">{{c.label}}</button>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1240}}'>
+class Sfx {
+  constructor() { this.ac = null; this.on = false; }
+  unlock() {
+    if (!this.ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ac = this.ac = new AC();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(ac.destination);
+      this.out = ac.createGain(); this.out.gain.value = 0.8; this.out.connect(comp);
+      this.verb = ac.createConvolver(); const len = ac.sampleRate * 3, buf = ac.createBuffer(2, len, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      this.verb.buffer = buf; this.wet = ac.createGain(); this.wet.gain.value = 0.45; this.verb.connect(this.wet); this.wet.connect(this.out);
+      const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; this.noiseBuf = nb;
+    }
+    if (this.ac.state === 'suspended') this.ac.resume();
+  }
+  get t() { return this.ac.currentTime + 0.02; }
+  env(g, t, dur, peak, att, rel) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + Math.max(att, dur - rel)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+  osc(type, f, t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t);
+    if (o.f2) os.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur)); if (o.det) os.detune.value = o.det;
+    let node = os; if (o.lp) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(o.lp, t); if (o.lp2) fl.frequency.exponentialRampToValueAtTime(o.lp2, t + dur * 0.7); fl.Q.value = o.q || 1; os.connect(fl); node = fl; }
+    node.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.8); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    os.start(t); os.stop(t + dur + 0.05);
+  }
+  noise(t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(); src.buffer = this.noiseBuf; src.loop = true;
+    fl.type = o.type || 'lowpass'; fl.frequency.setValueAtTime(o.f || 2000, t); if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dur); fl.Q.value = o.q || 0.8;
+    src.connect(fl); fl.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.9); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  play(name, arg) { if (!this.on || !this.ac) return; try { this[name](this.t, arg); } catch (e) { } }
+  boom(t) { this.osc('sine', 50, t, 2.2, 1.0, { f2: 26 }); this.noise(t, 1.6, 0.5, { f: 4000, f2: 100, rel: 1.4 }); [73, 87, 110].forEach((f, i) => this.osc('sawtooth', f, t + 0.05, 2.4, 0.07, { lp: 260, lp2: 900, att: 0.3, det: i * 6, verb: true })); }
+  rise(t) { this.osc('sawtooth', 90, t, 1.3, 0.09, { f2: 520, lp: 300, lp2: 3000, att: 1.0, rel: 0.2 }); this.noise(t, 1.3, 0.16, { type: 'bandpass', f: 400, f2: 5000, q: 1.5, att: 1.0, rel: 0.2 }); }
+  timp(t, f) { this.osc('sine', f || 65, t, 0.7, 0.9, { f2: (f || 65) * 0.7 }); this.noise(t, 0.08, 0.2, { f: 900 }); }
+  brass(t, f, dur, v) { const p = v || 0.05; this.osc('sawtooth', f, t, dur, p, { lp: 900, lp2: 3400, att: 0.04, verb: true }); this.osc('sawtooth', f, t, dur, p * 0.7, { lp: 1600, det: 9, att: 0.04 }); this.osc('square', f / 2, t, dur, p * 0.35, { lp: 700 }); }
+  anthem(t) {
+    const G4 = 392, C5 = 523, E5 = 659, G5 = 784, A5 = 880, F5 = 698, C6 = 1046, D5 = 587, B4 = 494;
+    [[0, 65], [0.18, 65], [0.36, 65], [0.54, 98]].forEach(([d, f]) => this.timp(t + d, f));
+    const mel = [[G4, 0, 0.2], [C5, 0.2, 0.2], [E5, 0.4, 0.2], [G5, 0.6, 0.75], [E5, 1.4, 0.22], [G5, 1.62, 0.22], [A5, 1.84, 0.5], [F5, 2.4, 0.22], [A5, 2.62, 0.22], [C6, 2.84, 1.5]];
+    mel.forEach(([f, d, l]) => this.brass(t + d, f, l + 0.1, 0.055));
+    [[[262, 330, 392], 0.6, 0.8], [[349, 440, 523], 1.84, 0.56], [[294, 392, 494], 2.4, 0.44], [[262, 330, 392, 523], 2.84, 1.9]].forEach(([ch, d, l]) => ch.forEach((f, i) => this.osc('sawtooth', f / 2, t + d, l, 0.04, { lp: 600, lp2: 1800, att: 0.06, det: i * 5, verb: true })));
+    [[2.84, 65], [3.0, 98], [3.16, 65], [3.4, 49]].forEach(([d, f]) => this.timp(t + d, f));
+    [2093, 2637, 3136, 4186].forEach((f, i) => this.osc('sine', f, t + 2.9 + i * 0.07, 1.4, 0.035, { verb: true }));
+    this.noise(t + 2.84, 1.6, 0.08, { type: 'highpass', f: 6000, f2: 10000, verb: true });
+  }
+  place(t, n) { const f = n === 1 ? 98 : (n === 2 ? 82 : 73); this.timp(t, f); this.osc('sawtooth', f * 4, t, 0.5, 0.05, { lp: 1400, verb: true }); if (n === 1) { [523, 659, 784, 1046].forEach((x, i) => this.brass(t + 0.08 + i * 0.07, x, 0.9 - i * 0.1, 0.04)); } }
+  award(t) { [1046, 1568].forEach((f, i) => this.osc('sine', f, t + i * 0.07, 0.6, 0.07, { verb: true })); this.osc('triangle', 2093, t + 0.14, 0.4, 0.04, { verb: true }); this.noise(t, 0.3, 0.08, { type: 'bandpass', f: 2500, f2: 600, q: 1 }); }
+  row(t) { this.osc('square', 660, t, 0.06, 0.04, { lp: 2000 }); }
+  tick(t) { this.osc('square', 1200, t, 0.04, 0.03, { lp: 3000 }); }
+  whoosh(t) { this.noise(t, 0.8, 0.3, { type: 'bandpass', f: 3000, f2: 200, q: 1.2, att: 0.2, rel: 0.5 }); }
+}
+const SFX = new Sfx();
+const MCS = {
+  launch: '/_blob/1e75148b8321810c68624028de1c29bd', blast: '/_blob/025111f57d69123f8974543c8a2d9f12', twinkle: '/_blob/75c44a79e306dabae67f50dfa221ccec',
+  blastfar: '/_blob/1ae7c45d6150e35633d9f78165b106ed', twinklefar: '/_blob/4cd5f0577ffdd0d4064dfdaa9b43d3a5', levelup: '/_blob/a7b16246aab2259a2574a30a344d16db',
+  orb: '/_blob/b9860279f99056b3c3c0d68572a0e4b1', ding: '/_blob/c8b0fded3e9734617aae67bd009bd822'
+};
+const BUF = {};
+function loadMc(ac) { Object.keys(MCS).forEach((k) => { if (BUF[k]) return; BUF[k] = 'lade'; fetch(MCS[k]).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((d) => { BUF[k] = d; }).catch(() => { BUF[k] = null; }); }); }
+function mc(name, vol, pitch, delay) {
+  if (!SFX.on || !SFX.ac) return; const b = BUF[name]; if (!b || b === 'lade') return;
+  const src = SFX.ac.createBufferSource(); src.buffer = b; src.playbackRate.value = pitch || (0.9 + Math.random() * 0.2);
+  const g = SFX.ac.createGain(); g.gain.value = vol == null ? 0.9 : vol; src.connect(g); g.connect(SFX.out); src.start(SFX.ac.currentTime + (delay || 0));
+}
+const R = ['#C9CED6', '#5BD16B', '#4F8DFF', '#B067FF', '#FFB13B', '#FF5C82'];
+const M = (n, r) => ({ n, col: R[r] });
+const FIG = [{ x: 960, top: 368 }, { x: 1260, top: 463 }, { x: 653, top: 562 }];
+const FW_COL = ['#FF4D5E', '#FFD15C', '#FFFFFF', '#6FA0FF', '#5BD16B', '#FF9A3A', '#B067FF'];
+const PLACE_COL = ['#FFD15C', '#D8DEE6', '#E08A4F', '#9C95B0'];
+const VARIANTS = {
+  team: {
+    kicker: 'MATCH GEWONNEN · 2 GEGEN 2', winText: 'TEAM ROT GEWINNT!', winCol: '#FF6B6B', winGlow: '#FF3040', vignette: 'rgba(90,10,20,.55)',
+    score: 'Endstand 5 ❤ : 0 ❤ · 9 Runden · 14:32 Min.', last: 'Letzter Kill: Tester ⚔ Bot_Ben', meta: '2 gegen 2 · 9 Runden · 6 Drafts · 14:32 Min.',
+    tags: [['★ MVP ★', 'Tester', '#FF6B6B'], ['SIEGER', 'Bot_Anna', '#FF6B6B'], ['BESTER GEGNER', 'Bot_Ben', '#6FA0FF']],
+    awards: [
+      { title: 'MVP', who: 'Tester', what: '2.840 Punkte', col: '#FFD15C', glow: 'rgba(255,209,92,.35)', icon: 'crown' },
+      { title: 'MEISTE KILLS', who: 'Tester', what: '11 Kills · 3er-Serie', col: '#FF6B6B', glow: 'rgba(255,80,90,.3)', icon: 'item', c: 7, r: 0 },
+      { title: 'GOLDESEL', who: 'Bot_Ben', what: '4.350 Gold ausgegeben', col: '#FFB13B', glow: 'rgba(255,177,59,.3)', icon: 'coin' },
+      { title: 'MYTHEN-GLÜCK', who: 'Bot_Anna', what: 'zog „Riese“ ★★★★★★', col: '#FF5C82', glow: 'rgba(255,92,130,.35)', icon: 'card' }
+    ],
+    rows: [
+      ['1.', 'Tester', '#FF6B6B', 'Team Rot · Du', 11, 4, 5, '186,5', '6.420', [M('Kampfrausch', 0), M('Hasenpfote', 0), M('Kopfschuss', 1), M('Berserker', 2), M('Kettenblitz', 3), M('Sturmkrone', 4)], true],
+      ['1.', 'Bot_Anna', '#FF6B6B', 'Team Rot', 7, 5, 9, '142,0', '5.890', [M('Dicke Haut', 0), M('Konter', 1), M('Titanenblut', 2), M('Unbeugsam', 3), M('Spiegelschild', 3), M('Riese', 5)]],
+      ['2.', 'Bot_Ben', '#6FA0FF', 'Team Blau', 6, 8, 3, '131,5', '5.210', [M('Goldader', 0), M('Blutdurst', 1), M('Nebelgestalt', 2), M('Blutrausch', 3), M('Phönixasche', 4), M('Drachenblut', 4)]],
+      ['2.', 'Bot_Cem', '#6FA0FF', 'Team Blau', 3, 10, 6, '97,0', '4.760', [M('Igel', 0), M('Frostbiss', 1), M('Wagemut', 1), M('Statische Ladung', 2), M('Zeitfeld', 3), M('Seelenernte', 4)]]
+    ]
+  },
+  ffa: {
+    kicker: 'JEDER GEGEN JEDEN', winText: 'TESTER GEWINNT!', winCol: '#FFD15C', winGlow: '#FFB13B', vignette: 'rgba(80,55,0,.55)',
+    score: 'Als Letzter übrig · 4 ❤ verbleibend · 11 Runden · 17:05 Min.', last: 'Bot_Anna ist ausgeschieden', meta: 'Jeder gegen jeden · 11 Runden · 6 Drafts · 17:05 Min.',
+    tags: [['1. PLATZ', 'Tester', '#FFD15C'], ['2. PLATZ', 'Bot_Anna', '#FF6B6B'], ['3. PLATZ', 'Bot_Ben', '#6FA0FF']],
+    awards: [
+      { title: 'MVP', who: 'Tester', what: '3.120 Punkte', col: '#FFD15C', glow: 'rgba(255,209,92,.35)', icon: 'crown' },
+      { title: 'MEISTE KILLS', who: 'Bot_Anna', what: '12 Kills', col: '#FF6B6B', glow: 'rgba(255,80,90,.3)', icon: 'item', c: 7, r: 0 },
+      { title: 'UNZERSTÖRBAR', who: 'Tester', what: 'nur 5 Tode', col: '#5BD16B', glow: 'rgba(91,209,107,.3)', icon: 'item', c: 5, r: 4 },
+      { title: 'MYTHEN-GLÜCK', who: 'Bot_Cem', what: 'zog „Blutmond“ ★★★★★★', col: '#FF5C82', glow: 'rgba(255,92,130,.35)', icon: 'card' }
+    ],
+    rows: [
+      ['1.', 'Tester', '#FFD15C', 'Du', 10, 5, 0, '201,0', '7.050', [M('Erstschlag', 0), M('Ochsenkraft', 1), M('Berserker', 2), M('Unbeugsam', 3), M('Letztes Gefecht', 4), M('Alles oder Nichts', 5)], true],
+      ['2.', 'Bot_Anna', '#FF6B6B', '', 12, 8, 0, '188,5', '6.640', [M('Wetzstein', 0), M('Giftklinge', 1), M('Kopfschuss', 1), M('Pfeilfänger', 2), M('Blutrausch', 3), M('Seelenernte', 4)]],
+      ['3.', 'Bot_Ben', '#6FA0FF', '', 7, 9, 0, '150,0', '5.930', [M('Federfall', 0), M('Jagdinstinkt', 1), M('Nebelgestalt', 2), M('Zeitfeld', 3), M('Drachenblut', 4), M('Mondgravitation', 5)]],
+      ['4.', 'Bot_Cem', '#5BD16B', '', 5, 10, 0, '120,5', '5.100', [M('Igel', 0), M('Konter', 1), M('Titanenblut', 2), M('Kettenblitz', 3), M('Sturmkrone', 4), M('Blutmond', 5)]]
+    ]
+  }
+};
+const SLOTS = 6;
+class Component extends DCLogic {
+  constructor(props) { super(props); this.timers = []; this.fwTimer = null; this.state = { v: 'team', step: 'idle', tagsOn: 0, awardsOn: 0, rowsOn: 0, left: 15, votes: 1, bursts: Array.from({ length: SLOTS }, () => ({ on: false })) }; }
+  componentWillUnmount() { this.stopAll(); }
+  stopAll() { this.timers.forEach(clearTimeout); this.timers = []; clearInterval(this.fwTimer); this.fwTimer = null; }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  firework(slot, big) {
+    const x = 200 + Math.random() * 1520, y = 90 + Math.random() * 300;
+    const c1 = FW_COL[Math.floor(Math.random() * FW_COL.length)], c2 = FW_COL[Math.floor(Math.random() * FW_COL.length)];
+    const n = big ? 22 : 16;
+    const parts = Array.from({ length: n }, (_, i) => ({ a: Math.round(i * 360 / n + Math.random() * 8) + 'deg', col: i % 3 === 0 ? c2 : c1 }));
+    const off = this.state.bursts.slice(); off[slot] = { on: false }; this.setState({ bursts: off });
+    this.later(() => { const b = this.state.bursts.slice(); b[slot] = { on: true, x: x + 'px', y: y + 'px', col: c1, parts }; this.setState({ bursts: b }); }, 30);
+    mc('launch', 0.5, 0.9 + Math.random() * 0.2); mc(Math.random() < 0.5 ? 'blast' : 'blastfar', 0.8, 0.9 + Math.random() * 0.2, 0.5); if (Math.random() < 0.5) mc(Math.random() < 0.5 ? 'twinkle' : 'twinklefar', 0.55, 1.0, 1.1);
+  }
+  startFireworks() { let i = 0; this.firework(i++ % SLOTS, true); this.firework(i++ % SLOTS, true); this.fwTimer = setInterval(() => this.firework(i++ % SLOTS, Math.random() < 0.3), 620); }
+  play(v) {
+    SFX.unlock(); if (SFX.ac) loadMc(SFX.ac); this.stopAll();
+    const V = VARIANTS[v];
+    this.setState({ v, step: 'over', tagsOn: 0, awardsOn: 0, rowsOn: 0, left: 15, votes: 1, bursts: Array.from({ length: SLOTS }, () => ({ on: false })) }); SFX.play('boom');
+    this.later(() => SFX.play('rise'), 600);
+    this.later(() => { this.setState({ step: 'reveal' }); SFX.play('anthem'); this.startFireworks(); }, 1900);
+    this.later(() => this.setState({ step: 'banner' }), 2600);
+    [3, 2, 1].forEach((n, i) => this.later(() => { this.setState({ tagsOn: 4 - n }); SFX.play('place', n); if (n === 1) mc('levelup', 0.7, 1.0, 0.1); }, 5200 + i * 750));
+    V.awards.forEach((a, i) => this.later(() => { this.setState({ step: 'awards', awardsOn: i + 1 }); SFX.play('award'); mc('orb', 0.5, 0.8 + i * 0.12); }, 7900 + i * 650));
+    this.later(() => { clearInterval(this.fwTimer); this.fwTimer = null; this.setState({ step: 'stats' }); SFX.play('whoosh'); }, 12000);
+    V.rows.forEach((r, i) => this.later(() => { this.setState({ rowsOn: i + 1 }); SFX.play('row'); }, 12400 + i * 300));
+    this.later(() => this.setState({ step: 'final' }), 13800);
+    for (let s = 1; s <= 15; s++) this.later(() => { this.setState({ left: 15 - s, votes: s >= 4 ? (s >= 8 ? 3 : 2) : 1 }); SFX.play('tick'); }, 13800 + s * 1000);
+    this.later(() => { this.setState({ step: 'black' }); SFX.play('whoosh'); }, 13800 + 15 * 1000 + 300);
+  }
+  renderVals() {
+    const s = this.state; const V = VARIANTS[s.v]; const st = s.step;
+    const order = ['over', 'reveal', 'banner', 'awards', 'stats', 'final', 'black'];
+    const at = (x) => st !== 'idle' && order.indexOf(st) >= order.indexOf(x);
+    const btn = (label, bg, go, on) => ({ label, bg: on ? bg : '#3B354A', border: on ? '#FFFFFF' : '#07060B', go: () => { SFX.unlock(); if (SFX.ac) loadMc(SFX.ac); go(); } });
+    const tags = V.tags.map((t, i) => {
+      const f = FIG[i]; const first = i === 0;
+      return { on: at('banner') && !at('stats') && s.tagsOn >= 3 - i, left: (f.x - 210) + 'px', top: (f.top - (first ? 112 : 92)) + 'px',
+        place: t[0], name: t[1], nameCol: t[2], placeCol: PLACE_COL[i], placeSize: first ? '40px' : '30px', cls: first ? 'glowp bob' : 'bob' };
+    });
+    const awards = V.awards.map((a, i) => Object.assign({}, a, { on: s.awardsOn > i, isCrown: a.icon === 'crown', isItem: a.icon === 'item', isCoin: a.icon === 'coin', isCard: a.icon === 'card', pos: a.icon === 'item' ? (-a.c * 52) + 'px ' + (-a.r * 52) + 'px' : '0 0' }));
+    const rows = V.rows.slice(0, s.rowsOn).map((r) => {
+      const pi = Math.max(0, parseInt(r[0], 10) - 1);
+      return { place: r[0], name: r[1], col: r[2], team: r[3], k: r[4], d: r[5], a: r[6], dmg: r[7], gold: r[8], muts: r[9], placeCol: PLACE_COL[Math.min(pi, 3)], bg: r[10] ? 'rgba(255,209,92,.09)' : 'transparent' };
+    });
+    return {
+      idle: st === 'idle', showMatchOver: st === 'over', lastText: V.last,
+      showFlash: st === 'reveal', showUnblack: st === 'reveal',
+      bgScale: at('reveal') ? 1.03 : 1, bgFilter: at('stats') ? 'blur(3px) brightness(.7)' : 'none',
+      dim: at('stats') ? '.45' : (at('reveal') ? '0' : '.2'), vignette: at('reveal') ? V.vignette : 'rgba(0,0,0,.4)',
+      bursts: s.bursts, tags,
+      showBanner: at('banner') && !at('black'), kicker: V.kicker, winText: V.winText, winCol: V.winCol, winGlow: V.winGlow, scoreText: V.score,
+      showAwards: at('awards') && !at('stats'), awards,
+      showStats: at('stats') && !at('black'), rows, metaText: V.meta,
+      showFinal: at('final') && !at('black'), left: s.left, votes: s.votes,
+      showBlack: st === 'black',
+      controls: [
+        btn(SFX.on ? 'Ton: an' : 'Ton anschalten', SFX.on ? '#5BD16B' : '#F4F1FA', () => { SFX.on = !SFX.on; if (SFX.on) SFX.play('award'); this.forceUpdate(); }, true),
+        btn('2 gegen 2 – Team Rot gewinnt', '#FF6B6B', () => this.play('team'), s.v === 'team' && st !== 'idle'),
+        btn('Jeder gegen jeden', '#FFD15C', () => this.play('ffa'), s.v === 'ffa' && st !== 'idle')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

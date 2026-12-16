@@ -31,7 +31,14 @@ def load(name):
         a = np.array(im).astype(np.float32)
         a[..., :3] *= np.array(TINT[name]) / 255.0
         im = Image.fromarray(a.astype(np.uint8))
-    return np.array(im)
+    arr = np.array(im)
+    if 'leaves' in name:  # Lücken mit dunklerem Blattton füllen statt schwarz
+        m = arr[..., 3] < 128
+        if m.any() and (~m).any():
+            avg = arr[~m][:, :3].mean(axis=0) * 0.6
+            arr[m, :3] = avg.astype(np.uint8)
+            arr[..., 3] = 255
+    return arr
 
 
 def base_of(n):
@@ -108,7 +115,7 @@ def ground(x, z):
 CAMX, CAMZ = float(sys.argv[5]) if len(sys.argv) > 5 else 16.5, float(sys.argv[6]) if len(sys.argv) > 6 else -0.5
 cam = np.array([CAMX, ground(CAMX, CAMZ) + 1.62, CAMZ])
 yaw = math.radians(float(sys.argv[7]) if len(sys.argv) > 7 else 184)
-pitch = math.radians(-4)
+pitch = math.radians(float(sys.argv[9]) if len(sys.argv) > 9 else -4)
 fwd = np.array([math.cos(pitch) * math.cos(yaw), math.sin(pitch), math.cos(pitch) * math.sin(yaw)])
 right = np.cross(fwd, [0, 1, 0]); right /= np.linalg.norm(right)
 up = np.cross(right, fwd)
@@ -201,9 +208,12 @@ def figure(skin_name, tint):
 
 
 enemies = []
-for (ex, ez, skin, tint, name) in [(1.8, -8.5, 'steve', (60, 90, 220), 'Bot_Ben'), (-2.6, -4.5, 'alex', (60, 90, 220), 'Bot_Cleo')]:
+FIGS = json.loads(sys.argv[8]) if len(sys.argv) > 8 else [(1.8, -8.5, 'steve', (60, 90, 220), 'Bot_Ben'), (-2.6, -4.5, 'alex', (60, 90, 220), 'Bot_Cleo')]
+for fig_def in FIGS:
+    ex, ez, skin, tint, name = fig_def[:5]
+    fy = fig_def[5] if len(fig_def) > 5 else None
     fig = figure(skin, tint)
-    base = np.array([ex, float(ground(ex, ez)), ez])
+    base = np.array([ex, float(fy if fy is not None else ground(ex, ez)), ez])
     rel = base - cam
     zc = rel @ fwd
     if zc <= 0.5:
