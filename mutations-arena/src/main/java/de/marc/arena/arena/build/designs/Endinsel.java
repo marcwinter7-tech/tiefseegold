@@ -241,7 +241,7 @@ public final class Endinsel extends ArenaDesign {
         for (int x = -7; x <= 12; x += 2) {
             double y = x > 6 ? Y + 0.6 + (x - 6) / 7.0 * 2.4 + 2 : Y + 3;
             c.set(x, (int) Math.round(y), 0, SPIKE);
-            c.set(x, (int) Math.round(y) + 1, 0, "gray_concrete_powder".replace("_powder", ""));
+            c.set(x, (int) Math.round(y) + 1, 0, "gray_concrete");
         }
         // Beine mit Krallen
         for (int[] l : new int[][]{{4, -2}, {4, 2}, {-4, -2}, {-4, 2}}) {

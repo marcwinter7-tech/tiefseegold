@@ -50,7 +50,9 @@ final class Cinema {
             Map.entry("labyrinth", "#7BEA88"), Map.entry("eisfeld", "#B9E6FF"), Map.entry("unterwasser_dom", "#5EE8C8"),
             Map.entry("pilzwald", "#FF6B8A"), Map.entry("amethyst_hoehle", "#C58BFF"), Map.entry("netherfestung", "#FF5A4A"),
             Map.entry("kirschgarten", "#FFB7D5"), Map.entry("tiefe_stadt", "#3FD8E0"),
-            Map.entry("endinsel", "#D58BFF"), Map.entry("friedhof", "#9FB4A0"), Map.entry("elderwald", "#7FE08A"));
+            Map.entry("endinsel", "#D58BFF"), Map.entry("friedhof", "#9FB4A0"), Map.entry("elderwald", "#7FE08A"),
+            Map.entry("pharaonengrab", "#F2C46A"), Map.entry("piratenbucht", "#5EC8FF"), Map.entry("zwergenmine", "#E0A050"),
+            Map.entry("riesengarten", "#9BE36B"), Map.entry("uhrwerk", "#E8945A"), Map.entry("einhornwiese", "#FF9AD5"), Map.entry("fallenkeller", "#B0B0A0"));
     private static final Map<String, String> ARENA_HINT = Map.ofEntries(
             Map.entry("saeulenhalle", "Zorn der Götter – Blitze schlagen in Funkenkreise ein"),
             Map.entry("schwebende_inseln", "Sturmfront und bröckelnde Brücken"),
@@ -65,7 +67,14 @@ final class Cinema {
             Map.entry("tiefe_stadt", "Das Licht erlischt – und die Decke bröckelt"),
             Map.entry("endinsel", "Schwerelosigkeit und Drachenfeuer vom Himmel"),
             Map.entry("friedhof", "Nachtschatten und der Blutmond"),
-            Map.entry("elderwald", "Dunkelheit und Sporenwolken"));
+            Map.entry("elderwald", "Dunkelheit und Sporenwolken"),
+            Map.entry("pharaonengrab", "Sandsturm und der Fluch des Pharaos"),
+            Map.entry("piratenbucht", "Kanonenfeuer, Flut und morsche Planken"),
+            Map.entry("zwergenmine", "Goldadern, Grubengas und Einsturz"),
+            Map.entry("riesengarten", "Gießkanne, Rasenmäher und Pollenflug"),
+            Map.entry("uhrwerk", "Überlastung, Kolbenfallen und Dampf"),
+            Map.entry("einhornwiese", "Regenbogensegen und Sternschnuppen"),
+            Map.entry("fallenkeller", "Die Fallen schnappen zu – und dann kommt das Gas"));
 
     private final Match m;
     private final Map<UUID, int[]> roundStart = new HashMap<>();   // kills, deaths für Rundenstatistik

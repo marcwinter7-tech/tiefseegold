@@ -41,7 +41,7 @@ const JOBS = [
   // Runden-Start
   ['start.whoosh', 'start', 'whoosh', null, 1.6],
   ...[['saeulenhalle', 110], ['schwebende_inseln', 131], ['lavagrube', 98], ['labyrinth', 117], ['eisfeld', 147],
-    ['unterwasser_dom', 123], ['pilzwald', 104], ['amethyst_hoehle', 139], ['netherfestung', 92], ['kirschgarten', 147], ['tiefe_stadt', 82], ['endinsel', 98], ['friedhof', 78], ['elderwald', 156]].map(([a, r]) => ['start.title.' + a, 'start', 'title', r, 3.2]),
+    ['unterwasser_dom', 123], ['pilzwald', 104], ['amethyst_hoehle', 139], ['netherfestung', 92], ['kirschgarten', 147], ['tiefe_stadt', 82], ['endinsel', 98], ['friedhof', 78], ['elderwald', 156], ['pharaonengrab', 110], ['piratenbucht', 131], ['zwergenmine', 87], ['riesengarten', 175], ['uhrwerk', 117], ['einhornwiese', 196], ['fallenkeller', 70]].map(([a, r]) => ['start.title.' + a, 'start', 'title', r, 3.2]),
   ['start.vs', 'start', 'vs', null, 2.2],
   ...[3, 2, 1].map((n) => ['start.count.' + n, 'start', 'count', n, 1.4]),
   ['start.fight', 'start', 'fight', null, 3.4],

@@ -32,6 +32,13 @@ ARENAS = [
     ('endinsel', 'Das Ende', '#D58BFF'),
     ('friedhof', 'Friedhof', '#9FB4A0'),
     ('elderwald', 'Elderwald', '#7FE08A'),
+    ('pharaonengrab', 'Pharaonengrab', '#F2C46A'),
+    ('piratenbucht', 'Piratenbucht', '#5EC8FF'),
+    ('zwergenmine', 'Zwergenmine', '#E0A050'),
+    ('riesengarten', 'Riesengarten', '#9BE36B'),
+    ('uhrwerk', 'Uhrwerk-Fabrik', '#E8945A'),
+    ('einhornwiese', 'Einhornwiese', '#FF9AD5'),
+    ('fallenkeller', 'Fallenkeller', '#B0B0A0'),
 ]
 
 
@@ -70,6 +77,20 @@ def emblem_icon(assets, aid):
         return IC.cube16(t('block/pumpkin_top.png'), t('block/jack_o_lantern.png'), t('block/pumpkin_side.png'))
     if aid == 'elderwald':
         return IC.cube16(t('block/moss_block.png'), t('block/dark_oak_log.png'), t('block/dark_oak_log.png'))
+    if aid == 'pharaonengrab':
+        return IC.cube16(t('block/sandstone_top.png'), t('block/chiseled_sandstone.png'), t('block/chiseled_sandstone.png'))
+    if aid == 'piratenbucht':
+        return t('item/oak_boat.png')
+    if aid == 'zwergenmine':
+        return t('item/iron_pickaxe.png')
+    if aid == 'riesengarten':
+        return t('block/dandelion.png')
+    if aid == 'uhrwerk':
+        return t('item/clock_00.png')
+    if aid == 'einhornwiese':
+        return t('block/pink_petals.png')
+    if aid == 'fallenkeller':
+        return t('block/iron_bars.png')
     return IC.cube16(t('block/nether_bricks.png'), t('block/nether_bricks.png'), t('block/nether_bricks.png'))
 
 

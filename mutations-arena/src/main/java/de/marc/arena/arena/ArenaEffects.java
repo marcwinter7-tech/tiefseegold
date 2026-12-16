@@ -58,6 +58,7 @@ final class ArenaEffects {
             case "blutmond" -> new BloodMoonEvent(s);
             case "meteor" -> new MeteorEvent(s);
             case "schwerelos" -> new ZeroGravityEvent(s);
+            case "sandsturm", "fluch", "kanonen", "flut", "goldader", "grubengas", "giesskanne", "rasenmaeher", "pollen", "ueberlastung", "kolben", "dampf", "regenbogen", "sternschnuppen", "baerenfalle", "giftgas" -> new de.marc.arena.arena.event.HazardEvent(s, id);
             default -> null;
         };
     }
@@ -122,6 +123,34 @@ final class ArenaEffects {
                 amb = List.of(new ArenaType.Ambient(Particle.FIREFLY, 5, 14, 0), new ArenaType.Ambient(Particle.SPORE_BLOSSOM_AIR, 3, 12, 0));
                 ev = List.of(NightEvent::new, SporeEvent::new);
             }
+            case "pharaonengrab" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.WHITE_ASH, 4, 14, 0));
+                ev = List.of(s -> new de.marc.arena.arena.event.HazardEvent(s, "sandsturm"), s -> new de.marc.arena.arena.event.HazardEvent(s, "fluch"));
+            }
+            case "piratenbucht" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.BUBBLE_POP, 2, 12, 0));
+                ev = List.of(s -> new de.marc.arena.arena.event.HazardEvent(s, "kanonen"), s -> new de.marc.arena.arena.event.HazardEvent(s, "flut"), s -> new CrumbleEvent(s, "bridge", 4, false));
+            }
+            case "zwergenmine" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.ASH, 5, 14, 0), new ArenaType.Ambient(Particle.WAX_ON, 1, 12, 0));
+                ev = List.of(s -> new de.marc.arena.arena.event.HazardEvent(s, "goldader"), s -> new de.marc.arena.arena.event.HazardEvent(s, "grubengas"), s -> new FallingSpikesEvent(s, false));
+            }
+            case "riesengarten" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.SPORE_BLOSSOM_AIR, 4, 14, 0));
+                ev = List.of(s -> new de.marc.arena.arena.event.HazardEvent(s, "giesskanne"), s -> new de.marc.arena.arena.event.HazardEvent(s, "rasenmaeher"), s -> new de.marc.arena.arena.event.HazardEvent(s, "pollen"));
+            }
+            case "uhrwerk" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.SMOKE, 3, 14, 0.01), new ArenaType.Ambient(Particle.ELECTRIC_SPARK, 1, 12, 0.05));
+                ev = List.of(s -> new de.marc.arena.arena.event.HazardEvent(s, "ueberlastung"), s -> new de.marc.arena.arena.event.HazardEvent(s, "kolben"), s -> new de.marc.arena.arena.event.HazardEvent(s, "dampf"));
+            }
+            case "einhornwiese" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.CHERRY_LEAVES, 4, 14, 0), new ArenaType.Ambient(Particle.END_ROD, 1, 12, 0.01));
+                ev = List.of(s -> new de.marc.arena.arena.event.HazardEvent(s, "regenbogen"), s -> new de.marc.arena.arena.event.HazardEvent(s, "sternschnuppen"));
+            }
+            case "fallenkeller" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.ASH, 6, 14, 0), new ArenaType.Ambient(Particle.DRIPPING_WATER, 2, 12, 0));
+                ev = List.of(s -> new de.marc.arena.arena.event.HazardEvent(s, "baerenfalle"), s -> new de.marc.arena.arena.event.HazardEvent(s, "giftgas"));
+            }
             case "tiefe_stadt" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.SCULK_SOUL, 1, 14, 0.01), new ArenaType.Ambient(Particle.ASH, 4, 12, 0));
                 ev = List.of(NightEvent::new, s -> new FallingSpikesEvent(s, false));
@@ -137,6 +166,7 @@ final class ArenaEffects {
     /** Sonder-Effekte beim Rundenstart (z. B. Fische vor dem Dom). */
     static void onRoundStart(SlotInstance s) {
         if (s.type().id().equals("friedhof")) { zombies(s); return; }
+        if (s.type().id().equals("einhornwiese")) { unicorns(s); return; }
         if (s.type().id().equals("unterwasser_dom")) {
             List<int[]> water = s.built().marker("sea");
             if (water.isEmpty()) return;
@@ -183,6 +213,41 @@ final class ArenaEffects {
                 eq.setBoots(leather(org.bukkit.Material.LEATHER_BOOTS, 0x3B3B3B));
             });
             s.trackEntity(a);
+        }
+    }
+
+    /** Einhörner auf den Hügeln (außerhalb des Rings): weiße Pferde ohne KI mit leuchtendem Horn. */
+    private static void unicorns(SlotInstance s) {
+        for (int[] m : s.built().marker("einhorn")) {
+            Location l = s.rel(m[0] + 0.5, m[1], m[2] + 0.5);
+            float yaw = s.random.nextFloat() * 360f;
+            l.setYaw(yaw);
+            org.bukkit.entity.Horse h = s.world().spawn(l, org.bukkit.entity.Horse.class, e -> {
+                e.setPersistent(false);
+                e.setInvulnerable(true);
+                e.setAI(false);
+                e.setSilent(true);
+                e.setCollidable(false);
+                e.setRemoveWhenFarAway(false);
+                e.setColor(org.bukkit.entity.Horse.Color.WHITE);
+                e.setStyle(org.bukkit.entity.Horse.Style.NONE);
+                e.setAdult();
+            });
+            s.trackEntity(h);
+            // Horn: Endstab als Block-Anzeige vor dem Kopf, schräg nach vorn geneigt
+            double rad = Math.toRadians(yaw);
+            org.bukkit.util.Vector fwd = new org.bukkit.util.Vector(-Math.sin(rad), 0, Math.cos(rad));
+            Location hl = l.clone().add(fwd.clone().multiply(1.05)).add(0, 2.05, 0);
+            hl.setYaw(yaw);
+            hl.setPitch(0);
+            org.bukkit.entity.BlockDisplay horn = s.world().spawn(hl, org.bukkit.entity.BlockDisplay.class, d -> {
+                d.setPersistent(false);
+                d.setBlock(org.bukkit.Bukkit.createBlockData("minecraft:end_rod[facing=up]"));
+                d.setBrightness(new org.bukkit.entity.Display.Brightness(15, 15));
+                d.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(-0.25f, 0f, -0.25f),
+                        new org.joml.Quaternionf().rotateX((float) Math.toRadians(40)), new org.joml.Vector3f(0.5f, 0.75f, 0.5f), new org.joml.Quaternionf()));
+            });
+            s.trackEntity(horn);
         }
     }
 

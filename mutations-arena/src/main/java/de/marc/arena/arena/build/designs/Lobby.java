@@ -262,7 +262,7 @@ public final class Lobby extends ArenaDesign {
         c.fill(x0 - 1, 0, 2, x0 + 1, 0, 4, "copper_block");
         c.set(x0 + 2, 0, 0, stairs("quartz_stairs", "west", false));
         c.set(x0 + 2, 1, 0, "air");
-        c.set(x0 - 1, 3, 0, "player_head[rotation=4]");
+        c.set(x0 - 1, 3, 0, "skeleton_skull[rotation=4]");
         c.set(x0 - 1, 2, -3, "skeleton_skull[rotation=4]");
         c.set(x0 - 1, 1, 3, "wither_skeleton_skull[rotation=4]");
         // Säulengang mit Bannern dahinter

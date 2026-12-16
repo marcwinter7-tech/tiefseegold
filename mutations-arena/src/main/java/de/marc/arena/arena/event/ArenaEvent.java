@@ -55,6 +55,22 @@ public abstract class ArenaEvent {
         meta("hecken", "Wandernde Hecken", "Das Labyrinth verändert sich …", "#9BE36B", BossBar.Color.GREEN, false);
         meta("sporen", "Sporenwolken", "Giftige Sporen – haltet Abstand!", "#C58BFF", BossBar.Color.PURPLE, false);
         meta("tropfstein", "Höhlenbeben", "Tropfsteine fallen – raus aus den Kreisen!", "#D3A6FF", BossBar.Color.PURPLE, false);
+        meta("sandsturm", "Sandsturm", "Sand nimmt die Sicht – der Wind schiebt euch!", "#E8C27A", BossBar.Color.YELLOW, false);
+        meta("fluch", "Fluch des Pharaos", "Die Sarkophage erwachen – alle werden langsamer", "#7FE3C8", BossBar.Color.GREEN, false);
+        meta("kanonen", "Kanonenfeuer", "Kanonenkugeln schlagen in den Kreisen ein!", "#FF7A3A", BossBar.Color.RED, false);
+        meta("flut", "Flut", "Das Wasser steigt – unten wird man langsam", "#5EC8FF", BossBar.Color.BLUE, false);
+        meta("goldader", "Goldader", "Eine Ader glitzert – wer zuerst dort ist, kriegt 150 Gold!", "#FFD15C", BossBar.Color.YELLOW, false);
+        meta("grubengas", "Grubengas", "Giftiger Rauch – raus aus den Wolken!", "#B5C27A", BossBar.Color.GREEN, false);
+        meta("giesskanne", "Gießkanne", "Ein Wasserschwall spült alle zur Seite!", "#7FD3FF", BossBar.Color.BLUE, false);
+        meta("rasenmaeher", "Rasenmäher", "Weg vom gelben Streifen – die Klinge kommt!", "#FF5A4A", BossBar.Color.RED, false);
+        meta("pollen", "Pollenflug", "Gelber Staub – Niesen und schwere Beine", "#FFE15A", BossBar.Color.YELLOW, false);
+        meta("ueberlastung", "Überlastung", "Funken sprühen – Blitze schlagen in die Kreise!", "#FF5050", BossBar.Color.RED, false);
+        meta("kolben", "Kolbenfalle", "Markierte Platten schleudern euch hoch!", "#C8A060", BossBar.Color.YELLOW, false);
+        meta("dampf", "Dampfventile", "Ventile zischen – heißer Dampf stößt weg!", "#E8E8E8", BossBar.Color.WHITE, false);
+        meta("regenbogen", "Regenbogensegen", "Ein Regenbogen – alle werden schneller und springen höher!", "#FF9AD5", BossBar.Color.PINK, false);
+        meta("sternschnuppen", "Sternschnuppen", "Fang die Sterne – Gold und Heilung!", "#FFF1B8", BossBar.Color.YELLOW, false);
+        meta("baerenfalle", "Fallen scharf", "Fallen schnappen zu – raus aus den Kreisen!", "#C0C0C0", BossBar.Color.WHITE, false);
+        meta("giftgas", "Das Spiel beginnt", "Giftgas strömt ein – rettet euch in die Mitte!", "#7FFF3A", BossBar.Color.GREEN, false);
         meta("fontaene", "Blasenfontänen", "Die Fontänen schleudern nach oben!", "#7FE3FF", BossBar.Color.BLUE, false);
     }
 

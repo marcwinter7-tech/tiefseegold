@@ -646,5 +646,61 @@
         "stream": false
       }
     ]
+  },
+  "start.title.pharaonengrab": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/pharaonengrab",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.piratenbucht": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/piratenbucht",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.zwergenmine": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/zwergenmine",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.riesengarten": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/riesengarten",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.uhrwerk": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/uhrwerk",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.einhornwiese": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/einhornwiese",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.fallenkeller": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/fallenkeller",
+        "stream": false
+      }
+    ]
   }
 }

@@ -157,7 +157,7 @@ public final class Kirschgarten extends ArenaDesign {
         }
         for (int z = -5; z <= 5; z += 10) c.set(x, 6, z, stairs("dark_oak_stairs", z < 0 ? "south" : "north", true));
         c.set(x, 5, 0, "dark_oak_planks");
-        c.set(x + 1, 5, 0, "red_wall_banner[facing=east]".replace("red", "white"));
+        c.set(x + 1, 5, 0, "white_wall_banner[facing=east]");
         Kit.hangLantern(c, x, 3, 0, 0, false);
         c.set(x, 3, 0, "iron_chain[axis=y]");
         c.set(x, 2, 0, "lantern[hanging=true]");
