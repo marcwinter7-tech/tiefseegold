@@ -27,7 +27,9 @@ REQUIRED_SOUNDS = (['draft.flip'] + ['draft.reveal.%d' % i for i in range(6)] + 
 ALLOWED_VANILLA = {'font/default.json'} | {'textures/gui/sprites/hud/%s.png' % n for n in (
     'food_empty', 'food_half', 'food_full', 'food_empty_hunger', 'food_half_hunger', 'food_full_hunger')} | {
     'textures/gui/sprites/boss_bar/%s' % n for n in ('red_background.png', 'red_progress.png',
-                                                    'red_background.png.mcmeta', 'red_progress.png.mcmeta')}
+                                                    'red_background.png.mcmeta', 'red_progress.png.mcmeta')} | {
+    # Blutmond: ersetzt nur den sonst unsichtbaren Neumond (Arena-Welten sind tagsüber; nur das Event stellt Phase 4 ein)
+    'textures/environment/celestial/moon/new_moon.png'}
 
 errors = []
 

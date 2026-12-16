@@ -119,6 +119,222 @@
       }
     ]
   },
+  "end.coin": {
+    "sounds": [
+      {
+        "name": "mutationsarena:end/coin",
+        "stream": false
+      }
+    ]
+  },
+  "end.crack": {
+    "sounds": [
+      {
+        "name": "mutationsarena:end/crack",
+        "stream": false
+      }
+    ]
+  },
+  "end.eliminated": {
+    "sounds": [
+      {
+        "name": "mutationsarena:end/eliminated",
+        "stream": false
+      }
+    ]
+  },
+  "end.freeze": {
+    "sounds": [
+      {
+        "name": "mutationsarena:end/freeze",
+        "stream": false
+      }
+    ]
+  },
+  "end.lose": {
+    "sounds": [
+      {
+        "name": "mutationsarena:end/lose",
+        "stream": false
+      }
+    ]
+  },
+  "end.matchball": {
+    "sounds": [
+      {
+        "name": "mutationsarena:end/matchball",
+        "stream": false
+      }
+    ]
+  },
+  "end.whoosh": {
+    "sounds": [
+      {
+        "name": "mutationsarena:end/whoosh",
+        "stream": false
+      }
+    ]
+  },
+  "end.win": {
+    "sounds": [
+      {
+        "name": "mutationsarena:end/win",
+        "stream": false
+      }
+    ]
+  },
+  "event.alarm": {
+    "sounds": [
+      {
+        "name": "mutationsarena:event/alarm",
+        "stream": false
+      }
+    ]
+  },
+  "event.drone": {
+    "sounds": [
+      {
+        "name": "mutationsarena:event/drone",
+        "stream": false
+      }
+    ]
+  },
+  "event.end": {
+    "sounds": [
+      {
+        "name": "mutationsarena:event/end",
+        "stream": false
+      }
+    ]
+  },
+  "event.float": {
+    "sounds": [
+      {
+        "name": "mutationsarena:event/float",
+        "stream": false
+      }
+    ]
+  },
+  "event.laune": {
+    "sounds": [
+      {
+        "name": "mutationsarena:event/laune",
+        "stream": false
+      }
+    ]
+  },
+  "event.tick": {
+    "sounds": [
+      {
+        "name": "mutationsarena:event/tick",
+        "stream": false
+      }
+    ]
+  },
+  "gold.announce": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/announce",
+        "stream": false
+      }
+    ]
+  },
+  "gold.beam": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/beam",
+        "stream": false
+      }
+    ]
+  },
+  "gold.contested": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/contested",
+        "stream": false
+      }
+    ]
+  },
+  "gold.count": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/count",
+        "stream": false
+      }
+    ]
+  },
+  "gold.count1": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/count1",
+        "stream": false
+      }
+    ]
+  },
+  "gold.impact": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/impact",
+        "stream": false
+      }
+    ]
+  },
+  "gold.shimmer": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/shimmer",
+        "stream": false
+      }
+    ]
+  },
+  "gold.steal": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/steal",
+        "stream": false
+      }
+    ]
+  },
+  "gold.tick.0": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/tick/0",
+        "stream": false
+      }
+    ]
+  },
+  "gold.tick.1": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/tick/1",
+        "stream": false
+      }
+    ]
+  },
+  "gold.tick.2": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/tick/2",
+        "stream": false
+      }
+    ]
+  },
+  "gold.tick.3": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/tick/3",
+        "stream": false
+      }
+    ]
+  },
+  "gold.tick.4": {
+    "sounds": [
+      {
+        "name": "mutationsarena:gold/tick/4",
+        "stream": false
+      }
+    ]
+  },
   "hud.gold": {
     "sounds": [
       {
@@ -131,6 +347,78 @@
     "sounds": [
       {
         "name": "mutationsarena:hud/ring_alarm",
+        "stream": false
+      }
+    ]
+  },
+  "match.anthem": {
+    "sounds": [
+      {
+        "name": "mutationsarena:match/anthem",
+        "stream": false
+      }
+    ]
+  },
+  "match.award": {
+    "sounds": [
+      {
+        "name": "mutationsarena:match/award",
+        "stream": false
+      }
+    ]
+  },
+  "match.boom": {
+    "sounds": [
+      {
+        "name": "mutationsarena:match/boom",
+        "stream": false
+      }
+    ]
+  },
+  "match.place.1": {
+    "sounds": [
+      {
+        "name": "mutationsarena:match/place/1",
+        "stream": false
+      }
+    ]
+  },
+  "match.place.2": {
+    "sounds": [
+      {
+        "name": "mutationsarena:match/place/2",
+        "stream": false
+      }
+    ]
+  },
+  "match.place.3": {
+    "sounds": [
+      {
+        "name": "mutationsarena:match/place/3",
+        "stream": false
+      }
+    ]
+  },
+  "match.rise": {
+    "sounds": [
+      {
+        "name": "mutationsarena:match/rise",
+        "stream": false
+      }
+    ]
+  },
+  "match.row": {
+    "sounds": [
+      {
+        "name": "mutationsarena:match/row",
+        "stream": false
+      }
+    ]
+  },
+  "match.tick": {
+    "sounds": [
+      {
+        "name": "mutationsarena:match/tick",
         "stream": false
       }
     ]
@@ -195,6 +483,126 @@
     "sounds": [
       {
         "name": "mutationsarena:shop/upgrade",
+        "stream": false
+      }
+    ]
+  },
+  "start.count.1": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/count/1",
+        "stream": false
+      }
+    ]
+  },
+  "start.count.2": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/count/2",
+        "stream": false
+      }
+    ]
+  },
+  "start.count.3": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/count/3",
+        "stream": false
+      }
+    ]
+  },
+  "start.fight": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/fight",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.amethyst_hoehle": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/amethyst_hoehle",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.eisfeld": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/eisfeld",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.labyrinth": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/labyrinth",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.lavagrube": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/lavagrube",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.netherfestung": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/netherfestung",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.pilzwald": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/pilzwald",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.saeulenhalle": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/saeulenhalle",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.schwebende_inseln": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/schwebende_inseln",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.unterwasser_dom": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/unterwasser_dom",
+        "stream": false
+      }
+    ]
+  },
+  "start.vs": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/vs",
+        "stream": false
+      }
+    ]
+  },
+  "start.whoosh": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/whoosh",
         "stream": false
       }
     ]

@@ -1,0 +1,262 @@
+{
+ "textures": {
+  "middle": "mutationsarena:item/eiszapfen_middle",
+  "frustum": "mutationsarena:item/eiszapfen_frustum",
+  "tip": "mutationsarena:item/eiszapfen_tip",
+  "particle": "minecraft:block/ice"
+ },
+ "elements": [
+  {
+   "from": [
+    0.8,
+    10.666666666666668,
+    8
+   ],
+   "to": [
+    15.2,
+    16.0,
+    8
+   ],
+   "shade": false,
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "texture": "#middle",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#middle",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.8,
+    10.666666666666668,
+    8
+   ],
+   "to": [
+    15.2,
+    16.0,
+    8
+   ],
+   "shade": false,
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "texture": "#middle",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#middle",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.8,
+    5.333333333333335,
+    8
+   ],
+   "to": [
+    15.2,
+    10.666666666666668,
+    8
+   ],
+   "shade": false,
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "texture": "#frustum",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#frustum",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.8,
+    5.333333333333335,
+    8
+   ],
+   "to": [
+    15.2,
+    10.666666666666668,
+    8
+   ],
+   "shade": false,
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "texture": "#frustum",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#frustum",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.8,
+    8.881784197001252e-16,
+    8
+   ],
+   "to": [
+    15.2,
+    5.333333333333334,
+    8
+   ],
+   "shade": false,
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "texture": "#tip",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#tip",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.8,
+    8.881784197001252e-16,
+    8
+   ],
+   "to": [
+    15.2,
+    5.333333333333334,
+    8
+   ],
+   "shade": false,
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "texture": "#tip",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#tip",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

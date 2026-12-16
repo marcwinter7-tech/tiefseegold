@@ -38,9 +38,50 @@ const JOBS = [
   ['shop.select', 'shop', 'select', null, 0.2],
   ['hud.gold', 'hud', 'gold', null, 3.0],
   ['hud.ring_alarm', 'hud', 'alarm', null, 1.0],
+  // Runden-Start
+  ['start.whoosh', 'start', 'whoosh', null, 1.6],
+  ...[['saeulenhalle', 110], ['schwebende_inseln', 131], ['lavagrube', 98], ['labyrinth', 117], ['eisfeld', 147],
+    ['unterwasser_dom', 123], ['pilzwald', 104], ['amethyst_hoehle', 139], ['netherfestung', 92]].map(([a, r]) => ['start.title.' + a, 'start', 'title', r, 3.2]),
+  ['start.vs', 'start', 'vs', null, 2.2],
+  ...[3, 2, 1].map((n) => ['start.count.' + n, 'start', 'count', n, 1.4]),
+  ['start.fight', 'start', 'fight', null, 3.4],
+  // Rundenende
+  ['end.freeze', 'ende', 'freeze', null, 1.6],
+  ['end.win', 'ende', 'win', null, 3.6],
+  ['end.lose', 'ende', 'lose', null, 3.6],
+  ['end.crack', 'ende', 'crack', null, 0.6],
+  ['end.coin', 'ende', 'coin', null, 0.8],
+  ['end.matchball', 'ende', 'matchball', null, 2.4],
+  ['end.eliminated', 'ende', 'eliminated', null, 3.8],
+  ['end.whoosh', 'ende', 'whoosh', null, 1.2],
+  // Matchende
+  ['match.boom', 'match', 'boom', null, 3.0],
+  ['match.rise', 'match', 'rise', null, 1.6],
+  ['match.anthem', 'match', 'anthem', null, 5.6],
+  ...[1, 2, 3].map((n) => ['match.place.' + n, 'match', 'place', n, 1.6]),
+  ['match.award', 'match', 'award', null, 1.2],
+  ['match.row', 'match', 'row', null, 0.3],
+  ['match.tick', 'match', 'tick', null, 0.25],
+  // Goldhaufen
+  ['gold.announce', 'gold', 'announce', null, 1.8],
+  ['gold.count', 'gold', 'count', 2, 0.6],
+  ['gold.count1', 'gold', 'count', 1, 0.6],
+  ['gold.beam', 'gold', 'beam', null, 0.8],
+  ['gold.impact', 'gold', 'impact', null, 2.2],
+  ['gold.shimmer', 'gold', 'shimmer', null, 1.0],
+  ...[0, 1, 2, 3, 4].map((k) => ['gold.tick.' + k, 'gold', 'tick', k / 4, 0.3]),
+  ['gold.contested', 'gold', 'contested', null, 0.6],
+  ['gold.steal', 'gold', 'steal', null, 1.6],
+  // Arena-Events
+  ['event.alarm', 'events', 'alarm', null, 1.4],
+  ['event.laune', 'events', 'laune', null, 2.6],
+  ['event.tick', 'events', 'warnTick', null, 0.2],
+  ['event.end', 'events', 'end', null, 0.7],
+  ['event.float', 'events', 'float', null, 3.2],
+  ['event.drone', 'events', 'drone', null, 4.6],
 ];
 
-const FILES = { draft: 'draft-variante-a.dc.html', shop: 'shop.dc.html', hud: 'hud.dc.html' };
+const FILES = { draft: 'draft-variante-a.dc.html', shop: 'shop.dc.html', hud: 'hud.dc.html', start: 'start.dc.html', ende: 'ende.dc.html', match: 'matchende.dc.html', gold: 'goldhaufen.dc.html', events: 'events.dc.html' };
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });

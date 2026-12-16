@@ -1,0 +1,92 @@
+{
+ "textures": {
+  "beam": "mutationsarena:item/lichtsaeule",
+  "particle": "mutationsarena:item/lichtsaeule"
+ },
+ "elements": [
+  {
+   "from": [
+    7,
+    0,
+    8
+   ],
+   "to": [
+    9,
+    16,
+    8
+   ],
+   "shade": false,
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "texture": "#beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    0,
+    8
+   ],
+   "to": [
+    9,
+    16,
+    8
+   ],
+   "shade": false,
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "texture": "#beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -12,7 +12,9 @@ import px
 #  actionbar: Actionbar, Zeilenoberkante guiHeight-72                 -> ascent = -65 - top   (top relativ zu guiHeight, negativ)
 #  title:     Title (x4 skaliert), Zeilenoberkante -10 Einheiten      -> ascent = -3 - top    (top in Einheiten relativ zur Bildschirmmitte)
 #  bossbar:   Bossbar-Name, Zeilenoberkante y 3                        -> ascent = 10 - top
-CTX_LINE_TOP = {'menu': 6, 'actionbar': -72, 'title': -10, 'bossbar': 3}
+#  subtitle:  Untertitel (x2 skaliert), Zeilenoberkante +5 Einheiten   -> ascent = 12 - top
+#  chat:      normale Zeile (Chat, Namensschild), Zeilenoberkante 0  -> ascent = 7 - top
+CTX_LINE_TOP = {'menu': 6, 'actionbar': -72, 'title': -10, 'bossbar': 3, 'subtitle': 5, 'chat': 0}
 
 
 def ascent_for(ctx, top):

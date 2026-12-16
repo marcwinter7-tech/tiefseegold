@@ -19,6 +19,7 @@ import style as S  # noqa: E402
 import gen_draft as D  # noqa: E402
 import gen_shop as SH  # noqa: E402
 import gen_hud as H  # noqa: E402
+import gen_flow as FL  # noqa: E402
 import icons as IC  # noqa: E402
 from fontreg import FontReg, ascent_for  # noqa: E402
 from mcfont import McFont  # noqa: E402
@@ -154,6 +155,9 @@ def build(assets, pack, out_json):
         'hud_key_dx': H.MUT_W - 5, 'hud_cd_dx': 1, 'hud_ref': 'actionbar: x relativ zur Bildschirmmitte, y relativ zu guiHeight',
     })
 
+    # ================= Runden-Start, Rundenende, Matchende, Events =================
+    FL.build_flow(reg, font, assets, pack)
+
     # ================= Item-Symbole =================
     mats = IC.mutation_icon_materials(os.path.join(ROOT, 'src', 'main', 'java', 'de', 'marc', 'arena', 'mutation'))
     res = IC.Resolver(assets)
@@ -267,6 +271,7 @@ def build(assets, pack, out_json):
         f.write('\n')
 
     other_assets(pack, assets, font)
+    FL.models(pack, assets, font)
 
     table = {
         'format': 1,

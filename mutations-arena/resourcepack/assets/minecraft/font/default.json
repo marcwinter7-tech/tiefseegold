@@ -1672,439 +1672,655 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/amethyst_shard.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/fs_black.png",
+   "height": 96,
+   "ascent": 45,
    "chars": [
     "\ue0b7"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/arrow.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/fs_white.png",
+   "height": 96,
+   "ascent": 45,
+   "chars": [
+    "\ue0b8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/title_band.png",
+   "height": 30,
+   "ascent": 18,
    "chars": [
     "\ue0b9"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/bamboo.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/title_glow.png",
+   "height": 18,
+   "ascent": 12,
    "chars": [
     "\ue0ba"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/black_dye.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/start_rays_a.png",
+   "height": 52,
+   "ascent": 47,
+   "chars": [
+    "\ue0bb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/start_rays_b.png",
+   "height": 52,
+   "ascent": 47,
+   "chars": [
+    "\ue0bc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/start_rays_c.png",
+   "height": 52,
+   "ascent": 47,
+   "chars": [
+    "\ue0bd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/start_rays_d.png",
+   "height": 52,
+   "ascent": 47,
    "chars": [
     "\ue0be"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/blaze_powder.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/start_emblem_saeulenhalle.png",
+   "height": 33,
+   "ascent": 33,
    "chars": [
     "\ue0bf"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/blaze_rod.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/start_emblem_schwebende_inseln.png",
+   "height": 33,
+   "ascent": 33,
    "chars": [
     "\ue0c0"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/bone.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/start_emblem_lavagrube.png",
+   "height": 33,
+   "ascent": 33,
+   "chars": [
+    "\ue0c1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/start_emblem_labyrinth.png",
+   "height": 33,
+   "ascent": 33,
    "chars": [
     "\ue0c2"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/bow.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/start_emblem_eisfeld.png",
+   "height": 33,
+   "ascent": 33,
    "chars": [
     "\ue0c3"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/bowl.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/start_emblem_unterwasser_dom.png",
+   "height": 33,
+   "ascent": 33,
    "chars": [
     "\ue0c4"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/breeze_rod.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/start_emblem_pilzwald.png",
+   "height": 33,
+   "ascent": 33,
    "chars": [
     "\ue0c5"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/bundle.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/start_emblem_amethyst_hoehle.png",
+   "height": 33,
+   "ascent": 33,
    "chars": [
     "\ue0c6"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/clock_00.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/start_emblem_netherfestung.png",
+   "height": 33,
+   "ascent": 33,
+   "chars": [
+    "\ue0c7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/count_3.png",
+   "height": 64,
+   "ascent": 35,
+   "chars": [
+    "\ue0c8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/count_2.png",
+   "height": 64,
+   "ascent": 35,
    "chars": [
     "\ue0c9"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/cobweb.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/count_1.png",
+   "height": 64,
+   "ascent": 35,
+   "chars": [
+    "\ue0ca"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/fight_0.png",
+   "height": 45,
+   "ascent": 25,
+   "chars": [
+    "\ue0cb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/fight_1.png",
+   "height": 45,
+   "ascent": 25,
    "chars": [
     "\ue0cc"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/crimson_fungus.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/vs.png",
+   "height": 35,
+   "ascent": 10,
+   "chars": [
+    "\ue0cd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/end_win.png",
+   "height": 30,
+   "ascent": 18,
+   "chars": [
+    "\ue0ce"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/end_lose.png",
+   "height": 30,
+   "ascent": 18,
    "chars": [
     "\ue0cf"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/crimson_roots.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/match_win.png",
+   "height": 30,
+   "ascent": 18,
    "chars": [
     "\ue0d0"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/crossbow_standby.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/match_lose_0.png",
+   "height": 30,
+   "ascent": 18,
    "chars": [
     "\ue0d1"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/diamond_sword.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/match_lose_1.png",
+   "height": 30,
+   "ascent": 18,
+   "chars": [
+    "\ue0d2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/match_over_0.png",
+   "height": 30,
+   "ascent": 18,
+   "chars": [
+    "\ue0d3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/match_over_1.png",
+   "height": 30,
+   "ascent": 18,
    "chars": [
     "\ue0d4"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/dragon_breath.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/heart_full.png",
+   "height": 9,
+   "ascent": 8,
    "chars": [
     "\ue0d5"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/echo_shard.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/heart_half.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue0d6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/heart_empty.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue0d7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/heart_break_1.png",
+   "height": 9,
+   "ascent": 8,
    "chars": [
     "\ue0d8"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/end_crystal.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/heart_break_2.png",
+   "height": 9,
+   "ascent": 8,
    "chars": [
     "\ue0d9"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/feather.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/heart_break_3.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue0da"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/chat_coin.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0db"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/chat_trophy.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0dc"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/fermented_spider_eye.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_sword.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0dd"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/fire_charge.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_heart.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0de"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/chat_crown.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0df"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/flint.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_star.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0e0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/chat_skull.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0e1"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/glass.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_emerald.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0e2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/chat_shield.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0e3"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/glistering_melon_slice.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_blitz.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0e4"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/glowstone_dust.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_sturm.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0e5"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/glow_ink_sac.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_vulkan.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0e6"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/golden_apple.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_nacht.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0e7"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/golden_carrot.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_blizzard.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0e8"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/golden_helmet.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_mahlstrom.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0e9"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/golden_sword.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_pilze.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0ea"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/gold_ingot.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_resonanz.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0eb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/chat_ev_goldregen.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0ec"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/gray_dye.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_blutmond.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0ed"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/gunpowder.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_meteor.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0ee"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/heart_of_the_sea.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_schwerelos.png",
+   "height": 8,
+   "ascent": 7,
    "chars": [
     "\ue0ef"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/honeycomb.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/chat_ev_kopfgeld.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0f0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/match_trophy.png",
+   "height": 19,
+   "ascent": 19,
    "chars": [
     "\ue0f1"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/ink_sac.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/ev_kicker_blitz.png",
+   "height": 15,
+   "ascent": 15,
+   "chars": [
+    "\ue0f2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_kicker_sturm.png",
+   "height": 15,
+   "ascent": 15,
    "chars": [
     "\ue0f3"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/iron_axe.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/ev_kicker_vulkan.png",
+   "height": 15,
+   "ascent": 15,
    "chars": [
     "\ue0f4"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/iron_chain.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/ev_kicker_nacht.png",
+   "height": 15,
+   "ascent": 15,
+   "chars": [
+    "\ue0f5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_kicker_blizzard.png",
+   "height": 15,
+   "ascent": 15,
    "chars": [
     "\ue0f6"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/iron_chestplate.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/ev_kicker_mahlstrom.png",
+   "height": 15,
+   "ascent": 15,
    "chars": [
     "\ue0f7"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/iron_door.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/ev_kicker_pilze.png",
+   "height": 15,
+   "ascent": 15,
    "chars": [
     "\ue0f8"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/iron_golem_spawn_egg.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/ev_kicker_resonanz.png",
+   "height": 15,
+   "ascent": 15,
    "chars": [
     "\ue0f9"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/iron_horse_armor.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/ev_kicker_goldregen.png",
+   "height": 15,
+   "ascent": 15,
    "chars": [
     "\ue0fa"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/iron_nugget.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/ev_kicker_blutmond.png",
+   "height": 15,
+   "ascent": 15,
    "chars": [
     "\ue0fb"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/iron_sword.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/ev_kicker_meteor.png",
+   "height": 15,
+   "ascent": 15,
    "chars": [
     "\ue0fc"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/lapis_lazuli.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/ev_kicker_schwerelos.png",
+   "height": 15,
+   "ascent": 15,
    "chars": [
     "\ue0fd"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/lead.png",
-   "height": 10,
-   "ascent": -13,
+   "file": "mutationsarena:font/ev_kicker_kopfgeld.png",
+   "height": 15,
+   "ascent": 15,
    "chars": [
     "\ue0fe"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/leather.png",
+   "file": "minecraft:item/amethyst_shard.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2113,7 +2329,16 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/light_blue_dye.png",
+   "file": "minecraft:item/arrow.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue101"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bamboo.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2122,7 +2347,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/magma_cream.png",
+   "file": "minecraft:item/black_dye.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2131,7 +2356,16 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/name_tag.png",
+   "file": "minecraft:item/blaze_powder.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue107"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/blaze_rod.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2140,16 +2374,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/netherite_boots.png",
-   "height": 10,
-   "ascent": -13,
-   "chars": [
-    "\ue109"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:item/netherite_scrap.png",
+   "file": "minecraft:item/bone.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2158,7 +2383,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/netherite_sword.png",
+   "file": "minecraft:item/bow.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2167,7 +2392,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/nether_star.png",
+   "file": "minecraft:item/bowl.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2176,7 +2401,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/nether_wart.png",
+   "file": "minecraft:item/breeze_rod.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2185,16 +2410,16 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/paper.png",
+   "file": "minecraft:item/bundle.png",
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue110"
+    "\ue10e"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/phantom_membrane.png",
+   "file": "minecraft:item/clock_00.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2203,25 +2428,16 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/pink_tulip.png",
+   "file": "minecraft:block/cobweb.png",
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue112"
+    "\ue114"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/poisonous_potato.png",
-   "height": 10,
-   "ascent": -13,
-   "chars": [
-    "\ue115"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:item/popped_chorus_fruit.png",
+   "file": "minecraft:block/crimson_fungus.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2230,7 +2446,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/poppy.png",
+   "file": "minecraft:block/crimson_roots.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2239,7 +2455,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/prismarine_crystals.png",
+   "file": "minecraft:item/crossbow_standby.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2248,25 +2464,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/prismarine_shard.png",
-   "height": 10,
-   "ascent": -13,
-   "chars": [
-    "\ue11a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:item/purple_dye.png",
-   "height": 10,
-   "ascent": -13,
-   "chars": [
-    "\ue11b"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:item/rabbit_foot.png",
+   "file": "minecraft:item/diamond_sword.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2275,7 +2473,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/rabbit_hide.png",
+   "file": "minecraft:item/dragon_breath.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2284,25 +2482,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/raw_gold.png",
-   "height": 10,
-   "ascent": -13,
-   "chars": [
-    "\ue11e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:item/recovery_compass_16.png",
-   "height": 10,
-   "ascent": -13,
-   "chars": [
-    "\ue11f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:item/redstone.png",
+   "file": "minecraft:item/echo_shard.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2311,16 +2491,16 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/red_candle.png",
+   "file": "minecraft:item/end_crystal.png",
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue123"
+    "\ue121"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/red_dye.png",
+   "file": "minecraft:item/feather.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2329,7 +2509,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/red_mushroom.png",
+   "file": "minecraft:item/fermented_spider_eye.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2338,16 +2518,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/rotten_flesh.png",
-   "height": 10,
-   "ascent": -13,
-   "chars": [
-    "\ue126"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:item/saddle.png",
+   "file": "minecraft:item/fire_charge.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2356,7 +2527,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/shears.png",
+   "file": "minecraft:item/flint.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2365,7 +2536,16 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/slime_ball.png",
+   "file": "minecraft:block/glass.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue12b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/glistering_melon_slice.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2374,7 +2554,25 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/soul_lantern.png",
+   "file": "minecraft:item/glowstone_dust.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue12d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/glow_ink_sac.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue12e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/golden_apple.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2383,7 +2581,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/spectral_arrow.png",
+   "file": "minecraft:item/golden_carrot.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2392,7 +2590,16 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/spyglass.png",
+   "file": "minecraft:item/golden_helmet.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue131"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/golden_sword.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2401,16 +2608,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/stone_axe.png",
-   "height": 10,
-   "ascent": -13,
-   "chars": [
-    "\ue133"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:item/string.png",
+   "file": "minecraft:item/gold_ingot.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2419,7 +2617,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/sugar.png",
+   "file": "minecraft:item/gray_dye.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2428,7 +2626,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/suspicious_stew.png",
+   "file": "minecraft:item/gunpowder.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2437,7 +2635,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/sweet_berries.png",
+   "file": "minecraft:item/heart_of_the_sea.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2446,7 +2644,16 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/tnt_minecart.png",
+   "file": "minecraft:item/honeycomb.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue139"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ink_sac.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2455,7 +2662,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/totem_of_undying.png",
+   "file": "minecraft:item/iron_axe.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2464,16 +2671,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/trident.png",
-   "height": 10,
-   "ascent": -13,
-   "chars": [
-    "\ue13d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:block/tripwire_hook.png",
+   "file": "minecraft:item/iron_chain.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2482,7 +2680,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/turtle_helmet.png",
+   "file": "minecraft:item/iron_chestplate.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2491,7 +2689,25 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/white_dye.png",
+   "file": "minecraft:item/iron_door.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue140"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_golem_spawn_egg.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue141"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_horse_armor.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2500,7 +2716,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/white_stained_glass.png",
+   "file": "minecraft:item/iron_nugget.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2509,7 +2725,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/wither_rose.png",
+   "file": "minecraft:item/iron_sword.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2518,7 +2734,16 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/wolf_armor.png",
+   "file": "minecraft:item/lapis_lazuli.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue145"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/lead.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2527,7 +2752,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/wolf_spawn_egg.png",
+   "file": "minecraft:item/leather.png",
    "height": 10,
    "ascent": -13,
    "chars": [
@@ -2536,11 +2761,434 @@
   },
   {
    "type": "bitmap",
+   "file": "minecraft:item/light_blue_dye.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue14a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/magma_cream.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue14e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/name_tag.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue150"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/netherite_boots.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue151"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/netherite_scrap.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue152"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/netherite_sword.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue153"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/nether_star.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue154"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/nether_wart.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue155"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/paper.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue158"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/phantom_membrane.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue159"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/pink_tulip.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue15a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/poisonous_potato.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue15d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/popped_chorus_fruit.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue15f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/poppy.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue160"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/prismarine_crystals.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue161"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/prismarine_shard.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue162"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/purple_dye.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue163"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/rabbit_foot.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue164"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/rabbit_hide.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue165"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/raw_gold.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue166"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/recovery_compass_16.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue167"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/redstone.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue168"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/red_candle.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue16b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/red_dye.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue16c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/red_mushroom.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue16d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/rotten_flesh.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue16e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/saddle.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue16f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/shears.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue171"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/slime_ball.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue174"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/soul_lantern.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue177"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/spectral_arrow.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue178"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/spyglass.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue17a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/stone_axe.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue17b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/string.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue17c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/sugar.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue17d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/suspicious_stew.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue17e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/sweet_berries.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue17f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/tnt_minecart.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue183"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/totem_of_undying.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue184"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/trident.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue185"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/tripwire_hook.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue186"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/turtle_helmet.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue187"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/white_dye.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue18a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/white_stained_glass.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue18b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/wither_rose.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue18c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/wolf_armor.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue18e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/wolf_spawn_egg.png",
+   "height": 10,
+   "ascent": -13,
+   "chars": [
+    "\ue18f"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "minecraft:item/wooden_sword.png",
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue148"
+    "\ue190"
    ]
   },
   {
@@ -2549,10 +3197,10 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue0b8\ue0bb\ue0bc\ue0bd\ue0c1\ue0c7\ue0c8\ue0ca\ue0cb\ue0cd\ue0ce\ue0d2\ue0d3\ue0d6\ue0d7\ue0da",
-    "\ue0db\ue0de\ue0e0\ue0e2\ue0eb\ue0f0\ue0f2\ue0f5\ue100\ue101\ue103\ue104\ue105\ue107\ue10e\ue10f",
-    "\ue113\ue114\ue116\ue121\ue122\ue128\ue12a\ue12b\ue12d\ue12e\ue131\ue138\ue139\ue13a\ue140\ue141",
-    "\ue145\ue149\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+    "\ue100\ue103\ue104\ue105\ue109\ue10f\ue110\ue112\ue113\ue115\ue116\ue11a\ue11b\ue11e\ue11f\ue122",
+    "\ue123\ue126\ue128\ue12a\ue133\ue138\ue13a\ue13d\ue148\ue149\ue14b\ue14c\ue14d\ue14f\ue156\ue157",
+    "\ue15b\ue15c\ue15e\ue169\ue16a\ue170\ue172\ue173\ue175\ue176\ue179\ue180\ue181\ue182\ue188\ue189",
+    "\ue18d\ue191\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
    ]
   },
   {
