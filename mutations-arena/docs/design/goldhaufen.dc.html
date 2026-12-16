@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Goldhaufen – Effekte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mc{font-family:'Pixelify Sans',sans-serif;text-shadow:3px 3px 0 #1E1E1E}
+.px{image-rendering:pixelated}
+.pick{cursor:pointer;border:0;font:inherit}.pick:hover{filter:brightness(1.18)}
+.fadein{animation:fadein .5s ease-out both}.fadeout{animation:fadeout .5s ease-in both}.rise{animation:rise .45s cubic-bezier(.2,1.3,.4,1) both}.pop{animation:pop .4s cubic-bezier(.2,1.6,.4,1) both}
+.spin{animation:spin 2.6s steps(16) infinite}.bob{animation:bob 2.2s ease-in-out infinite}.coinspin{animation:coinspin 1.1s linear infinite}
+.drop{animation:drop .55s cubic-bezier(.55,0,1,.45) both}.land{animation:land .5s cubic-bezier(.2,1.8,.4,1) both}
+.beamdown{animation:beamdown .45s cubic-bezier(.3,0,1,.6) both}.beamfade{animation:beamfade 1.1s ease-out both}
+.shock{animation:shock .9s cubic-bezier(.1,.7,.3,1) both}.flash{animation:flash .5s ease-out both}.impact{animation:impact .7s ease-out both}
+.ringpulse{animation:ringpulse 1.4s ease-in-out infinite}.ringin{animation:ringin .6s cubic-bezier(.2,1.4,.4,1) both}
+.pillar{animation:pillar 1.8s ease-in-out infinite}.rodup{animation:rodup 2.4s linear infinite}
+.glit{animation:glit 1.1s steps(8) infinite,drift 2.2s ease-out infinite}
+.burst{animation:glit32 .9s steps(8) both,burst .9s cubic-bezier(.1,.7,.3,1) both}
+.debris{animation:debris 1.1s cubic-bezier(.2,.6,.5,1) both}
+.fly{animation:fly .9s cubic-bezier(.5,-0.2,.6,1) both}
+.suck{animation:suck .35s ease-in both}.stolen{animation:stolen .9s cubic-bezier(.5,0,.8,.4) both}
+.floatup{animation:floatup 1.4s ease-out both}.vig{animation:vig 1s ease-out both}.shake{animation:shake .4s linear}
+.contest{animation:contest .5s ease-in-out infinite}.bossfill{transition:width .25s linear}
+@keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes fadeout{from{opacity:1}to{opacity:0}}@keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes spin{from{background-position:0 0}to{background-position:-3200px 0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes coinspin{0%{transform:scaleX(1)}25%{transform:scaleX(.08)}50%{transform:scaleX(-1)}75%{transform:scaleX(-.08)}100%{transform:scaleX(1)}}
+@keyframes drop{from{transform:translateY(-760px)}to{transform:translateY(0)}}
+@keyframes land{0%{transform:scale(1.25,.7)}100%{transform:none}}
+@keyframes beamdown{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes beamfade{0%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(.1)}}
+@keyframes shock{0%{transform:scale(.1);opacity:1;border-width:18px}100%{transform:scale(2.6);opacity:0;border-width:2px}}
+@keyframes flash{from{opacity:.85}to{opacity:0}}
+@keyframes impact{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@keyframes ringpulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes ringin{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pillar{0%,100%{opacity:.55}50%{opacity:.9}}
+@keyframes rodup{0%{transform:translateY(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-640px);opacity:0}}
+@keyframes glit{from{background-position:-168px 0}to{background-position:24px 0}}
+@keyframes glit32{from{background-position:-224px 0}to{background-position:32px 0}}
+@keyframes drift{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-90px);opacity:0}}
+@keyframes burst{0%{transform:translate(0,0) scale(1.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.6);opacity:0}}
+@keyframes debris{0%{transform:translate(0,0) rotate(0);opacity:1}50%{transform:translate(calc(var(--dx) * .6),var(--up)) rotate(200deg)}100%{transform:translate(var(--dx),40px) rotate(420deg);opacity:0}}
+@keyframes fly{0%{transform:translate(0,0) scale(1.2);opacity:1}35%{transform:translate(calc(var(--dx) * .25),-120px) scale(1.4)}100%{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:1}}
+@keyframes suck{from{transform:scale(1);opacity:1;filter:brightness(1)}to{transform:scale(0) translateY(-60px);opacity:0;filter:brightness(3)}}
+@keyframes stolen{from{transform:none;opacity:1}to{transform:translate(-900px,-120px) scale(.3);opacity:0}}
+@keyframes floatup{0%{transform:translateY(10px) scale(.6);opacity:0}15%{transform:translateY(0) scale(1.15);opacity:1}30%{transform:scale(1)}100%{transform:translateY(-70px);opacity:0}}
+@keyframes vig{0%{opacity:1}100%{opacity:0}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,3px)}}
+@keyframes contest{0%,100%{opacity:1}50%{opacity:.45}}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1240px; background: #0E0C14; font-family: Inter, sans-serif; color: #FFFFFF; display: flex; flex-direction: column">
+  <div class="{{shakeCls}}" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000">
+    <!-- Welt: wird beim Hinlaufen zum Haufen hin gezoomt -->
+    <div style="position: absolute; inset: 0; transform-origin: 1057px 727px; transform: scale({{zoom}}); transition: transform {{zoomDur}} cubic-bezier(.45,0,.55,1)">
+      <img class="px" src="/_blob/c2062c1d7b7d738240b9889c819e7528" alt="Säulenhalle aus Spielersicht" style="position: absolute; inset: 0; width: 1920px; height: 1080px; filter: brightness({{bgBright}}); transition: filter 1s">
+
+      <sc-if value="{{showRing}}" hint-placeholder-val="{{false}}">
+        <div class="ringin" style="position: absolute; left: 847px; top: 682px; width: 420px; height: 90px">
+          <div class="ringpulse" style="position: absolute; inset: 0; border-radius: 50%; border: 5px solid {{ringCol}}; box-shadow: 0 0 22px {{ringCol}}, inset 0 0 22px {{ringCol}}; background: radial-gradient(ellipse closest-side, transparent 60%, {{ringFill}} 100%)"></div>
+          <div style="position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient({{progCol}} {{progPct}}, transparent 0); -webkit-mask: radial-gradient(ellipse closest-side, transparent 80%, #000 83%, #000 97%, transparent 100%); mask: radial-gradient(ellipse closest-side, transparent 80%, #000 83%, #000 97%, transparent 100%); filter: drop-shadow(0 0 10px {{progCol}})"></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showPillar}}" hint-placeholder-val="{{false}}">
+        <div class="fadein" style="position: absolute; left: 1035px; top: 0; width: 44px; height: 720px">
+          <div class="pillar" style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(255,226,110,.75), rgba(255,210,80,.35) 55%, rgba(255,210,80,0)); filter: blur(5px)"></div>
+          <div class="pillar" style="position: absolute; left: 17px; top: 0; width: 10px; height: 720px; background: linear-gradient(to top, #FFFBE0, rgba(255,250,220,0)); animation-delay: .4s"></div>
+          <sc-for list="{{rods}}" as="r" hint-placeholder-count="0">
+            <div class="rodup" style="position: absolute; left: {{r.x}}; top: 680px; width: 6px; height: 6px; background: #FFFFFF; box-shadow: 0 0 8px #FFF6C8; animation-delay: {{r.d}}"></div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showBeam}}" hint-placeholder-val="{{false}}">
+        <div style="position: absolute; left: 977px; top: -20px; width: 160px; height: 750px; transform-origin: 50% 0">
+          <div class="beamdown" style="position: absolute; inset: 0; transform-origin: 50% 0; background: linear-gradient(to right, rgba(255,215,0,0), rgba(255,236,150,.9) 30%, #FFFFFF 50%, rgba(255,236,150,.9) 70%, rgba(255,215,0,0)); filter: blur(3px)"></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{showBeamFade}}" hint-placeholder-val="{{false}}">
+        <div class="beamfade" style="position: absolute; left: 977px; top: -20px; width: 160px; height: 750px; background: linear-gradient(to right, rgba(255,215,0,0), rgba(255,236,150,.9) 30%, #FFFFFF 50%, rgba(255,236,150,.9) 70%, rgba(255,215,0,0)); filter: blur(3px)"></div>
+      </sc-if>
+
+      <sc-if value="{{showImpact}}" hint-placeholder-val="{{false}}">
+        <div style="position: absolute; left: 1057px; top: 727px; width: 0; height: 0">
+          <div class="shock" style="position: absolute; left: -210px; top: -45px; width: 420px; height: 90px; box-sizing: border-box; border-radius: 50%; border: 18px solid #FFE58A; box-shadow: 0 0 30px #FFD15C"></div>
+          <div class="impact" style="position: absolute; left: -160px; top: -160px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, #FFFFFF, rgba(255,220,100,.8) 35%, rgba(255,180,40,0) 70%)"></div>
+          <sc-for list="{{debris}}" as="d" hint-placeholder-count="0">
+            <img class="px debris" src="/_blob/dcd529963ec64a3ee98bf1da04402846" alt="" style="position: absolute; left: -16px; top: -30px; width: 32px; height: 32px; --dx: {{d.dx}}; --up: {{d.up}}; animation-delay: {{d.d}}">
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showPile}}" hint-placeholder-val="{{false}}">
+        <div class="{{pileOut}}" style="position: absolute; left: 957px; top: 487px; width: 200px; height: 270px; transform-origin: 100px 250px">
+          <div style="position: absolute; inset: 0; transform-origin: 100px 250px; transform: scale(1.35)">
+          <div class="{{pileIn}}" style="position: absolute; inset: 0">
+            <div class="{{pileLand}}" style="position: absolute; inset: 0; transform-origin: 100px 250px">
+              <div class="bob" style="position: absolute; inset: 0">
+                <div class="spin px" style="position: absolute; left: 0; top: 70px; width: 200px; height: 200px; background-image: url(/_blob/9e751c78b0484e162ab3e74a7d6d4a14); background-size: 3200px 200px; background-repeat: no-repeat; filter: drop-shadow(3px 0 0 {{glow}}) drop-shadow(-3px 0 0 {{glow}}) drop-shadow(0 3px 0 {{glow}}) drop-shadow(0 -3px 0 {{glow}})"></div>
+                <div style="position: absolute; left: 64px; top: 34px; width: 72px; height: 72px">
+                  <img class="px coinspin" src="/_blob/dcd529963ec64a3ee98bf1da04402846" alt="" style="width: 72px; height: 72px; filter: drop-shadow(3px 0 0 {{glow}}) drop-shadow(-3px 0 0 {{glow}}) drop-shadow(0 3px 0 {{glow}}) drop-shadow(0 -3px 0 {{glow}}) drop-shadow(0 0 16px rgba(255,220,90,.9))">
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showGlitter}}" hint-placeholder-val="{{false}}">
+        <sc-for list="{{glitter}}" as="g" hint-placeholder-count="0">
+          <div class="glit px" style="position: absolute; left: {{g.x}}; top: {{g.y}}; width: 24px; height: 24px; background-image: url(/_blob/5b6fe83add3af058ed2ba906d98a95e8); background-size: 408px 24px; --dx: {{g.dx}}; animation-delay: {{g.d}}, {{g.d}}"></div>
+        </sc-for>
+      </sc-if>
+
+      <sc-if value="{{showLabel}}" hint-placeholder-val="{{false}}">
+        <div class="pop" style="position: absolute; left: 857px; top: {{labelTop}}; width: 400px; display: flex; flex-direction: column; align-items: center">
+          <div style="background: rgba(0,0,0,.25); padding: 4px 12px; text-align: center; font-family: 'Pixelify Sans', sans-serif; line-height: 1.15">
+            <div style="font-size: 30px; font-weight: 700; color: #FFD15C; text-shadow: 3px 3px 0 #3F2A05; letter-spacing: 2px">GOLDHAUFEN</div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 24px; color: #FFF1B8; text-shadow: 2px 2px 0 #3F2A05"><img class="px" src="/_blob/dcd529963ec64a3ee98bf1da04402846" alt="" style="width: 22px; height: 22px">+100 Gold</div>
+            <sc-if value="{{showHint}}" hint-placeholder-val="{{false}}"><div style="font-size: 18px; color: {{hintCol}}; text-shadow: 2px 2px 0 #222">{{hintText}}</div></sc-if>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <!-- HUD-Ebene (wird nicht gezoomt) -->
+    <sc-if value="{{showVig}}" hint-placeholder-val="{{false}}"><div class="vig" style="position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 260px 90px {{vigCol}}"></div></sc-if>
+    <sc-if value="{{showFlash}}" hint-placeholder-val="{{false}}"><div class="flash" style="position: absolute; inset: 0; background: #FFF6D0; pointer-events: none"></div></sc-if>
+
+    <sc-if value="{{showBurst}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; left: 1057px; top: 640px; width: 0; height: 0">
+        <sc-for list="{{burstParts}}" as="b" hint-placeholder-count="0">
+          <div class="burst px" style="position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; background-image: url(/_blob/5b6fe83add3af058ed2ba906d98a95e8); background-size: 544px 32px; --dx: {{b.dx}}; --dy: {{b.dy}}; animation-delay: {{b.d}}, {{b.d}}"></div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{showFly}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; left: 1057px; top: 640px; width: 0; height: 0">
+        <sc-for list="{{flyCoins}}" as="c" hint-placeholder-count="0">
+          <img class="px fly" src="/_blob/dcd529963ec64a3ee98bf1da04402846" alt="" style="position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; --dx: {{c.dx}}; --dy: {{c.dy}}; animation-delay: {{c.d}}; filter: drop-shadow(0 0 8px rgba(255,210,80,.9))">
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{showBig}}" hint-placeholder-val="{{false}}">
+      <div class="floatup mc" style="position: absolute; left: 0; right: 0; top: 380px; text-align: center; font-size: 72px; font-weight: 700; color: #FFD15C; text-shadow: 5px 5px 0 #3F2A05, 0 0 40px rgba(255,190,60,.9)">+100 GOLD</div>
+    </sc-if>
+
+    <!-- Bossbar (vanilla, gelb) -->
+    <sc-if value="{{showBoss}}" hint-placeholder-val="{{false}}">
+      <div class="fadein" style="position: absolute; left: 0; right: 0; top: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <div class="mc {{bossCls}}" style="font-size: 22px; color: {{bossCol}}; text-shadow: 2px 2px 0 #3F3F3F">{{bossText}}</div>
+        <div style="position: relative; width: 546px; height: 15px; background: #3A3500; border: 3px solid #1A1800; box-sizing: border-box">
+          <div class="bossfill" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{bossPct}}; background: {{bossBar}}"></div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- Chat -->
+    <div style="position: absolute; left: 12px; bottom: 210px; width: 760px; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{chat}}" as="m" hint-placeholder-count="0">
+        <div class="rise" style="background: rgba(0,0,0,.45); padding: 3px 8px; font-family: 'Pixelify Sans', sans-serif; font-size: 22px; text-shadow: 2px 2px 0 #222"><span style="color: {{m.c1}}">{{m.a}}</span><span style="color: {{m.c2}}">{{m.b}}</span></div>
+      </sc-for>
+    </div>
+
+    <!-- Fadenkreuz -->
+    <div style="position: absolute; left: 951px; top: 531px; width: 18px; height: 18px; pointer-events: none">
+      <div style="position: absolute; left: 7px; top: 0; width: 4px; height: 18px; background: rgba(255,255,255,.85)"></div>
+      <div style="position: absolute; left: 0; top: 7px; width: 18px; height: 4px; background: rgba(255,255,255,.85)"></div>
+    </div>
+
+    <!-- Unteres HUD -->
+    <div style="position: absolute; left: 687px; top: 963px; display: flex">
+      <sc-for list="{{hearts}}" as="h" hint-placeholder-count="10">
+        <div style="position: relative; width: 24px; height: 27px"><img class="px" src="/_blob/86dcbab8582e08c69f81b28659e00626" alt="" style="position: absolute; width: 27px; height: 27px"><img class="px" src="/_blob/38043d5c11fa4793f33668c00980e907" alt="" style="position: absolute; width: 27px; height: 27px"></div>
+      </sc-for>
+    </div>
+    <div style="position: absolute; left: 687px; top: 993px; width: 546px; height: 15px">
+      <img class="px" src="/_blob/9188187e5042022ed2d1ace78ef8d79c" alt="" style="position: absolute; width: 546px; height: 15px">
+      <div style="position: absolute; left: 0; top: 0; height: 15px; width: 42%; overflow: hidden"><img class="px" src="/_blob/1ddb1d4556a8a3be1432829b71d2fd38" alt="" style="width: 546px; height: 15px"></div>
+    </div>
+    <div class="{{goldAnim}}" style="position: absolute; left: 0; right: 0; top: 960px; display: flex; justify-content: center; align-items: center; gap: 6px">
+      <div style="width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFF1B8, #FFB13B 55%, #A86A10); box-shadow: 0 0 0 2px #3F2A05"></div>
+      <div class="mc" style="font-size: 26px; color: #80FF20; text-shadow: 3px 3px 0 #1F3F08">{{goldShown}}</div>
+    </div>
+    <sc-if value="{{showGoldFloat}}" hint-placeholder-val="{{false}}"><div class="floatup mc" style="position: absolute; left: 1010px; top: 924px; font-size: 28px; font-weight: 700; color: #FFD15C">+100</div></sc-if>
+    <div style="position: absolute; left: 687px; top: 1014px; width: 546px; height: 66px">
+      <img class="px" src="/_blob/cf1a11bf396a7408e873ec9ec37ea9cc" alt="" style="position: absolute; width: 546px; height: 66px">
+    </div>
+
+    <sc-if value="{{idle}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; inset: 0; background: rgba(6,4,10,.72); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+        <div class="mc" style="font-size: 48px; color: #FFD15C">Goldhaufen</div>
+        <div style="font-size: 22px; color: #E8E2F4">Ton anschalten, dann „Erscheinen“ drücken. Danach einsammeln, einnehmen oder umkämpfen.</div>
+      </div>
+    </sc-if>
+  </div>
+  <div style="height: 160px; box-sizing: border-box; padding: 16px 28px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #15121C; border-top: 3px solid #3F3950">
+    <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 14px; letter-spacing: 2px; color: #9C95B0; width: 150px">TEST-STEUERUNG<br>(nicht im Spiel)</div>
+    <sc-for list="{{controls}}" as="c" hint-placeholder-count="6">
+      <button class="pick" type="button" onClick="{{c.go}}" style="background: {{c.bg}}; color: #0E0C14; font-family: 'Pixelify Sans', sans-serif; font-size: 17px; font-weight: 700; padding: 10px 14px; min-height: 48px; border: 3px solid {{c.border}}">{{c.label}}</button>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1240}}'>
+class Sfx {
+  constructor() { this.ac = null; this.on = false; }
+  unlock() {
+    if (!this.ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ac = this.ac = new AC();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(ac.destination);
+      this.out = ac.createGain(); this.out.gain.value = 0.8; this.out.connect(comp);
+      this.verb = ac.createConvolver(); const len = ac.sampleRate * 3, buf = ac.createBuffer(2, len, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      this.verb.buffer = buf; this.wet = ac.createGain(); this.wet.gain.value = 0.45; this.verb.connect(this.wet); this.wet.connect(this.out);
+      const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; this.noiseBuf = nb;
+    }
+    if (this.ac.state === 'suspended') this.ac.resume();
+  }
+  get t() { return this.ac.currentTime + 0.02; }
+  env(g, t, dur, peak, att, rel) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + Math.max(att, dur - rel)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+  osc(type, f, t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t);
+    if (o.f2) os.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur)); if (o.det) os.detune.value = o.det;
+    let node = os; if (o.lp) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(o.lp, t); if (o.lp2) fl.frequency.exponentialRampToValueAtTime(o.lp2, t + dur * 0.7); fl.Q.value = o.q || 1; os.connect(fl); node = fl; }
+    node.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.8); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    os.start(t); os.stop(t + dur + 0.05);
+  }
+  noise(t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(); src.buffer = this.noiseBuf; src.loop = true;
+    fl.type = o.type || 'lowpass'; fl.frequency.setValueAtTime(o.f || 2000, t); if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dur); fl.Q.value = o.q || 0.8;
+    src.connect(fl); fl.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.9); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  play(name, arg) { if (!this.on || !this.ac) return; try { this[name](this.t, arg); } catch (e) { } }
+  gold(t) {
+    [1046, 1318, 1568, 2093, 2637, 3136].forEach((f, i) => { this.osc('sine', f, t + i * 0.045, 0.5, 0.08, { verb: true }); this.osc('triangle', f * 2, t + i * 0.045, 0.12, 0.03); });
+    this.noise(t, 0.5, 0.07, { type: 'highpass', f: 7000, f2: 11000, verb: true });
+    [784, 988, 1175].forEach((f) => this.osc('sawtooth', f, t + 0.28, 0.6, 0.025, { lp: 3200, verb: true }));
+  }
+  announce(t) { [[784, 0], [988, 0.14], [1175, 0.28], [1568, 0.42]].forEach(([f, d]) => { this.osc('sine', f, t + d, 0.9, 0.07, { verb: true }); this.osc('triangle', f * 2, t + d, 0.25, 0.025, { verb: true }); }); this.osc('sine', 98, t, 0.8, 0.4, { f2: 70 }); }
+  count(t, n) { this.osc('sine', n === 1 ? 1568 : 1175, t, 0.25, 0.06, { verb: true }); this.osc('square', n === 1 ? 784 : 587, t, 0.08, 0.025, { lp: 2000 }); }
+  beam(t) { this.noise(t, 0.5, 0.35, { type: 'bandpass', f: 600, f2: 6000, q: 1.4, att: 0.35, rel: 0.1 }); this.osc('sawtooth', 120, t, 0.5, 0.08, { f2: 900, lp: 800, lp2: 5000, att: 0.4, rel: 0.08 }); }
+  impact(t) {
+    this.osc('sine', 70, t, 1.0, 1.0, { f2: 32 }); this.noise(t, 0.6, 0.55, { f: 3000, f2: 150 });
+    this.osc('square', 140, t, 0.2, 0.1, { f2: 60, lp: 900 });
+    [1568, 2093, 2637, 3136, 3951].forEach((f, i) => this.osc('sine', f, t + 0.08 + i * 0.05, 0.9, 0.05, { verb: true }));
+    for (let i = 0; i < 10; i++) this.osc('triangle', 2400 + Math.random() * 2600, t + 0.15 + Math.random() * 0.7, 0.12, 0.02, { verb: true });
+  }
+  shimmer(t) { for (let i = 0; i < 3; i++) this.osc('sine', 2600 + Math.random() * 2400, t + i * 0.09, 0.4, 0.012, { verb: true }); }
+  step(t) { this.noise(t, 0.08, 0.12, { type: 'bandpass', f: 900, q: 1.5 }); }
+  tick(t, p) { const f = 523 * Math.pow(2, p * 1.6); this.osc('sine', f, t, 0.12, 0.06, { verb: true }); this.osc('square', f, t, 0.05, 0.02, { lp: 2500 }); }
+  contested(t) { this.osc('sawtooth', 110, t, 0.35, 0.09, { lp: 600 }); this.osc('sawtooth', 116, t, 0.35, 0.09, { lp: 600 }); }
+  steal(t) { [[784, 0], [659, 0.12], [523, 0.24], [392, 0.36]].forEach(([f, d]) => this.osc('triangle', f, t + d, 0.35, 0.07, { verb: true })); this.noise(t, 0.7, 0.2, { type: 'bandpass', f: 4000, f2: 300, q: 1 }); }
+}
+const SFX = new Sfx();
+const MCS = { orb: '/_blob/b9860279f99056b3c3c0d68572a0e4b1', ding: '/_blob/c8b0fded3e9734617aae67bd009bd822', hit1: '/_blob/6e419b135dd23dd67154b74fd9b6ebd0', strong1: '/_blob/50dc1195002ac219d9a2122f7ffe7ce6' };
+const BUF = {};
+function loadMc(ac) { Object.keys(MCS).forEach((k) => { if (BUF[k]) return; BUF[k] = 'lade'; fetch(MCS[k]).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((d) => { BUF[k] = d; }).catch(() => { BUF[k] = null; }); }); }
+function mc(name, vol, pitch, delay) {
+  if (!SFX.on || !SFX.ac) return; const b = BUF[name]; if (!b || b === 'lade') return;
+  const src = SFX.ac.createBufferSource(); src.buffer = b; src.playbackRate.value = pitch || (0.9 + Math.random() * 0.2);
+  const g = SFX.ac.createGain(); g.gain.value = vol == null ? 0.9 : vol; src.connect(g); g.connect(SFX.out); src.start(SFX.ac.currentTime + (delay || 0));
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+const RODS = Array.from({ length: 9 }, (_, i) => ({ x: (8 + (i * 13) % 30) + 'px', d: (i * 0.27).toFixed(2) + 's' }));
+const GLITTER = Array.from({ length: 18 }, (_, i) => ({ x: (930 + (i * 47) % 260) + 'px', y: (540 + (i * 31) % 190) + 'px', dx: ((i % 5) - 2) * 14 + 'px', d: (i * 0.17 % 2.2).toFixed(2) + 's' }));
+const DEBRIS = Array.from({ length: 14 }, (_, i) => ({ dx: Math.round(Math.cos(i / 14 * 6.28) * (160 + (i % 3) * 70)) + 'px', up: -(120 + (i % 4) * 50) + 'px', d: (i % 3 * 0.04).toFixed(2) + 's' }));
+const BURST = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * 6.28; const r = 140 + (i % 4) * 60; return { dx: Math.round(Math.cos(a) * r) + 'px', dy: Math.round(Math.sin(a) * r * 0.7 - 40) + 'px', d: (i % 4 * 0.05).toFixed(2) + 's' }; });
+const FLY = Array.from({ length: 12 }, (_, i) => ({ dx: (-97 + ((i % 3) - 1) * 10) + 'px', dy: (332 + ((i % 2) * 8)) + 'px', d: (i * 0.06).toFixed(2) + 's' }));
+const YOU = '#FF6B6B';
+class Component extends DCLogic {
+  constructor(props) { super(props); this.timers = []; this.amb = null; this.state = this.fresh('idle'); }
+  fresh(phase) { return { phase, ring: false, pillar: false, beam: false, beamFade: false, impact: false, pile: false, pileState: '', glitter: false, label: false, hint: '', zoom: false, prog: 0, contested: false, burst: false, fly: false, big: false, flash: false, vig: false, vigCol: 'rgba(255,190,40,.55)', shake: 0, gold: 1450, shown: 1450, goldPop: false, goldFloat: false, boss: false, bossText: '', bossPct: 0, bossMode: 'count', chat: [] }; }
+  componentDidMount() { this.roll = setInterval(() => { const s = this.state; if (s.shown !== s.gold) { const d = s.gold - s.shown; this.setState({ shown: s.shown + (Math.abs(d) < 4 ? d : Math.round(d / 5)) }); } }, 30); }
+  componentWillUnmount() { this.stop(); clearInterval(this.roll); }
+  stop() { this.timers.forEach(clearTimeout); this.timers = []; clearInterval(this.amb); this.amb = null; }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  say(a, c1, b, c2) { const chat = this.state.chat.concat([{ a, b: b || '', c1, c2: c2 || '#AAAAAA' }]).slice(-4); this.setState({ chat }); }
+  pulse(key, ms) { this.setState({ [key]: false }); this.later(() => this.setState({ [key]: true }), 20); this.later(() => this.setState({ [key]: false }), ms); }
+  spawn(then) {
+    this.stop(); this.setState(this.fresh('spawn'));
+    // Ankündigung: Bossbar + Bodenring 5 s vorher
+    this.setState({ boss: true, bossMode: 'count', bossText: 'GOLDHAUFEN ERSCHEINT IN 5', bossPct: 0, ring: true });
+    SFX.play('announce'); this.say('⛃ ', '#FFD15C', 'Ein Goldhaufen erscheint gleich in der Arena-Mitte!', '#FFE9A8');
+    [4, 3, 2, 1].forEach((n, i) => this.later(() => { this.setState({ bossText: 'GOLDHAUFEN ERSCHEINT IN ' + n, bossPct: ((i + 1) / 5 * 100) }); SFX.play('count', n); }, 900 * (i + 1)));
+    const T = 4500;
+    this.later(() => { this.setState({ beam: true, bossPct: 100 }); SFX.play('beam'); }, T);
+    this.later(() => { this.setState({ pile: true, pileState: 'drop' }); }, T + 150);
+    this.later(() => {
+      this.setState({ beam: false, beamFade: true, impact: true, pileState: 'land', pillar: true, glitter: true, label: true, hint: 'Lauf drüber!', bossMode: 'idle', bossText: '⛃ GOLDHAUFEN · +100 Gold für den Ersten', bossPct: 100 });
+      this.pulse('flash', 500); this.pulse('vig', 1000); this.setState({ shake: Date.now() }); SFX.play('impact'); SFX.play('gold');
+      this.amb = setInterval(() => SFX.play('shimmer'), 900);
+    }, T + 700);
+    this.later(() => this.setState({ impact: false, beamFade: false }), T + 2000);
+    if (then) this.later(then, T + 2600);
+  }
+  ensure(fn) { if (this.state.pile && !this.state.fly && this.state.pileState !== 'gone') { this.stopKeepAmb(); fn(); } else this.spawn(fn); }
+  stopKeepAmb() { this.timers.forEach(clearTimeout); this.timers = []; }
+  walk(ms) { this.setState({ zoom: true, zoomMs: ms }); for (let i = 0; i < ms / 260; i++) this.later(() => SFX.play('step'), i * 260); }
+  collect() {
+    clearInterval(this.amb); this.amb = null;
+    this.setState({ pileState: 'gone', label: false, pillar: false, glitter: false, ring: false, boss: false, burst: false, fly: false });
+    this.later(() => { this.setState({ burst: true, fly: true, big: true, vigCol: 'rgba(255,190,40,.55)' }); this.pulse('vig', 1000); this.pulse('flash', 500); SFX.play('gold'); mc('orb', 0.7, 0.8); }, 300);
+    for (let i = 0; i < 6; i++) this.later(() => mc('orb', 0.45, 0.9 + i * 0.12), 900 + i * 70);
+    this.later(() => { this.setState({ gold: this.state.gold + 100, goldPop: true, goldFloat: true }); SFX.play('gold'); this.say('', '#FFD15C', 'Du schnappst dir den Goldhaufen! (+100 Gold)', '#FFD15C'); }, 1150);
+    this.later(() => this.setState({ goldPop: false, big: false }), 1700);
+    this.later(() => this.setState({ zoom: false, burst: false, fly: false, goldFloat: false }), 2600);
+  }
+  instant() { this.ensure(() => { this.setState({ hint: 'Lauf drüber!' }); this.walk(1300); this.later(() => this.collect(), 1350); }); }
+  capture(contest) {
+    this.ensure(() => {
+      this.setState({ hint: 'Bleib 2 s im Ring!' }); this.walk(1300);
+      const start = 1400, total = 2000; let t = start; let p = 0;
+      const stepTo = (to, ms) => { const n = Math.round(ms / 100); for (let i = 1; i <= n; i++) { const v = p + (to - p) * i / n; this.later(() => { this.setState({ prog: v, boss: true, bossMode: 'cap', bossText: 'EINNEHMEN · ' + Math.round(v * 100) + ' %', bossPct: v * 100 }); if (i % 2 === 0) SFX.play('tick', v); }, t + i * 100); } t += ms; p = to; };
+      if (!contest) { stepTo(1, total); }
+      else {
+        stepTo(0.55, total * 0.55);
+        this.later(() => { this.setState({ contested: true, hint: 'UMKÄMPFT!', bossMode: 'contest', bossText: 'UMKÄMPFT! Bot_Ben ist im Ring', bossPct: 55 }); this.say('⚔ ', '#6FA0FF', 'Bot_Ben läuft in den Ring!', '#AAAAAA'); }, t);
+        for (let i = 0; i < 5; i++) this.later(() => SFX.play('contested'), t + i * 500);
+        [0, 450, 900].forEach((d, i) => this.later(() => { mc(i === 2 ? 'strong1' : 'hit1', 0.8); this.setState({ shake: Date.now() }); }, t + 600 + d));
+        t += 2400;
+        this.later(() => { this.setState({ contested: false, hint: 'Bleib 2 s im Ring!' }); this.say('Tester', YOU, ' ⚔ Bot_Ben', '#6FA0FF'); }, t);
+        stepTo(1, total * 0.45);
+      }
+      this.later(() => { this.setState({ prog: 1 }); this.collect(); }, t + 80);
+    });
+  }
+  stolen() {
+    this.ensure(() => {
+      this.stopKeepAmb(); clearInterval(this.amb); this.amb = null;
+      this.later(() => { this.setState({ pileState: 'stolen', label: false, pillar: false, glitter: false, ring: false, boss: false, vigCol: 'rgba(120,20,30,.6)' }); this.pulse('vig', 1000); SFX.play('steal'); }, 300);
+      this.later(() => this.say('Bot_Ben', '#6FA0FF', ' schnappt sich den Goldhaufen (+100)', '#AAAAAA'), 900);
+    });
+  }
+  renderVals() {
+    const s = this.state; const ph = s.phase;
+    const btn = (label, bg, go, on) => ({ label, bg: on ? bg : '#3B354A', border: on ? '#FFFFFF' : '#07060B', go: () => { SFX.unlock(); if (SFX.ac) loadMc(SFX.ac); go(); } });
+    const ps = s.pileState;
+    const cont = s.contested;
+    return {
+      idle: ph === 'idle', shakeCls: Date.now() - s.shake < 400 ? 'shake' : '',
+      zoom: s.zoom ? 1.85 : 1, zoomDur: s.zoom ? ((s.zoomMs || 1300) / 1000) + 's' : '0.8s', bgBright: s.boss && s.bossMode === 'count' ? 0.85 : 1,
+      showRing: s.ring, ringCol: cont ? '#FF4D5E' : '#FFD15C', ringFill: cont ? 'rgba(255,60,80,.25)' : 'rgba(255,215,80,.22)', progPct: (s.prog * 100) + '%', progCol: cont ? '#FF4D5E' : '#FFF6C8',
+      showPillar: s.pillar, rods: RODS,
+      showBeam: s.beam, showBeamFade: s.beamFade, showImpact: s.impact, debris: DEBRIS,
+      showPile: s.pile && ps !== '', pileIn: ps === 'drop' ? 'drop' : '', pileLand: ps === 'land' ? 'land' : '', pileOut: ps === 'gone' ? 'suck' : (ps === 'stolen' ? 'stolen' : ''),
+      glow: cont ? '#FF4D5E' : '#FFE34D',
+      showGlitter: s.glitter, glitter: GLITTER,
+      showLabel: s.label, labelTop: '330px', showHint: !!s.hint, hintText: s.hint, hintCol: cont ? '#FF6B6B' : '#E8E2F4',
+      showVig: s.vig, vigCol: s.vigCol, showFlash: s.flash,
+      showBurst: s.burst, burstParts: BURST, showFly: s.fly, flyCoins: FLY, showBig: s.big,
+      showBoss: s.boss, bossText: s.bossText, bossPct: s.bossPct + '%', bossCol: s.bossMode === 'contest' ? '#FF6B6B' : '#FFFFFF', bossBar: s.bossMode === 'contest' ? '#E8364A' : (s.bossMode === 'cap' ? '#FFF27A' : '#F2D33A'), bossCls: s.bossMode === 'contest' ? 'contest' : '',
+      chat: s.chat,
+      hearts: Array.from({ length: 10 }, () => ({})),
+      goldShown: s.shown, goldAnim: s.goldPop ? 'pop' : '', showGoldFloat: s.goldFloat,
+      controls: [
+        btn(SFX.on ? 'Ton: an' : 'Ton anschalten', SFX.on ? '#5BD16B' : '#F4F1FA', () => { SFX.on = !SFX.on; if (SFX.on) SFX.play('shimmer'); this.forceUpdate(); }, true),
+        btn('1 · Ankündigung & Erscheinen', '#FFD15C', () => this.spawn(), true),
+        btn('2a · Drüberlaufen (sofort)', '#FFE58A', () => this.instant(), true),
+        btn('2b · Einnehmen (2 s im Ring)', '#FFF27A', () => this.capture(false), true),
+        btn('2c · Einnehmen, umkämpft', '#FF6B6B', () => this.capture(true), true),
+        btn('Gegner war schneller', '#6FA0FF', () => this.stolen(), true)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
