@@ -22,7 +22,8 @@ def st(semis):
 
 
 ARENA_ROOT = {'saeulenhalle': 0, 'schwebende_inseln': 3, 'lavagrube': -2, 'labyrinth': 1, 'eisfeld': 5,
-              'unterwasser_dom': 2, 'pilzwald': -1, 'amethyst_hoehle': 4, 'netherfestung': -4}
+              'unterwasser_dom': 2, 'pilzwald': -1, 'amethyst_hoehle': 4, 'netherfestung': -4,
+              'kirschgarten': 6, 'tiefe_stadt': -6}
 
 # name -> [(vanilla-datei, verzögerung s, lautstärke, tonhöhe)], optional maximale Länge
 RECIPES = {

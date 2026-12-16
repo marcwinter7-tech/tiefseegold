@@ -45,19 +45,23 @@ import java.util.regex.Pattern;
  */
 final class Cinema {
 
-    private static final Map<String, String> ARENA_COL = Map.of(
-            "saeulenhalle", "#F2E3B3", "schwebende_inseln", "#8FE3FF", "lavagrube", "#FF7A2A", "labyrinth", "#7BEA88",
-            "eisfeld", "#B9E6FF", "unterwasser_dom", "#5EE8C8", "pilzwald", "#FF6B8A", "amethyst_hoehle", "#C58BFF",
-            "netherfestung", "#FF5A4A");
-    private static final Map<String, String> ARENA_HINT = Map.of(
-            "saeulenhalle", "Zorn der Götter – Blitze schlagen in Funkenkreise ein",
-            "schwebende_inseln", "Sturmfront und bröckelnde Brücken",
-            "lavagrube", "Vulkanausbruch – Lavafontänen schießen hoch",
-            "labyrinth", "Wandernde Hecken und Nachtschatten",
-            "eisfeld", "Blizzard – Schneesturm und fallende Eiszapfen",
-            "unterwasser_dom", "Mahlstrom und Blasenfontänen",
-            "pilzwald", "Sprungpilze und Sporenwolken",
-            "amethyst_hoehle", "Kristallresonanz und Höhlenbeben");
+    private static final Map<String, String> ARENA_COL = Map.ofEntries(
+            Map.entry("saeulenhalle", "#F2E3B3"), Map.entry("schwebende_inseln", "#8FE3FF"), Map.entry("lavagrube", "#FF7A2A"),
+            Map.entry("labyrinth", "#7BEA88"), Map.entry("eisfeld", "#B9E6FF"), Map.entry("unterwasser_dom", "#5EE8C8"),
+            Map.entry("pilzwald", "#FF6B8A"), Map.entry("amethyst_hoehle", "#C58BFF"), Map.entry("netherfestung", "#FF5A4A"),
+            Map.entry("kirschgarten", "#FFB7D5"), Map.entry("tiefe_stadt", "#3FD8E0"));
+    private static final Map<String, String> ARENA_HINT = Map.ofEntries(
+            Map.entry("saeulenhalle", "Zorn der Götter – Blitze schlagen in Funkenkreise ein"),
+            Map.entry("schwebende_inseln", "Sturmfront und bröckelnde Brücken"),
+            Map.entry("lavagrube", "Vulkanausbruch – Lavafontänen schießen hoch"),
+            Map.entry("labyrinth", "Wandernde Hecken und Nachtschatten"),
+            Map.entry("eisfeld", "Blizzard – Schneesturm und fallende Eiszapfen"),
+            Map.entry("unterwasser_dom", "Mahlstrom und Blasenfontänen"),
+            Map.entry("pilzwald", "Sprungpilze und Sporenwolken"),
+            Map.entry("amethyst_hoehle", "Kristallresonanz und Höhlenbeben"),
+            Map.entry("netherfestung", "Lavafontänen und einstürzende Brücken"),
+            Map.entry("kirschgarten", "Frühlingssturm und morsche Brücken"),
+            Map.entry("tiefe_stadt", "Das Licht erlischt – und die Decke bröckelt"));
 
     private final Match m;
     private final Map<UUID, int[]> roundStart = new HashMap<>();   // kills, deaths für Rundenstatistik

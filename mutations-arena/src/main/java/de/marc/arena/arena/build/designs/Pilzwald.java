@@ -15,49 +15,55 @@ public final class Pilzwald extends ArenaDesign {
     @Override public String displayName() { return "Pilzwald"; }
     @Override public String description() { return "Riesenpilze mit begehbaren Hüten – kämpft oben oder unten, aber meidet die Sporen."; }
     @Override public String icon() { return "RED_MUSHROOM_BLOCK"; }
-    @Override public int playRadius() { return 26; }
-    @Override public int spawnRadius() { return 23; }
+    @Override public int playRadius() { return 34; }
+    @Override public int spawnRadius() { return 30; }
     @Override public long time() { return 13200; }
     @Override public String biome() { return "mushroom_fields"; }
     @Override public int[] skyColors() { return new int[]{0x3B2A5C, 0xC98BB0}; }
     @Override public int minY() { return -2; }
-    @Override public int maxY() { return 10; }
+    @Override public int maxY() { return 12; }
 
     private static final Pal GROUND = Pal.of("mycelium", 6, "podzol", 2, "moss_block", 2, "rooted_dirt", 1, "coarse_dirt", 1);
 
     @Override
     protected void build(Canvas c) {
         long seed = seed();
-        Kit.terrain(c, 0, 40, (x, z) -> {
+        Kit.terrain(c, 0, 52, (x, z) -> {
             double d = Math.sqrt(x * x + z * z), a = Math.atan2(z, x);
-            if (d <= 27.5) return -1 + (Noise.n2(x, z, 5, seed) > 0.82 && d > 7 && d < 21 ? 1 : 0);
+            if (d <= 36) return -1 + (Noise.n2(x, z, 5, seed) > 0.8 && d > 9 && d < 28 ? 1 : 0);
             double n = Noise.f2(Math.cos(a) * 25 + 1, Math.sin(a) * 25 + 1, 7, seed);
-            double fall = Math.max(0, Math.min(1, (39.5 - d) / 4.0));
-            return (int) Math.round(-1 + Math.min(1, (d - 27.5) / 4) * fall * (2 + n * 10));
+            double fall = Math.max(0, Math.min(1, (51.5 - d) / 5.0));
+            return (int) Math.round(-1 + Math.min(1, (d - 36) / 5) * fall * (2 + n * 13));
         }, 3, (x, y, z, depth, top) -> depth == 0 ? GROUND.pick(c.rnd) : depth < 3 ? "dirt" : "stone");
         // Mitte: Hexenring aus kleinen Pilzen und Pilzlichtern
-        for (int i = 0; i < 16; i++) {
-            double a = Math.PI * 2 * i / 16;
-            int x = (int) Math.round(Math.cos(a) * 5), z = (int) Math.round(Math.sin(a) * 5);
+        for (int i = 0; i < 20; i++) {
+            double a = Math.PI * 2 * i / 20;
+            int x = (int) Math.round(Math.cos(a) * 6.5), z = (int) Math.round(Math.sin(a) * 6.5);
             c.set(x, 0, z, i % 2 == 0 ? "red_mushroom" : "brown_mushroom");
         }
-        c.disc(0, -1, 0, 2.5, Pal.of("moss_block", 2, "mycelium", 1));
+        c.disc(0, -1, 0, 3.5, Pal.of("moss_block", 2, "mycelium", 1));
+        // erhöhter Moosteppich in der Mitte (eine Stufe)
+        c.disc(0, 0, 0, 2.2, Pal.of("moss_block"));
+        c.set(0, 1, 0, "moss_carpet");
         c.rot4(() -> {
-            c.set(3, 0, 3, "shroomlight");
-            c.set(3, 1, 3, "red_mushroom");
+            c.set(4, 0, 4, "shroomlight");
+            c.set(4, 1, 4, "red_mushroom");
+            c.set(3, 0, 0, "moss_carpet");
         });
         c.rot4(() -> {
-            platformMushroom(c, 13, 13);
-            redMushroom(c, 19, 8, 6, 2.6);
+            platformMushroom(c, 17, 17);
+            redMushroom(c, 25, 10, 7, 3.2);
+            redMushroom(c, 10, -24, 5, 2.4);
             fallenLog(c);
+            stumpCircle(c);
         });
         backdrop(c, seed);
-        Kit.scatter(c, -28, -28, 28, 28, -2, 0, n -> n.equals("mycelium") || n.equals("moss_block") || n.equals("podzol"), 0.25,
+        Kit.scatter(c, -37, -37, 37, 37, -2, 1, n -> n.equals("mycelium") || n.equals("moss_block") || n.equals("podzol"), 0.25,
                 Pal.of("brown_mushroom", 3, "red_mushroom", 2, "fern", 3, "short_grass", 2, "crimson_roots", 1, "warped_roots", 1,
                         "tall:large_fern", 1));
-        Kit.underside(c, 40, -4, 36, Pal.of("dirt", 4, "stone", 4, "rooted_dirt", 2, "mycelium", 0 + 1, "tuff", 1, "mossy_cobblestone", 1), seed + 3);
-        Kit.danglers(c, -40, -40, 40, 40, -45, -4, 0.15, "roots");
-        Kit.danglers(c, -40, -40, 40, 40, -45, -4, 0.05, "vines");
+        Kit.underside(c, 52, -4, 46, Pal.of("dirt", 4, "stone", 4, "rooted_dirt", 2, "mycelium", 0 + 1, "tuff", 1, "mossy_cobblestone", 1), seed + 3);
+        Kit.danglers(c, -52, -52, 52, 52, -55, -4, 0.15, "roots");
+        Kit.danglers(c, -52, -52, 52, 52, -55, -4, 0.05, "vines");
     }
 
     /** Brauner Riesenpilz mit flachem, begehbarem Hut (y=5) und Stufen-Pilzen rundherum. */
@@ -65,21 +71,21 @@ public final class Pilzwald extends ArenaDesign {
         int capY = 5;
         for (int y = 0; y < capY; y++) c.set(x, y, z, "mushroom_stem");
         for (int[] d : Kit.DIR) c.set(x + d[0], 0, z + d[1], "mushroom_stem");
-        for (int dx = -4; dx <= 4; dx++)
-            for (int dz = -4; dz <= 4; dz++) {
+        for (int dx = -5; dx <= 5; dx++)
+            for (int dz = -5; dz <= 5; dz++) {
                 double r = Math.sqrt(dx * dx + dz * dz);
-                if (r > 4.3) continue;
+                if (r > 5.3) continue;
                 c.set(x + dx, capY, z + dz, "brown_mushroom_block");
-                if (r > 3.3 && Noise.rand(x + dx, 0, z + dz, 3) < 0.3) c.set(x + dx, capY - 1, z + dz, "shroomlight");
+                if (r > 4.3 && Noise.rand(x + dx, 0, z + dz, 3) < 0.3) c.set(x + dx, capY - 1, z + dz, "shroomlight");
             }
         c.set(x, capY - 1, z, "shroomlight");
         c.set(x + 1, capY + 1, z - 1, "brown_mushroom");
         c.set(x - 2, capY + 1, z + 1, "moss_carpet");
         // Treppe aus Konsolenpilzen (spiralförmig außen herum)
         double a0 = Math.atan2(-z, -x);  // Richtung Mitte
-        for (int k = 0; k < 4; k++) {
-            double a = a0 + Math.toRadians(30 + k * 26);
-            int sx = x + (int) Math.round(Math.cos(a) * 5.4), sz = z + (int) Math.round(Math.sin(a) * 5.4);
+        for (int k = 0; k < 5; k++) {
+            double a = a0 + Math.toRadians(30 + k * 24);
+            int sx = x + (int) Math.round(Math.cos(a) * 6.4), sz = z + (int) Math.round(Math.sin(a) * 6.4);
             int y = k;
             for (int yy = -1; yy <= y; yy++) c.set(sx, yy, sz, yy == y ? "brown_mushroom_block" : "mushroom_stem");
             c.clear(sx, y + 1, sz);
@@ -103,19 +109,35 @@ public final class Pilzwald extends ArenaDesign {
     }
 
     private void fallenLog(Canvas c) {
-        for (int x = 7; x <= 11; x++) c.set(x, 0, -10, x == 7 ? "mossy_cobblestone" : "dark_oak_log[axis=x]");
-        c.set(9, 1, -10, "moss_carpet");
-        c.set(10, 1, -10, "brown_mushroom");
-        c.set(8, 0, -11, "fern");
-        Kit.boulder(c, 21, 0, -3, 1.2, Pal.of("mossy_cobblestone", 2, "moss_block", 1, "cobblestone", 1), 3);
+        for (int x = 9; x <= 15; x++) c.set(x, 0, -13, x == 9 ? "mossy_cobblestone" : "dark_oak_log[axis=x]");
+        c.set(11, 1, -13, "moss_carpet");
+        c.set(13, 1, -13, "brown_mushroom");
+        c.set(14, 1, -13, "moss_carpet");
+        c.set(10, 0, -14, "fern");
+        c.set(12, 0, -12, "brown_mushroom");
+        Kit.boulder(c, 27, 0, -4, 1.5, Pal.of("mossy_cobblestone", 2, "moss_block", 1, "cobblestone", 1), 3);
+    }
+
+    /** Kreis aus moosigen Baumstümpfen mit Pilzlampe – kleine Deckung, leicht erhöht. */
+    private void stumpCircle(Canvas c) {
+        int cx = 24, cz = -14;
+        for (int i = 0; i < 5; i++) {
+            double a = Math.PI * 2 * i / 5;
+            int x = cx + (int) Math.round(Math.cos(a) * 2.5), z = cz + (int) Math.round(Math.sin(a) * 2.5);
+            c.set(x, 0, z, "stripped_dark_oak_log[axis=y]");
+            c.set(x, 1, z, i % 2 == 0 ? "moss_carpet" : "brown_mushroom");
+        }
+        c.set(cx, 0, cz, "mushroom_stem");
+        c.set(cx, 1, cz, "shroomlight");
+        c.set(cx, 2, cz, "red_mushroom");
     }
 
     private void backdrop(Canvas c, long seed) {
         Random r = c.rnd;
-        for (int i = 0; i < 22; i++) {
-            double a = Math.PI * 2 * i / 22 + r.nextDouble() * 0.2, d = 31 + r.nextDouble() * 6;
+        for (int i = 0; i < 32; i++) {
+            double a = Math.PI * 2 * i / 32 + r.nextDouble() * 0.15, d = 40 + r.nextDouble() * 8;
             int x = (int) Math.round(Math.cos(a) * d), z = (int) Math.round(Math.sin(a) * d);
-            int t = c.top(x, z, -3, 30);
+            int t = c.top(x, z, -3, 40);
             if (t == Integer.MIN_VALUE) continue;
             if (i % 2 == 0) redMushroomAt(c, x, t + 1, z, 9 + r.nextInt(6), 3.5 + r.nextDouble() * 1.5);
             else {
@@ -126,7 +148,7 @@ public final class Pilzwald extends ArenaDesign {
                 c.set(x + 2, t + h, z - 1, "spore_blossom");
             }
         }
-        Kit.scatter(c, -40, -40, 40, 40, -2, 30, n -> n.equals("mycelium") || n.equals("moss_block"), 0.3,
+        Kit.scatter(c, -52, -52, 52, 52, -2, 34, n -> n.equals("mycelium") || n.equals("moss_block"), 0.3,
                 Pal.of("brown_mushroom", 3, "red_mushroom", 2, "fern", 2, "tall:large_fern", 1));
     }
 

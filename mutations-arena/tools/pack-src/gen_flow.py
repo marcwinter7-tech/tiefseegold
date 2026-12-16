@@ -27,6 +27,8 @@ ARENAS = [
     ('pilzwald', 'Pilzwald', '#FF6B8A'),
     ('amethyst_hoehle', 'Amethyst-Höhle', '#C58BFF'),
     ('netherfestung', 'Netherfestung', '#FF5A4A'),
+    ('kirschgarten', 'Kirschgarten', '#FFB7D5'),
+    ('tiefe_stadt', 'Tiefe Stadt', '#3FD8E0'),
 ]
 
 
@@ -55,6 +57,10 @@ def emblem_icon(assets, aid):
         return t('block/red_mushroom.png')
     if aid == 'amethyst_hoehle':
         return t('block/amethyst_cluster.png')
+    if aid == 'kirschgarten':
+        return IC.cube16(t('block/cherry_leaves.png'), t('block/cherry_log.png'), t('block/cherry_log.png'))
+    if aid == 'tiefe_stadt':
+        return IC.cube16(t('block/sculk_catalyst_top.png'), t('block/sculk_catalyst_side.png'), t('block/sculk_catalyst_side.png'))
     return IC.cube16(t('block/nether_bricks.png'), t('block/nether_bricks.png'), t('block/nether_bricks.png'))
 
 

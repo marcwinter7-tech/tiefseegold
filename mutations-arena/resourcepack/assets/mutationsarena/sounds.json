@@ -606,5 +606,21 @@
         "stream": false
       }
     ]
+  },
+  "start.title.kirschgarten": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/kirschgarten",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.tiefe_stadt": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/tiefe_stadt",
+        "stream": false
+      }
+    ]
   }
 }

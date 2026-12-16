@@ -155,7 +155,7 @@ public class ArenaManager implements ArenaService {
 
     private void keepChunksLoaded() {
         ticketArea(0, 0, 64);
-        for (int i = 0; i < 4; i++) ticketArea(slotX(i), 0, 44);
+        for (int i = 0; i < 4; i++) ticketArea(slotX(i), 0, 58);
     }
 
     private void ticketArea(int cx, int cz, int r) {
@@ -286,7 +286,7 @@ public class ArenaManager implements ArenaService {
             }
             int ox = slotX(slot);
             // Entities (Items, Pfeile, Deko, Beschwörungen) im Slot entfernen
-            for (Entity e : world.getNearbyEntities(new Location(world, ox, ARENA_Y, 0), 45, 75, 45))
+            for (Entity e : world.getNearbyEntities(new Location(world, ox, ARENA_Y, 0), 58, 80, 58))
                 if (!(e instanceof Player)) e.remove();
             long[] previous = slotKeys[slot] != null ? slotKeys[slot] : loadKeys("slot" + slot);
             placer.submit(new BlockPlacer.Job(world, ox, ARENA_Y, 0, previous, b, () -> {

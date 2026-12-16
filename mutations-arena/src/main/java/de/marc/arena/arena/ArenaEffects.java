@@ -103,8 +103,16 @@ final class ArenaEffects {
                 ev = List.of(s -> new FallingSpikesEvent(s, false), ResonanceEvent::new);
             }
             case "netherfestung" -> {
-                amb = List.of(new ArenaType.Ambient(Particle.CRIMSON_SPORE, 5, 12, 0), new ArenaType.Ambient(Particle.LAVA, 1, 10, 0));
+                amb = List.of(new ArenaType.Ambient(Particle.CRIMSON_SPORE, 5, 14, 0), new ArenaType.Ambient(Particle.LAVA, 1, 12, 0));
                 ev = List.of(s -> new GeyserEvent(s, true), s -> new CrumbleEvent(s, "bridge", 4, false));
+            }
+            case "kirschgarten" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.CHERRY_LEAVES, 5, 14, 0));
+                ev = List.of(GustEvent::new, s -> new CrumbleEvent(s, "bridge", 4, false));
+            }
+            case "tiefe_stadt" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.SCULK_SOUL, 1, 14, 0.01), new ArenaType.Ambient(Particle.ASH, 4, 12, 0));
+                ev = List.of(NightEvent::new, s -> new FallingSpikesEvent(s, false));
             }
             default -> {
                 amb = List.of();
