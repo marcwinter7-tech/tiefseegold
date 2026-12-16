@@ -34,6 +34,9 @@ public interface ArenaService {
     /** Nächste Arena der zufälligen Rotation: alle Arenen kommen einmal dran, bevor sich eine wiederholt; nie zweimal hintereinander. */
     ArenaInfo nextInRotation();
 
+    /** Admin: diese Arena kommt als nächste in der Rotation dran. false = unbekannte Id. */
+    boolean forceNext(String id);
+
     /** Baut die Arena (neu) am Slot auf. Alte Blöcke des Slots werden vorher entfernt. onReady im Hauptthread. */
     void prepare(int slot, ArenaInfo arena, Consumer<ArenaInstance> onReady);
 

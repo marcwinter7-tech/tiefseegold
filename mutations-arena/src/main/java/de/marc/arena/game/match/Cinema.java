@@ -49,7 +49,8 @@ final class Cinema {
             Map.entry("saeulenhalle", "#F2E3B3"), Map.entry("schwebende_inseln", "#8FE3FF"), Map.entry("lavagrube", "#FF7A2A"),
             Map.entry("labyrinth", "#7BEA88"), Map.entry("eisfeld", "#B9E6FF"), Map.entry("unterwasser_dom", "#5EE8C8"),
             Map.entry("pilzwald", "#FF6B8A"), Map.entry("amethyst_hoehle", "#C58BFF"), Map.entry("netherfestung", "#FF5A4A"),
-            Map.entry("kirschgarten", "#FFB7D5"), Map.entry("tiefe_stadt", "#3FD8E0"));
+            Map.entry("kirschgarten", "#FFB7D5"), Map.entry("tiefe_stadt", "#3FD8E0"),
+            Map.entry("endinsel", "#D58BFF"), Map.entry("friedhof", "#9FB4A0"), Map.entry("elderwald", "#7FE08A"));
     private static final Map<String, String> ARENA_HINT = Map.ofEntries(
             Map.entry("saeulenhalle", "Zorn der Götter – Blitze schlagen in Funkenkreise ein"),
             Map.entry("schwebende_inseln", "Sturmfront und bröckelnde Brücken"),
@@ -61,7 +62,10 @@ final class Cinema {
             Map.entry("amethyst_hoehle", "Kristallresonanz und Höhlenbeben"),
             Map.entry("netherfestung", "Lavafontänen und einstürzende Brücken"),
             Map.entry("kirschgarten", "Frühlingssturm und morsche Brücken"),
-            Map.entry("tiefe_stadt", "Das Licht erlischt – und die Decke bröckelt"));
+            Map.entry("tiefe_stadt", "Das Licht erlischt – und die Decke bröckelt"),
+            Map.entry("endinsel", "Schwerelosigkeit und Drachenfeuer vom Himmel"),
+            Map.entry("friedhof", "Nachtschatten und der Blutmond"),
+            Map.entry("elderwald", "Dunkelheit und Sporenwolken"));
 
     private final Match m;
     private final Map<UUID, int[]> roundStart = new HashMap<>();   // kills, deaths für Rundenstatistik

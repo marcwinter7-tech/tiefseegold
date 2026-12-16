@@ -29,6 +29,9 @@ ARENAS = [
     ('netherfestung', 'Netherfestung', '#FF5A4A'),
     ('kirschgarten', 'Kirschgarten', '#FFB7D5'),
     ('tiefe_stadt', 'Tiefe Stadt', '#3FD8E0'),
+    ('endinsel', 'Das Ende', '#D58BFF'),
+    ('friedhof', 'Friedhof', '#9FB4A0'),
+    ('elderwald', 'Elderwald', '#7FE08A'),
 ]
 
 
@@ -61,6 +64,12 @@ def emblem_icon(assets, aid):
         return IC.cube16(t('block/cherry_leaves.png'), t('block/cherry_log.png'), t('block/cherry_log.png'))
     if aid == 'tiefe_stadt':
         return IC.cube16(t('block/sculk_catalyst_top.png'), t('block/sculk_catalyst_side.png'), t('block/sculk_catalyst_side.png'))
+    if aid == 'endinsel':
+        return IC.cube16(t('block/end_stone.png'), t('block/purpur_block.png'), t('block/purpur_pillar_top.png'))
+    if aid == 'friedhof':
+        return IC.cube16(t('block/pumpkin_top.png'), t('block/jack_o_lantern.png'), t('block/pumpkin_side.png'))
+    if aid == 'elderwald':
+        return IC.cube16(t('block/moss_block.png'), t('block/dark_oak_log.png'), t('block/dark_oak_log.png'))
     return IC.cube16(t('block/nether_bricks.png'), t('block/nether_bricks.png'), t('block/nether_bricks.png'))
 
 

@@ -22,7 +22,7 @@ import java.util.Locale;
 /** /arena &lt;start|stop|teams|skip|lobby|build|tp|list|give|mutations|verlassen&gt; */
 public final class ArenaCommand implements TabExecutor {
 
-    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen");
+    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen", "naechste");
     private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen", "pack");
 
     private final GameManager manager;
@@ -84,6 +84,12 @@ public final class ArenaCommand implements TabExecutor {
                 if (manager.match() != null && !manager.match().isSandbox()) { sender.sendMessage(Text.msg("<red>Während eines Matches nicht möglich.")); return true; }
                 for (Player p : Bukkit.getOnlinePlayers()) manager.bringToLobby(p);
                 sender.sendMessage(Text.msg("<green>Alle sind in der Lobby."));
+            }
+            case "naechste", "next" -> {
+                if (args.length < 2) { sender.sendMessage(Text.msg("<red>/arena naechste <id>")); return true; }
+                boolean ok = manager.arenas().forceNext(args[1]);
+                sender.sendMessage(Text.msg(ok ? "<green>Nächste Arena: <white>" + manager.arenas().byId(args[1]).displayName()
+                        : "<red>Unbekannte Arena. <gray>/arena list"));
             }
             case "build" -> build(sender, args);
             case "tp" -> tp(sender, args);
@@ -219,6 +225,7 @@ public final class ArenaCommand implements TabExecutor {
                 {"/arena skip", "aktuelle Phase überspringen"},
                 {"/arena lobby", "alle in die Lobby holen"},
                 {"/arena build <id>", "Arena in Slot 4 bauen und hinteleportieren"},
+                {"/arena naechste <id>", "Diese Arena kommt in der nächsten Runde dran"},
                 {"/arena tp <id|lobby>", "zu einer aufgebauten Arena oder in die Lobby"},
                 {"/arena list", "Arenen und Rotation"},
                 {"/arena give <spieler> <id>", "Mutation geben (ohne Match: Testmodus)"},
@@ -271,7 +278,7 @@ public final class ArenaCommand implements TabExecutor {
                 switch (sub) {
                     case "start" -> options.addAll(List.of("2v2", "ffa"));
                     case "solo" -> options.addAll(List.of("2v2", "ffa", "team"));
-                    case "build", "tp" -> {
+                    case "build", "tp", "naechste" -> {
                         if (manager.worldReady()) for (ArenaInfo a : manager.arenas().arenas()) options.add(a.id());
                         if (sub.equals("tp")) options.add("lobby");
                     }

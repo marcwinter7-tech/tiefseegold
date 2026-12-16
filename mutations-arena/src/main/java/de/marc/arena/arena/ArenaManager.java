@@ -272,6 +272,15 @@ public class ArenaManager implements ArenaService {
     }
 
     @Override
+    public boolean forceNext(String id) {
+        ArenaType t = id == null ? null : types.get(id.toLowerCase());
+        if (t == null) return false;
+        bag.remove(t);
+        bag.addFirst(t);
+        return true;
+    }
+
+    @Override
     public void prepare(int slot, ArenaInfo arena, Consumer<ArenaInstance> onReady) {
         if (slot < 0 || slot > 3) throw new IllegalArgumentException("Slot 0..3: " + slot);
         ArenaType type = arena instanceof ArenaType at ? at : types.get(arena.id());

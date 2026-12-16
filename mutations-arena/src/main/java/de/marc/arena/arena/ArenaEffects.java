@@ -110,6 +110,18 @@ final class ArenaEffects {
                 amb = List.of(new ArenaType.Ambient(Particle.CHERRY_LEAVES, 5, 14, 0));
                 ev = List.of(GustEvent::new, s -> new CrumbleEvent(s, "bridge", 4, false));
             }
+            case "endinsel" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.PORTAL, 6, 14, 0.2), new ArenaType.Ambient(Particle.REVERSE_PORTAL, 2, 12, 0.01));
+                ev = List.of(ZeroGravityEvent::new, MeteorEvent::new);
+            }
+            case "friedhof" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.ASH, 6, 14, 0), new ArenaType.Ambient(Particle.SOUL, 1, 12, 0.01));
+                ev = List.of(NightEvent::new, BloodMoonEvent::new);
+            }
+            case "elderwald" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.FIREFLY, 5, 14, 0), new ArenaType.Ambient(Particle.SPORE_BLOSSOM_AIR, 3, 12, 0));
+                ev = List.of(NightEvent::new, SporeEvent::new);
+            }
             case "tiefe_stadt" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.SCULK_SOUL, 1, 14, 0.01), new ArenaType.Ambient(Particle.ASH, 4, 12, 0));
                 ev = List.of(NightEvent::new, s -> new FallingSpikesEvent(s, false));
@@ -124,6 +136,7 @@ final class ArenaEffects {
 
     /** Sonder-Effekte beim Rundenstart (z. B. Fische vor dem Dom). */
     static void onRoundStart(SlotInstance s) {
+        if (s.type().id().equals("friedhof")) { zombies(s); return; }
         if (s.type().id().equals("unterwasser_dom")) {
             List<int[]> water = s.built().marker("sea");
             if (water.isEmpty()) return;
@@ -142,6 +155,41 @@ final class ArenaEffects {
                 s.trackEntity(e);
             }
         }
+    }
+
+    /** Zombie-Figuren auf dem Friedhof: Rüstungsständer ohne Trefferbox mit Zombiekopf und Lederkleidung. */
+    private static void zombies(SlotInstance s) {
+        for (int[] m : s.built().marker("zombie")) {
+            Location l = s.rel(m[0] + 0.5, m[1], m[2] + 0.5);
+            float yaw = (float) Math.toDegrees(Math.atan2(-(m[0]), m[2])) + 180f + (s.random.nextFloat() - 0.5f) * 60f;
+            l.setYaw(yaw);
+            org.bukkit.entity.ArmorStand a = s.world().spawn(l, org.bukkit.entity.ArmorStand.class, st -> {
+                st.setPersistent(false);
+                st.setInvulnerable(true);
+                st.setMarker(true);
+                st.setGravity(false);
+                st.setArms(true);
+                st.setBasePlate(false);
+                st.setSilent(true);
+                double tilt = (s.random.nextDouble() - 0.5) * 0.3;
+                st.setHeadPose(new org.bukkit.util.EulerAngle(0.15 + tilt, tilt, 0.12));
+                st.setRightArmPose(new org.bukkit.util.EulerAngle(-Math.PI / 2 + 0.1, -0.05, 0));
+                st.setLeftArmPose(new org.bukkit.util.EulerAngle(-Math.PI / 2 - 0.1, 0.05, 0));
+                st.setBodyPose(new org.bukkit.util.EulerAngle(0.08, 0, 0));
+                var eq = st.getEquipment();
+                eq.setHelmet(new org.bukkit.inventory.ItemStack(org.bukkit.Material.ZOMBIE_HEAD));
+                eq.setChestplate(leather(org.bukkit.Material.LEATHER_CHESTPLATE, 0x2E8A8A));
+                eq.setLeggings(leather(org.bukkit.Material.LEATHER_LEGGINGS, 0x3A3F9C));
+                eq.setBoots(leather(org.bukkit.Material.LEATHER_BOOTS, 0x3B3B3B));
+            });
+            s.trackEntity(a);
+        }
+    }
+
+    private static org.bukkit.inventory.ItemStack leather(org.bukkit.Material m, int rgb) {
+        org.bukkit.inventory.ItemStack it = new org.bukkit.inventory.ItemStack(m);
+        it.editMeta(org.bukkit.inventory.meta.LeatherArmorMeta.class, meta -> meta.setColor(org.bukkit.Color.fromRGB(rgb)));
+        return it;
     }
 
     static void onTick(SlotInstance s) {

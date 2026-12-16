@@ -622,5 +622,29 @@
         "stream": false
       }
     ]
+  },
+  "start.title.endinsel": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/endinsel",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.friedhof": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/friedhof",
+        "stream": false
+      }
+    ]
+  },
+  "start.title.elderwald": {
+    "sounds": [
+      {
+        "name": "mutationsarena:start/title/elderwald",
+        "stream": false
+      }
+    ]
   }
 }

@@ -23,6 +23,9 @@ MC = None
 BIOMES = {
     # grass, foliage, water
     "plains": (0x91BD59, 0x77AB2F, 0x3F76E4),
+    "the_end": (0x8EB971, 0x71A74D, 0x3F76E4),
+    "pale_garden": (0x778272, 0x878D76, 0x76889D),
+    "old_growth_spruce_taiga": (0x86B87F, 0x68A55F, 0x3F76E4),
     "cherry_grove": (0xB6DB61, 0xB6DB61, 0x5DB7EF),
     "meadow": (0x83BB6D, 0x63A948, 0x0E4ECF),
     "snowy_plains": (0x80B497, 0x60A17B, 0x3F76E4),
