@@ -149,6 +149,7 @@ def card_selected(font):
     W, H = CARD_W + 2 * PAD, CARD_H + 2 * PAD
     c = px.canvas(W, H)
     px.over(c, px.glow_around(W, H, (PAD - 2, PAD - 2, CARD_W + 4, CARD_H + 4), S.WHITE, 2.5, 0.5, 2))
+    px.clear(c, PAD, PAD, CARD_W, CARD_H)
     px.outline(c, PAD - 2, PAD - 2, CARD_W + 4, CARD_H + 4, S.WHITE, 2)
     bx, by, bwid, bh = BTN
     _button(c, font, PAD + bx, PAD + by, bwid, bh, S.WHITE, 'GEWÄHLT', S.INK)

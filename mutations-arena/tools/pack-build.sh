@@ -5,6 +5,7 @@
 #   tools/pack-build.sh --preview    -> zusätzlich Vorschaubilder nach docs/pack-preview/
 # Ergebnis: src/main/resources/resourcepack.zip + src/main/resources/pack-glyphs.json
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 MC_VERSION=26.3
