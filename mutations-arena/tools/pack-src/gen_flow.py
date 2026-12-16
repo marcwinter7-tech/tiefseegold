@@ -567,7 +567,7 @@ def build_compact(reg, font, assets):
 
 
 # ---------------------------------------------------------------- Seitenleiste (Scoreboard) im dunklen Stil
-SB_W = 150
+SB_W = 104
 
 
 def build_sidebar(reg):

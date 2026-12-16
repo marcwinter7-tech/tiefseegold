@@ -14,8 +14,8 @@ public final class Eisfeld extends ArenaDesign {
     @Override public String displayName() { return "Eisfeld"; }
     @Override public String description() { return "Ein zugefrorener Bergsee – rutschiges Eis, offene Risse und fallende Eiszapfen."; }
     @Override public String icon() { return "PACKED_ICE"; }
-    @Override public int playRadius() { return 26; }
-    @Override public int spawnRadius() { return 23; }
+    @Override public int playRadius() { return 34; }
+    @Override public int spawnRadius() { return 30; }
     @Override public long time() { return 5000; }
     @Override public String weather() { return "downfall"; }
     @Override public String biome() { return "snowy_taiga"; }
@@ -29,18 +29,18 @@ public final class Eisfeld extends ArenaDesign {
     @Override
     protected void build(Canvas c) {
         long seed = seed();
-        Kit.terrain(c, 0, 40, (x, z) -> {
+        Kit.terrain(c, 0, 52, (x, z) -> {
             double d = Math.sqrt(x * x + z * z), a = Math.atan2(z, x);
-            if (d <= 27.5) return -1;
+            if (d <= 36) return -1;
             double n = Noise.f2(Math.cos(a) * 30 + 7, Math.sin(a) * 30 + 7, 8, seed);
             double peak = Noise.n2(a * 7, 0, 1, seed + 3);
-            double rise = Math.min(1, (d - 27.5) / 4.0);
-            double fall = Math.max(0, Math.min(1, (39.5 - d) / 4.5));
-            return (int) Math.round(-1 + rise * Math.pow(fall, 0.7) * (4 + n * 14 + (peak > 0.55 ? (peak - 0.55) * 40 : 0)));
+            double rise = Math.min(1, (d - 36) / 5.0);
+            double fall = Math.max(0, Math.min(1, (51.5 - d) / 6.0));
+            return (int) Math.round(-1 + rise * Math.pow(fall, 0.7) * (4 + n * 17 + (peak > 0.55 ? (peak - 0.55) * 48 : 0)));
         }, 3, (x, y, z, depth, top) -> {
             double d = Math.sqrt(x * x + z * z);
-            if (d <= 27.5) return depth == 0 ? ICE.pick(c.rnd) : depth == 1 ? "packed_ice" : "stone";
-            if (depth == 0) return top > 14 ? "snow_block" : Noise.rand(x, y, z, 5) < 0.7 ? "snow_block" : "grass_block";
+            if (d <= 36) return depth == 0 ? ICE.pick(c.rnd) : depth == 1 ? "packed_ice" : "stone";
+            if (depth == 0) return top > 16 ? "snow_block" : Noise.rand(x, y, z, 5) < 0.7 ? "snow_block" : "grass_block";
             if (depth < 2 && Noise.rand(x, y, z, 6) < 0.5) return "snow_block";
             double v = Noise.n3(x, y, z, 4, 21);
             return v > 0.72 ? "packed_ice" : v < 0.2 ? "calcite" : SNOWROCK.pick(c.rnd);
@@ -50,20 +50,20 @@ public final class Eisfeld extends ArenaDesign {
         center(c);
         shore(c);
         backdrop(c, seed);
-        Kit.underside(c, 40, -4, 38, Pal.of("stone", 5, "andesite", 2, "packed_ice", 2, "tuff", 1, "calcite", 1, "diorite", 1), seed + 8);
+        Kit.underside(c, 52, -4, 48, Pal.of("stone", 5, "andesite", 2, "packed_ice", 2, "tuff", 1, "calcite", 1, "diorite", 1), seed + 8);
         // Eiszapfen unter der Insel
-        Kit.danglers(c, -40, -40, 40, 40, -45, -4, 0.07, "drip");
+        Kit.danglers(c, -52, -52, 52, 52, -55, -4, 0.07, "drip");
     }
 
     private void cracks(Canvas c) {
         // Ring-Riss mit vier Übergängen, radiale Risse auf den Diagonalen – offenes Wasser
-        for (int x = -27; x <= 27; x++)
-            for (int z = -27; z <= 27; z++) {
+        for (int x = -36; x <= 36; x++)
+            for (int z = -36; z <= 36; z++) {
                 double d = Math.sqrt(x * x + z * z);
                 double deg = Math.toDegrees(Math.atan2(z, x));
-                double wob = Noise.n2(x, z, 3, 41) * 1.2;
-                boolean ring = Math.abs(d - 14 - wob) < 0.75 && !nearAxis(deg, 9);
-                boolean radial = d > 6 && d < 21 && diag(deg, Math.toDegrees(0.9 / d));
+                double wob = Noise.n2(x, z, 3, 41) * 1.4;
+                boolean ring = Math.abs(d - 18 - wob) < 0.75 && !nearAxis(deg, 8);
+                boolean radial = d > 8 && d < 27 && diag(deg, Math.toDegrees(0.9 / d));
                 if (ring || radial) water(c, x, z);
             }
     }
@@ -98,11 +98,13 @@ public final class Eisfeld extends ArenaDesign {
 
     private void features(Canvas c) {
         // große Eisspitze auf der Diagonale (Deckung) und kleine daneben
-        spike(c, 10, 10, 7, 1.8);
-        spike(c, 12, 7, 3, 0.9);
-        spike(c, 19, 15, 5, 1.3);
+        spike(c, 13, 13, 9, 2.2);
+        spike(c, 16, 9, 4, 1.0);
+        spike(c, 9, 16, 3, 0.8);
+        spike(c, 25, 19, 6, 1.5);
+        spike(c, 27, 16, 3, 0.9);
         // Schneewehen (Deckung, 1–2 hoch mit Schneeschichten)
-        int[][] drifts = {{19, -5}, {7, -18}};
+        int[][] drifts = {{25, -6}, {9, -23}, {21, -15}};
         for (int[] d : drifts) {
             for (int dx = -2; dx <= 2; dx++)
                 for (int dz = -1; dz <= 1; dz++) {
@@ -114,7 +116,7 @@ public final class Eisfeld extends ArenaDesign {
             c.set(d[0] - 3, 0, d[1], "snow[layers=2]");
         }
         // angehobene Eisschollen (verkantet, 1 hoch) – Höhenunterschiede für Sprünge
-        for (int[] f : new int[][]{{13, -10, 3, 2}, {4, 20, 2, 3}}) {
+        for (int[] f : new int[][]{{17, -13, 3, 2}, {5, 26, 2, 3}, {12, 22, 2, 2}}) {
             for (int dx = -f[2]; dx <= f[2]; dx++)
                 for (int dz = -f[3]; dz <= f[3]; dz++) {
                     boolean edge = Math.abs(dx) == f[2] || Math.abs(dz) == f[3];
@@ -124,49 +126,71 @@ public final class Eisfeld extends ArenaDesign {
                 }
         }
         // verschneiter Felsen mit Fichte
-        Kit.boulder(c, 22, 0, -13, 1.8, SNOWROCK, 5);
-        c.set(22, 2, -13, "snow[layers=2]");
-        c.set(21, 1, -13, "snow[layers=3]");
+        Kit.boulder(c, 29, 0, -17, 2.2, SNOWROCK, 5);
+        c.set(29, 2, -17, "snow[layers=2]");
+        c.set(28, 1, -17, "snow[layers=3]");
+        // Schneeterrasse am Ufer (eine Stufe höher) mit Eisfischer-Hütte
+        for (int x = 27; x <= 33; x++)
+            for (int z = 3; z <= 10; z++) {
+                if (x * x + z * z > 35.5 * 35.5) continue;
+                c.set(x, 0, z, x == 27 || z == 3 || z == 10 ? "snow_block" : Pal.of("snow_block", 3, "packed_ice", 1).pick(c.rnd));
+            }
+        for (int z = 4; z <= 9; z++) c.set(26, 0, z, "snow[layers=4]");
+        for (int x = 30; x <= 32; x++)
+            for (int z = 6; z <= 8; z++)
+                for (int y = 1; y <= 2; y++)
+                    if (x == 30 || x == 32 || z == 6 || z == 8) c.set(x, y, z, y == 2 && (x + z & 1) == 0 ? "spruce_planks" : "stripped_spruce_log[axis=y]");
+        c.clear(30, 1, 7);
+        c.clear(30, 2, 7);
+        c.fill(29, 3, 5, 33, 3, 9, "spruce_slab[type=bottom]");
+        c.fill(30, 4, 6, 32, 4, 8, "snow[layers=2]");
+        c.set(31, 1, 7, "campfire[lit=true]");
+        c.set(29, 1, 9, "barrel[facing=up]");
+        c.set(29, 2, 9, "snow[layers=1]");
+        // Schneemann
+        c.set(28, 1, 4, "snow_block");
+        c.set(28, 2, 4, "carved_pumpkin[facing=west]");
         // eingefrorenes Boot (Wrack) aus Fichtenholz
-        for (int x = 15; x <= 18; x++) {
-            c.set(x, 0, 2, x == 15 || x == 18 ? "spruce_slab[type=bottom]" : "spruce_planks");
-            c.set(x, 0, 4, x == 15 || x == 18 ? "spruce_slab[type=bottom]" : "spruce_planks");
+        for (int x = 20; x <= 23; x++) {
+            c.set(x, 0, 2, x == 20 || x == 23 ? "spruce_slab[type=bottom]" : "spruce_planks");
+            c.set(x, 0, 4, x == 20 || x == 23 ? "spruce_slab[type=bottom]" : "spruce_planks");
         }
-        c.set(16, 0, 3, "spruce_trapdoor[facing=north,half=bottom,open=false]");
-        c.set(17, 0, 3, "barrel[facing=up]");
-        c.set(17, 1, 3, "snow[layers=1]");
-        c.set(16, 1, 2, "spruce_fence");
-        c.set(16, 2, 2, "lantern[hanging=false]");
+        c.set(21, 0, 3, "spruce_trapdoor[facing=north,half=bottom,open=false]");
+        c.set(22, 0, 3, "barrel[facing=up]");
+        c.set(22, 1, 3, "snow[layers=1]");
+        c.set(21, 1, 2, "spruce_fence");
+        c.set(21, 2, 2, "lantern[hanging=false]");
         // Schnee-Flecken
-        for (int i = 0; i < 10; i++) {
-            int x = 5 + c.rnd.nextInt(20), z = -2 + c.rnd.nextInt(20);
-            if (x * x + z * z > 25 * 25 || !c.isEmpty(x, 0, z) || Blocks.name(c.get(x, -1, z)).equals("water")) continue;
+        for (int i = 0; i < 16; i++) {
+            int x = 6 + c.rnd.nextInt(26), z = -2 + c.rnd.nextInt(26);
+            if (x * x + z * z > 33 * 33 || !c.isEmpty(x, 0, z) || Blocks.name(c.get(x, -1, z)).equals("water")) continue;
             c.set(x, -1, z, "snow_block");
             c.set(x, 0, z, "snow[layers=1]");
         }
     }
 
     private void center(Canvas c) {
-        for (int x = -5; x <= 5; x++)
-            for (int z = -5; z <= 5; z++) {
+        for (int x = -7; x <= 7; x++)
+            for (int z = -7; z <= 7; z++) {
                 double d = Math.sqrt(x * x + z * z);
-                if (d > 5.3) continue;
+                if (d > 7.2) continue;
                 boolean star = Math.abs(x) == Math.abs(z) || x == 0 || z == 0;
-                c.set(x, -1, z, d < 1.2 ? "sea_lantern" : star ? "blue_ice" : d > 4.4 ? "snow_block" : "packed_ice");
+                c.set(x, -1, z, d < 1.2 ? "sea_lantern" : star ? "blue_ice" : d > 6.3 ? "snow_block" : "packed_ice");
             }
         c.rot4(() -> {
-            c.set(5, 0, 5, "polished_diorite");
-            c.set(5, 1, 5, "spruce_fence");
-            c.set(5, 2, 5, "lantern[hanging=false]");
-            c.set(4, 0, 5, "snow[layers=2]");
+            c.set(6, 0, 6, "polished_diorite");
+            c.set(6, 1, 6, "spruce_fence");
+            c.set(6, 2, 6, "lantern[hanging=false]");
+            c.set(5, 0, 6, "snow[layers=2]");
+            c.set(6, 0, 5, "snow[layers=1]");
         });
     }
 
     private void shore(Canvas c) {
         // Ufer: verschneite Steine, Schilf aus Zuckerrohr-Ersatz (Farn), Fichten
-        for (int i = 0; i < 40; i++) {
+        for (int i = 0; i < 60; i++) {
             double a = c.rnd.nextDouble() * Math.PI * 2;
-            int x = (int) Math.round(Math.cos(a) * 28.5), z = (int) Math.round(Math.sin(a) * 28.5);
+            int x = (int) Math.round(Math.cos(a) * 37), z = (int) Math.round(Math.sin(a) * 37);
             int t = c.top(x, z, -3, 20);
             if (t == Integer.MIN_VALUE) continue;
             if (i % 3 == 0) Kit.boulder(c, x, t, z, 1.3, SNOWROCK, i);
@@ -176,21 +200,21 @@ public final class Eisfeld extends ArenaDesign {
 
     private void backdrop(Canvas c, long seed) {
         // Fichtenwald auf den Hängen
-        for (int i = 0; i < 60; i++) {
-            double a = c.rnd.nextDouble() * Math.PI * 2, r = 30 + c.rnd.nextDouble() * 8;
+        for (int i = 0; i < 110; i++) {
+            double a = c.rnd.nextDouble() * Math.PI * 2, r = 39 + c.rnd.nextDouble() * 11;
             int x = (int) Math.round(Math.cos(a) * r), z = (int) Math.round(Math.sin(a) * r);
-            int t = c.top(x, z, -3, 40);
-            if (t == Integer.MIN_VALUE || t > 16) continue;
+            int t = c.top(x, z, -3, 52);
+            if (t == Integer.MIN_VALUE || t > 20) continue;
             Kit.spruce(c, x, t + 1, z, 6 + c.rnd.nextInt(5), "spruce_leaves", c.rnd, true);
         }
         // gefrorener Wasserfall
         for (double a : new double[]{Math.toRadians(-60), Math.toRadians(150)}) {
-            int x = (int) Math.round(Math.cos(a) * 32), z = (int) Math.round(Math.sin(a) * 32);
-            int t = c.top(x, z, -3, 40);
+            int x = (int) Math.round(Math.cos(a) * 41), z = (int) Math.round(Math.sin(a) * 41);
+            int t = c.top(x, z, -3, 52);
             if (t == Integer.MIN_VALUE) continue;
             for (int w = -1; w <= 1; w++)
                 for (int y = t; y >= -1; y--) {
-                    double r = 32 - (t - y) * 0.15 - 1;
+                    double r = 41 - (t - y) * 0.15 - 1;
                     int qx = (int) Math.round(Math.cos(a) * r - Math.sin(a) * w), qz = (int) Math.round(Math.sin(a) * r + Math.cos(a) * w);
                     c.set(qx, y, qz, Noise.rand(qx, y, qz, 4) < 0.5 ? "blue_ice" : "packed_ice");
                     if (y % 3 == 0 && Noise.rand(qx, y, qz, 5) < 0.3)
@@ -199,10 +223,10 @@ public final class Eisfeld extends ArenaDesign {
                 }
         }
         // Schneeschichten auf allen Felsen
-        for (int x = -40; x <= 40; x++)
-            for (int z = -40; z <= 40; z++) {
-                if (x * x + z * z < 28 * 28) continue;
-                int t = c.top(x, z, -3, 45);
+        for (int x = -52; x <= 52; x++)
+            for (int z = -52; z <= 52; z++) {
+                if (x * x + z * z < 36 * 36) continue;
+                int t = c.top(x, z, -3, 56);
                 if (t == Integer.MIN_VALUE) continue;
                 String n = Blocks.name(c.get(x, t, z));
                 if (n.equals("snow_block") || n.equals("stone") || n.equals("andesite") || n.equals("grass_block") || n.equals("calcite"))
