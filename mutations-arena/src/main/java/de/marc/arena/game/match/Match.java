@@ -285,7 +285,7 @@ public final class Match {
     public void broadcast(String miniMessage) {
         for (ArenaPlayer ap : players.values()) {
             Player p = ap.player();
-            if (p != null) p.sendMessage(Text.msg(miniMessage));
+            if (p != null) de.marc.arena.game.util.Chat.send(p, Text.msg(miniMessage));
         }
     }
 
@@ -315,7 +315,7 @@ public final class Match {
     void broadcastNoPack(String miniMessage) {
         for (ArenaPlayer ap : players.values()) {
             Player p = ap.player();
-            if (p != null && !de.marc.arena.game.ui.Screen.pack(p)) p.sendMessage(Text.msg(miniMessage));
+            if (p != null && !de.marc.arena.game.ui.Screen.pack(p)) de.marc.arena.game.util.Chat.send(p, Text.msg(miniMessage));
         }
     }
 
@@ -890,7 +890,7 @@ public final class Match {
             int got = ctx.giveGold(ap, cfg.goldPile, "Goldhaufen", true);
             for (ArenaPlayer o : pile.bout().participants()) {
                 Player op = o.player();
-                if (op != null) op.sendMessage(Text.msg(ap.side().color().tag() + ap.name() + " <gray>schnappt sich den Goldhaufen <gold>(+" + got + ")"));
+                if (op != null) de.marc.arena.game.util.Chat.send(op, Text.msg(ap.side().color().tag() + ap.name() + " <gray>schnappt sich den Goldhaufen <gold>(+" + got + ")"));
             }
         }
     }
@@ -930,7 +930,7 @@ public final class Match {
         if (note != null) {
             for (ArenaPlayer ap : bout.participants()) {
                 Player p = ap.player();
-                if (p != null) p.sendMessage(Text.msg(note));
+                if (p != null) de.marc.arena.game.util.Chat.send(p, Text.msg(note));
             }
         }
         boolean all = true;
@@ -1034,7 +1034,7 @@ public final class Match {
                 p.playSound(p.getLocation(), Sound.ENTITY_WITHER_HURT, 0.6f, 0.8f);
             }
             List<String> lines = income.get(ap);
-            if (lines != null) p.sendMessage(Text.msg("<gold>Gold: " + String.join(" <dark_gray>· ", lines) + " <dark_gray>→ <yellow>" + ap.gold()));
+            if (lines != null) de.marc.arena.game.util.Chat.send(p, Text.msg("<gold>Gold: " + String.join(" <dark_gray>· ", lines) + " <dark_gray>→ <yellow>" + ap.gold()));
         }
         for (Side s : sides) {
             if (s.eliminated() && s.lives() == 0 && s.lossStreak() > 0 && wasInRound(s)) {

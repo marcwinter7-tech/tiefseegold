@@ -76,7 +76,7 @@ public final class GoldPile {
         for (Player p : viewers()) {
             if (Screen.pack(p)) Screen.sound(p, "gold.announce", 1f, 1f);
             else p.playSound(p.getLocation(), Sound.BLOCK_BELL_USE, 1f, 1.4f);
-            p.sendMessage(Component.text().append(Screen.pack(p) ? Screen.glyph("chat_coin", null) : Component.text("⛃", GOLD))
+            de.marc.arena.game.util.Chat.send(p, Component.text().append(Screen.pack(p) ? Screen.glyph("chat_coin", null) : Component.text("⛃", GOLD))
                     .append(Component.text(" Ein Goldhaufen erscheint gleich! ", GOLD, TextDecoration.BOLD))
                     .append(Component.text("(+" + amount + " Gold für " + (capture ? "den, der ihn einnimmt" : "den Ersten") + ")", NamedTextColor.GRAY)).build());
         }

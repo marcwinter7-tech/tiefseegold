@@ -156,6 +156,25 @@ def count_digit(font, n, col):
     return c
 
 
+def fight_pill(font, col='#FF4D3A'):
+    """„KAMPF!“ im Stil der Countdown-Ziffern: Lichtring als Kapsel, Schriftzug mit Kontur und Verlauf."""
+    H, W = 128, 288
+    c = px.canvas(W, H)
+    cc = hexc(col)
+    ys, xs = np.mgrid[0:H, 0:W]
+    L = (W - 128) / 2
+    dx = np.maximum(np.abs(xs + 0.5 - W / 2) - L, 0)
+    r = np.sqrt(dx ** 2 + (ys + 0.5 - H / 2) ** 2)
+    ringglow = px.quant(np.clip(1 - np.abs(r - 50) / 12, 0, 1) ** 2 * 0.5, 6)
+    ring = np.abs(r - 50) < 2.2
+    c[..., 0], c[..., 1], c[..., 2], c[..., 3] = cc[0], cc[1], cc[2], ringglow
+    hi = px.mix(cc, hexc('#FFFFFF'), 0.5)
+    c[ring] = (hi[0], hi[1], hi[2], 1)
+    t = outline_text(font, 'KAMPF!', 6, px.mix(cc, hexc('#FFFFFF'), 0.55), cc, pad=4, bold=True)
+    px.over(c, t, (W - t.shape[1]) // 2 + 2, (H - t.shape[0]) // 2 - 2)
+    return c
+
+
 def heart_imgs(assets):
     hp = lambda n: tex(assets, 'gui/sprites/hud/heart/%s.png' % n)  # noqa: E731
     cont = hp('container')
@@ -252,11 +271,7 @@ def build_flow(reg, font, assets, pack):
     cols = {3: '#FFD15C', 2: '#FF9A3A', 1: '#FF4D3A'}
     for n in (3, 2, 1):
         reg.bitmap('count_%d' % n, count_digit(font, n, cols[n]), 'title', -19, height=16)
-    fight = outline_text(font, 'KAMPF!', 6, hexc('#FFE7C4'), hexc('#FF3B2A'), glow=(1, 0.3, 0.2, 0.7), bold=True)
-    fh = fight.shape[0] + (-fight.shape[0]) % 4
-    fc = px.canvas(fight.shape[1] + (-fight.shape[1]) % 4, fh)
-    px.over(fc, fight, 0, 0)
-    reg.bitmap_wide('fight', fc, 'title', -8 - fh // 8, height=fh // 4)
+    reg.bitmap_wide('fight', fight_pill(font), 'title', -19, height=16)
     vs = outline_text(font, 'VS', 3, hexc('#FFF1B8'), hexc('#FFB13B'), bold=True, pad=4)
     reg.bitmap('vs', vs, 'subtitle', 2, height=vs.shape[0] // 2 if vs.shape[0] % 2 == 0 else vs.shape[0])
     # ---------------- Rundenende
@@ -299,6 +314,8 @@ def build_flow(reg, font, assets, pack):
         cv = px.canvas(arr.shape[1] + (-arr.shape[1]) % 4, 20)
         px.over(cv, arr, 0, 1)
         put(reg, 'ev_kicker_' + ev[0], cv, 'title', -18, 4)
+    build_compact(reg, font, assets)
+    build_sidebar(reg)
     L.update({'ev_ids': [e[0] for e in eventart.EVENTS], 'start_arenas': [a[0] for a in ARENAS]})
 
 
@@ -466,3 +483,105 @@ def dark_skin(pack, assets):
     sel = {(213, 232, 208): (255, 209, 92, None), (161, 178, 157): (200, 150, 31, None), (95, 109, 92): (122, 90, 16, None),
            (247, 249, 247): (255, 243, 196, None), (154, 171, 150): (184, 138, 28, None), (0, 0, 0): (7, 6, 11, None)}
     recolor('gui/sprites/hud/hotbar_selection.png', sel, ((60, 40, 5), (255, 230, 150)))
+
+
+# ---------------------------------------------------------------- kompaktes Mittel-Panel (Rundenbeginn/-ende)
+CP_W, CP_H = 240, 36
+CP_TOP = -14   # Title-Einheiten über der Bildschirmmitte
+TEAM_COLS = {'red': ('TEAM ROT', '#FF6B6B'), 'blue': ('TEAM BLAU', '#6FA0FF'), 'green': ('TEAM GRÜN', '#7BEA88'),
+             'yellow': ('TEAM GELB', '#FFD15C'), 'gray': ('GEGNER', '#C9C2DA')}
+
+
+def _cp():
+    # unsichtbarer Pixel ganz rechts: Minecraft misst den Vorschub bis zur letzten nicht-leeren Spalte,
+    # so bleiben alle Panel-Ebenen gleich breit und liegen beim Zentrieren exakt übereinander
+    c = px.canvas(CP_W, CP_H)
+    c[0, CP_W - 1] = (0, 0, 0, 2 / 255)
+    return c
+
+
+def _text_at(font, cv, text, x, y, col, scale=1, align='left', shadow=True, bold=False):
+    w = font.text_width(text, scale=scale, bold=bold)
+    if align == 'right':
+        x = x - w
+    elif align == 'center':
+        x = x - w // 2
+    font.draw(cv, x, y, text, col, scale=scale, shadow=(0, 0, 0, 0.85) if shadow else None, bold=bold)
+
+
+def cp_panel():
+    c = _cp()
+    px.rect(c, 0, 0, CP_W, CP_H, hexc('#07060B', 0.9))
+    px.rect(c, 1, 1, CP_W - 2, CP_H - 2, hexc('#15121C', 0.92))
+    px.rect(c, 1, 1, CP_W - 2, 1, hexc('#3F3950'))
+    px.rect(c, 1, CP_H - 2, CP_W - 2, 1, hexc('#0B0A10'))
+    # Trenner links/rechts der Mitte
+    for x in (84, CP_W - 85):
+        px.rect(c, x, 6, 1, CP_H - 12, hexc('#2C2738'))
+    px.chamfer(c, 0, 0, CP_W, CP_H, 2)
+    return c
+
+
+def build_compact(reg, font, assets):
+    put(reg, 'cp_panel', cp_panel(), 'title', CP_TOP, 4)
+    for key, (label, col) in TEAM_COLS.items():
+        for side in ('l', 'r'):
+            c = _cp()
+            if side == 'l':
+                _text_at(font, c, label, 8, 4, hexc(col), bold=True)
+            else:
+                _text_at(font, c, label, CP_W - 8, 4, hexc(col), align='right', bold=True)
+            put(reg, 'cp_team_%s_%s' % (key, side), c, 'title', CP_TOP, 4)
+    for n in range(0, 41):
+        for side in ('l', 'r'):
+            c = _cp()
+            if side == 'l':
+                _text_at(font, c, str(n), 30, 17, hexc('#FFFFFF'), scale=2)
+            else:
+                _text_at(font, c, str(n), CP_W - 30, 17, hexc('#FFFFFF'), scale=2, align='right')
+            put(reg, 'cp_num_%d_%s' % (n, side), c, 'title', CP_TOP, 4)
+    for n in range(1, 16):
+        for side in ('l', 'r'):
+            c = _cp()
+            if side == 'l':
+                _text_at(font, c, '-%d' % n, 62, 21, hexc('#FF4D5E'))
+            else:
+                _text_at(font, c, '-%d' % n, CP_W - 62, 21, hexc('#FF4D5E'), align='right')
+            put(reg, 'cp_minus_%d_%s' % (n, side), c, 'title', CP_TOP, 4)
+    hearts = heart_imgs(assets)
+    for name in ('heart_full', 'heart_empty', 'heart_break_1', 'heart_break_2'):
+        img = hearts[name]
+        big = np.kron(img, np.ones((2, 2, 1)))
+        for side in ('l', 'r'):
+            c = _cp()
+            x = 8 if side == 'l' else CP_W - 8 - big.shape[1]
+            px.over(c, big, x, 16)
+            put(reg, 'cp_%s_%s' % (name, side), c, 'title', CP_TOP, 4)
+    for key, word, top, bot in (('vs', 'VS', '#FFF1B8', '#FFB13B'), ('sieg', 'SIEG', '#FFF6C8', '#FFB13B'),
+                                ('niederlage', 'NIEDERLAGE', '#E8E2F4', '#8A82A0'), ('remis', 'REMIS', '#E8E2F4', '#8A82A0')):
+        c = _cp()
+        scale = 2 if len(word) <= 5 else 1
+        t = outline_text(font, word, scale, hexc(top), hexc(bot), pad=2, bold=True)
+        px.over(c, t, (CP_W - t.shape[1]) // 2, (CP_H - t.shape[0]) // 2)
+        put(reg, 'cp_%s' % key, c, 'title', CP_TOP, 4)
+
+
+# ---------------------------------------------------------------- Seitenleiste (Scoreboard) im dunklen Stil
+SB_W = 150
+
+
+def build_sidebar(reg):
+    """Dunkles Panel hinter der Seitenleiste: liegt in der Titelzeile und reicht über n Zeilen nach unten."""
+    for n in range(3, 16):
+        w, h = SB_W + 4, (n + 1) * 9 + 4
+        c = px.canvas(w, h)
+        px.rect(c, 0, 0, w, h, hexc('#07060B', 0.95))
+        px.rect(c, 1, 1, w - 2, h - 2, hexc('#15121C', 0.96))
+        px.rect(c, 1, 1, w - 2, 1, hexc('#3F3950'))
+        # Kopfzeile etwas heller, goldene Linie darunter
+        px.rect(c, 1, 2, w - 2, 7, hexc('#221E2B', 0.98))
+        px.rect(c, 3, 9, w - 6, 1, hexc('#FFB13B', 0.85))
+        px.rect(c, 1, h - 2, w - 2, 1, hexc('#0B0A10'))
+        px.chamfer(c, 0, 0, w, h, 2)
+        reg.bitmap('sb_panel_%d' % n, c, 'chat', -2, height=h)
+    reg.layout['sb_width'] = SB_W

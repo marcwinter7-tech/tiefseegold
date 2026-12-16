@@ -34,6 +34,8 @@ public final class GameConfig {
     /** Goldhaufen: "sofort" (drüberlaufen) oder "einnehmen" (2 s im Ring stehen). */
     public final String goldPileMode;
     public final int goldPileCaptureTicks;
+    /** Chat-Nachrichten des Spiels während eines Matches (Standard: aus). */
+    public final boolean matchChat;
 
     private static final int[][] DEFAULT_TABLE = {
             {55, 35, 10, 0, 0, 0},
@@ -69,6 +71,7 @@ public final class GameConfig {
         launenChance = c.getDouble("ereignisse.launen-chance", 0.3);
         launenAtSeconds = c.getInt("ereignisse.launen-nach", 18);
         goldPileMode = c.getString("goldhaufen.modus", "einnehmen");
+        matchChat = c.getBoolean("chat.match-nachrichten", false);
         goldPileCaptureTicks = Math.max(10, (int) Math.round(c.getDouble("goldhaufen.einnehmen-sekunden", 2.0) * 20));
 
         List<Integer> rounds = c.getIntegerList("draft.runden");

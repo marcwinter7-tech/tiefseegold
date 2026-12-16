@@ -28,6 +28,9 @@ goldhaufen:
   modus: einnehmen          # einnehmen = 2 s im Ring stehen (Gegner im Ring = umkämpft) · sofort = drüberlaufen
   einnehmen-sekunden: 2
 
+chat:
+  match-nachrichten: false  # false = während eines Matches keine Spiel-Nachrichten im Chat (alles steht in Titel/Leisten)
+
 ereignisse:
   launen-ab-runde: 4        # Arena-Launen (Goldregen, Blutmond, Meteoritenschauer, Schwerelosigkeit) ab dieser Runde
   launen-chance: 0.3        # Wahrscheinlichkeit pro Runde

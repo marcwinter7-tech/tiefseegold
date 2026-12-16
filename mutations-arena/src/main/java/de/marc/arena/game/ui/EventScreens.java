@@ -33,13 +33,13 @@ public final class EventScreens implements ArenaEvent.Host {
                 Component title = Screen.behind(name, Screen.overlay("title_band", null), Screen.overlay("ev_kicker_" + m.id(), null));
                 Screen.title(p, title, Component.text(m.sub(), NamedTextColor.WHITE), 4, 52, 12);
                 Screen.sound(p, m.laune() ? "event.laune" : "event.alarm", 1f, 1f);
-                p.sendMessage(Component.text().append(Screen.glyph("chat_ev_" + m.id(), null)).append(Component.text(" "))
+                de.marc.arena.game.util.Chat.send(p, Component.text().append(Screen.glyph("chat_ev_" + m.id(), null)).append(Component.text(" "))
                         .append(Component.text(m.laune() ? "Arena-Laune: " : "Ereignis: ", m.color()))
                         .append(Component.text(m.sub(), NamedTextColor.WHITE)).build());
             } else {
                 Screen.title(p, name, Component.text(m.sub(), NamedTextColor.WHITE), 4, 50, 12);
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.8f, m.laune() ? 0.6f : 1.2f);
-                p.sendMessage(Component.text("◆ " + (m.laune() ? "Arena-Laune: " : "Ereignis: "), m.color())
+                de.marc.arena.game.util.Chat.send(p, Component.text("◆ " + (m.laune() ? "Arena-Laune: " : "Ereignis: "), m.color())
                         .append(Component.text(m.sub(), NamedTextColor.WHITE)));
             }
         }
@@ -57,7 +57,7 @@ public final class EventScreens implements ArenaEvent.Host {
     @Override
     public void end(SlotInstance arena, ArenaEvent.Meta m, List<Player> viewers) {
         for (Player p : viewers) {
-            p.sendMessage(Component.text(m.name() + " ist vorbei.", NamedTextColor.GRAY));
+            de.marc.arena.game.util.Chat.send(p, Component.text(m.name() + " ist vorbei.", NamedTextColor.GRAY));
             if (Screen.pack(p)) Screen.sound(p, "event.end", 0.6f, 1f);
         }
     }

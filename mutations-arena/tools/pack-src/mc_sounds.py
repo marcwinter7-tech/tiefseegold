@@ -1,0 +1,132 @@
+"""Mischt die Ablauf-Sounds (Runden-Start, Rundenende, Siegerehrung, Goldhaufen, Events) aus echten
+Minecraft-Klängen (Notenblöcke, Glocke, Leuchtfeuer, Fanfare, Ziegenhorn …) – klingt nach Minecraft statt
+nach Synthesizer. Vanilla-Sounds selbst werden nicht ersetzt; es entstehen nur eigene Dateien unter
+assets/mutationsarena/sounds.
+
+Aufruf: python3 -I tools/pack-src/mc_sounds.py <version.json des Clients> <cache-ordner> <resourcepack-ordner>
+"""
+import io
+import json
+import os
+import subprocess
+import sys
+import urllib.request
+
+import numpy as np
+
+RATE = 44100
+
+
+def st(semis):
+    return 2 ** (semis / 12)
+
+
+ARENA_ROOT = {'saeulenhalle': 0, 'schwebende_inseln': 3, 'lavagrube': -2, 'labyrinth': 1, 'eisfeld': 5,
+              'unterwasser_dom': 2, 'pilzwald': -1, 'amethyst_hoehle': 4, 'netherfestung': -4}
+
+# name -> [(vanilla-datei, verzögerung s, lautstärke, tonhöhe)], optional maximale Länge
+RECIPES = {
+    'start.whoosh': [('mob/breeze/wind_burst1', 0, 0.8, 0.7), ('block/beacon/power1', 0.05, 0.35, 1.4)],
+    'start.vs': [('item/shield/block1', 0, 0.9, 0.8), ('random/anvil_land', 0.02, 0.3, 1.5), ('note/bd', 0, 0.8, 1.0)],
+    'start.count.3': [('note/pling', 0, 1.0, st(0)), ('note/hat', 0, 0.5, 1.0)],
+    'start.count.2': [('note/pling', 0, 1.0, st(0)), ('note/hat', 0, 0.5, 1.0)],
+    'start.count.1': [('note/pling', 0, 1.0, st(0)), ('note/hat', 0, 0.5, 1.0)],
+    'start.fight': [('note/pling', 0, 1.0, st(12)), ('note/pling', 0, 0.6, st(7)), ('note/bd', 0, 0.9, 1.0),
+                    ('random/anvil_land', 0, 0.3, 1.8), ('event/raid/raidhorn_01', 0.03, 0.55, 1.25)],
+    'end.freeze': [('block/beacon/deactivate', 0, 0.7, 1.2)],
+    'end.win': [('ui/toast/challenge_complete', 0, 1.0, 1.0)],
+    'end.lose': [('block/beacon/deactivate', 0, 0.8, 0.8), ('note/bass', 0.0, 0.8, st(-2)), ('note/bass', 0.25, 0.8, st(-4)),
+                 ('note/bass', 0.5, 0.9, st(-7)), ('note/harp', 0.5, 0.4, st(-7))],
+    'end.crack': [('random/break', 0, 0.9, 0.9)],
+    'end.coin': [('random/orb', 0, 0.8, 1.2), ('note/pling', 0, 0.25, st(12))],
+    'end.matchball': [('block/bell/bell_use01', 0, 0.9, 0.9), ('block/bell/bell_use01', 0.45, 0.8, 0.9)],
+    'end.eliminated': [('block/bell/resonate', 0, 0.8, 0.6), ('mob/wither/death', 0, 0.3, 1.2)],
+    'end.whoosh': [('mob/breeze/wind_burst2', 0, 0.6, 0.6)],
+    'match.boom': [('random/explode4', 0, 0.7, 0.7), ('block/bell/resonate', 0, 0.6, 0.5)],
+    'match.rise': [('portal/trigger', 0, 0.5, 1.6)],
+    'match.anthem': [('ui/toast/challenge_complete', 0, 1.0, 1.0), ('random/levelup', 0.1, 0.5, 1.0),
+                     ('fireworks/largeblast1', 0.7, 0.6, 1.0), ('fireworks/twinkle1', 1.3, 0.5, 1.0)],
+    'match.place.3': [('note/bd', 0, 0.8, 1.0), ('note/bell', 0, 0.7, st(0))],
+    'match.place.2': [('note/bd', 0, 0.8, 1.0), ('note/bell', 0, 0.7, st(4))],
+    'match.place.1': [('note/bd', 0, 0.9, 1.0), ('note/bell', 0, 0.8, st(7)), ('note/bell', 0.12, 0.7, st(12))],
+    'match.award': [('random/orb', 0, 0.6, 0.9), ('note/bell', 0.05, 0.6, st(7)), ('note/bell', 0.15, 0.5, st(12))],
+    'match.row': [('random/click', 0, 0.5, 1.4)],
+    'match.tick': [('note/hat', 0, 0.6, 1.0)],
+    'gold.announce': [('block/bell/bell_use02', 0, 0.8, 1.5), ('note/bell', 0.1, 0.5, st(7)), ('note/bell', 0.25, 0.5, st(12))],
+    'gold.count': [('note/pling', 0, 0.8, st(4))],
+    'gold.count1': [('note/pling', 0, 0.9, st(9))],
+    'gold.beam': [('block/beacon/activate', 0, 0.9, 1.6)],
+    'gold.impact': [('random/anvil_land', 0, 0.6, 1.3), ('random/levelup', 0.05, 0.6, 1.2), ('random/explode1', 0, 0.25, 1.5)],
+    'gold.shimmer': [('block/amethyst/shimmer', 0, 0.6, 1.4)],
+    'gold.contested': [('note/bass', 0, 0.9, st(-5)), ('note/bass', 0, 0.9, st(-4))],
+    'gold.steal': [('note/bass', 0, 0.8, st(-1)), ('note/bass', 0.15, 0.8, st(-5)), ('block/beacon/deactivate', 0, 0.4, 1.6)],
+    'event.alarm': [('block/bell/bell_use01', 0, 0.8, 1.2), ('note/pling', 0.05, 0.5, st(0)), ('note/pling', 0.18, 0.5, st(5))],
+    'event.laune': [('block/trial_spawner/ominous_activate', 0, 0.9, 1.0), ('block/bell/resonate', 0, 0.4, 0.8)],
+    'event.tick': [('note/hat', 0, 0.7, 1.2)],
+    'event.end': [('note/bell', 0, 0.5, st(0)), ('note/bell', 0.12, 0.5, st(-5))],
+    'event.float': [('block/beacon/power1', 0, 0.6, 1.5), ('block/amethyst/shimmer', 0.2, 0.6, 1.2)],
+    'event.drone': [('ambient/cave/cave13', 0, 0.8, 0.7)],
+}
+for k in range(5):
+    RECIPES['gold.tick.%d' % k] = [('note/pling', 0, 0.6, st(k * 3 - 2))]
+for a, semis in ARENA_ROOT.items():
+    RECIPES['start.title.' + a] = [('block/beacon/activate', 0, 0.9, st(semis)), ('block/bell/resonate', 0.05, 0.45, st(semis)),
+                                   ('note/bell', 0.0, 0.6, st(semis)), ('note/bell', 0.15, 0.5, st(semis + 4)),
+                                   ('note/bell', 0.3, 0.5, st(semis + 7))]
+MAXLEN = {'start.fight': 2.6, 'match.rise': 1.8, 'event.drone': 4.0, 'end.eliminated': 3.5, 'match.anthem': 6.0}
+
+
+def fetch(version_json, cache):
+    v = json.load(open(version_json))
+    os.makedirs(cache, exist_ok=True)
+    ip = os.path.join(cache, 'index.json')
+    if not os.path.exists(ip):
+        urllib.request.urlretrieve(v['assetIndex']['url'], ip)
+    return json.load(open(ip))['objects']
+
+
+def load(objects, cache, rel, pitch):
+    key = 'minecraft/sounds/%s.ogg' % rel
+    h = objects[key]['hash']
+    path = os.path.join(cache, 'objects', h[:2], h)
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        urllib.request.urlretrieve('https://resources.download.minecraft.net/%s/%s' % (h[:2], h), path)
+    # Tonhöhe wie Minecraft: Wiedergabegeschwindigkeit ändern (Länge ändert sich mit)
+    flt = 'asetrate=%d,aresample=%d' % (int(RATE * pitch), RATE)
+    raw = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', path, '-ac', '1', '-ar', str(RATE),
+                          '-af', flt, '-f', 'f32le', '-'], check=True, capture_output=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).astype(np.float64)
+
+
+def main(version_json, cache, pack):
+    objects = fetch(version_json, cache)
+    out_dir = os.path.join(pack, 'assets', 'mutationsarena', 'sounds')
+    for name, parts in RECIPES.items():
+        layers = []
+        for rel, delay, vol, pitch in parts:
+            s = load(objects, cache, rel, pitch)
+            layers.append((int(delay * RATE), s * vol))
+        n = max(d + len(s) for d, s in layers)
+        if name in MAXLEN:
+            n = min(n, int(MAXLEN[name] * RATE))
+        mix = np.zeros(n)
+        for d, s in layers:
+            seg = s[:max(0, n - d)]
+            mix[d:d + len(seg)] += seg
+        # Ausblenden am Ende, Spitze auf -2 dBFS
+        fade = min(len(mix), int(0.08 * RATE))
+        mix[-fade:] *= np.linspace(1, 0, fade)
+        peak = np.max(np.abs(mix)) or 1
+        mix = mix / peak * 0.79
+        pcm = (mix * 32767).astype('<i2').tobytes()
+        dst = os.path.join(out_dir, name.replace('.', '/') + '.ogg')
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1',
+                        '-i', '-', '-c:a', 'libvorbis', '-q:a', '6', '-map_metadata', '-1', '-fflags', '+bitexact',
+                        '-flags:a', '+bitexact', dst], input=pcm, check=True)
+        print('%-28s %.2f s' % (name, n / RATE))
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:4])

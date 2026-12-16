@@ -375,7 +375,7 @@ public final class TrainingManager {
                     : "<dark_red>☠ " + killer.side().color().tag() + killer.name() + " " + CombatTracker.weaponTag(killer, killer.player(), null) + " " + name;
             for (ArenaPlayer ap : match.players()) {
                 Player p = ap.player();
-                if (p != null && (b.bout == null || ap.bout() == b.bout)) p.sendMessage(Text.msg(msg));
+                if (p != null && (b.bout == null || ap.bout() == b.bout)) de.marc.arena.game.util.Chat.send(p, Text.msg(msg));
             }
         }
         if (b.bout != null) match.plugin().getServer().getScheduler().runTask(match.plugin(), () -> match.checkBout(b.bout));

@@ -48,6 +48,8 @@ public final class GameManager {
         this.config = config;
         this.arenas = arenas;
         this.registry = registry;
+        de.marc.arena.game.util.Chat.quietInMatch = !config.matchChat;
+        de.marc.arena.game.util.Chat.inMatch = p -> match != null && match.player(p) != null;
         this.catalog = new ShopCatalog(config.priceOverrides, config.rerollTokenPrice);
         this.hallOfFame = new HallOfFame(plugin);
         this.snapshots = new PlayerSnapshots(plugin);

@@ -196,7 +196,7 @@ public final class DraftService {
             if (!pending(ap)) continue;
             int idx = random.nextInt(ap.draft().cards().size());
             Player p = ap.player();
-            if (p != null) p.sendMessage(Text.msg("<yellow>Zeit abgelaufen – zufällige Wahl."));
+            if (p != null) de.marc.arena.game.util.Chat.send(p, Text.msg("<yellow>Zeit abgelaufen – zufällige Wahl."));
             choose(ap, p, idx);
         }
     }
@@ -231,10 +231,10 @@ public final class DraftService {
         String c = Text.color(r);
         Location loc = player.getLocation().add(0, 1, 0);
         boolean pack = PackService.active(player);
-        player.sendMessage(Text.msg("Du hast " + c + "<bold>" + m.name() + "</bold> <gray>(" + c + r.displayName() + "<gray>) gezogen."));
+        de.marc.arena.game.util.Chat.send(player, Text.msg("Du hast " + c + "<bold>" + m.name() + "</bold> <gray>(" + c + r.displayName() + "<gray>) gezogen."));
         for (ArenaPlayer ally : ap.side().members()) {
             Player p = ally.player();
-            if (p != null && ally != ap) p.sendMessage(Text.msg(ap.name() + " hat " + c + m.name() + " <gray>gezogen."));
+            if (p != null && ally != ap) de.marc.arena.game.util.Chat.send(p, Text.msg(ap.name() + " hat " + c + m.name() + " <gray>gezogen."));
         }
         if (!pack) player.playSound(loc, Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f + r.ordinal() * 0.08f);
         else if (!(player.getOpenInventory().getTopInventory().getHolder() instanceof PackDraftMenu)) PackService.sound(player, r.ordinal() >= 4 ? "draft.pick." + r.ordinal() : "draft.pick", 1f, 1f);

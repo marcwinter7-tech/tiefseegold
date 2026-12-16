@@ -114,11 +114,12 @@ final class Cinema {
                 Screen.title(p, Screen.glyph("start_emblem_" + arenaId(), null), arenaSub(), 6, c3 - 12 - 6, 6);
                 Screen.sound(p, "start.title." + arenaId(), 1f, 1f);
                 String hint = ARENA_HINT.get(arenaId());
-                if (hint != null) p.sendMessage(Text.mm("<" + arenaColor().asHexString() + ">✦ Besonderheit: <gray>" + hint));
+                if (hint != null) de.marc.arena.game.util.Chat.send(p, Text.mm("<" + arenaColor().asHexString() + ">✦ Besonderheit: <gray>" + hint));
             }
-            if (ap != null && elapsed >= vsAt && elapsed < c3 + 60 && (elapsed - vsAt) % 20 == 0) {
-                m.context().actionBar(p, vsLine(ap));
-                if (elapsed == vsAt) Screen.sound(p, "start.vs", 1f, 1f);
+            if (ap != null && ap.bout() != null && elapsed == vsAt) {
+                // kompaktes Mittel-Panel: links das eigene Team, rechts der Gegner, Mitte VS; darunter die Köpfe
+                Screen.title(p, compact(ap, ap.bout(), "vs", 0, 0, false), headsLine(ap), 4, c3 - vsAt - 2, 4);
+                Screen.sound(p, "start.vs", 1f, 1f);
             }
             int[] counts = {c3, c3 + 20, c3 + 40};
             for (int i = 0; i < 3; i++) {
@@ -182,7 +183,7 @@ final class Cinema {
 
     void fight(Player p) {
         combatStartTick = m.ticksNow();
-        Screen.title(p, Screen.behind(null, Screen.overlay("fs_white", null), Screen.overlay("fight", null)), Component.empty(), 0, 16, 10);
+        Screen.title(p, Screen.glyph("fight", null), Component.empty(), 0, 20, 6);
         Screen.sound(p, "start.fight", 1f, 1f);
     }
 
@@ -217,7 +218,6 @@ final class Cinema {
         }
         for (Player p : online()) {
             if (!pack(p)) continue;
-            Screen.title(p, Screen.overlay("fs_white", null), Component.empty(), 0, 2, 9);
             Screen.sound(p, "end.freeze", 1f, 1f);
         }
     }
@@ -236,7 +236,7 @@ final class Cinema {
             boolean won = b.winner() == ap.side();
             Side loser = loserOf(b);
             if (elapsed == 18) {
-                Screen.title(p, Component.empty(), resultLine(b, won), 4, 120, 10);
+                Screen.title(p, compact(ap, b, b.winner() == null ? "remis" : won ? "sieg" : "niederlage", 0, 0, true), Component.empty(), 4, endTotal, 10);
                 Screen.sound(p, won ? "end.win" : "end.lose", 1f, 1f);
             }
             if (won && elapsed >= 18 && elapsed < 70 && elapsed % 3 == 0) confetti(p, ap.side());
@@ -245,19 +245,19 @@ final class Cinema {
             int steps = Math.max(1, loss);
             if (elapsed >= lifeStart && elapsed <= lifeStart + steps * 6 + 4 && (elapsed - lifeStart) % 2 == 0) {
                 int broken = Math.min(steps, (elapsed - lifeStart) / 6);
-                m.context().actionBar(p, livesLine(b, broken, (elapsed - lifeStart) % 6));
+                p.sendTitlePart(TitlePart.TITLE, compact(ap, b, b.winner() == null ? "remis" : won ? "sieg" : "niederlage", broken, (elapsed - lifeStart) % 6, true));
                 if ((elapsed - lifeStart) % 6 == 0 && broken > 0 && broken <= steps) Screen.sound(p, "end.crack", 0.9f, 1f);
             }
             int specialAt = lifeStart + steps * 6 + 10;
             if (elapsed == specialAt && loser != null) {
                 int next = m.config().lossBase + (m.round() + 1) / 2;
                 if (loser.lives() <= 0) {
-                    Screen.title(p, Component.empty(), Component.text().append(Component.text("AUSGESCHIEDEN: ", TextColor.color(0xFF4D5E), TextDecoration.BOLD))
-                            .append(Component.text(loser.plainName(), loser.color().text, TextDecoration.BOLD)).build(), 4, 40, 8);
+                    p.sendTitlePart(TitlePart.SUBTITLE, Component.text().append(Component.text("AUSGESCHIEDEN: ", TextColor.color(0xFF4D5E), TextDecoration.BOLD))
+                            .append(Component.text(loser.plainName(), loser.color().text, TextDecoration.BOLD)).build());
                     Screen.sound(p, "end.eliminated", 1f, 1f);
                 } else if (loser.lives() <= next) {
-                    Screen.title(p, Component.empty(), Component.text().append(Component.text("MATCHBALL! ", TextColor.color(0xFF4D3A), TextDecoration.BOLD))
-                            .append(Component.text(loser.plainName() + " hat nur noch " + loser.lives() + " ❤", NamedTextColor.WHITE)).build(), 4, 36, 8);
+                    p.sendTitlePart(TitlePart.SUBTITLE, Component.text().append(Component.text("MATCHBALL! ", TextColor.color(0xFF4D3A), TextDecoration.BOLD))
+                            .append(Component.text(loser.plainName() + " hat nur noch " + loser.lives() + " ❤", NamedTextColor.WHITE)).build());
                     Screen.sound(p, "end.matchball", 1f, 1f);
                 }
             }
@@ -266,7 +266,7 @@ final class Cinema {
             int goldAt = specialAt + 14;
             for (int i = 0; i < lines.size(); i++) {
                 if (elapsed != goldAt + i * 8) continue;
-                p.sendMessage(Component.text().append(Screen.glyph("chat_coin", null)).append(Component.text(" +" + lines.get(i)[1] + " ", TextColor.color(0xFFD15C)))
+                de.marc.arena.game.util.Chat.send(p, Component.text().append(Screen.glyph("chat_coin", null)).append(Component.text(" +" + lines.get(i)[1] + " ", TextColor.color(0xFFD15C)))
                         .append(Component.text(lines.get(i)[0], NamedTextColor.GRAY)).build());
                 Screen.sound(p, "end.coin", 0.8f, 1f);
             }
@@ -285,14 +285,64 @@ final class Cinema {
                 int secs = Math.max(0, (m.ticksNow() - combatStartTick) / 20);
                 m.context().actionBar(p, "<gray>Schaden <white>" + Text.num(dmg) + " <dark_gray>· <gray>Kills <white>" + (ap.kills() - st[0])
                         + " <dark_gray>· <gray>Tode <white>" + (ap.deaths() - st[1]) + " <dark_gray>· <gray>Rundenzeit <white>" + secs / 60 + ":" + String.format("%02d", secs % 60));
+            }
+            if (elapsed == statsAt + 18) {
                 boolean draftNext = m.config().draftRounds.contains(m.round() + 1);
-                p.sendTitlePart(TitlePart.SUBTITLE, Component.text("Zurück in die Lobby · Nächste Runde" + (draftNext ? ": DRAFT!" : " " + (m.round() + 1)), TextColor.color(0xFFD15C)));
+                m.context().actionBar(p, "<gray>Zurück in die Lobby <dark_gray>· <gold>Nächste Runde" + (draftNext ? ": <bold>DRAFT</bold>" : " " + (m.round() + 1)));
             }
             if (elapsed == endTotal - 12) {
                 Screen.title(p, Screen.overlay("fs_black", null), Component.empty(), 10, 30, 10);
                 Screen.sound(p, "end.whoosh", 1f, 1f);
             }
         }
+    }
+
+    private static String teamKey(Side s) {
+        if (s.isAi()) return "gray";
+        return switch (s.color()) {
+            case RED -> "red"; case BLUE -> "blue"; case GREEN -> "green"; case YELLOW -> "yellow"; default -> "gray";
+        };
+    }
+
+    /**
+     * Kompaktes Mittel-Panel (Pack-Glyphen, pixelgenau): links eigenes Team, rechts Gegner, je Herz + Leben,
+     * Mitte VS / SIEG / NIEDERLAGE. Beim Verlierer zählen die Leben um {@code broken} herunter.
+     */
+    private Component compact(ArenaPlayer me, Bout b, String center, int broken, int phase, boolean end) {
+        Side mine = me.side();
+        Side other = null;
+        for (Side s : b.sides()) if (s != mine) { other = s; break; }
+        TextComponent.Builder t = Component.text().append(Screen.overlay("cp_panel", null));
+        Side[] order = {mine, other};
+        for (int i = 0; i < 2; i++) {
+            Side s = order[i];
+            if (s == null) continue;
+            String side = i == 0 ? "l" : "r";
+            boolean loser = end && b.winner() != null && s != b.winner();
+            int before = end ? livesBefore.getOrDefault(s, s.lives()) : s.lives();
+            int now = loser ? Math.max(0, before - broken) : before;
+            String heart = loser && broken > 0 && broken < Math.max(1, loss) ? (phase < 3 ? "heart_break_1" : "heart_break_2")
+                    : now <= 0 ? "heart_empty" : "heart_full";
+            t.append(Screen.overlay("cp_team_" + teamKey(s) + "_" + side, null))
+                    .append(Screen.overlay("cp_" + heart + "_" + side, null))
+                    .append(Screen.overlay("cp_num_" + Math.min(40, now) + "_" + side, null));
+            if (loser && broken > 0) t.append(Screen.overlay("cp_minus_" + Math.min(15, broken) + "_" + side, null));
+        }
+        t.append(Screen.overlay("cp_" + center, null));
+        return t.build();
+    }
+
+    private Component headsLine(ArenaPlayer me) {
+        Bout b = me.bout();
+        TextComponent.Builder out = Component.text();
+        List<Side> sides = new ArrayList<>(b.sides());
+        sides.remove(me.side());
+        sides.add(0, me.side());
+        for (int i = 0; i < sides.size() && i < 2; i++) {
+            for (ArenaPlayer ap : sides.get(i).members()) out.append(head(ap)).append(Component.text(" "));
+            if (i == 0) out.append(Component.text("        "));
+        }
+        return out.build();
     }
 
     private Component resultLine(Bout b, boolean won) {
@@ -472,7 +522,7 @@ final class Cinema {
                 Component award = Component.text().append(Component.text(a[0] + " · ", c, TextDecoration.BOLD))
                         .append(Component.text(a[1], NamedTextColor.WHITE, TextDecoration.BOLD)).append(Component.text("  " + a[2], NamedTextColor.GRAY)).build();
                 m.context().actionBar(p, award);
-                p.sendMessage(Component.text().append(Screen.glyph(a[4], null)).append(Component.text(" " + a[0] + " ", c, TextDecoration.BOLD))
+                de.marc.arena.game.util.Chat.send(p, Component.text().append(Screen.glyph(a[4], null)).append(Component.text(" " + a[0] + " ", c, TextDecoration.BOLD))
                         .append(Component.text(a[1], NamedTextColor.WHITE)).append(Component.text(" · " + a[2], NamedTextColor.GRAY)).build());
                 Screen.sound(p, "match.award", 1f, 1f);
             }
@@ -558,7 +608,7 @@ final class Cinema {
     }
 
     private void statsTable(Player p) {
-        p.sendMessage(Component.text("━━━━━━━━━━ MATCH-STATISTIK ━━━━━━━━━━", TextColor.color(0xFFD15C), TextDecoration.BOLD));
+        de.marc.arena.game.util.Chat.send(p, Component.text("━━━━━━━━━━ MATCH-STATISTIK ━━━━━━━━━━", TextColor.color(0xFFD15C), TextDecoration.BOLD));
         List<ArenaPlayer> all = new ArrayList<>(m.players());
         all.sort(Comparator.comparing((ArenaPlayer a) -> a.side() != winner).thenComparing(Comparator.comparingDouble(Cinema::score).reversed()));
         int rank = 1;
@@ -568,7 +618,7 @@ final class Cinema {
                     .append(Component.text(ap.name(), ap.side().color().text, TextDecoration.BOLD))
                     .append(Component.text("  " + ap.kills() + " K · " + ap.deaths() + " T · " + ap.assists() + " A · " + Text.num(ap.damageDealt()) + " Schaden · ", NamedTextColor.WHITE))
                     .append(Component.text(String.format(Locale.GERMAN, "%,d Gold", ap.goldEarned()), TextColor.color(0xFFD15C)));
-            p.sendMessage(line.build());
+            de.marc.arena.game.util.Chat.send(p, line.build());
             if (!ap.mutations().isEmpty()) {
                 TextComponent.Builder ml = Component.text().append(Component.text("    ", NamedTextColor.GRAY));
                 boolean first = true;
@@ -577,7 +627,7 @@ final class Cinema {
                     ml.append(Text.mm(Text.color(mu.rarity()) + mu.name()));
                     first = false;
                 }
-                p.sendMessage(ml.build());
+                de.marc.arena.game.util.Chat.send(p, ml.build());
             }
             Screen.sound(p, "match.row", 0.6f, 1f);
         }

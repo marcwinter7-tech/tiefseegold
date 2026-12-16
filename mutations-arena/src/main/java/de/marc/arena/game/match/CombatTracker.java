@@ -177,8 +177,8 @@ public final class CombatTracker {
             Player p = ap.player();
             if (p == null) continue;
             // Alle sehen Kills ihres Duells; Meldungen anderer Duelle gedimmt
-            if (bout == null || ap.bout() == bout || ap.bout() == null) p.sendMessage(Text.msg(msg));
-            else p.sendMessage(Text.msg("<dark_gray>[Duell " + (bout.slot() + 1) + "]</dark_gray> " + msg));
+            if (bout == null || ap.bout() == bout || ap.bout() == null) de.marc.arena.game.util.Chat.send(p, Text.msg(msg));
+            else de.marc.arena.game.util.Chat.send(p, Text.msg("<dark_gray>[Duell " + (bout.slot() + 1) + "]</dark_gray> " + msg));
         }
     }
 }

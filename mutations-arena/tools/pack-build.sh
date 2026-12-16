@@ -40,6 +40,8 @@ if [ "$SOUNDS" = 1 ]; then
   NODE_PATH="${NODE_PATH:-$(npm root -g 2>/dev/null)}:/opt/node-tools/node_modules" node tools/pack-src/render-sounds.js "$WAV"
   python3 -I tools/pack-src/build_sounds.py "$WAV" resourcepack
   rm -rf "$WAV"
+  # Ablauf-Sounds aus echten Minecraft-Klängen gemischt (überschreibt die synthetischen Fassungen)
+  python3 -I tools/pack-src/mc_sounds.py "$CACHE/version.json" "$CACHE/sounds" resourcepack
 fi
 
 # 3) Grafiken, Schrift, Tooltips, Modelle, Glyphen-Tabelle

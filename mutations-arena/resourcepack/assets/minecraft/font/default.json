@@ -1853,7 +1853,7 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/fight_0.png",
-   "height": 23,
+   "height": 16,
    "ascent": 16,
    "chars": [
     "\ue0cb"
@@ -1862,7 +1862,7 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/fight_1.png",
-   "height": 23,
+   "height": 16,
    "ascent": 16,
    "chars": [
     "\ue0cc"
@@ -2464,11 +2464,1343 @@
   },
   {
    "type": "bitmap",
+   "file": "mutationsarena:font/cp_panel.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue10f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_team_red_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue110"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_team_red_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue111"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_team_blue_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue112"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_team_blue_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue113"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_team_green_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue114"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_team_green_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue115"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_team_yellow_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue116"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_team_yellow_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue117"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_team_gray_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue118"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_team_gray_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue119"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_0_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue11a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_0_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue11b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_1_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue11c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_1_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue11d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_2_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue11e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_2_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue11f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_3_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue120"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_3_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue121"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_4_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue122"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_4_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue123"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_5_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue124"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_5_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue125"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_6_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue126"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_6_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue127"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_7_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue128"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_7_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue129"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_8_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue12a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_8_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue12b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_9_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue12c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_9_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue12d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_10_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue12e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_10_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue12f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_11_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue130"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_11_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue131"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_12_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue132"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_12_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue133"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_13_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue134"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_13_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue135"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_14_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue136"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_14_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue137"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_15_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue138"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_15_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue139"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_16_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue13a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_16_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue13b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_17_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue13c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_17_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue13d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_18_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue13e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_18_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue13f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_19_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue140"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_19_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue141"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_20_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue142"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_20_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue143"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_21_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue144"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_21_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue145"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_22_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue146"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_22_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue147"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_23_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue148"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_23_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue149"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_24_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue14a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_24_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue14b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_25_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue14c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_25_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue14d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_26_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue14e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_26_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue14f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_27_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue150"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_27_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue151"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_28_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue152"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_28_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue153"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_29_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue154"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_29_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue155"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_30_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue156"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_30_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue157"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_31_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue158"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_31_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue159"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_32_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue15a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_32_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue15b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_33_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue15c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_33_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue15d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_34_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue15e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_34_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue15f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_35_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue160"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_35_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue161"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_36_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue162"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_36_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue163"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_37_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue164"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_37_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue165"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_38_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue166"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_38_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue167"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_39_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue168"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_39_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue169"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_40_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue16a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_num_40_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue16b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_1_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue16c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_1_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue16d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_2_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue16e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_2_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue16f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_3_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue170"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_3_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue171"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_4_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue172"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_4_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue173"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_5_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue174"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_5_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue175"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_6_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue176"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_6_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue177"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_7_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue178"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_7_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue179"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_8_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue17a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_8_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue17b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_9_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue17c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_9_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue17d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_10_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue17e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_10_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue17f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_11_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue180"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_11_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue181"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_12_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue182"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_12_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue183"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_13_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue184"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_13_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue185"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_14_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue186"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_14_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue187"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_15_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue188"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_minus_15_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue189"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_heart_full_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue18a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_heart_full_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue18b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_heart_empty_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue18c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_heart_empty_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue18d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_heart_break_1_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue18e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_heart_break_1_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue18f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_heart_break_2_l.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue190"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_heart_break_2_r.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue191"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_vs.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue192"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_sieg.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue193"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_niederlage.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue194"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/cp_remis.png",
+   "height": 11,
+   "ascent": 11,
+   "chars": [
+    "\ue195"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_3.png",
+   "height": 40,
+   "ascent": 9,
+   "chars": [
+    "\ue196"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_4.png",
+   "height": 49,
+   "ascent": 9,
+   "chars": [
+    "\ue197"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_5.png",
+   "height": 58,
+   "ascent": 9,
+   "chars": [
+    "\ue198"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_6.png",
+   "height": 67,
+   "ascent": 9,
+   "chars": [
+    "\ue199"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_7.png",
+   "height": 76,
+   "ascent": 9,
+   "chars": [
+    "\ue19a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_8.png",
+   "height": 85,
+   "ascent": 9,
+   "chars": [
+    "\ue19b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_9.png",
+   "height": 94,
+   "ascent": 9,
+   "chars": [
+    "\ue19c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_10.png",
+   "height": 103,
+   "ascent": 9,
+   "chars": [
+    "\ue19d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_11.png",
+   "height": 112,
+   "ascent": 9,
+   "chars": [
+    "\ue19e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_12.png",
+   "height": 121,
+   "ascent": 9,
+   "chars": [
+    "\ue19f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_13.png",
+   "height": 130,
+   "ascent": 9,
+   "chars": [
+    "\ue1a0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_14.png",
+   "height": 139,
+   "ascent": 9,
+   "chars": [
+    "\ue1a1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/sb_panel_15.png",
+   "height": 148,
+   "ascent": 9,
+   "chars": [
+    "\ue1a2"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "minecraft:item/amethyst_shard.png",
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue10f"
+    "\ue1a3"
    ]
   },
   {
@@ -2477,7 +3809,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue111"
+    "\ue1a5"
    ]
   },
   {
@@ -2486,7 +3818,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue112"
+    "\ue1a6"
    ]
   },
   {
@@ -2495,7 +3827,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue116"
+    "\ue1aa"
    ]
   },
   {
@@ -2504,7 +3836,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue117"
+    "\ue1ab"
    ]
   },
   {
@@ -2513,7 +3845,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue118"
+    "\ue1ac"
    ]
   },
   {
@@ -2522,7 +3854,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue11a"
+    "\ue1ae"
    ]
   },
   {
@@ -2531,7 +3863,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue11b"
+    "\ue1af"
    ]
   },
   {
@@ -2540,7 +3872,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue11c"
+    "\ue1b0"
    ]
   },
   {
@@ -2549,7 +3881,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue11d"
+    "\ue1b1"
    ]
   },
   {
@@ -2558,7 +3890,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue11e"
+    "\ue1b2"
    ]
   },
   {
@@ -2567,7 +3899,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue121"
+    "\ue1b5"
    ]
   },
   {
@@ -2576,7 +3908,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue124"
+    "\ue1b8"
    ]
   },
   {
@@ -2585,7 +3917,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue127"
+    "\ue1bb"
    ]
   },
   {
@@ -2594,7 +3926,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue128"
+    "\ue1bc"
    ]
   },
   {
@@ -2603,7 +3935,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue129"
+    "\ue1bd"
    ]
   },
   {
@@ -2612,7 +3944,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue12c"
+    "\ue1c0"
    ]
   },
   {
@@ -2621,7 +3953,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue12d"
+    "\ue1c1"
    ]
   },
   {
@@ -2630,7 +3962,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue130"
+    "\ue1c4"
    ]
   },
   {
@@ -2639,7 +3971,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue131"
+    "\ue1c5"
    ]
   },
   {
@@ -2648,7 +3980,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue134"
+    "\ue1c8"
    ]
   },
   {
@@ -2657,7 +3989,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue135"
+    "\ue1c9"
    ]
   },
   {
@@ -2666,7 +3998,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue137"
+    "\ue1cb"
    ]
   },
   {
@@ -2675,7 +4007,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue139"
+    "\ue1cd"
    ]
   },
   {
@@ -2684,7 +4016,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue13b"
+    "\ue1cf"
    ]
   },
   {
@@ -2693,7 +4025,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue13c"
+    "\ue1d0"
    ]
   },
   {
@@ -2702,7 +4034,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue13d"
+    "\ue1d1"
    ]
   },
   {
@@ -2711,7 +4043,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue13e"
+    "\ue1d2"
    ]
   },
   {
@@ -2720,7 +4052,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue13f"
+    "\ue1d3"
    ]
   },
   {
@@ -2729,7 +4061,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue140"
+    "\ue1d4"
    ]
   },
   {
@@ -2738,7 +4070,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue141"
+    "\ue1d5"
    ]
   },
   {
@@ -2747,7 +4079,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue142"
+    "\ue1d6"
    ]
   },
   {
@@ -2756,7 +4088,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue144"
+    "\ue1d8"
    ]
   },
   {
@@ -2765,7 +4097,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue145"
+    "\ue1d9"
    ]
   },
   {
@@ -2774,7 +4106,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue146"
+    "\ue1da"
    ]
   },
   {
@@ -2783,7 +4115,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue147"
+    "\ue1db"
    ]
   },
   {
@@ -2792,7 +4124,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue149"
+    "\ue1dd"
    ]
   },
   {
@@ -2801,7 +4133,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue14b"
+    "\ue1df"
    ]
   },
   {
@@ -2810,7 +4142,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue14c"
+    "\ue1e0"
    ]
   },
   {
@@ -2819,7 +4151,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue14e"
+    "\ue1e2"
    ]
   },
   {
@@ -2828,7 +4160,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue14f"
+    "\ue1e3"
    ]
   },
   {
@@ -2837,7 +4169,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue150"
+    "\ue1e4"
    ]
   },
   {
@@ -2846,7 +4178,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue151"
+    "\ue1e5"
    ]
   },
   {
@@ -2855,7 +4187,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue152"
+    "\ue1e6"
    ]
   },
   {
@@ -2864,7 +4196,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue153"
+    "\ue1e7"
    ]
   },
   {
@@ -2873,7 +4205,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue154"
+    "\ue1e8"
    ]
   },
   {
@@ -2882,7 +4214,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue155"
+    "\ue1e9"
    ]
   },
   {
@@ -2891,7 +4223,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue156"
+    "\ue1ea"
    ]
   },
   {
@@ -2900,7 +4232,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue157"
+    "\ue1eb"
    ]
   },
   {
@@ -2909,7 +4241,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue15a"
+    "\ue1ee"
    ]
   },
   {
@@ -2918,7 +4250,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue15e"
+    "\ue1f2"
    ]
   },
   {
@@ -2927,7 +4259,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue160"
+    "\ue1f4"
    ]
   },
   {
@@ -2936,7 +4268,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue161"
+    "\ue1f5"
    ]
   },
   {
@@ -2945,7 +4277,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue162"
+    "\ue1f6"
    ]
   },
   {
@@ -2954,7 +4286,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue163"
+    "\ue1f7"
    ]
   },
   {
@@ -2963,7 +4295,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue164"
+    "\ue1f8"
    ]
   },
   {
@@ -2972,7 +4304,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue165"
+    "\ue1f9"
    ]
   },
   {
@@ -2981,7 +4313,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue168"
+    "\ue1fc"
    ]
   },
   {
@@ -2990,7 +4322,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue169"
+    "\ue1fd"
    ]
   },
   {
@@ -2999,7 +4331,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue16a"
+    "\ue1fe"
    ]
   },
   {
@@ -3008,7 +4340,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue16d"
+    "\ue201"
    ]
   },
   {
@@ -3017,7 +4349,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue16f"
+    "\ue203"
    ]
   },
   {
@@ -3026,7 +4358,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue170"
+    "\ue204"
    ]
   },
   {
@@ -3035,7 +4367,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue171"
+    "\ue205"
    ]
   },
   {
@@ -3044,7 +4376,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue172"
+    "\ue206"
    ]
   },
   {
@@ -3053,7 +4385,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue173"
+    "\ue207"
    ]
   },
   {
@@ -3062,7 +4394,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue174"
+    "\ue208"
    ]
   },
   {
@@ -3071,7 +4403,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue175"
+    "\ue209"
    ]
   },
   {
@@ -3080,7 +4412,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue176"
+    "\ue20a"
    ]
   },
   {
@@ -3089,7 +4421,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue177"
+    "\ue20b"
    ]
   },
   {
@@ -3098,7 +4430,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue178"
+    "\ue20c"
    ]
   },
   {
@@ -3107,7 +4439,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue17b"
+    "\ue20f"
    ]
   },
   {
@@ -3116,7 +4448,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue17c"
+    "\ue210"
    ]
   },
   {
@@ -3125,7 +4457,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue17d"
+    "\ue211"
    ]
   },
   {
@@ -3134,7 +4466,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue17e"
+    "\ue212"
    ]
   },
   {
@@ -3143,7 +4475,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue17f"
+    "\ue213"
    ]
   },
   {
@@ -3152,7 +4484,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue181"
+    "\ue215"
    ]
   },
   {
@@ -3161,7 +4493,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue184"
+    "\ue218"
    ]
   },
   {
@@ -3170,7 +4502,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue187"
+    "\ue21b"
    ]
   },
   {
@@ -3179,7 +4511,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue188"
+    "\ue21c"
    ]
   },
   {
@@ -3188,7 +4520,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue18a"
+    "\ue21e"
    ]
   },
   {
@@ -3197,7 +4529,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue18b"
+    "\ue21f"
    ]
   },
   {
@@ -3206,7 +4538,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue18c"
+    "\ue220"
    ]
   },
   {
@@ -3215,7 +4547,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue18d"
+    "\ue221"
    ]
   },
   {
@@ -3224,7 +4556,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue18e"
+    "\ue222"
    ]
   },
   {
@@ -3233,7 +4565,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue18f"
+    "\ue223"
    ]
   },
   {
@@ -3242,7 +4574,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue193"
+    "\ue227"
    ]
   },
   {
@@ -3251,7 +4583,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue194"
+    "\ue228"
    ]
   },
   {
@@ -3260,7 +4592,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue195"
+    "\ue229"
    ]
   },
   {
@@ -3269,7 +4601,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue196"
+    "\ue22a"
    ]
   },
   {
@@ -3278,7 +4610,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue197"
+    "\ue22b"
    ]
   },
   {
@@ -3287,7 +4619,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue19a"
+    "\ue22e"
    ]
   },
   {
@@ -3296,7 +4628,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue19b"
+    "\ue22f"
    ]
   },
   {
@@ -3305,7 +4637,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue19c"
+    "\ue230"
    ]
   },
   {
@@ -3314,7 +4646,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue19e"
+    "\ue232"
    ]
   },
   {
@@ -3323,7 +4655,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue19f"
+    "\ue233"
    ]
   },
   {
@@ -3332,7 +4664,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue1a0"
+    "\ue234"
    ]
   },
   {
@@ -3341,10 +4673,10 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue110\ue113\ue114\ue115\ue119\ue11f\ue120\ue122\ue123\ue125\ue126\ue12a\ue12b\ue12e\ue12f\ue132",
-    "\ue133\ue136\ue138\ue13a\ue143\ue148\ue14a\ue14d\ue158\ue159\ue15b\ue15c\ue15d\ue15f\ue166\ue167",
-    "\ue16b\ue16c\ue16e\ue179\ue17a\ue180\ue182\ue183\ue185\ue186\ue189\ue190\ue191\ue192\ue198\ue199",
-    "\ue19d\ue1a1\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+    "\ue1a4\ue1a7\ue1a8\ue1a9\ue1ad\ue1b3\ue1b4\ue1b6\ue1b7\ue1b9\ue1ba\ue1be\ue1bf\ue1c2\ue1c3\ue1c6",
+    "\ue1c7\ue1ca\ue1cc\ue1ce\ue1d7\ue1dc\ue1de\ue1e1\ue1ec\ue1ed\ue1ef\ue1f0\ue1f1\ue1f3\ue1fa\ue1fb",
+    "\ue1ff\ue200\ue202\ue20d\ue20e\ue214\ue216\ue217\ue219\ue21a\ue21d\ue224\ue225\ue226\ue22c\ue22d",
+    "\ue231\ue235\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
    ]
   },
   {

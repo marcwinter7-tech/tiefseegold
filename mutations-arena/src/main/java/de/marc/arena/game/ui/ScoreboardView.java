@@ -79,6 +79,7 @@ public final class ScoreboardView {
         Objective obj = sb.getObjective("marena");
         if (obj == null) return;
         List<String> lines = lines(match.player(p));
+        obj.displayName(title(p, lines.size()));
         for (int i = 0; i < MAX_LINES; i++) {
             String entry = "marena-line-" + i;
             if (i < lines.size()) {
@@ -89,6 +90,26 @@ public final class ScoreboardView {
                 sb.resetScores(entry);
             }
         }
+    }
+
+    private static final net.kyori.adventure.text.Component PLAIN_TITLE =
+            Text.mm("<gradient:#ff5f6d:#ffc371><bold>MUTATIONSARENA</bold></gradient>");
+
+    /** Titelzeile; mit Resource Pack liegt darin ein dunkles Panel (feste Breite) hinter der ganzen Seitenleiste. */
+    private net.kyori.adventure.text.Component title(Player p, int lineCount) {
+        if (!Screen.pack(p)) return PLAIN_TITLE;
+        var g = Screen.g();
+        var panel = g.glyph("sb_panel_" + Math.max(3, Math.min(15, lineCount)));
+        if (panel == null) return PLAIN_TITLE;
+        int w = g.layoutInt("sb_width", 150);
+        net.kyori.adventure.text.Component text = Text.mm("<gradient:#FFE7A0:#FFB13B><bold>MUTATIONSARENA</bold></gradient>");
+        int tw = de.marc.arena.game.pack.VanillaWidth.of(text);
+        int left = Math.max(0, (w - tw) / 2);
+        return net.kyori.adventure.text.Component.text()
+                .append(Screen.space(-2)).append(de.marc.arena.game.pack.PackItems.glyphs(panel.chars()))
+                .append(Screen.space(-(panel.advance() - 2)))
+                .append(Screen.space(left)).append(text).append(Screen.space(Math.max(0, w - tw - left)))
+                .build();
     }
 
     private List<String> lines(ArenaPlayer self) {
