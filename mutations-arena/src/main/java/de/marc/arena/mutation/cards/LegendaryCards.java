@@ -184,7 +184,13 @@ public final class LegendaryCards {
         @Override public void onAcquire() { stat(StatType.MAX_HEALTH, 8); refresh(); }
         @Override public void onTick(int tick) {
             Fx.potionQuiet(owner, PotionEffectType.FIRE_RESISTANCE, 30, 0);
-            if (tick % 20 == 0) owner.getWorld().spawnParticle(Particle.DRAGON_BREATH, loc().add(0, 1, 0), 2, 0.3, 0.3, 0.3, 0.01, 1.0f);
+            if (tick % 20 == 0) {
+                // Aura für die anderen; der Träger selbst sieht nur einen Hauch an den Füßen (sonst verdeckt sie die Sicht)
+                for (Player v : owner.getWorld().getPlayers()) {
+                    if (v.equals(owner)) v.spawnParticle(Particle.DRAGON_BREATH, loc().add(0, 0.15, 0), 1, 0.3, 0.05, 0.3, 0.0, 1.0f);
+                    else if (v.getLocation().distanceSquared(loc()) < 48 * 48) v.spawnParticle(Particle.DRAGON_BREATH, loc().add(0, 1, 0), 2, 0.3, 0.3, 0.3, 0.01, 1.0f);
+                }
+            }
         }
         @Override public void onDamaged(DamageInfo info) {
             if (Checks.isFireLike(ctx, owner, info) && !Checks.outsideRing(ctx, owner)) info.setCancelled(true);

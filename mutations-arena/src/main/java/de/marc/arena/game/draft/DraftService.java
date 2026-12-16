@@ -220,7 +220,7 @@ public final class DraftService {
         final int[] step = {0};
         match.plugin().getServer().getScheduler().runTaskTimer(match.plugin(), task -> {
             step[0]++;
-            if (!p.isOnline() || step[0] > 20) { task.cancel(); return; }
+            if (!p.isOnline() || step[0] > 20 || match.phase() != de.marc.arena.game.match.Phase.PREPARATION) { task.cancel(); return; }
             var gl = g.glyph("title_rays_" + tier + frames[step[0] % 4]);
             if (gl != null) p.sendTitlePart(net.kyori.adventure.title.TitlePart.TITLE, de.marc.arena.game.pack.PackItems.glyphs(gl.chars()));
         }, 3L, 3L);
@@ -251,9 +251,10 @@ public final class DraftService {
             String rarityWord = mythic ? "mythische" : "legendäre";
             match.broadcast(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat eine " + rarityWord + " Mutation gezogen: " + c + "<bold>" + m.name() + "</bold><gray>!");
             String rays = PackService.glyphs().has("title_rays_" + r.ordinal()) ? PackService.glyphs().glyph("title_rays_" + r.ordinal()).chars() : null;
+            boolean inPrep = match.phase() == de.marc.arena.game.match.Phase.PREPARATION;
             for (ArenaPlayer other : match.players()) {
                 Player p = other.player();
-                if (p == null) continue;
+                if (p == null || !inPrep) continue;   // nicht mitten in den Runden-Start einblenden
                 if (PackService.active(p) && rays != null) {
                     // Vollbild-Einblendung: Strahlen als Title-Glyph, Name groß in Seltenheitsfarbe
                     p.showTitle(Title.title(de.marc.arena.game.pack.PackItems.glyphs(rays),

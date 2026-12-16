@@ -266,6 +266,12 @@ public final class SlotInstance implements ArenaInstance {
     @Override
     public boolean triggerEvent(String id) {
         if (!roundActive || !ArenaEffects.knows(id)) return false;
+        if (id.startsWith("kopfgeld:")) {
+            // Kopfgeld läuft parallel zu den anderen Ereignissen (markiert nur einen Spieler)
+            ArenaEvent ev = ArenaEffects.create(id, this);
+            if (ev != null) running.add(ev);
+            return ev != null;
+        }
         pendingEvent = id;
         return true;
     }
@@ -378,7 +384,8 @@ public final class SlotInstance implements ArenaInstance {
                 running.remove(e);
             }
         }
-        if (pendingEvent != null && running.isEmpty() && !fighters().isEmpty()) {
+        boolean busy = running.stream().anyMatch(e -> !(e instanceof de.marc.arena.arena.event.BountyEvent));
+        if (pendingEvent != null && !busy && !fighters().isEmpty()) {
             String id = pendingEvent;
             pendingEvent = null;
             ArenaEvent ev = ArenaEffects.create(id, this);
@@ -389,7 +396,7 @@ public final class SlotInstance implements ArenaInstance {
         List<Function<SlotInstance, ArenaEvent>> evs = type.events();
         if (evs.isEmpty() || age < nextEventAt) return;
         // Ein Ereignis nach dem anderen, nicht mehr in den letzten Sekunden mit Minimalring
-        if (running.isEmpty() && fighters().size() >= 1) {
+        if (!busy && fighters().size() >= 1) {
             Function<SlotInstance, ArenaEvent> pick = evs.get(random.nextInt(evs.size()));
             if (evs.size() > 1 && pick == lastEvent) pick = evs.get((evs.indexOf(pick) + 1) % evs.size());
             lastEvent = pick;

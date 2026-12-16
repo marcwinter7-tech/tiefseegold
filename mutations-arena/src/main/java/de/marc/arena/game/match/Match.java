@@ -294,7 +294,8 @@ public final class Match {
         ArenaPlayer ap = player(p);
         if (ap == null || ap.bout() == null || ap.bout().instance() == null) return "<red>Du bist in keiner laufenden Arena.";
         if (id.equals("kopfgeld")) id = "kopfgeld:" + p.getUniqueId();
-        return ap.bout().instance().triggerEvent(id) ? "<green>Ereignis <white>" + id + " <green>startet gleich." : "<red>Unbekannt oder keine Runde aktiv: " + id;
+        String shown = id.startsWith("kopfgeld:") ? "kopfgeld" : id;
+        return ap.bout().instance().triggerEvent(id) ? "<green>Ereignis <white>" + shown + " <green>startet gleich." : "<red>Unbekannt oder keine Runde aktiv: " + shown;
     }
 
     /** Admin/Test: Goldhaufen 4 Blöcke vor dem Spieler (mit Ankündigung). */
