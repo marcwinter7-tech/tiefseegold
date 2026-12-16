@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Arena-Events – Vorschläge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mc{font-family:'Pixelify Sans',sans-serif;text-shadow:3px 3px 0 #1E1E1E}
+.px{image-rendering:pixelated}
+.pick{cursor:pointer;border:0;font:inherit}.pick:hover{filter:brightness(1.18)}
+.fadein{animation:fadein .5s ease-out both}.slam{animation:slam .55s cubic-bezier(.2,1.5,.4,1) both}.rise{animation:rise .45s cubic-bezier(.2,1.3,.4,1) both}
+.cardout{animation:cardout .5s ease-in both}.sweep{animation:sweep .7s cubic-bezier(.2,.9,.3,1) both}
+.warnpulse{animation:warnpulse .5s ease-in-out infinite}.shake{animation:shake .45s linear}.flash{animation:flash .45s ease-out both}
+.fall{animation:fall linear infinite}.riseup{animation:riseup linear infinite}.streak{animation:streak linear infinite}.firefly{animation:firefly ease-in-out infinite}
+.spinslow{animation:spinslow 3s linear infinite}.wave{animation:wave 1.6s ease-out infinite}.bob{animation:bob 2.6s ease-in-out infinite}.glowfig{animation:glowfig 1s ease-in-out infinite}
+.boltin{animation:boltin .35s steps(2) both}.ring{animation:ring .8s cubic-bezier(.1,.7,.3,1) both}.burst{animation:burst .7s ease-out both}
+.meteor{animation:meteor .7s cubic-bezier(.6,0,1,1) both}.spike{animation:spike .5s cubic-bezier(.7,0,1,1) both}.geyser{animation:geyser 1.6s ease-out both}.pad{animation:pad .9s cubic-bezier(.2,1.6,.4,1) both}
+.bossfill{transition:width .2s linear}.tilt{animation:tilt 2.5s ease-in-out both}.drift{animation:drift 3s ease-in-out infinite}
+@keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes slam{0%{transform:scale(2.2);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes cardout{from{transform:none;opacity:1}to{transform:translateY(-120px) scale(.5);opacity:0}}
+@keyframes sweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes warnpulse{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(5px,4px)}}
+@keyframes flash{from{opacity:.9}to{opacity:0}}
+@keyframes fall{from{transform:translate(0,-80px)}to{transform:translate(var(--dx),1160px)}}
+@keyframes riseup{from{transform:translate(0,0);opacity:0}10%{opacity:1}90%{opacity:1}to{transform:translate(var(--dx),-1100px);opacity:0}}
+@keyframes streak{from{transform:translateX(-400px)}to{transform:translateX(2400px)}}
+@keyframes firefly{0%,100%{transform:translate(0,0);opacity:.2}50%{transform:translate(var(--dx),-40px);opacity:1}}
+@keyframes spinslow{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
+@keyframes wave{0%{transform:scale(.2);opacity:.9}100%{transform:scale(3);opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes glowfig{0%,100%{filter:drop-shadow(0 0 6px var(--g))}50%{filter:drop-shadow(0 0 18px var(--g))}}
+@keyframes boltin{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes ring{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@keyframes burst{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.8);opacity:0}}
+@keyframes meteor{from{transform:translate(-520px,-900px)}to{transform:translate(0,0)}}
+@keyframes spike{from{transform:translateY(-760px)}to{transform:translateY(0)}}
+@keyframes geyser{0%{transform:scaleY(0)}25%{transform:scaleY(1)}75%{transform:scaleY(1);opacity:1}100%{transform:scaleY(.2);opacity:0}}
+@keyframes pad{0%{transform:scale(.3,.3);opacity:0}60%{transform:scale(1.2,.6);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tilt{0%{transform:none}20%{transform:translateX(26px) rotate(.6deg)}80%{transform:translateX(34px) rotate(.8deg)}100%{transform:none}}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1480px; background: #0E0C14; font-family: Inter, sans-serif; color: #FFFFFF; display: flex; flex-direction: column">
+  <div class="{{shakeCls}}" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000">
+    <div class="{{tiltCls}}" style="position: absolute; inset: -40px">
+      <img class="px" src="{{bg}}" alt="Arena aus Spielersicht" style="position: absolute; left: 40px; top: 40px; width: 1920px; height: 1080px; filter: {{bgFilter}}; transition: filter .8s">
+    </div>
+    <div style="position: absolute; inset: 0; background: {{tint}}; transition: background .8s; pointer-events: none"></div>
+
+    <sc-if value="{{showMoon}}" hint-placeholder-val="{{false}}">
+      <div class="fadein" style="position: absolute; right: 220px; top: 60px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #FF8A7A, #C2141E 60%, #5A0008); box-shadow: 0 0 90px 30px rgba(220,20,30,.55)"></div>
+    </sc-if>
+
+    <sc-if value="{{showSwirl}}" hint-placeholder-val="{{false}}">
+      <div class="fadein" style="position: absolute; left: 610px; top: 560px; width: 700px; height: 260px">
+        <div class="spinslow" style="position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(160,240,255,.55) 0deg 14deg, rgba(20,90,140,.0) 14deg 40deg); -webkit-mask: radial-gradient(ellipse closest-side, #000 20%, rgba(0,0,0,.7) 70%, transparent 100%); mask: radial-gradient(ellipse closest-side, #000 20%, rgba(0,0,0,.7) 70%, transparent 100%)"></div>
+        <div style="position: absolute; left: 280px; top: 95px; width: 140px; height: 70px; border-radius: 50%; background: radial-gradient(ellipse, #06283A, rgba(6,40,58,0))"></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showWaves}}" hint-placeholder-val="{{false}}">
+      <sc-for list="{{waves}}" as="w" hint-placeholder-count="0">
+        <div class="wave" style="position: absolute; left: 760px; top: 340px; width: 400px; height: 400px; border-radius: 50%; border: 6px solid rgba(200,140,255,.8); box-shadow: 0 0 30px rgba(180,100,255,.8); animation-delay: {{w.d}}"></div>
+      </sc-for>
+    </sc-if>
+
+    <!-- Warnkreise -->
+    <sc-if value="{{showCircles}}" hint-placeholder-val="{{false}}">
+      <sc-for list="{{circles}}" as="c" hint-placeholder-count="0">
+        <div class="warnpulse" style="position: absolute; left: {{c.l}}; top: {{c.t}}; width: {{c.w}}; height: {{c.h}}; border-radius: 50%; border: 5px solid {{warnCol}}; box-shadow: 0 0 20px {{warnCol}}, inset 0 0 26px {{warnCol}}; background: {{warnFill}}"></div>
+      </sc-for>
+    </sc-if>
+
+    <!-- Treffer an den Kreisen -->
+    <sc-if value="{{showHits}}" hint-placeholder-val="{{false}}">
+      <sc-for list="{{hits}}" as="h" hint-placeholder-count="0">
+        <div style="position: absolute; left: {{h.x}}; top: {{h.y}}; width: 0; height: 0">
+          <sc-if value="{{h.bolt}}" hint-placeholder-val="{{false}}">
+            <div class="boltin" style="position: absolute; left: -70px; top: {{h.top}}; width: 140px; height: {{h.len}}; animation-delay: {{h.d}}">
+              <svg width="140" height="100%" viewBox="0 0 140 1000" preserveAspectRatio="none" style="position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 0 14px #CFE6FF) drop-shadow(0 0 30px #8FB8FF)"><polyline points="80,0 50,180 95,300 40,480 88,610 52,780 70,1000" fill="none" stroke="#FFFFFF" stroke-width="12"></polyline><polyline points="50,180 10,260 22,360" fill="none" stroke="#E6F0FF" stroke-width="6"></polyline><polyline points="88,610 130,700 118,790" fill="none" stroke="#E6F0FF" stroke-width="6"></polyline></svg>
+            </div>
+          </sc-if>
+          <sc-if value="{{h.meteor}}" hint-placeholder-val="{{false}}">
+            <div class="meteor" style="position: absolute; left: -45px; top: -90px; width: 90px; height: 90px; animation-delay: {{h.d}}">
+              <div style="position: absolute; left: 50px; top: -150px; width: 70px; height: 220px; transform: rotate(-30deg); background: linear-gradient(to top, rgba(255,160,40,.9), rgba(255,80,20,0)); filter: blur(4px)"></div>
+              <div style="position: absolute; inset: 0; border-radius: 30%; background: radial-gradient(circle at 40% 40%, #FFE9A0, #FF7A1A 45%, #5A1A08 80%); box-shadow: 0 0 40px #FF7A1A"></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{h.spike}}" hint-placeholder-val="{{false}}">
+            <div class="spike" style="position: absolute; left: -26px; top: -230px; width: 52px; height: 230px; animation-delay: {{h.d}}; background: linear-gradient(to bottom, #E8F6FF, #8FCBFF 60%, #4E8FD8); clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 0 10px #BFE6FF)"></div>
+          </sc-if>
+          <sc-if value="{{h.geyser}}" hint-placeholder-val="{{false}}">
+            <div class="geyser" style="position: absolute; left: -45px; top: -520px; width: 90px; height: 520px; transform-origin: 50% 100%; animation-delay: {{h.d}}; background: linear-gradient(to top, {{h.c1}}, {{h.c2}} 70%, rgba(255,255,255,0)); border-radius: 40px 40px 10px 10px; filter: drop-shadow(0 0 24px {{h.c1}})"></div>
+          </sc-if>
+          <sc-if value="{{h.pad}}" hint-placeholder-val="{{false}}">
+            <div class="pad" style="position: absolute; left: -110px; top: -60px; width: 220px; height: 70px; border-radius: 50%; animation-delay: {{h.d}}; background: radial-gradient(ellipse, #E9B6FF, #9A3FD8 60%, rgba(120,30,180,0)); box-shadow: 0 0 40px rgba(200,120,255,.9)"></div>
+            <div class="riseup" style="position: absolute; left: -10px; top: -40px; width: 20px; height: 120px; --dx: 0px; animation-duration: 1.2s; animation-delay: {{h.d}}; background: linear-gradient(to top, rgba(230,180,255,.9), rgba(230,180,255,0))"></div>
+          </sc-if>
+          <sc-if value="{{h.impact}}" hint-placeholder-val="{{false}}">
+            <div class="ring" style="position: absolute; left: -130px; top: -34px; width: 260px; height: 68px; border-radius: 50%; border: 10px solid {{h.ringCol}}; box-sizing: border-box; animation-delay: {{h.d2}}"></div>
+            <div class="burst" style="position: absolute; left: -120px; top: -120px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, #FFFFFF, {{h.ringCol}} 40%, rgba(0,0,0,0) 70%); animation-delay: {{h.d2}}"></div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <!-- Partikelfelder -->
+    <sc-if value="{{showRain}}" hint-placeholder-val="{{false}}">
+      <sc-for list="{{rain}}" as="r" hint-placeholder-count="0">
+        <div class="{{r.cls}}" style="position: absolute; left: {{r.x}}; top: {{r.y}}; width: {{r.s}}; height: {{r.h}}; background: {{r.bg}}; border-radius: {{r.br}}; box-shadow: {{r.glow}}; --dx: {{r.dx}}; animation-duration: {{r.t}}; animation-delay: {{r.d}}; opacity: {{r.o}}"></div>
+      </sc-for>
+    </sc-if>
+    <sc-if value="{{showStreaks}}" hint-placeholder-val="{{false}}">
+      <sc-for list="{{streaks}}" as="s" hint-placeholder-count="0">
+        <div class="streak" style="position: absolute; left: 0; top: {{s.y}}; width: {{s.w}}; height: {{s.h}}; background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,{{s.o}}), rgba(255,255,255,0)); animation-duration: {{s.t}}; animation-delay: {{s.d}}"></div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{showFigs}}" hint-placeholder-val="{{false}}">
+      <sc-for list="{{figs}}" as="f" hint-placeholder-count="0">
+        <div class="glowfig fadein" style="position: absolute; left: {{f.x}}; top: {{f.y}}; width: {{f.w}}; height: {{f.h}}; --g: {{f.col}}">
+          <div style="position: absolute; left: 25%; top: 0; width: 50%; height: 25%; border: 3px solid {{f.col}}; box-sizing: border-box"></div>
+          <div style="position: absolute; left: 25%; top: 25%; width: 50%; height: 38%; border: 3px solid {{f.col}}; box-sizing: border-box"></div>
+          <div style="position: absolute; left: 0; top: 25%; width: 25%; height: 38%; border: 3px solid {{f.col}}; box-sizing: border-box"></div>
+          <div style="position: absolute; right: 0; top: 25%; width: 25%; height: 38%; border: 3px solid {{f.col}}; box-sizing: border-box"></div>
+          <div style="position: absolute; left: 25%; top: 63%; width: 25%; height: 37%; border: 3px solid {{f.col}}; box-sizing: border-box"></div>
+          <div style="position: absolute; left: 50%; top: 63%; width: 25%; height: 37%; border: 3px solid {{f.col}}; box-sizing: border-box"></div>
+          <sc-if value="{{f.crown}}" hint-placeholder-val="{{false}}">
+            <div class="bob" style="position: absolute; left: -60px; right: -60px; top: -96px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+              <div class="mc" style="font-size: 40px; color: #FFD15C; text-shadow: 0 0 18px #FFB13B">♛</div>
+              <div style="background: rgba(0,0,0,.35); padding: 2px 8px; font-family: 'Pixelify Sans', sans-serif; font-size: 18px; color: #FFD15C; white-space: nowrap">{{f.label}}</div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{showFog}}" hint-placeholder-val="{{false}}"><div class="fadein" style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(235,245,255,.55), rgba(235,245,255,.25) 60%, rgba(235,245,255,.45)); pointer-events: none"></div></sc-if>
+    <sc-if value="{{showDark}}" hint-placeholder-val="{{false}}"><div class="fadein" style="position: absolute; inset: 0; background: radial-gradient(ellipse 380px 300px at 50% 62%, rgba(0,0,0,.15), rgba(0,0,0,.88) 70%, rgba(0,0,0,.97)); pointer-events: none"></div></sc-if>
+    <sc-if value="{{showVig}}" hint-placeholder-val="{{false}}"><div class="fadein" style="position: absolute; inset: 0; box-shadow: inset 0 0 280px 80px {{vigCol}}; pointer-events: none"></div></sc-if>
+    <sc-if value="{{showFlash}}" hint-placeholder-val="{{false}}"><div class="flash" style="position: absolute; inset: 0; background: {{flashCol}}; pointer-events: none"></div></sc-if>
+
+    <!-- Ankündigungskarte -->
+    <sc-if value="{{showCard}}" hint-placeholder-val="{{false}}">
+      <div class="{{cardCls}}" style="position: absolute; left: 0; right: 0; top: 150px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+        <div class="rise mc" style="display: flex; align-items: center; gap: 14px; font-size: 22px; letter-spacing: 7px; color: {{col}}"><div class="sweep" style="width: 90px; height: 3px; background: {{col}}"></div>{{kicker}}<div class="sweep" style="width: 90px; height: 3px; background: {{col}}"></div></div>
+        <div class="slam mc" style="font-size: 96px; font-weight: 700; letter-spacing: 5px; line-height: 1; color: {{col}}; text-shadow: 6px 6px 0 #1A1A1A, 0 0 50px {{col}}">{{name}}</div>
+        <div class="fadein mc" style="font-size: 30px; color: #FFFFFF; background: rgba(10,8,14,.6); padding: 6px 18px">{{sub}}</div>
+      </div>
+    </sc-if>
+
+    <!-- Bossbar -->
+    <sc-if value="{{showBoss}}" hint-placeholder-val="{{false}}">
+      <div class="fadein" style="position: absolute; left: 0; right: 0; top: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <div class="mc" style="font-size: 22px; color: #FFFFFF; text-shadow: 2px 2px 0 #3F3F3F">{{bossText}}</div>
+        <div style="position: relative; width: 546px; height: 15px; background: rgba(20,20,20,.7); border: 3px solid #111; box-sizing: border-box">
+          <div class="bossfill" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{bossPct}}; background: {{bossCol}}"></div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- Chat -->
+    <div style="position: absolute; left: 12px; bottom: 210px; width: 820px; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{chat}}" as="m" hint-placeholder-count="0">
+        <div class="rise" style="background: rgba(0,0,0,.45); padding: 3px 8px; font-family: 'Pixelify Sans', sans-serif; font-size: 22px; text-shadow: 2px 2px 0 #222"><span style="color: {{m.c1}}">{{m.a}}</span><span style="color: #E8E2F4">{{m.b}}</span></div>
+      </sc-for>
+    </div>
+
+    <div style="position: absolute; left: 687px; top: 963px; display: flex">
+      <sc-for list="{{hearts}}" as="h" hint-placeholder-count="10">
+        <div style="position: relative; width: 24px; height: 27px"><img class="px" src="/_blob/86dcbab8582e08c69f81b28659e00626" alt="" style="position: absolute; width: 27px; height: 27px"><img class="px" src="/_blob/38043d5c11fa4793f33668c00980e907" alt="" style="position: absolute; width: 27px; height: 27px"></div>
+      </sc-for>
+    </div>
+    <div style="position: absolute; left: 687px; top: 1014px; width: 546px; height: 66px"><img class="px" src="/_blob/cf1a11bf396a7408e873ec9ec37ea9cc" alt="" style="position: absolute; width: 546px; height: 66px"></div>
+
+    <sc-if value="{{idle}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; inset: 0; background: rgba(6,4,10,.75); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+        <div class="mc" style="font-size: 48px; color: #FFD15C">Arena-Events · 13 Vorschläge</div>
+        <div style="font-size: 22px; color: #E8E2F4; max-width: 1100px; text-align: center; line-height: 1.5">Ton anschalten und unten ein Event anklicken. Es spielt in seiner Arena ab: Ankündigung, Warnphase, Wirkung.</div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="height: 400px; box-sizing: border-box; padding: 18px 28px; display: flex; gap: 28px; background: #15121C; border-top: 3px solid #3F3950">
+    <div style="width: 1080px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 14px; letter-spacing: 2px; color: #9C95B0; width: 170px">TEST-STEUERUNG<br>(nicht im Spiel)</div>
+        <button class="pick" type="button" onClick="{{toggleSound}}" style="background: {{soundBg}}; color: #0E0C14; font-family: 'Pixelify Sans', sans-serif; font-size: 17px; font-weight: 700; padding: 10px 14px; min-height: 44px; border: 3px solid #FFFFFF">{{soundLabel}}</button>
+      </div>
+      <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 14px; letter-spacing: 3px; color: #FFB13B">ARENA-EREIGNISSE · je Arena, jede Runde 1–2×</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{arenaBtns}}" as="b" hint-placeholder-count="8">
+          <button class="pick" type="button" onClick="{{b.go}}" style="background: {{b.bg}}; color: {{b.fg}}; font-family: 'Pixelify Sans', sans-serif; font-size: 16px; font-weight: 700; padding: 8px 12px; min-height: 44px; border: 3px solid {{b.border}}">{{b.label}}</button>
+        </sc-for>
+      </div>
+      <div style="font-family: 'Pixelify Sans', sans-serif; font-size: 14px; letter-spacing: 3px; color: #FF5C82">ARENA-LAUNEN · in jeder Arena, ab Runde 4, selten</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{launeBtns}}" as="b" hint-placeholder-count="5">
+          <button class="pick" type="button" onClick="{{b.go}}" style="background: {{b.bg}}; color: {{b.fg}}; font-family: 'Pixelify Sans', sans-serif; font-size: 16px; font-weight: 700; padding: 8px 12px; min-height: 44px; border: 3px solid {{b.border}}">{{b.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="flex-grow: 1; background: #1C1826; border: 2px solid #3F3950; padding: 14px 18px; display: flex; flex-direction: column; gap: 6px; overflow: hidden">
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <div class="mc" style="font-size: 26px; font-weight: 700; color: {{infoCol}}">{{infoName}}</div>
+        <div style="font-size: 14px; font-weight: 700; color: #0E0C14; background: {{statusBg}}; padding: 2px 8px">{{infoStatus}}</div>
+      </div>
+      <div style="font-size: 15px; color: #9C95B0">{{infoWhere}}</div>
+      <sc-for list="{{infoLines}}" as="l" hint-placeholder-count="4">
+        <div style="font-size: 16px; line-height: 1.4; color: #E8E2F4"><span style="color: #FFB13B; font-weight: 700">{{l.k}}</span> {{l.v}}</div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1480}}'>
+class Sfx {
+  constructor() { this.ac = null; this.on = false; }
+  unlock() {
+    if (!this.ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ac = this.ac = new AC();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(ac.destination);
+      this.out = ac.createGain(); this.out.gain.value = 0.8; this.out.connect(comp);
+      this.verb = ac.createConvolver(); const len = ac.sampleRate * 3, buf = ac.createBuffer(2, len, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      this.verb.buffer = buf; this.wet = ac.createGain(); this.wet.gain.value = 0.45; this.verb.connect(this.wet); this.wet.connect(this.out);
+      const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; this.noiseBuf = nb;
+    }
+    if (this.ac.state === 'suspended') this.ac.resume();
+  }
+  get t() { return this.ac.currentTime + 0.02; }
+  env(g, t, dur, peak, att, rel) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + Math.max(att, dur - rel)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+  osc(type, f, t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t);
+    if (o.f2) os.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur)); if (o.det) os.detune.value = o.det;
+    let node = os; if (o.lp) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(o.lp, t); if (o.lp2) fl.frequency.exponentialRampToValueAtTime(o.lp2, t + dur * 0.7); fl.Q.value = o.q || 1; os.connect(fl); node = fl; }
+    node.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.8); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    os.start(t); os.stop(t + dur + 0.05);
+  }
+  noise(t, dur, peak, o) {
+    o = o || {}; const ac = this.ac, src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(); src.buffer = this.noiseBuf; src.loop = true;
+    fl.type = o.type || 'lowpass'; fl.frequency.setValueAtTime(o.f || 2000, t); if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dur); fl.Q.value = o.q || 0.8;
+    src.connect(fl); fl.connect(g); this.env(g, t, dur, peak, o.att || 0.005, o.rel || dur * 0.9); g.connect(this.out); if (o.verb) g.connect(this.verb);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  play(name, arg) { if (!this.on || !this.ac) return; try { this[name](this.t, arg); } catch (e) { } }
+  alarm(t) { this.osc('sine', 110, t, 0.9, 0.6, { f2: 70 }); [[659, 0], [880, 0.12]].forEach(([f, d]) => { this.osc('square', f, t + d, 0.18, 0.05, { lp: 2400 }); this.osc('sine', f * 2, t + d, 0.4, 0.04, { verb: true }); }); this.noise(t, 0.4, 0.15, { type: 'bandpass', f: 600, f2: 3000, q: 1.2 }); }
+  laune(t) {
+    this.osc('sine', 55, t, 2.0, 0.9, { f2: 35 }); this.noise(t, 1.2, 0.3, { f: 3000, f2: 200, rel: 1.0 });
+    [[220, 0], [277, 0.18], [330, 0.36], [440, 0.54]].forEach(([f, d]) => { this.osc('sawtooth', f, t + d, 1.4 - d, 0.05, { lp: 900, lp2: 3000, verb: true }); this.osc('sine', f * 2, t + d, 1.0, 0.04, { verb: true }); });
+    [1760, 2217, 2637].forEach((f, i) => this.osc('sine', f, t + 0.6 + i * 0.07, 1.2, 0.03, { verb: true }));
+  }
+  warnTick(t) { this.osc('square', 988, t, 0.06, 0.04, { lp: 3000 }); }
+  end(t) { [[880, 0], [659, 0.1]].forEach(([f, d]) => this.osc('sine', f, t + d, 0.35, 0.05, { verb: true })); }
+  float(t) { [523, 659, 784, 1046, 1318].forEach((f, i) => this.osc('sine', f, t + i * 0.12, 1.6, 0.04, { verb: true, att: 0.2 })); this.osc('sine', 1568, t + 0.8, 2.0, 0.03, { verb: true, att: 0.5 }); }
+  gold(t) { [1046, 1318, 1568, 2093, 2637, 3136].forEach((f, i) => { this.osc('sine', f, t + i * 0.045, 0.5, 0.08, { verb: true }); }); this.noise(t, 0.5, 0.07, { type: 'highpass', f: 7000, f2: 11000, verb: true }); }
+  drone(t) { [55, 58, 82].forEach((f) => this.osc('sawtooth', f, t, 3.5, 0.06, { lp: 260, lp2: 700, att: 0.8, verb: true })); }
+}
+const SFX = new Sfx();
+const MCS = {
+  thunder: '/_blob/a7fb5f0b7a0ba0368d2a554edb053f1e', thunder2: '/_blob/e35bdf5fef2febe8fbafb9b8b33157fa', wind: '/_blob/103442738c1438e5b2b2d89739ba40a0', wind2: '/_blob/272e9b574b0385419c18aa67ae35f56a',
+  lavapop: '/_blob/6c3257e80ce167bb125f6fd34f832b75', lava: '/_blob/f72446393ce2caa6655ab361dc9bb2b3', resonate: '/_blob/a06ec3cef808b8e5576f191dffc0087f', shimmer: '/_blob/aee6107c3b01e9bfce8b63eaa785abc4',
+  whirl: '/_blob/b2e70928905f7a365e9d6096ddff2f0c', slime: '/_blob/8547a556d2b4694a63fa87d712fad8c0', horn: '/_blob/a9f0ef2b2fa844c4c211aae21ab2e09d', wither: '/_blob/439aa5f4c79001d7e60197d5f1538c8f',
+  cave: '/_blob/56ee387d0c426d7672742166b97b0ab2', rain: '/_blob/1265a092492d278c6f6b77e1199c208b', drip: '/_blob/2f24d9fe772739769b5050ebdcc0234e', snow: '/_blob/4eb39aa311d5311d5fa8eb0fbe19108c',
+  ominous: '/_blob/39176aed4e0477ed139ace9f5b1d1a9d', bell: '/_blob/749db13c40ef4eb4832218b8eb2a1280', ignite: '/_blob/c4995539409c81999b57a96e86f6189d', explode2: '/_blob/a0257384b52f6f85afde999e62401bad',
+  explode: '/_blob/8b21787fc7d2a510a76afc1d01dab461', fireball: '/_blob/8b35c9fc6d22b19491ba2a86a486bc42', glass: '/_blob/bd5e053165ac1fb1f47c8e9d18f61637', orb: '/_blob/b9860279f99056b3c3c0d68572a0e4b1', fire: '/_blob/e0d5d7ceb396990920cd59bcb46ff9e1'
+};
+const BUF = {};
+function loadMc(ac) { Object.keys(MCS).forEach((k) => { if (BUF[k]) return; BUF[k] = 'lade'; fetch(MCS[k]).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((d) => { BUF[k] = d; }).catch(() => { BUF[k] = null; }); }); }
+function mc(name, vol, pitch, delay) {
+  if (!SFX.on || !SFX.ac) return; const b = BUF[name]; if (!b || b === 'lade') return;
+  const src = SFX.ac.createBufferSource(); src.buffer = b; src.playbackRate.value = pitch || (0.9 + Math.random() * 0.2);
+  const g = SFX.ac.createGain(); g.gain.value = vol == null ? 0.9 : vol; src.connect(g); g.connect(SFX.out); src.start(SFX.ac.currentTime + (delay || 0));
+}
+const BG = {
+  saeulenhalle: '/_blob/f1ae180a58d9277a3db5edca8134c8e8', inseln: '/_blob/25a4d5a329abf401b278a04532d4a4b4', lava: '/_blob/38bf0434f9c55f77d57db4a65874f287', labyrinth: '/_blob/ce9faa1481fd3a20df5a86500a4f9f1e',
+  eis: '/_blob/c055dcb3fcf939dda40e3721cb4b350b', wasser: '/_blob/ed80407d7f9f48bcbed23abb0154cc78', pilz: '/_blob/e4ea64c4734307b2f2d818c32e5a3cbf', amethyst: '/_blob/ce02f5639b2f958b7bfc2bf54891c612'
+};
+const C = (x, y, w) => ({ x, y, w });
+const field = (n, mk) => Array.from({ length: n }, (_, i) => mk(i, ((i * 73) % 100) / 100, ((i * 37) % 100) / 100));
+const RAIN = {
+  snow: (n) => field(n, (i, a, b) => ({ cls: 'fall', x: (a * 2200 - 200) + 'px', y: '0px', s: (6 + (i % 3) * 3) + 'px', h: (6 + (i % 3) * 3) + 'px', bg: '#FFFFFF', br: '0', glow: 'none', dx: (260 + b * 200) + 'px', t: (1.1 + b * 0.8).toFixed(2) + 's', d: (-b * 2).toFixed(2) + 's', o: 0.9 })),
+  ember: (n) => field(n, (i, a, b) => ({ cls: 'riseup', x: (a * 1920) + 'px', y: (700 + b * 380) + 'px', s: '7px', h: '7px', bg: i % 3 ? '#FF9A3A' : '#FFE07A', br: '0', glow: '0 0 10px #FF7A1A', dx: ((b - 0.5) * 120) + 'px', t: (2.4 + b * 1.6).toFixed(2) + 's', d: (-a * 3).toFixed(2) + 's', o: 1 })),
+  bubble: (n) => field(n, (i, a, b) => ({ cls: 'riseup', x: (a * 1920) + 'px', y: (760 + b * 300) + 'px', s: (10 + (i % 3) * 6) + 'px', h: (10 + (i % 3) * 6) + 'px', bg: 'rgba(200,245,255,.25)', br: '50%', glow: 'inset 0 0 0 2px rgba(230,250,255,.8)', dx: ((b - 0.5) * 80) + 'px', t: (2.6 + b * 2).toFixed(2) + 's', d: (-a * 3).toFixed(2) + 's', o: 1 })),
+  spore: (n) => field(n, (i, a, b) => ({ cls: 'riseup', x: (a * 1920) + 'px', y: (600 + b * 480) + 'px', s: '8px', h: '8px', bg: i % 2 ? '#D9A6FF' : '#FFB3E6', br: '0', glow: '0 0 10px #C07AFF', dx: ((b - 0.5) * 200) + 'px', t: (3.4 + b * 2).toFixed(2) + 's', d: (-a * 4).toFixed(2) + 's', o: 0.9 })),
+  coin: (n) => field(n, (i, a, b) => ({ cls: 'fall', x: (a * 1920) + 'px', y: '0px', s: '22px', h: '22px', bg: 'radial-gradient(circle at 35% 35%, #FFF6C8, #FFC93B 50%, #A86A10)', br: '50%', glow: '0 0 12px rgba(255,200,60,.9)', dx: ((b - 0.5) * 60) + 'px', t: (1.6 + b * 1.2).toFixed(2) + 's', d: (-a * 2.5).toFixed(2) + 's', o: 1 })),
+  float: (n) => field(n, (i, a, b) => ({ cls: 'riseup', x: (a * 1920) + 'px', y: (500 + b * 580) + 'px', s: '6px', h: '6px', bg: '#FFFFFF', br: '0', glow: '0 0 10px #CFE6FF', dx: ((b - 0.5) * 60) + 'px', t: (5 + b * 3).toFixed(2) + 's', d: (-a * 6).toFixed(2) + 's', o: 0.9 })),
+  firefly: (n) => field(n, (i, a, b) => ({ cls: 'firefly', x: (560 + a * 800) + 'px', y: (420 + b * 420) + 'px', s: '8px', h: '8px', bg: '#E8FF7A', br: '0', glow: '0 0 14px #C8FF40', dx: ((b - 0.5) * 120) + 'px', t: (2 + b * 2).toFixed(2) + 's', d: (-a * 3).toFixed(2) + 's', o: 1 })),
+  ash: (n) => field(n, (i, a, b) => ({ cls: 'fall', x: (a * 1920) + 'px', y: '0px', s: '6px', h: '6px', bg: '#8A1A22', br: '0', glow: '0 0 8px #FF3040', dx: ((b - 0.5) * 120) + 'px', t: (3 + b * 2).toFixed(2) + 's', d: (-a * 4).toFixed(2) + 's', o: 0.8 }))
+};
+const STREAKS = field(22, (i, a, b) => ({ y: (80 + a * 900) + 'px', w: (200 + b * 400) + 'px', h: (2 + (i % 3)) + 'px', o: (0.35 + b * 0.4).toFixed(2), t: (0.45 + b * 0.5).toFixed(2) + 's', d: (-a).toFixed(2) + 's' }));
+// s: [sound, ms, vol, pitch]; Präfix '*' = eigener Synth-Sound
+const EV = [
+  { id: 'blitz', bg: 'saeulenhalle', kind: 'arena', col: '#9FC8FF', name: 'ZORN DER GÖTTER', sub: 'Blitze schlagen in den leuchtenden Kreisen ein!', status: 'aufgewertet', where: 'Säulenhalle',
+    warn: 2400, act: 1800, circles: [C(640, 760, 260), C(1180, 720, 220), C(930, 880, 300)], hit: 'bolt', warnCol: '#9FC8FF', ringCol: '#CFE6FF', hitGap: 380, flashCol: 'rgba(220,235,255,.85)', tintAct: 'rgba(20,30,70,.35)', tintWarn: 'rgba(20,30,70,.45)', bgWarn: 'brightness(.65) saturate(.7)',
+    sWarn: [['thunder2', 0, 0.35, 0.7]], sHit: [['thunder', 0, 0.9, 1.0]],
+    info: [['Ablauf:', '3 Kreise leuchten 2,4 s blau, dann schlagen nacheinander echte Blitze ein (6 Schaden, Brennen).'], ['Neu:', 'Himmel verdunkelt sich, Donnergrollen in der Warnphase, Kreise wandern bei 2v2 zu den Gruppen.'], ['Taktik:', 'Gegner in einen Kreis drängen; Kämpfe brechen kurz auf.'], ['Technik:', 'Vanilla-Blitz (nur Effekt) + eigener Schaden, Partikel-Ring, Bossbar.']] },
+  { id: 'sturm', bg: 'inseln', kind: 'arena', col: '#E8F6FF', name: 'STURMFRONT', sub: 'Starker Wind von links – haltet euch fest!', status: 'aufgewertet', where: 'Schwebende Inseln',
+    warn: 1800, act: 2600, streaksWarn: true, streaks: true, tilt: true, tintAct: 'rgba(200,220,255,.12)', sWarn: [['wind2', 0, 0.6, 0.8]], sAct: [['wind', 0, 1, 0.9], ['wind', 700, 1, 1.0], ['wind2', 1400, 1, 0.9], ['wind', 2000, 0.8, 1.1]],
+    info: [['Ablauf:', 'Windstreifen kündigen die Richtung an (Pfeil in der Bossbar), dann 2,6 s Schub Richtung Rand.'], ['Neu:', 'Pfeile & Pfeil-Flugbahnen werden mitverweht, Schleichen halbiert den Schub.'], ['Taktik:', 'Gegner am Rand stellen, Rückenwind für Ansturm-Mutationen nutzen.'], ['Technik:', 'Velocity pro Tick, Wind-Partikel (gust), Vanilla Breeze-Windstoß-Sound.']] },
+  { id: 'vulkan', bg: 'lava', kind: 'arena', col: '#FF8A3A', name: 'VULKANAUSBRUCH', sub: 'Der Boden bebt – Lavafontänen und Glutbrocken!', status: 'aufgewertet', where: 'Lavagrube',
+    warn: 2200, act: 2400, rainWarn: ['ember', 40], circles: [C(520, 800, 220), C(1000, 740, 200), C(1380, 820, 240)], hit: 'geyser', c1: '#FF5A1A', c2: '#FFD27A', warnCol: '#FF6A2A', ringCol: '#FF9A3A', hitGap: 260, shakeWarn: true, tintAct: 'rgba(255,80,20,.18)', vig: 'rgba(255,60,0,.5)',
+    sWarn: [['lava', 0, 0.9, 0.8], ['lavapop', 600, 0.8], ['lavapop', 1300, 0.8]], sHit: [['explode2', 0, 0.6, 1.3], ['lavapop', 120, 1.0], ['fire', 200, 0.5]],
+    info: [['Ablauf:', 'Erdbeben + aufsteigende Glut (2,2 s), dann schießen an 3 Kreisen Lava-Geysire hoch und schleudern Spieler in die Luft.'], ['Neu:', 'Zusätzlich fallen 4 Glutbrocken auf zufällige Spieler (Warnschatten am Boden).'], ['Taktik:', 'Geysir als Sprungschanze nutzen – oder Gegner hineinstoßen.'], ['Technik:', 'Block-Display-Säule mit Interpolation, Lava-Partikel, Vanilla Lava-Sounds.']] },
+  { id: 'nacht', bg: 'labyrinth', kind: 'arena', col: '#C8FF40', name: 'NACHTSCHATTEN', sub: 'Das Licht erlischt – nur Glühwürmchen leuchten …', status: 'neu', where: 'Labyrinth',
+    warn: 1600, act: 4200, dark: true, rain: ['firefly', 26], tintWarn: 'rgba(0,0,20,.35)', sWarn: [['cave', 0, 0.9, 0.9]], sAct: [['cave', 1800, 0.6, 0.8]],
+    info: [['Ablauf:', '8 s Dunkelheit (vanilla Darkness-Effekt), Namensschilder ausgeblendet. Glühwürmchen zeigen die Gänge.'], ['Neu:', 'Gegner im Umkreis von 6 Blöcken sind als schwacher Umriss sichtbar – Hinterhalte!'], ['Taktik:', 'Schleichen, Bögen sind nutzlos, Nahkampf entscheidet.'], ['Technik:', 'Darkness-Effekt + ausgeblendete Nametags (Teams), Firefly-Partikel.']] },
+  { id: 'blizzard', bg: 'eis', kind: 'arena', col: '#BFE6FF', name: 'BLIZZARD', sub: 'Schneesturm! Sicht weg, Eiszapfen fallen!', status: 'neu', where: 'Eisfeld',
+    warn: 1800, act: 3200, rainWarn: ['snow', 50], rain: ['snow', 140], fog: true, vig: 'rgba(200,235,255,.8)', circles: [C(700, 780, 200), C(1150, 760, 200)], hit: 'spike', warnCol: '#BFE6FF', ringCol: '#E8F6FF', hitGap: 500, hitAt: 1200,
+    sWarn: [['snow', 0, 0.8], ['wind2', 200, 0.5, 0.7]], sAct: [['wind', 0, 0.7, 0.7], ['wind2', 1200, 0.6, 0.7], ['wind', 2400, 0.6, 0.7]], sHit: [['glass', 0, 0.9, 0.8]],
+    info: [['Ablauf:', 'Schneesturm für 6 s: Sicht stark reduziert, Frostrand am Bildschirm, alle 10 % langsamer.'], ['Neu:', 'Während des Sturms fallen an 2 Kreisen Eiszapfen (wie bisher, aber im Sturm kaum zu sehen).'], ['Taktik:', 'Abstand halten oder im Nebel überraschen.'], ['Technik:', 'Pulverschnee-Frost-Overlay (vanilla), Schnee-Partikel, Slowness I.']] },
+  { id: 'mahlstrom', bg: 'wasser', kind: 'arena', col: '#7FE6FF', name: 'MAHLSTROM', sub: 'Ein Strudel zieht alle zur Mitte!', status: 'neu', where: 'Unterwasser-Dom',
+    warn: 1800, act: 3400, swirl: true, rain: ['bubble', 40], rainWarn: ['bubble', 16], tintAct: 'rgba(0,60,90,.25)', sWarn: [['whirl', 0, 0.8, 0.8]], sAct: [['whirl', 0, 1, 1.0], ['whirl', 1600, 1, 0.9]],
+    info: [['Ablauf:', 'Blasen steigen auf, dann zieht ein Strudel 5 s lang alle Spieler langsam zur Mitte.'], ['Neu:', 'Wer in der Mitte steht, bekommt Atemnot-Schaden – raus kämpfen!'], ['Taktik:', 'Fernkämpfer werden zusammengezogen, Flächen-Mutationen glänzen.'], ['Technik:', 'Sog per Velocity, Bubble-Column-Partikel, Vanilla Strudel-Sound.']] },
+  { id: 'pilze', bg: 'pilz', kind: 'arena', col: '#D9A6FF', name: 'SPRUNGPILZE', sub: 'Die Pilze werden zu Trampolinen!', status: 'neu', where: 'Pilzwald',
+    warn: 1400, act: 3000, rain: ['spore', 50], circles: [C(560, 820, 220), C(960, 760, 200), C(1360, 830, 220)], hit: 'pad', warnCol: '#C07AFF', ringCol: '#E9B6FF', hitGap: 300,
+    sWarn: [['slime', 0, 0.6, 0.6]], sHit: [['slime', 0, 1, 0.8], ['slime', 400, 0.8, 1.1]],
+    info: [['Ablauf:', '3 lila Pilzpolster wachsen aus dem Boden und bleiben 10 s. Wer drauftritt, fliegt 6 Blöcke hoch.'], ['Neu:', 'Sturzangriff: Treffer aus dem Fall nach einem Sprung verursachen +50 % Schaden.'], ['Taktik:', 'Von oben angreifen, über Gegner springen, fliehen.'], ['Technik:', 'Item-Display-Polster, Jump-Boost-Impuls, Sporen-Partikel, Vanilla Schleim-Sound.']] },
+  { id: 'resonanz', bg: 'amethyst', kind: 'arena', col: '#C88CFF', name: 'KRISTALLRESONANZ', sub: 'Die Kristalle singen – alle leuchten durch Wände!', status: 'aufgewertet', where: 'Amethyst-Höhle',
+    warn: 1400, act: 3600, waves: true, figs: [{ x: 1500, y: 590, w: 60, h: 120, col: '#FF6B6B' }, { x: 1610, y: 600, w: 54, h: 108, col: '#6FA0FF' }, { x: 380, y: 610, w: 50, h: 100, col: '#6FA0FF' }], tintAct: 'rgba(120,40,200,.18)', bgAct: 'brightness(.75) saturate(1.3)',
+    sWarn: [['resonate', 0, 0.9, 0.8]], sAct: [['shimmer', 0, 1], ['resonate', 900, 0.9, 1.1], ['resonate', 1800, 0.9, 0.9], ['shimmer', 2600, 0.8]],
+    info: [['Ablauf:', 'Kristallwellen laufen durch die Höhle, danach leuchten alle Spieler 8 s lang durch Wände (Team-Farbe).'], ['Neu:', 'Wer gerade unsichtbar ist (Mutation), wird ebenfalls aufgedeckt.'], ['Taktik:', 'Flanken sehen, Fallen vermeiden, Fernkampf-Zeit.'], ['Technik:', 'Glowing-Effekt mit Team-Farbe, Vanilla Amethyst-Klang.']] },
+  { id: 'goldregen', bg: 'saeulenhalle', kind: 'laune', col: '#FFD15C', name: 'GOLDREGEN', sub: 'Münzen fallen vom Himmel – jede +10 Gold!', status: 'neu', where: 'Alle Arenen · Arena-Laune',
+    warn: 1200, act: 3600, rain: ['coin', 46], tintAct: 'rgba(255,200,60,.08)', vig: 'rgba(255,190,40,.35)', sWarn: [], sAct: [['orb', 300, 0.5, 1.0], ['orb', 700, 0.5, 1.2], ['*gold', 1100], ['orb', 1500, 0.5, 0.9], ['orb', 1900, 0.5, 1.3], ['*gold', 2400], ['orb', 2800, 0.5, 1.1]],
+    info: [['Ablauf:', '10 s regnen Goldmünzen. Jede eingesammelte gibt +10 Gold (max. 150 pro Spieler).'], ['Wann:', 'Ab Runde 4, höchstens 1 Laune pro Runde, ca. 25 % Chance.'], ['Taktik:', 'Wer sammelt, kämpft nicht – riskant, aber lohnend für den Shop.'], ['Technik:', 'Item-Displays fallen, Einsammeln per Nähe, eigener Gold-Sound + vanilla Orb.']] },
+  { id: 'blutmond', bg: 'pilz', kind: 'laune', col: '#FF4D5E', name: 'BLUTMOND', sub: '+25 % Schaden · Treffer heilen 15 % – für alle!', status: 'neu', where: 'Alle Arenen · Arena-Laune',
+    warn: 1400, act: 4000, moon: true, rain: ['ash', 30], tintWarn: 'rgba(120,0,10,.35)', tintAct: 'rgba(150,0,15,.35)', vig: 'rgba(150,0,10,.75)', bgAct: 'saturate(.6) brightness(.8)', sWarn: [['ominous', 0, 0.9]], sAct: [['wither', 0, 0.35, 0.8], ['*drone', 300]],
+    info: [['Ablauf:', 'Der Himmel färbt sich rot, ein Blutmond geht auf. 15 s: +25 % Schaden und 15 % Lebensraub für alle.'], ['Wann:', 'Ab Runde 4, selten. Kämpfe werden kurz und brutal.'], ['Taktik:', 'Aggressiv spielen – oder bis zum Ende ausweichen.'], ['Technik:', 'Zeitwechsel + rotes Overlay im Resource Pack, Attribut-Modifier, vanilla Wither-Sound leise.']] },
+  { id: 'meteor', bg: 'eis', kind: 'laune', col: '#FF9A3A', name: 'METEORITENSCHAUER', sub: 'Achtet auf die Schatten am Boden!', status: 'neu', where: 'Alle Arenen · Arena-Laune',
+    warn: 2000, act: 2800, circles: [C(480, 790, 200), C(860, 720, 180), C(1240, 800, 220), C(1500, 740, 180)], hit: 'meteor', warnCol: '#FF6A2A', ringCol: '#FFB13B', hitGap: 420, shakeHit: true, tintAct: 'rgba(255,120,40,.12)',
+    sWarn: [['ignite', 0, 0.8, 0.6]], sHit: [['fireball', 0, 0.7, 0.8], ['explode', 300, 0.7, 1.0]],
+    info: [['Ablauf:', '4 Schatten am Boden wachsen 2 s lang, dann schlagen Meteore ein (5 Schaden, Feuer, Rückstoß).'], ['Wann:', 'Ab Runde 4, selten, in jeder Arena.'], ['Taktik:', 'Bewegung erzwingen – Stehenbleiben wird bestraft.'], ['Technik:', 'Fallende Block-Displays (Magmablock), Explosions-Partikel ohne Blockschaden.']] },
+  { id: 'schwerelos', bg: 'inseln', kind: 'laune', col: '#CFE6FF', name: 'SCHWERELOSIGKEIT', sub: 'Die Schwerkraft fällt aus – Sprünge werden riesig!', status: 'neu', where: 'Alle Arenen · Arena-Laune',
+    warn: 1200, act: 4000, rain: ['float', 50], bob: true, tintAct: 'rgba(160,200,255,.12)', sWarn: [], sAct: [['*float', 0], ['shimmer', 600, 0.5, 1.4]],
+    info: [['Ablauf:', '10 s geringe Schwerkraft: hohe Sprünge, langsames Fallen, Rückstoß fliegt weiter.'], ['Wann:', 'Ab Runde 4, selten. Nicht in Arenen mit großen Abgründen.'], ['Taktik:', 'Luftkämpfe, Gegner mit Rückstoß aus der Arena schlagen.'], ['Technik:', 'Gravity-Attribut (seit 1.20.5) + Slow-Falling, End-Rod-Partikel.']] },
+  { id: 'kopfgeld', bg: 'wasser', kind: 'laune', col: '#FFD15C', name: 'KOPFGELD', sub: 'Bot_Ben ist markiert – sein Kill bringt 250 Gold!', status: 'neu', where: 'Alle Arenen · Arena-Laune',
+    warn: 1200, act: 3800, figs: [{ x: 1010, y: 500, w: 90, h: 180, col: '#FFD15C', crown: true, label: 'Bot_Ben · 250 Gold' }], vig: 'rgba(255,190,40,.3)', sWarn: [['horn', 0, 0.9]], sAct: [['bell', 200, 0.7]],
+    info: [['Ablauf:', 'Der Spieler mit den meisten Kills wird markiert: leuchtet durch Wände, Krone über dem Kopf.'], ['Wann:', 'Wenn jemand 3+ Kills in Folge hat, ab Runde 4.'], ['Taktik:', 'Alle gegen den Anführer – Aufholmechanik für schwächere Teams.'], ['Technik:', 'Glowing + Text-Display mit Krone, vanilla Ziegenhorn.']] }
+];
+const STATUS_BG = { neu: '#5BD16B', aufgewertet: '#4F8DFF' };
+class Component extends DCLogic {
+  constructor(props) { super(props); this.timers = []; this.state = { ev: null, phase: 'idle', hitOn: false, card: false, cardOut: false, flash: false, shake: 0, bossPct: 0, chat: [] }; }
+  componentWillUnmount() { this.stop(); }
+  stop() { this.timers.forEach(clearTimeout); this.timers.forEach(clearInterval); this.timers = []; }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  snd(list, base) { (list || []).forEach(([n, ms, v, p]) => this.later(() => { if (n[0] === '*') SFX.play(n.slice(1)); else mc(n, v, p); }, (base || 0) + ms)); }
+  pulse(key, ms) { this.setState({ [key]: false }); this.later(() => this.setState({ [key]: true }), 20); this.later(() => this.setState({ [key]: false }), ms); }
+  play(i) {
+    this.stop(); const E = EV[i];
+    this.setState({ ev: i, phase: 'off', hitOn: false, card: false, cardOut: false, flash: false, bossPct: 100, chat: [] });
+    this.later(() => {
+      this.setState({ phase: 'warn', card: true, chat: [{ a: E.kind === 'laune' ? '✦ ARENA-LAUNE: ' : '◆ EREIGNIS: ', c1: E.col, b: E.sub }] });
+      SFX.play(E.kind === 'laune' ? 'laune' : 'alarm'); this.snd(E.sWarn);
+      if (E.shakeWarn) this.setState({ shake: Date.now() });
+      const n = Math.round(E.warn / 100); for (let k = 1; k <= n; k++) this.later(() => { this.setState({ bossPct: 100 - k / n * 100 }); if (k % 5 === 0) SFX.play('warnTick'); }, k * 100);
+    }, 40);
+    this.later(() => this.setState({ cardOut: true }), 40 + Math.max(1100, E.warn - 500));
+    const T = 40 + E.warn;
+    this.later(() => {
+      this.setState({ phase: 'act', card: false, hitOn: true, bossPct: 100 }); this.snd(E.sAct);
+      if (E.hit) {
+        const at = E.hitAt || 0;
+        (E.circles || []).forEach((c, k) => this.later(() => { this.snd(E.sHit); if (E.hit === 'bolt') this.pulse('flash', 450); if (E.hit === 'bolt' || E.shakeHit || E.hit === 'geyser') this.setState({ shake: Date.now() }); }, at + k * (E.hitGap || 300) + (E.hit === 'meteor' ? 650 : (E.hit === 'spike' ? 480 : 80))));
+      }
+      const n = Math.round(E.act / 100); for (let k = 1; k <= n; k++) this.later(() => this.setState({ bossPct: 100 - k / n * 100 }), k * 100);
+    }, T);
+    this.later(() => { this.setState({ phase: 'done', hitOn: false }); SFX.play('end'); this.setState({ chat: this.state.chat.concat([{ a: '◆ ', c1: '#9C95B0', b: E.name.charAt(0) + E.name.slice(1).toLowerCase() + ' ist vorbei.' }]) }); }, T + E.act);
+  }
+  renderVals() {
+    const s = this.state; const E = s.ev == null ? null : EV[s.ev]; const ph = s.phase;
+    const warn = ph === 'warn', act = ph === 'act';
+    const btn = (e, i) => ({ label: e.name.charAt(0) + e.name.slice(1).toLowerCase() + (e.kind === 'arena' ? ' · ' + e.where : ''), bg: s.ev === i ? e.col : '#2A2536', fg: s.ev === i ? '#0E0C14' : '#E8E2F4', border: s.ev === i ? '#FFFFFF' : e.col, go: () => { SFX.unlock(); if (SFX.ac) loadMc(SFX.ac); this.play(i); } });
+    const v = {
+      idle: ph === 'idle', bg: BG[E ? E.bg : 'saeulenhalle'], shakeCls: Date.now() - s.shake < 450 ? 'shake' : '', tiltCls: E && E.tilt && act ? 'tilt' : (E && E.bob && act ? 'drift' : ''),
+      bgFilter: E && warn && E.bgWarn ? E.bgWarn : (E && act && E.bgAct ? E.bgAct : 'none'),
+      tint: E ? (warn ? (E.tintWarn || 'rgba(0,0,0,.12)') : (act ? (E.tintAct || 'rgba(0,0,0,0)') : 'rgba(0,0,0,0)')) : 'rgba(0,0,0,0)',
+      showMoon: !!(E && E.moon && (warn || act)), showSwirl: !!(E && E.swirl && act), showWaves: !!(E && E.waves && (warn || act)), waves: [{ d: '0s' }, { d: '.55s' }, { d: '1.1s' }],
+      showCircles: !!(E && E.circles && (warn || (act && !s.hitOn))) || !!(E && E.circles && warn), warnCol: E ? (E.warnCol || '#FF4D5E') : '#fff', warnFill: E ? 'radial-gradient(ellipse closest-side, rgba(0,0,0,0) 55%, ' + (E.warnCol || '#FF4D5E') + '55 100%)' : 'none',
+      circles: E && E.circles ? E.circles.map((c) => ({ l: (c.x - c.w / 2) + 'px', t: (c.y - c.w * 0.11) + 'px', w: c.w + 'px', h: (c.w * 0.22) + 'px' })) : [],
+      showHits: !!(E && E.hit && act && s.hitOn),
+      hits: E && E.circles ? E.circles.map((c, k) => { const d = ((E.hitAt || 0) + k * (E.hitGap || 300)) / 1000; const d2 = d + (E.hit === 'meteor' ? 0.65 : (E.hit === 'spike' ? 0.48 : 0.08)); return { x: c.x + 'px', y: c.y + 'px', d: d.toFixed(2) + 's', d2: d2.toFixed(2) + 's', bolt: E.hit === 'bolt', meteor: E.hit === 'meteor', spike: E.hit === 'spike', geyser: E.hit === 'geyser', pad: E.hit === 'pad', impact: E.hit !== 'pad', top: -(c.y + 40) + 'px', len: (c.y + 40) + 'px', ringCol: E.ringCol || '#FFFFFF', c1: E.c1 || '#FF5A1A', c2: E.c2 || '#FFD27A' }; }) : [],
+      showRain: !!(E && ((warn && E.rainWarn) || (act && E.rain))), rain: E ? (warn && E.rainWarn ? RAIN[E.rainWarn[0]](E.rainWarn[1]) : (E.rain ? RAIN[E.rain[0]](E.rain[1]) : [])) : [],
+      showStreaks: !!(E && ((warn && E.streaksWarn) || (act && E.streaks))), streaks: warn ? STREAKS.slice(0, 8) : STREAKS,
+      showFigs: !!(E && E.figs && act), figs: E && E.figs ? E.figs.map((f) => ({ x: f.x + 'px', y: f.y + 'px', w: f.w + 'px', h: f.h + 'px', col: f.col, crown: !!f.crown, label: f.label || '' })) : [],
+      showFog: !!(E && E.fog && act), showDark: !!(E && E.dark && act), showVig: !!(E && E.vig && act), vigCol: E ? (E.vig || 'transparent') : 'transparent',
+      showFlash: s.flash, flashCol: E ? (E.flashCol || 'rgba(255,255,255,.8)') : '#fff',
+      showCard: !!(E && s.card), cardCls: s.cardOut ? 'cardout' : '', col: E ? E.col : '#fff', kicker: E ? (E.kind === 'laune' ? 'ARENA-LAUNE' : 'ARENA-EREIGNIS · ' + E.where.toUpperCase()) : '', name: E ? E.name : '', sub: E ? E.sub : '',
+      showBoss: !!(E && (warn || act)), bossText: E ? (warn ? E.name + ' in ' + Math.max(1, Math.ceil(s.bossPct / 100 * E.warn / 1000)) + ' s' : E.name + ' · aktiv') : '', bossPct: s.bossPct + '%', bossCol: E ? (warn ? '#E8364A' : E.col) : '#fff',
+      chat: s.chat, hearts: Array.from({ length: 10 }, () => ({})),
+      toggleSound: () => { SFX.unlock(); if (SFX.ac) loadMc(SFX.ac); SFX.on = !SFX.on; if (SFX.on) SFX.play('end'); this.forceUpdate(); }, soundBg: SFX.on ? '#5BD16B' : '#F4F1FA', soundLabel: SFX.on ? 'Ton: an' : 'Ton anschalten',
+      arenaBtns: EV.map((e, i) => [e, i]).filter(([e]) => e.kind === 'arena').map(([e, i]) => btn(e, i)),
+      launeBtns: EV.map((e, i) => [e, i]).filter(([e]) => e.kind === 'laune').map(([e, i]) => btn(e, i)),
+      infoName: E ? E.name : 'Wie Events funktionieren', infoCol: E ? E.col : '#FFD15C', infoStatus: E ? E.status.toUpperCase() : 'KONZEPT', statusBg: E ? STATUS_BG[E.status] : '#FFD15C', infoWhere: E ? E.where : 'Gilt für alle Events',
+      infoLines: E ? E.info.map(([k, v]) => ({ k, v })) : [
+        { k: 'Ankündigung:', v: 'Große Karte in Event-Farbe + Bossbar mit Countdown, eigener Alarm-Sound.' },
+        { k: 'Warnphase:', v: 'Immer 1–2,5 s mit sichtbaren Kreisen/Partikeln – nie unfair.' },
+        { k: 'Arena-Ereignisse:', v: 'gehören zur Arena, 1–2× pro Runde.' },
+        { k: 'Arena-Launen:', v: 'selten, in jeder Arena, verändern die ganze Runde kurz.' }
+      ]
+    };
+    return v;
+  }
+}
+</script>
+</body>
+</html>
