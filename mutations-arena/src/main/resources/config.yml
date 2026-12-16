@@ -25,7 +25,7 @@ gold:
   goldhaufen: 100
 
 goldhaufen:
-  modus: sofort             # sofort = drüberlaufen · einnehmen = einige Sekunden im Ring stehen (Gegner im Ring = umkämpft)
+  modus: einnehmen          # einnehmen = 2 s im Ring stehen (Gegner im Ring = umkämpft) · sofort = drüberlaufen
   einnehmen-sekunden: 2
 
 ereignisse:

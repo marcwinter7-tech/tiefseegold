@@ -68,7 +68,7 @@ public final class GameConfig {
         launenFromRound = c.getInt("ereignisse.launen-ab-runde", 4);
         launenChance = c.getDouble("ereignisse.launen-chance", 0.3);
         launenAtSeconds = c.getInt("ereignisse.launen-nach", 18);
-        goldPileMode = c.getString("goldhaufen.modus", "sofort");
+        goldPileMode = c.getString("goldhaufen.modus", "einnehmen");
         goldPileCaptureTicks = Math.max(10, (int) Math.round(c.getDouble("goldhaufen.einnehmen-sekunden", 2.0) * 20));
 
         List<Integer> rounds = c.getIntegerList("draft.runden");

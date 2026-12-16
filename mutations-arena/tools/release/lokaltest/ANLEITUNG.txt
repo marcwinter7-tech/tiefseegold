@@ -40,7 +40,7 @@ EVENTS UND GOLDHAUFEN AUSPROBIEREN (während eines Kampfes, z. B. in /arena solo
                          Arena-Laune: goldregen, blutmond, meteor, schwerelos, kopfgeld
   /arena goldhaufen      Goldhaufen 4 Blöcke vor dir (mit 5 s Ankündigung)
   Einstellungen in plugins/MutationsArena/config.yml:
-    goldhaufen.modus: sofort      (drüberlaufen)  oder  einnehmen  (2 s im Ring stehen)
+    goldhaufen.modus: einnehmen   (2 s im Ring stehen, Standard)  oder  sofort  (drüberlaufen)
     ereignisse.launen-ab-runde / launen-chance   (wie oft Arena-Launen kommen)
 
 RESOURCE PACK (neue Optik für Draft, Shop, HUD, Runden-Start, Rundenende,
