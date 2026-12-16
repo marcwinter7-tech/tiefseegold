@@ -182,7 +182,7 @@ public final class UhrwerkFabrik extends ArenaDesign {
     /** Förderband mit Kisten (Schienen auf dunklem Band) auf der Seite -x. */
     private void conveyor(Canvas c) {
         int x0 = -26;
-        for (int z = -10; z <= 10; z++) {
+        for (int z = 6; z <= 22; z++) {
             c.set(x0, 0, z, "black_terracotta");
             c.set(x0 + 1, 0, z, "black_terracotta");
             c.set(x0 - 1, 0, z, "yellow_concrete");
@@ -190,8 +190,8 @@ public final class UhrwerkFabrik extends ArenaDesign {
             if (z % 5 == 0) c.set(x0, 1, z, "barrel[facing=up]");
             if (z % 5 == 2) c.set(x0 + 1, 1, z, "waxed_copper_bulb[lit=true,powered=false]");
         }
-        c.set(x0, 0, -11, "observer[facing=south,powered=false]");
-        c.set(x0 + 1, 0, 11, "crafter[crafting=false,orientation=up_north,triggered=false]");
+        c.set(x0, 0, 5, "observer[facing=south,powered=false]");
+        c.set(x0 + 1, 0, 23, "crafter[crafting=false,orientation=up_north,triggered=false]");
     }
 
     /** Kolbenreihe im Boden mit Warnstreifen. */

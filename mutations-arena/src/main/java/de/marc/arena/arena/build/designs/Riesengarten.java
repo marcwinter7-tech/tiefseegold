@@ -211,7 +211,7 @@ public final class Riesengarten extends ArenaDesign {
 
     /** Riesige Grashalme als Deckung, in Büscheln. */
     private void grassBlades(Canvas c, long seed) {
-        int[][] tufts = {{20, 3}, {11, -14}, {28, 22}, {4, 31}};
+        int[][] tufts = {{20, 8}, {11, -14}, {27, 19}, {7, 29}};
         for (int[] t : tufts)
             for (int i = 0; i < 6; i++) {
                 int x = t[0] + (int) Math.round(Math.cos(i * 1.3) * 1.8), z = t[1] + (int) Math.round(Math.sin(i * 1.3) * 1.8);
