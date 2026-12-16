@@ -1,0 +1,149 @@
+"""Gemeinsame Grafik für Arena-Events: Ankündigungs-Plakette (Kicker), Schattenband, Event-Symbole.
+
+Wird vom Pack-Generator (Glyphen) und vom Design-Prototyp (Vorschaubilder) benutzt, damit beides
+pixelgleich aussieht. Maße in GUI-Pixeln (1 GUI-Pixel = 3 Bildschirmpixel bei GUI-Skalierung 3).
+"""
+import os
+
+import numpy as np
+from PIL import Image
+
+# id, Name, Art, Arena, Farbe, Symbol (Textur relativ zu textures/), Bossbar-Farbe, Untertitel
+EVENTS = [
+    ('blitz', 'Zorn der Götter', 'arena', 'Säulenhalle', '#9FC8FF', 'item/trident.png', 'blue',
+     'Blitze schlagen in den Funkenkreisen ein!'),
+    ('sturm', 'Sturmfront', 'arena', 'Schwebende Inseln', '#E8F6FF', 'item/wind_charge.png', 'white',
+     'Starker Wind – schleich dich fest!'),
+    ('vulkan', 'Vulkanausbruch', 'arena', 'Lavagrube', '#FF8A3A', 'item/magma_cream.png', 'red',
+     'Lavafontänen schießen aus dem See!'),
+    ('nacht', 'Nachtschatten', 'arena', 'Labyrinth', '#C8FF40', 'item/echo_shard.png', 'green',
+     'Das Licht erlischt – nur Glühwürmchen leuchten'),
+    ('blizzard', 'Blizzard', 'arena', 'Eisfeld', '#BFE6FF', 'item/snowball.png', 'white',
+     'Schneesturm! Eiszapfen fallen in die Kreise'),
+    ('mahlstrom', 'Mahlstrom', 'arena', 'Unterwasser-Dom', '#7FE6FF', 'item/heart_of_the_sea.png', 'blue',
+     'Ein Strudel zieht alle zur Mitte!'),
+    ('pilze', 'Sprungpilze', 'arena', 'Pilzwald', '#FF6B6B', 'block/red_mushroom.png', 'pink',
+     'Die Pilzkappen werden zu Trampolinen!'),
+    ('resonanz', 'Kristallresonanz', 'arena', 'Amethyst-Höhle', '#C88CFF', 'item/amethyst_shard.png', 'purple',
+     'Die Kristalle singen – alle leuchten durch Wände'),
+    ('goldregen', 'Goldregen', 'laune', '', '#FFD15C', 'item/gold_nugget.png', 'yellow',
+     'Goldnuggets regnen – jedes +10 Gold!'),
+    ('blutmond', 'Blutmond', 'laune', '', '#FF4D5E', 'block/wither_rose.png', 'red',
+     '+25 % Schaden · Treffer heilen 15 %'),
+    ('meteor', 'Meteoritenschauer', 'laune', '', '#FF9A3A', 'item/fire_charge.png', 'red',
+     'Achtet auf die Schatten am Boden!'),
+    ('schwerelos', 'Schwerelosigkeit', 'laune', '', '#CFE6FF', 'item/phantom_membrane.png', 'white',
+     'Die Schwerkraft fällt aus!'),
+    ('kopfgeld', 'Kopfgeld', 'laune', '', '#FFD15C', 'item/golden_helmet.png', 'yellow',
+     'Bot_Ben ist markiert – 250 Gold für den Kill!'),
+]
+
+
+def hexrgb(h):
+    h = h.lstrip('#')
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def mix(a, b, t):
+    return tuple(int(round(a[i] * (1 - t) + b[i] * t)) for i in range(3))
+
+
+def fc(rgb, a=1.0):
+    """0..255-RGB -> px-Farbe (0..1, mit Alpha)."""
+    return (rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, a)
+
+
+def load_tex(assets, rel, size=16):
+    img = Image.open(os.path.join(assets, 'textures', rel)).convert('RGBA')
+    if img.height > img.width:
+        img = img.crop((0, 0, img.width, img.width))
+    if img.size != (size, size):
+        img = img.resize((size, size), Image.NEAREST)
+    return img
+
+
+def kicker(font, assets, ev, label=None):
+    """Plakette über dem Titel: Band mit Schwalbenschwanz-Enden, Symbol links und rechts, Text in MC-Schrift.
+
+    Gibt ein RGBA-Bild in GUI-Pixeln zurück (Höhe 18)."""
+    eid, name, kind, arena, col, icon, _, _ = ev
+    c = hexrgb(col)
+    laune = kind == 'laune'
+    text = label or ('ARENA-LAUNE' if laune else 'ARENA-EREIGNIS')
+    sub = '' if laune else arena.upper()
+    tw = font.text_width(text)
+    sw = font.text_width(sub) if sub else 0
+    gap = 7 if sub else 0
+    inner = 16 + 4 + tw + (gap + sw if sub else 0) + 4 + 16
+    W = inner + 2 * 10
+    H = 18
+    a = np.zeros((H, W, 4), np.uint8)
+
+    dark = (21, 18, 28)
+    edge = (8, 7, 11)
+    trim = c if not laune else (255, 92, 130)
+    trim_lo = mix(trim, (0, 0, 0), 0.45)
+    # Körper
+    for y in range(H):
+        for x in range(W):
+            body = 8 <= x < W - 8
+            # Schwalbenschwanz-Enden
+            if not body:
+                ex = x if x < 8 else W - 1 - x
+                notch = abs(y - (H - 1) / 2)
+                if ex < 8 - (0 if notch > 3 else (4 - int(notch))) and (2 <= y <= H - 3):
+                    a[y, x] = (*trim_lo, 255)
+                    if y in (2, H - 3) or ex == 0:
+                        a[y, x] = (*edge, 255)
+                continue
+            if y == 0 or y == H - 1:
+                a[y, x] = (*edge, 255)
+            elif y == 1:
+                a[y, x] = (*trim, 255)
+            elif y == H - 2:
+                a[y, x] = (*trim_lo, 255)
+            else:
+                t = (y - 2) / (H - 4)
+                a[y, x] = (*mix((34, 29, 44), dark, t), 240)
+        # seitliche Kanten des Körpers
+    for y in range(H):
+        for x in (8, W - 9):
+            if 0 < y < H - 1:
+                a[y, x] = (*edge, 255)
+    img = Image.fromarray(a, 'RGBA')
+    ic = load_tex(assets, icon)
+    img.alpha_composite(ic, (10, 1))
+    img.alpha_composite(ic.transpose(Image.FLIP_LEFT_RIGHT) if 'trident' in icon else ic, (W - 26, 1))
+    cv = np.zeros((H, W, 4), np.float64)
+    light = mix(trim, (255, 255, 255), 0.55)
+    x = 10 + 16 + 4
+    x = font.draw(cv, x, 5, text, fc(light), shadow=fc(mix(trim, (0, 0, 0), 0.75)))
+    if sub:
+        cx = x + 2
+        # kleine Raute als Trenner
+        for dy, w in ((-1, 1), (0, 3), (1, 1)):
+            for dx in range(w):
+                cv[9 + dy, cx + dx - (w // 2) + 1] = fc(trim)
+        font.draw(cv, x + gap, 5, sub, fc((200, 194, 218)), shadow=fc((40, 36, 52)))
+    txt = Image.fromarray((np.clip(cv, 0, 1) * 255).astype(np.uint8), 'RGBA')
+    img.alpha_composite(txt)
+    if laune:
+        # Funkeln an den Ecken
+        sp = (255, 236, 160, 255)
+        for (sx, sy) in ((9, 0), (W - 10, H - 1), (W // 2, 0)):
+            for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+                if 0 <= sx + dx < W and 0 <= sy + dy < H:
+                    img.putpixel((sx + dx, sy + dy), sp)
+    return img
+
+
+def shade_band(w=420, h=64):
+    """Weiches dunkles Band hinter Titel und Untertitel (für Lesbarkeit), in 4 Stufen quantisiert."""
+    ys = np.linspace(-1, 1, h)[:, None]
+    xs = np.linspace(-1, 1, w)[None, :]
+    a = np.clip(1 - np.abs(ys) ** 2.2, 0, 1) * np.clip(1 - np.abs(xs) ** 3, 0, 1)
+    a = np.round(a * 4) / 4 * 0.55
+    out = np.zeros((h, w, 4), np.uint8)
+    out[..., :3] = (10, 8, 14)
+    out[..., 3] = (a * 255).astype(np.uint8)
+    return Image.fromarray(out, 'RGBA')

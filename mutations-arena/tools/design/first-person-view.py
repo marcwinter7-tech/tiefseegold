@@ -2,6 +2,7 @@
 # Nutzung: python3 -I fpview.py <client-raw-dir> <arena-export.txt> <out.png> <out.json>
 import json
 import math
+import os
 import re
 import sys
 
@@ -232,7 +233,34 @@ for fig_def in FIGS:
                 img[yy, xx] = fig[fy, fx, :3] * (1 - fogf) + img[yy, xx] * fogf
     enemies.append({'name': name, 'x': cx * 2, 'top': y0 * 2, 'h': hpx * 2, 'dist': round(float(zc), 1)})
 
+proj = []
+if os.environ.get('PROJGRID'):
+    R = int(os.environ.get('PROJGRID'))
+    for gx in range(-R, R + 1):
+        for gz in range(-R, R + 1):
+            px_, pz_ = gx + 0.5, gz + 0.5
+            try:
+                gy = ground(px_, pz_)
+            except IndexError:
+                continue
+            if gy < -5:
+                continue
+            rel = np.array([px_, gy, pz_]) - cam
+            zc = rel @ fwd
+            if zc <= 1.0:
+                continue
+            cx = (rel @ right) / (zc * th) * (H / 2) + W / 2
+            cy = -(rel @ up) / (zc * th) * (H / 2) + H / 2
+            if not (0 <= cx < W and 0 <= cy < H):
+                continue
+            # sichtbar? Tiefe knapp über dem Boden prüfen
+            yy = int(cy) - 1
+            if yy < 0:
+                continue
+            vis = bool(depth[yy, int(cx)] >= zc - 0.6)
+            proj.append({'x': px_, 'z': pz_, 'y': int(gy), 'sx': round(cx * 2, 1), 'sy': round(cy * 2, 1), 'ppb': round(1.0 / (zc * th) * (H / 2) * 2, 2), 'dist': round(float(zc), 2), 'vis': vis})
+
 out = Image.fromarray(img.clip(0, 255).astype(np.uint8)).resize((W * 2, H * 2), Image.NEAREST)
 out.save(OUT_PNG)
-json.dump({'enemies': enemies, 'unknown': [n for n, t in types.items() if t == 0]}, open(OUT_JSON, 'w'))
+json.dump({'enemies': enemies, 'proj': proj, 'cam': [float(cam[0]), float(cam[1]), float(cam[2])], 'unknown': [n for n, t in types.items() if t == 0]}, open(OUT_JSON, 'w'))
 print('fertig', out.size, 'Gegner:', enemies, 'ohne Textur:', [n for n, t in types.items() if t == 0][:20])
