@@ -34,6 +34,16 @@ ALLEIN SPIELEN
   /arena stop            Match / Training beenden
   /arena hilfe           Alle Befehle
 
+RESOURCE PACK (neue Optik für Draft, Shop und HUD + eigene Sounds)
+  * Ist im Plugin eingebaut – du musst nichts extra herunterladen.
+  * Beim Betreten der Arena fragt Minecraft: "Server-Ressourcenpaket verwenden?"
+    -> auf "Ja" klicken. Danach siehst du die neuen Karten, den neuen Shop und das HUD.
+  * Kam keine Frage? In der Serverliste den Server auswählen -> "Bearbeiten" ->
+    "Server-Ressourcenpakete: Aktiviert" einstellen, neu verbinden. Oder im Spiel: /arena pack
+  * Abgelehnt? Alles funktioniert trotzdem, nur in der alten Optik.
+  * Beim Verlassen (/arena verlassen) wird das Pack automatisch wieder abgeschaltet.
+  * Status prüfen: /arena pack status
+
 MIT FREUNDEN (im selben Netzwerk)
   Freunde verbinden sich mit deiner lokalen IP statt "localhost".
   /arena start 2v2   oder   /arena start ffa
