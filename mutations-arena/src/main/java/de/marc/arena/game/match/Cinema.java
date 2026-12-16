@@ -1,0 +1,590 @@
+package de.marc.arena.game.match;
+
+import de.marc.arena.api.ArenaInfo;
+import de.marc.arena.api.Mutation;
+import de.marc.arena.api.Rarity;
+import de.marc.arena.game.pack.PackItems;
+import de.marc.arena.game.ui.Screen;
+import de.marc.arena.game.util.Text;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.object.ObjectContents;
+import net.kyori.adventure.text.object.PlayerHeadObjectContents;
+import net.kyori.adventure.title.TitlePart;
+import org.bukkit.Color;
+import org.bukkit.FireworkEffect;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Firework;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.inventory.meta.FireworkMeta;
+import org.bukkit.util.Transformation;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Vollbild-Abläufe nach den abgenommenen Designs: Runden-Start (start.dc.html), Rundenende (ende.dc.html)
+ * und Siegerehrung (matchende.dc.html). Spieler ohne Resource Pack sehen weiterhin die einfachen Vanilla-Titel.
+ */
+final class Cinema {
+
+    private static final Map<String, String> ARENA_COL = Map.of(
+            "saeulenhalle", "#F2E3B3", "schwebende_inseln", "#8FE3FF", "lavagrube", "#FF7A2A", "labyrinth", "#7BEA88",
+            "eisfeld", "#B9E6FF", "unterwasser_dom", "#5EE8C8", "pilzwald", "#FF6B8A", "amethyst_hoehle", "#C58BFF",
+            "netherfestung", "#FF5A4A");
+    private static final Map<String, String> ARENA_HINT = Map.of(
+            "saeulenhalle", "Zorn der Götter – Blitze schlagen in Funkenkreise ein",
+            "schwebende_inseln", "Sturmfront und bröckelnde Brücken",
+            "lavagrube", "Vulkanausbruch – Lavafontänen schießen hoch",
+            "labyrinth", "Wandernde Hecken und Nachtschatten",
+            "eisfeld", "Blizzard – Schneesturm und fallende Eiszapfen",
+            "unterwasser_dom", "Mahlstrom und Blasenfontänen",
+            "pilzwald", "Sprungpilze und Sporenwolken",
+            "amethyst_hoehle", "Kristallresonanz und Höhlenbeben");
+
+    private final Match m;
+    private final Map<UUID, int[]> roundStart = new HashMap<>();   // kills, deaths für Rundenstatistik
+    private final Map<UUID, Double> roundDamage = new HashMap<>();
+    private int combatStartTick;
+
+    Cinema(Match match) { this.m = match; }
+
+    private static boolean pack(Player p) { return Screen.pack(p); }
+
+    private TextColor arenaColor() {
+        ArenaInfo a = m.arena();
+        return TextColor.fromHexString(ARENA_COL.getOrDefault(a == null ? "" : a.id(), "#FFD15C"));
+    }
+
+    private String arenaId() { return m.arena() == null ? "" : m.arena().id(); }
+
+    private List<Player> online() {
+        List<Player> out = new ArrayList<>();
+        for (ArenaPlayer ap : m.players()) {
+            Player p = ap.player();
+            if (p != null && p.isOnline()) out.add(p);
+        }
+        return out;
+    }
+
+    // ================================================================== Runden-Start
+
+    private int startTotal;
+
+    void startRound(int totalTicks) {
+        startTotal = totalTicks;
+        roundStart.clear();
+        roundDamage.clear();
+        for (ArenaPlayer ap : m.players()) {
+            roundStart.put(ap.uuid(), new int[]{ap.kills(), ap.deaths()});
+            roundDamage.put(ap.uuid(), ap.damageDealt());
+        }
+        for (Player p : online()) {
+            if (!pack(p)) continue;
+            // Einblendung aus Schwarz
+            Screen.title(p, Screen.overlay("fs_black", null), Component.empty(), 0, 6, 14);
+            Screen.sound(p, "start.whoosh", 1f, 1f);
+        }
+    }
+
+    /** @return true, wenn die Pack-Spieler versorgt sind (Vanilla-Countdown nur für die übrigen) */
+    void announceTick(int elapsed) {
+        int vsAt = startTotal - 100, c3 = startTotal - 60;
+        for (Player p : online()) {
+            if (!pack(p)) continue;
+            ArenaPlayer ap = m.player(p);
+            if (elapsed == 12) {
+                Screen.title(p, arenaTitle(0), arenaSub(), 4, 400, 8);
+                Screen.sound(p, "start.title." + arenaId(), 1f, 1f);
+            } else if (elapsed > 12 && elapsed < c3 && elapsed % 3 == 0) {
+                p.sendTitlePart(TitlePart.TITLE, arenaTitle(elapsed / 3));
+            }
+            if (elapsed == vsAt && ap != null) {
+                p.sendTitlePart(TitlePart.SUBTITLE, vsLine(ap));
+                Screen.sound(p, "start.vs", 1f, 1f);
+                String hint = ARENA_HINT.get(arenaId());
+                if (hint != null) m.context().actionBar(p, "<" + arenaColor().asHexString() + ">✦ Besonderheit: <white>" + hint);
+            }
+            int[] counts = {c3, c3 + 20, c3 + 40};
+            for (int i = 0; i < 3; i++) {
+                if (elapsed != counts[i]) continue;
+                int n = 3 - i;
+                Screen.title(p, Screen.overlay("count_" + n, null), Component.empty(), 0, 22, 2);
+                Screen.sound(p, "start.count." + n, 1f, 1f);
+            }
+        }
+    }
+
+    private Component arenaTitle(int frame) {
+        ArenaInfo a = m.arena();
+        String name = a == null ? "Arena" : a.displayName();
+        TextColor col = arenaColor();
+        Component text = Component.text(name.toUpperCase(Locale.GERMAN), col, TextDecoration.BOLD);
+        String rays = "start_rays_" + "abcd".charAt(Math.floorMod(frame, 4));
+        return Screen.behind(text, Screen.overlay("title_band", null), Screen.overlay(rays, col),
+                Screen.overlay("start_emblem_" + arenaId(), null), Screen.overlay("title_glow", col));
+    }
+
+    private Component arenaSub() {
+        ArenaInfo a = m.arena();
+        return Component.text().append(Component.text("— ", NamedTextColor.GRAY)).append(Component.text("RUNDE " + m.round(), arenaColor(), TextDecoration.BOLD))
+                .append(Component.text(" —", NamedTextColor.GRAY)).build();
+    }
+
+    static Component head(ArenaPlayer ap) {
+        Player p = ap.player();
+        PlayerHeadObjectContents.Builder b = ObjectContents.playerHead().id(ap.uuid()).name(ap.name()).hat(true);
+        if (p != null) {
+            for (var prop : p.getPlayerProfile().getProperties()) {
+                if (!"textures".equals(prop.getName())) continue;
+                b.profileProperty(prop.getSignature() == null ? PlayerHeadObjectContents.property(prop.getName(), prop.getValue())
+                        : PlayerHeadObjectContents.property(prop.getName(), prop.getValue(), prop.getSignature()));
+            }
+        }
+        return Component.object(b.build());
+    }
+
+    private Component vsLine(ArenaPlayer me) {
+        Bout b = me.bout();
+        List<Side> sides = b == null ? m.sides() : b.sides();
+        TextComponent.Builder out = Component.text();
+        for (int i = 0; i < sides.size(); i++) {
+            Side s = sides.get(i);
+            TextColor c = s.color().text;
+            TextComponent.Builder part = Component.text();
+            Component name = Component.text(s.plainName().toUpperCase(Locale.GERMAN), c, TextDecoration.BOLD);
+            Component lives = Component.text(" ❤" + s.lives() + " ", NamedTextColor.RED);
+            Component heads = Component.empty();
+            for (ArenaPlayer ap : s.members()) heads = heads.append(head(ap)).append(Component.text(" "));
+            if (i == 0) part.append(name).append(Component.text(" ")).append(heads).append(lives);
+            else part.append(lives).append(heads).append(name);
+            out.append(part.build());
+            if (i < sides.size() - 1) out.append(Component.text("  ")).append(Screen.glyph("vs", null)).append(Component.text("  "));
+        }
+        return out.build();
+    }
+
+    void fight(Player p) {
+        combatStartTick = m.ticksNow();
+        Screen.title(p, Screen.behind(null, Screen.overlay("fs_white", null), Screen.overlay("fight", null)), Component.empty(), 0, 16, 10);
+        Screen.sound(p, "start.fight", 1f, 1f);
+    }
+
+    // ================================================================== Rundenende
+
+    private static final Pattern INCOME = Pattern.compile("\\+(\\d+) (.+)");
+    private int endTotal;
+    private final Map<UUID, List<String[]>> goldLines = new HashMap<>();
+    private final Map<UUID, Integer> goldBefore = new HashMap<>();
+    private int loss;
+    private final Map<Side, Integer> livesBefore = new HashMap<>();
+
+    /** Aufruf zu Beginn von endRound(), bevor Leben abgezogen werden. */
+    void beforeRoundEnd() {
+        livesBefore.clear();
+        for (Side s : m.sides()) livesBefore.put(s, s.lives());
+        goldBefore.clear();
+        for (ArenaPlayer ap : m.players()) goldBefore.put(ap.uuid(), ap.gold());
+    }
+
+    void roundEnd(int totalTicks, int lossLives, Map<ArenaPlayer, List<String>> income) {
+        endTotal = totalTicks;
+        loss = lossLives;
+        goldLines.clear();
+        for (Map.Entry<ArenaPlayer, List<String>> e : income.entrySet()) {
+            List<String[]> lines = new ArrayList<>();
+            for (String s : e.getValue()) {
+                Matcher mt = INCOME.matcher(Text.plain(s));
+                if (mt.find()) lines.add(new String[]{mt.group(2), mt.group(1)});
+            }
+            goldLines.put(e.getKey().uuid(), lines);
+        }
+        for (Player p : online()) {
+            if (!pack(p)) continue;
+            Screen.title(p, Screen.overlay("fs_white", null), Component.empty(), 0, 2, 9);
+            Screen.sound(p, "end.freeze", 1f, 1f);
+        }
+    }
+
+    private Side loserOf(Bout b) {
+        if (b == null) return null;
+        for (Side s : b.sides()) if (s != b.winner()) return s;
+        return null;
+    }
+
+    void roundEndTick(int elapsed) {
+        for (Player p : online()) {
+            ArenaPlayer ap = m.player(p);
+            if (ap == null || ap.bout() == null || !pack(p)) continue;
+            Bout b = ap.bout();
+            boolean won = b.winner() == ap.side();
+            Side loser = loserOf(b);
+            if (elapsed == 18) {
+                Screen.title(p, Component.empty().append(Screen.overlay("title_band", null)).append(Screen.overlay(won ? "end_win" : "end_lose", null)),
+                        resultSub(b), 0, 400, 10);
+                Screen.sound(p, won ? "end.win" : "end.lose", 1f, 1f);
+            }
+            if (won && elapsed >= 18 && elapsed < 70 && elapsed % 3 == 0) confetti(p, ap.side());
+            // Leben mit Vanilla-Herzen; beim Verlierer zerbrechen sie einzeln
+            int lifeStart = 46;
+            int steps = Math.max(1, loss);
+            if (elapsed >= lifeStart && elapsed <= lifeStart + steps * 6 + 4 && (elapsed - lifeStart) % 2 == 0) {
+                int broken = Math.min(steps, (elapsed - lifeStart) / 6);
+                p.sendTitlePart(TitlePart.SUBTITLE, livesLine(b, broken, (elapsed - lifeStart) % 6));
+                if ((elapsed - lifeStart) % 6 == 0 && broken > 0 && broken <= steps) Screen.sound(p, "end.crack", 0.9f, 1f);
+            }
+            int specialAt = lifeStart + steps * 6 + 10;
+            if (elapsed == specialAt && loser != null) {
+                int next = m.config().lossBase + (m.round() + 1) / 2;
+                if (loser.lives() <= 0) {
+                    Screen.title(p, Component.text("AUSGESCHIEDEN!", TextColor.color(0xFF4D5E), TextDecoration.BOLD),
+                            Component.text().append(Component.text(loser.plainName(), loser.color().text, TextDecoration.BOLD))
+                                    .append(Component.text(" ist raus · weiter zur Siegerehrung …", NamedTextColor.GRAY)).build(), 4, 40, 8);
+                    Screen.sound(p, "end.eliminated", 1f, 1f);
+                } else if (loser.lives() <= next) {
+                    Screen.title(p, Component.text("MATCHBALL!", TextColor.color(0xFF4D3A), TextDecoration.BOLD),
+                            Component.text(loser.plainName() + " hat nur noch " + loser.lives() + " ❤", NamedTextColor.WHITE), 4, 36, 8);
+                    Screen.sound(p, "end.matchball", 1f, 1f);
+                }
+            }
+            // Gold-Abrechnung
+            List<String[]> lines = goldLines.getOrDefault(ap.uuid(), List.of());
+            int goldAt = specialAt + 14;
+            for (int i = 0; i < lines.size(); i++) {
+                if (elapsed != goldAt + i * 8) continue;
+                p.sendMessage(Component.text().append(Screen.glyph("chat_coin", null)).append(Component.text(" +" + lines.get(i)[1] + " ", TextColor.color(0xFFD15C)))
+                        .append(Component.text(lines.get(i)[0], NamedTextColor.GRAY)).build());
+                Screen.sound(p, "end.coin", 0.8f, 1f);
+            }
+            int sumAt = goldAt + lines.size() * 8 + 4;
+            if (elapsed >= sumAt && elapsed <= sumAt + 16 && elapsed % 2 == 0) {
+                int from = goldBefore.getOrDefault(ap.uuid(), ap.gold());
+                int shown = from + (int) Math.round((ap.gold() - from) * Math.min(1, (elapsed - sumAt) / 16.0));
+                m.context().actionBar(p, "<gray>Dein Gold: <gold><bold>" + shown);
+                if (elapsed == sumAt + 16) Screen.sound(p, "hud.gold", 1f, 1f);
+            }
+            // Statistik + Ausblick
+            int statsAt = Math.min(endTotal - 30, sumAt + 24);
+            if (elapsed == statsAt) {
+                int[] st = roundStart.getOrDefault(ap.uuid(), new int[]{0, 0});
+                double dmg = ap.damageDealt() - roundDamage.getOrDefault(ap.uuid(), 0.0);
+                int secs = Math.max(0, (m.ticksNow() - combatStartTick) / 20);
+                m.context().actionBar(p, "<gray>Schaden <white>" + Text.num(dmg) + " <dark_gray>· <gray>Kills <white>" + (ap.kills() - st[0])
+                        + " <dark_gray>· <gray>Tode <white>" + (ap.deaths() - st[1]) + " <dark_gray>· <gray>Rundenzeit <white>" + secs / 60 + ":" + String.format("%02d", secs % 60));
+                boolean draftNext = m.config().draftRounds.contains(m.round() + 1);
+                p.sendTitlePart(TitlePart.SUBTITLE, Component.text("Zurück in die Lobby · Nächste Runde" + (draftNext ? ": DRAFT!" : " " + (m.round() + 1)), TextColor.color(0xFFD15C)));
+            }
+            if (elapsed == endTotal - 12) {
+                Screen.title(p, Screen.overlay("fs_black", null), Component.empty(), 10, 30, 10);
+                Screen.sound(p, "end.whoosh", 1f, 1f);
+            }
+        }
+    }
+
+    private Component resultSub(Bout b) {
+        Side w = b.winner();
+        Side l = loserOf(b);
+        if (w == null) return Component.text("Unentschieden", NamedTextColor.GRAY);
+        TextComponent.Builder t = Component.text().append(Component.text(w.plainName(), w.color().text, TextDecoration.BOLD))
+                .append(Component.text(" besiegt ", NamedTextColor.WHITE));
+        if (l != null) t.append(Component.text(l.plainName(), l.color().text, TextDecoration.BOLD));
+        return t.append(Component.text("  ·  Runde " + m.round(), NamedTextColor.GRAY)).build();
+    }
+
+    /** Zwei Herzleisten nebeneinander (je Herz 2 Leben, wie Vanilla); beim Verlierer brechen `broken` Leben weg. */
+    private Component livesLine(Bout b, int broken, int phase) {
+        TextComponent.Builder out = Component.text();
+        List<Side> sides = b.sides();
+        for (int i = 0; i < sides.size(); i++) {
+            Side s = sides.get(i);
+            boolean loser = s != b.winner();
+            int before = livesBefore.getOrDefault(s, s.lives());
+            int now = loser ? Math.max(0, before - broken) : before;
+            out.append(Component.text(s.plainName().toUpperCase(Locale.GERMAN) + " ", s.color().text, TextDecoration.BOLD));
+            int hearts = Math.max(1, (Math.max(before, m.config().startLives) + 1) / 2);
+            for (int h = 0; h < hearts; h++) {
+                int lifeIdx = h * 2;
+                String g;
+                if (now >= lifeIdx + 2) g = "heart_full";
+                else if (now == lifeIdx + 1) g = "heart_half";
+                else if (loser && before > lifeIdx && phase < 4 && now <= lifeIdx && now + 2 > lifeIdx) g = phase < 2 ? "heart_break_1" : "heart_break_2";
+                else g = "heart_empty";
+                out.append(Screen.glyph(g, null));
+            }
+            out.append(Component.text(" " + now + (loser && broken > 0 ? "  −" + broken : ""), loser ? TextColor.color(0xFF6B6B) : NamedTextColor.WHITE));
+            if (i < sides.size() - 1) out.append(Component.text("     "));
+        }
+        return out.build();
+    }
+
+    private void confetti(Player p, Side side) {
+        Location eye = p.getEyeLocation();
+        org.bukkit.util.Vector dir = eye.getDirection().normalize();
+        Location front = eye.clone().add(dir.multiply(3)).add(0, 1.5, 0);
+        Color[] cols = {Color.fromRGB(side.color().text.value()), Color.fromRGB(255, 209, 92), Color.WHITE};
+        for (Color c : cols) p.spawnParticle(Particle.DUST, front, 6, 1.6, 0.4, 1.6, 0, new Particle.DustOptions(c, 1.3f));
+    }
+
+    // ================================================================== Siegerehrung
+
+    private int matchTotal;
+    private Side winner;
+    private final List<ArenaPlayer> podium = new ArrayList<>();
+    private final List<TextDisplay> tags = new ArrayList<>();
+    private Location podiumBase;
+    private final List<String[]> awards = new ArrayList<>();
+    private String lastKill = "";
+
+    void noteKill(String text) { lastKill = text == null ? "" : text; }
+
+    private static double score(ArenaPlayer ap) {
+        return ap.kills() * 300 + ap.assists() * 120 + ap.damageDealt() * 8 + ap.goldEarned() / 20.0 - ap.deaths() * 60;
+    }
+
+    void matchEnd(Side win, int totalTicks) {
+        winner = win;
+        matchTotal = totalTicks;
+        podium.clear();
+        awards.clear();
+        removeTags();
+        // Rangliste: Sieger zuerst, dann nach Leben/Runden; innerhalb der Seite nach Punkten
+        List<Side> order = new ArrayList<>(m.sides());
+        order.sort(Comparator.comparing((Side s) -> s != win).thenComparing(s -> -s.lives()).thenComparing(s -> -s.roundsWon()));
+        List<ArenaPlayer> ranked = new ArrayList<>();
+        for (Side s : order) {
+            List<ArenaPlayer> mem = new ArrayList<>(s.members());
+            mem.sort(Comparator.comparingDouble(Cinema::score).reversed());
+            ranked.addAll(mem);
+        }
+        // 2 gegen 2: Gold = MVP Sieger, Eisen = Mitspieler, Kupfer = bester Gegner
+        boolean teams = order.size() > 0 && order.get(0).members().size() > 1;
+        if (teams) {
+            List<ArenaPlayer> w = new ArrayList<>(order.get(0).members());
+            w.sort(Comparator.comparingDouble(Cinema::score).reversed());
+            podium.addAll(w.subList(0, Math.min(2, w.size())));
+            if (order.size() > 1 && !order.get(1).members().isEmpty()) {
+                List<ArenaPlayer> l = new ArrayList<>(order.get(1).members());
+                l.sort(Comparator.comparingDouble(Cinema::score).reversed());
+                podium.add(l.get(0));
+            }
+        } else {
+            podium.addAll(ranked.subList(0, Math.min(3, ranked.size())));
+        }
+        try {
+            Location spawn = m.arenasService().lobbySpawn();
+            podiumBase = spawn.clone().add(-22, 0, -8);
+        } catch (Exception e) {
+            podiumBase = null;
+        }
+        // Auszeichnungen
+        List<ArenaPlayer> all = new ArrayList<>(m.players());
+        if (!all.isEmpty()) {
+            ArenaPlayer mvp = all.stream().max(Comparator.comparingDouble(Cinema::score)).get();
+            awards.add(new String[]{"MVP", mvp.name(), String.format(Locale.GERMAN, "%,d Punkte", Math.round(score(mvp))), "#FFD15C", "chat_crown"});
+            ArenaPlayer killer = all.stream().max(Comparator.comparingInt(ArenaPlayer::kills)).get();
+            awards.add(new String[]{"MEISTE KILLS", killer.name(), killer.kills() + " Kills", "#FF6B6B", "chat_sword"});
+            ArenaPlayer rich = all.stream().max(Comparator.comparingInt(ArenaPlayer::goldEarned)).get();
+            awards.add(new String[]{"GOLDESEL", rich.name(), String.format(Locale.GERMAN, "%,d Gold verdient", rich.goldEarned()), "#FFB13B", "chat_coin"});
+            ArenaPlayer lucky = null;
+            Mutation best = null;
+            for (ArenaPlayer ap : all) for (Mutation mu : ap.mutations()) {
+                if (best == null || mu.rarity().ordinal() > best.rarity().ordinal()) { best = mu; lucky = ap; }
+            }
+            if (lucky != null) awards.add(new String[]{"MYTHEN-GLÜCK", lucky.name(), "zog „" + best.name() + "“ " + "★".repeat(best.rarity().ordinal() + 1),
+                    best.rarity() == Rarity.MYTHIC ? "#FF5C82" : "#FFB13B", "chat_star"});
+        }
+        for (Player p : online()) {
+            if (!pack(p)) continue;
+            Screen.title(p, Component.empty().append(Screen.overlay("fs_black", null)).append(Screen.overlay("match_over", null)),
+                    Component.text(lastKill, TextColor.color(0xFF6B6B)), 0, 40, 0);
+            Screen.sound(p, "match.boom", 1f, 1f);
+        }
+    }
+
+    /** Spieler auf das Podest bzw. davor stellen (nach PlayerStates.lobby). */
+    void placeForCeremony() {
+        if (podiumBase == null) return;
+        Location[] spots = {
+                podiumBase.clone().add(0, 3, 0), podiumBase.clone().add(0, 2, -3), podiumBase.clone().add(0, 1, 3)};
+        for (int i = 0; i < podium.size() && i < 3; i++) {
+            Player p = podium.get(i).player();
+            if (p == null) continue;
+            Location l = spots[i].clone();
+            l.setYaw(-90);
+            l.setPitch(0);
+            p.teleport(l);
+            m.freezeForCeremony(p.getUniqueId(), true);
+        }
+        int k = 0;
+        for (ArenaPlayer ap : m.players()) {
+            if (podium.contains(ap)) continue;
+            Player p = ap.player();
+            if (p == null) continue;
+            Location l = podiumBase.clone().add(8.5, 0, -2.5 + (k++ % 6) * 1.2);
+            l.setYaw(90);
+            l.setPitch(-6);
+            p.teleport(l);
+        }
+    }
+
+    void matchTick(int elapsed) {
+        if (elapsed == 2) placeForCeremony();
+        List<Player> online = online();
+        TextColor wc = winner == null ? NamedTextColor.WHITE : winner.color().text;
+        for (Player p : online) {
+            if (!pack(p)) continue;
+            if (elapsed == 14) Screen.sound(p, "match.rise", 1f, 1f);
+            if (elapsed == 38) {
+                Component name = Component.text(winner == null ? "UNENTSCHIEDEN" : winner.plainName().toUpperCase(Locale.GERMAN) + " GEWINNT!", wc, TextDecoration.BOLD);
+                Screen.title(p, Screen.behind(name, Screen.overlay("fs_white", null), Screen.overlay("title_band", null), Screen.overlay("match_trophy", null)),
+                        scoreLine(), 0, 400, 20);
+                Screen.sound(p, "match.anthem", 1f, 1f);
+            }
+            if (elapsed == 41) {
+                Component name = Component.text(winner == null ? "UNENTSCHIEDEN" : winner.plainName().toUpperCase(Locale.GERMAN) + " GEWINNT!", wc, TextDecoration.BOLD);
+                p.sendTitlePart(TitlePart.TITLE, Screen.behind(name, Screen.overlay("title_band", null), Screen.overlay("match_trophy", null)));
+            }
+            for (int i = 0; i < awards.size(); i++) {
+                if (elapsed != 150 + i * 30) continue;
+                String[] a = awards.get(i);
+                TextColor c = TextColor.fromHexString(a[3]);
+                p.sendTitlePart(TitlePart.SUBTITLE, Component.text().append(Component.text(a[0] + " · ", c, TextDecoration.BOLD))
+                        .append(Component.text(a[1], NamedTextColor.WHITE, TextDecoration.BOLD)).append(Component.text("  " + a[2], NamedTextColor.GRAY)).build());
+                p.sendMessage(Component.text().append(Screen.glyph(a[4], null)).append(Component.text(" " + a[0] + " ", c, TextDecoration.BOLD))
+                        .append(Component.text(a[1], NamedTextColor.WHITE)).append(Component.text(" · " + a[2], NamedTextColor.GRAY)).build());
+                Screen.sound(p, "match.award", 1f, 1f);
+            }
+            if (elapsed == 290) statsTable(p);
+            if (elapsed >= matchTotal - 15 * 20 && (matchTotal - elapsed) % 20 == 0 && elapsed < matchTotal) {
+                int s = (matchTotal - elapsed) / 20;
+                m.context().actionBar(p, "<white>Zurück in die Lobby in <gold>" + s + " s");
+                Screen.sound(p, "match.tick", 0.6f, 1f);
+            }
+        }
+        // Namensschilder über dem Podest (Platz 3, 2, 1)
+        int[] tagAt = {120, 105, 90};
+        for (int i = 0; i < podium.size() && i < 3; i++) {
+            if (elapsed != tagAt[i]) continue;
+            spawnTag(i);
+            for (Player p : online) {
+                if (pack(p)) Screen.sound(p, "match.place." + (i + 1), 1f, 1f);
+                if (i == 0) p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1f);
+            }
+        }
+        // Feuerwerk über der Ruhmeshalle
+        if (podiumBase != null && elapsed >= 38 && elapsed < 260 && elapsed % 12 == 0) firework(elapsed);
+        if (elapsed == matchTotal - 2) removeTags();
+        // Spieler ohne Pack: einfache Titel
+        if (elapsed == 38) for (Player p : online) if (!pack(p)) {
+            Screen.title(p, Component.text(winner == null ? "Unentschieden" : winner.plainName() + " gewinnt!", wc, TextDecoration.BOLD), scoreLine(), 10, 100, 20);
+        }
+    }
+
+    private Component scoreLine() {
+        List<String> parts = new ArrayList<>();
+        for (Side s : m.sides()) parts.add(s.lives() + " ❤");
+        int secs = Math.max(0, m.ticksNow() / 20);
+        return Component.text("Endstand " + String.join(" : ", parts) + " · " + m.round() + " Runden · " + secs / 60 + ":" + String.format("%02d", secs % 60) + " Min.",
+                NamedTextColor.WHITE);
+    }
+
+    private void spawnTag(int place) {
+        if (podiumBase == null) return;
+        ArenaPlayer ap = podium.get(place);
+        boolean teams = m.sides().size() == 2 && m.sides().get(0).members().size() > 1;
+        String label = teams ? (place == 0 ? "★ MVP ★" : place == 1 ? "SIEGER" : "BESTER GEGNER") : (place + 1) + ". PLATZ";
+        TextColor[] pc = {TextColor.color(0xFFD15C), TextColor.color(0xD8DEE6), TextColor.color(0xE08A4F)};
+        double[] y = {3 + 2.45, 2 + 2.45, 1 + 2.45};
+        double[] z = {0, -3, 3};
+        Location at = podiumBase.clone().add(0, y[place], z[place]);
+        TextDisplay d = at.getWorld().spawn(at, TextDisplay.class, e -> {
+            e.setPersistent(false);
+            e.setBillboard(Display.Billboard.CENTER);
+            e.setShadowed(true);
+            e.text(Component.text().append(Component.text(label, pc[place], TextDecoration.BOLD)).append(Component.newline())
+                    .append(Component.text(ap.name(), ap.side().color().text)).build());
+            e.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(0.1f, 0.1f, 0.1f), new AxisAngle4f()));
+        });
+        tags.add(d);
+        m.plugin().getServer().getScheduler().runTaskLater(m.plugin(), () -> {
+            if (!d.isValid()) return;
+            d.setInterpolationDelay(0);
+            d.setInterpolationDuration(6);
+            float s = place == 0 ? 1.6f : 1.25f;
+            d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(s, s, s), new AxisAngle4f()));
+        }, 2L);
+    }
+
+    private void removeTags() {
+        for (TextDisplay d : tags) if (d.isValid()) d.remove();
+        tags.clear();
+    }
+
+    private void firework(int elapsed) {
+        Color c = winner == null ? Color.WHITE : Color.fromRGB(winner.color().text.value());
+        Location l = podiumBase.clone().add(3 + m.random().nextDouble() * 6, 7 + m.random().nextInt(4), -6 + m.random().nextDouble() * 12);
+        try {
+            Firework fw = l.getWorld().spawn(l, Firework.class, f -> {
+                FireworkMeta meta = f.getFireworkMeta();
+                meta.addEffect(FireworkEffect.builder().with(elapsed % 24 == 0 ? FireworkEffect.Type.BALL_LARGE : FireworkEffect.Type.STAR)
+                        .withColor(c, Color.fromRGB(255, 209, 92)).withFade(Color.WHITE).trail(true).flicker(true).build());
+                meta.setPower(0);
+                f.setFireworkMeta(meta);
+            });
+            fw.setTicksToDetonate(8 + m.random().nextInt(10));
+        } catch (Exception ignored) {}
+    }
+
+    private void statsTable(Player p) {
+        p.sendMessage(Component.text("━━━━━━━━━━ MATCH-STATISTIK ━━━━━━━━━━", TextColor.color(0xFFD15C), TextDecoration.BOLD));
+        List<ArenaPlayer> all = new ArrayList<>(m.players());
+        all.sort(Comparator.comparing((ArenaPlayer a) -> a.side() != winner).thenComparing(Comparator.comparingDouble(Cinema::score).reversed()));
+        int rank = 1;
+        for (ArenaPlayer ap : all) {
+            TextComponent.Builder line = Component.text()
+                    .append(Component.text(rank++ + ". ", NamedTextColor.GRAY))
+                    .append(Component.text(ap.name(), ap.side().color().text, TextDecoration.BOLD))
+                    .append(Component.text("  " + ap.kills() + " K · " + ap.deaths() + " T · " + ap.assists() + " A · " + Text.num(ap.damageDealt()) + " Schaden · ", NamedTextColor.WHITE))
+                    .append(Component.text(String.format(Locale.GERMAN, "%,d Gold", ap.goldEarned()), TextColor.color(0xFFD15C)));
+            p.sendMessage(line.build());
+            if (!ap.mutations().isEmpty()) {
+                TextComponent.Builder ml = Component.text().append(Component.text("    ", NamedTextColor.GRAY));
+                boolean first = true;
+                for (Mutation mu : ap.mutations()) {
+                    if (!first) ml.append(Component.text(", ", NamedTextColor.DARK_GRAY));
+                    ml.append(Text.mm(Text.color(mu.rarity()) + mu.name()));
+                    first = false;
+                }
+                p.sendMessage(ml.build());
+            }
+            Screen.sound(p, "match.row", 0.6f, 1f);
+        }
+    }
+
+    void cleanup() {
+        removeTags();
+        for (ArenaPlayer ap : podium) m.freezeForCeremony(ap.uuid(), false);
+    }
+
+    @SuppressWarnings("unused")
+    private static Component glyphs(String s) { return PackItems.glyphs(s); }
+
+    static Map<String, Integer> unused() { return new LinkedHashMap<>(); }
+}

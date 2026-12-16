@@ -102,6 +102,7 @@ public final class Match {
     private int waitingTicks;
     private int emptyTicks;
     private final Set<UUID> frozen = new HashSet<>();
+    private final Cinema cinema = new Cinema(this);
     private BukkitTask ticker;
     private boolean finished;
     private Side matchWinner;
@@ -232,6 +233,11 @@ public final class Match {
     public ArenaPlayer player(UUID uuid) { return uuid == null ? null : players.get(uuid); }
     public ArenaPlayer player(Player p) { return p == null ? null : players.get(p.getUniqueId()); }
     public boolean isFrozen(Player p) { return frozen.contains(p.getUniqueId()); }
+    void freezeForCeremony(UUID id, boolean on) { if (on) frozen.add(id); else frozen.remove(id); }
+    int ticksNow() { return (int) ticks; }
+    ArenaService arenasService() { return arenas; }
+    /** Für die Siegerehrung: Text des letzten Kills ("Letzter Kill: A ⚔ B"). */
+    public void noteLastKill(String plain) { cinema.noteKill(plain); }
     public boolean finished() { return finished; }
 
     /** Spieler, deren Seite noch Leben hat. */
@@ -280,6 +286,35 @@ public final class Match {
         for (ArenaPlayer ap : players.values()) {
             Player p = ap.player();
             if (p != null) p.sendMessage(Text.msg(miniMessage));
+        }
+    }
+
+    /** Admin/Test: Ereignis oder Arena-Laune in der Arena des Spielers auslösen. */
+    public String adminEvent(Player p, String id) {
+        ArenaPlayer ap = player(p);
+        if (ap == null || ap.bout() == null || ap.bout().instance() == null) return "<red>Du bist in keiner laufenden Arena.";
+        if (id.equals("kopfgeld")) id = "kopfgeld:" + p.getUniqueId();
+        return ap.bout().instance().triggerEvent(id) ? "<green>Ereignis <white>" + id + " <green>startet gleich." : "<red>Unbekannt oder keine Runde aktiv: " + id;
+    }
+
+    /** Admin/Test: Goldhaufen 4 Blöcke vor dem Spieler (mit Ankündigung). */
+    public String adminGoldPile(Player p) {
+        ArenaPlayer ap = player(p);
+        if (ap == null || ap.bout() == null || phase != Phase.COMBAT) return "<red>Nur während eines Kampfes.";
+        Location l = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(4));
+        l.setY(Math.floor(l.getY()) + 1);
+        for (int i = 0; i < 10 && l.clone().subtract(0, 1, 0).getBlock().isPassable(); i++) l.subtract(0, 1, 0);
+        l.setX(Math.floor(l.getX()) + 0.5);
+        l.setZ(Math.floor(l.getZ()) + 0.5);
+        goldPiles.add(new GoldPile(ap.bout(), plugin, l, cfg.goldPile, cfg.goldPileMode, cfg.goldPileCaptureTicks));
+        return "<gold>Goldhaufen erscheint in 5 s.";
+    }
+
+    /** Chat nur an Spieler ohne Resource Pack (die anderen sehen die Pack-Fassung, z. B. in der Siegerehrung). */
+    void broadcastNoPack(String miniMessage) {
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p != null && !de.marc.arena.game.ui.Screen.pack(p)) p.sendMessage(Text.msg(miniMessage));
         }
     }
 
@@ -370,6 +405,7 @@ public final class Match {
     }
 
     private void cleanup() {
+        try { cinema.cleanup(); } catch (Exception ignored) {}
         finished = true;
         if (ticker != null) ticker.cancel();
         generation++;
@@ -428,8 +464,14 @@ public final class Match {
             case WAITING -> tickWaiting();
             case ANNOUNCE -> tickAnnounce();
             case COMBAT -> tickCombat();
-            case ROUND_END -> { if (--phaseTicks <= 0) afterRoundEnd(); }
-            case ENDED -> { if (--phaseTicks <= 0) cleanup(); }
+            case ROUND_END -> {
+                try { cinema.roundEndTick(phaseTotal - phaseTicks); } catch (Exception e) { plugin.getLogger().log(Level.WARNING, "Rundenende", e); }
+                if (--phaseTicks <= 0) afterRoundEnd();
+            }
+            case ENDED -> {
+                try { cinema.matchTick(phaseTotal - phaseTicks); } catch (Exception e) { plugin.getLogger().log(Level.WARNING, "Siegerehrung", e); }
+                if (--phaseTicks <= 0) cleanup();
+            }
             case SANDBOX -> tickSandbox();
         }
         if (finished) return;
@@ -649,9 +691,10 @@ public final class Match {
         }
         String name = arena == null ? "Arena" : arena.displayName();
         String desc = arena == null ? "" : arena.description();
+        cinema.startRound(phaseTotal);
         for (ArenaPlayer ap : players.values()) {
             Player p = ap.player();
-            if (p == null) continue;
+            if (p == null || de.marc.arena.game.ui.Screen.pack(p)) continue;
             showTitle(p, "<gradient:#ffd36b:#ff6b6b><bold>" + name + "</bold></gradient>", "<gray>" + desc, 5, phaseTotal, 5);
             p.playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.3f);
             p.sendActionBar(Text.mm("<yellow><bold>" + cfg.announceSeconds));
@@ -709,11 +752,12 @@ public final class Match {
 
     private void tickAnnounce() {
         phaseTicks--;
+        try { cinema.announceTick(phaseTotal - phaseTicks); } catch (Exception e) { plugin.getLogger().log(Level.WARNING, "Runden-Start", e); }
         if (phaseTicks > 0 && phaseTicks % 20 == 0) {
             int secs = phaseTicks / 20;
             for (ArenaPlayer ap : players.values()) {
                 Player p = ap.player();
-                if (p == null) continue;
+                if (p == null || de.marc.arena.game.ui.Screen.pack(p)) continue;
                 String color = secs == 1 ? "<red>" : secs == 2 ? "<gold>" : "<yellow>";
                 if (secs <= 2) showTitle(p, color + "<bold>" + secs, "<gray>" + (arena == null ? "" : arena.displayName()), 0, 22, 0);
                 p.sendActionBar(Text.mm(color + "<bold>" + secs));
@@ -747,8 +791,9 @@ public final class Match {
                 abilities.reset(ap, p, null);
                 hooks.roundStart(ap);
                 StatApplier.apply(p, ap.stats());
-                showTitle(p, "<red><bold>KAMPF!", "<gray>Viel Glück", 0, 20, 10);
+                if (!de.marc.arena.game.ui.Screen.pack(p)) showTitle(p, "<red><bold>KAMPF!", "<gray>Viel Glück", 0, 20, 10);
             }
+            if (de.marc.arena.game.ui.Screen.pack(p)) { cinema.fight(p); continue; }
             p.playSound(p.getLocation(), Sound.EVENT_RAID_HORN, 0.9f, 1.2f);
             p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.4f, 1.6f);
         }
@@ -926,6 +971,7 @@ public final class Match {
         phase = Phase.ROUND_END;
         phaseTotal = phaseTicks = cfg.roundEndSeconds * 20;
         frozen.clear();
+        cinema.beforeRoundEnd();
         int loss = cfg.lossBase + round / 2;
         Map<ArenaPlayer, List<String>> income = new LinkedHashMap<>();
         List<String> summary = new ArrayList<>();
@@ -974,9 +1020,10 @@ public final class Match {
 
         broadcast("<gold><bold>Runde " + round + " vorbei");
         for (String s : summary) broadcast(s);
+        cinema.roundEnd(phaseTotal, loss, income);
         for (ArenaPlayer ap : players.values()) {
             Player p = ap.player();
-            if (p == null || ap.bout() == null) continue;
+            if (p == null || ap.bout() == null || de.marc.arena.game.ui.Screen.pack(p)) continue;
             boolean won = ap.bout().winner() == ap.side();
             if (won) {
                 showTitle(p, "<green><bold>SIEG!", "<gold>+" + cfg.winGold + " Gold", 5, 60, 15);
@@ -1031,6 +1078,7 @@ public final class Match {
             closeMenu(p);
             PlayerStates.lobby(p, arenas, true);
             LobbyItems.giveIdle(p);
+            if (de.marc.arena.game.ui.Screen.pack(p)) continue;
             if (winner != null && ap.side() == winner) {
                 showTitle(p, "<gradient:#ffd700:#ff8c00><bold>SIEG!</bold></gradient>", "<yellow>Ihr habt die Arena erobert!", 10, 100, 20);
                 p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
@@ -1045,10 +1093,10 @@ public final class Match {
             for (ArenaPlayer ap : s.members()) {
                 List<String> muts = new ArrayList<>();
                 for (Mutation m : ap.mutations()) muts.add(Text.color(m.rarity()) + m.name());
-                broadcast(s.color().tag() + ap.name() + " <dark_gray>» <white>" + ap.kills() + "<gray> Kills, <white>" + ap.deaths()
+                broadcastNoPack(s.color().tag() + ap.name() + " <dark_gray>» <white>" + ap.kills() + "<gray> Kills, <white>" + ap.deaths()
                         + "<gray> Tode, <white>" + ap.assists() + "<gray> Assists, <white>" + Math.round(ap.damageDealt())
                         + "<gray> Schaden, <gold>" + ap.goldEarned() + "<gray> Gold");
-                if (!muts.isEmpty()) broadcast("   <dark_gray>Mutationen: " + String.join("<dark_gray>, ", muts));
+                if (!muts.isEmpty()) broadcastNoPack("   <dark_gray>Mutationen: " + String.join("<dark_gray>, ", muts));
             }
         }
         if (trainingMatch) broadcast("<gray>Solo-Training – zählt nicht für die Hall of Fame.");
@@ -1057,7 +1105,7 @@ public final class Match {
                     ap.assists(), ap.damageDealt(), ap.goldEarned(), ap.side().roundsWon());
         }
         manager.hallOfFame().save();
-        celebrate(winner);
+        cinema.matchEnd(winner, phaseTotal);
     }
 
     private void celebrate(Side winner) {

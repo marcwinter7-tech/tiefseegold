@@ -22,7 +22,7 @@ import java.util.Locale;
 /** /arena &lt;start|stop|teams|skip|lobby|build|tp|list|give|mutations|verlassen&gt; */
 public final class ArenaCommand implements TabExecutor {
 
-    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give");
+    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen");
     private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen", "pack");
 
     private final GameManager manager;
@@ -56,6 +56,17 @@ public final class ArenaCommand implements TabExecutor {
             case "admin" -> {
                 if (!(sender instanceof Player p)) return playerOnly(sender);
                 new de.marc.arena.game.ui.AdminMenu(p, manager).open();
+            }
+            case "event" -> {
+                if (!(sender instanceof Player p)) return playerOnly(sender);
+                if (args.length < 2) { sender.sendMessage(Text.msg("<red>/arena event <" + String.join("|", de.marc.arena.arena.event.ArenaEvent.META.keySet()) + ">")); return true; }
+                var match = manager.match();
+                sender.sendMessage(Text.msg(match == null ? "<red>Es läuft kein Match." : match.adminEvent(p, args[1].toLowerCase(Locale.ROOT))));
+            }
+            case "goldhaufen" -> {
+                if (!(sender instanceof Player p)) return playerOnly(sender);
+                var match = manager.match();
+                sender.sendMessage(Text.msg(match == null ? "<red>Es läuft kein Match." : match.adminGoldPile(p)));
             }
             case "hilfe", "help" -> fullHelp(sender);
             case "stop" -> manager.stopMatch(sender);
@@ -265,6 +276,7 @@ public final class ArenaCommand implements TabExecutor {
                         if (sub.equals("tp")) options.add("lobby");
                     }
                     case "pack" -> options.add("status");
+                    case "event" -> options.addAll(de.marc.arena.arena.event.ArenaEvent.META.keySet());
                     case "give" -> { for (Player p : Bukkit.getOnlinePlayers()) options.add(p.getName()); }
                     default -> {}
                 }

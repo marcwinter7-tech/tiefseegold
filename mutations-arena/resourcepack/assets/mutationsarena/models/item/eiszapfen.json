@@ -3,7 +3,7 @@
   "middle": "mutationsarena:item/eiszapfen_middle",
   "frustum": "mutationsarena:item/eiszapfen_frustum",
   "tip": "mutationsarena:item/eiszapfen_tip",
-  "particle": "minecraft:block/ice"
+  "particle": "mutationsarena:item/eiszapfen_tip"
  },
  "elements": [
   {

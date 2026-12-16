@@ -336,6 +336,11 @@ def models(pack, assets, font):
                 coin[y, x, :3] = col.clip(0, 255)
                 coin[y, x, 3] = 255
     Image.fromarray(coin, 'RGBA').save(os.path.join(tx, 'goldmuenze.png'))
+    # 26.3: Block- und Item-Atlas sind getrennt – das Goldhaufen-Modell nutzt Goldblock (Block-Atlas),
+    # also liegt die Münze für das Modell zusätzlich im Block-Ordner.
+    bt = os.path.join(ma, 'textures', 'block')
+    os.makedirs(bt, exist_ok=True)
+    Image.fromarray(coin, 'RGBA').save(os.path.join(bt, 'goldmuenze.png'))
     save_model('goldmuenze', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'mutationsarena:item/goldmuenze'}})
 
     # Goldhaufen: 3 Lagen Barren + Münzen (Drehungen nur in 22,5°-Schritten erlaubt)
@@ -370,7 +375,7 @@ def models(pack, assets, font):
         els.append(cube(fr, to, 'coin', {'angle': angs[k % 5], 'axis': 'y', 'origin': org}))
     # Koordinaten in den gültigen Bereich (-16..32) – Modell liegt mittig
     save_model('goldhaufen', {
-        'textures': {'gold': 'minecraft:block/gold_block', 'coin': 'mutationsarena:item/goldmuenze', 'particle': 'minecraft:block/gold_block'},
+        'textures': {'gold': 'minecraft:block/gold_block', 'coin': 'mutationsarena:block/goldmuenze', 'particle': 'minecraft:block/gold_block'},
         'elements': els,
         'display': {'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
                     'ground': {'scale': [0.5, 0.5, 0.5]}, 'gui': {'rotation': [30, 225, 0], 'scale': [0.625, 0.625, 0.625]}}})
@@ -409,7 +414,7 @@ def models(pack, assets, font):
             els.append({'from': [0.8, y0, 8], 'to': [15.2, y1, 8], 'shade': False,
                         'rotation': {'angle': rot, 'axis': 'y', 'origin': [8, 8, 8]},
                         'faces': {'north': {'texture': '#' + part, 'uv': [0, 0, 16, 16]}, 'south': {'texture': '#' + part, 'uv': [0, 0, 16, 16]}}})
-    save_model('eiszapfen', {'textures': {p: 'mutationsarena:item/eiszapfen_' + p for p in ('middle', 'frustum', 'tip')} | {'particle': 'minecraft:block/ice'},
+    save_model('eiszapfen', {'textures': {p: 'mutationsarena:item/eiszapfen_' + p for p in ('middle', 'frustum', 'tip')} | {'particle': 'mutationsarena:item/eiszapfen_tip'},
                              'elements': els})
 
     # Blutmond: ersetzt den (sonst unsichtbaren) Neumond – das Plugin stellt für das Event Mondphase 4 ein

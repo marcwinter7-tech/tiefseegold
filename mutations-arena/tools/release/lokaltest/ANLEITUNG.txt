@@ -34,7 +34,17 @@ ALLEIN SPIELEN
   /arena stop            Match / Training beenden
   /arena hilfe           Alle Befehle
 
-RESOURCE PACK (neue Optik für Draft, Shop und HUD + eigene Sounds)
+EVENTS UND GOLDHAUFEN AUSPROBIEREN (während eines Kampfes, z. B. in /arena solo)
+  /arena event <name>    Ereignis sofort auslösen, z. B. blitz, vulkan, blizzard,
+                         mahlstrom, pilze, nacht, resonanz, sturm – oder eine
+                         Arena-Laune: goldregen, blutmond, meteor, schwerelos, kopfgeld
+  /arena goldhaufen      Goldhaufen 4 Blöcke vor dir (mit 5 s Ankündigung)
+  Einstellungen in plugins/MutationsArena/config.yml:
+    goldhaufen.modus: sofort      (drüberlaufen)  oder  einnehmen  (2 s im Ring stehen)
+    ereignisse.launen-ab-runde / launen-chance   (wie oft Arena-Launen kommen)
+
+RESOURCE PACK (neue Optik für Draft, Shop, HUD, Runden-Start, Rundenende,
+               Siegerehrung, Goldhaufen und Events + eigene Sounds)
   * Ist im Plugin eingebaut – du musst nichts extra herunterladen.
   * Beim Betreten der Arena fragt Minecraft: "Server-Ressourcenpaket verwenden?"
     -> auf "Ja" klicken. Danach siehst du die neuen Karten, den neuen Shop und das HUD.

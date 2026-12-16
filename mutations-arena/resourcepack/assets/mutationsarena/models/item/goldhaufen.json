@@ -1,7 +1,7 @@
 {
  "textures": {
   "gold": "minecraft:block/gold_block",
-  "coin": "mutationsarena:item/goldmuenze",
+  "coin": "mutationsarena:block/goldmuenze",
   "particle": "minecraft:block/gold_block"
  },
  "elements": [

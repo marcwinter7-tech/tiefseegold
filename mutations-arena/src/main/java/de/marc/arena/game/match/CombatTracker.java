@@ -68,6 +68,7 @@ public final class CombatTracker {
         if (killer != null) {
             // Kill-Feed: "Killer [Waffe] Opfer" in Teamfarben
             broadcastBout(bout, "<dark_red>☠ " + killer.side().color().tag() + killer.name() + " " + weaponTag(killer, kp, info) + " " + vName);
+            match.noteLastKill("Letzter Kill: " + killer.name() + " ⚔ " + victim.name());
         } else {
             broadcastBout(bout, "<dark_red>☠ " + vName + " <gray>" + (causeText == null ? "ist ausgeschieden" : causeText) + ".");
         }
