@@ -217,7 +217,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         // Kopfzeile + Restzeit (Vanilla-Zeile des Menütitels)
         if (offer != null && g.line("title") != null) {
             t.color("§7");
-            t.text("title", "Draft " + offer.number() + "/" + match.config().draftRounds.size() + " · Wähle eine Mutation", 8 + qx);
+            t.text("title", "Draft " + offer.number() + "/" + match.config().draftRounds.size(), 8 + qx);
             if (match.phase() == Phase.PREPARATION) {
                 int secs = match.phaseSecondsLeft();
                 t.color(secs <= 10 ? "§c" : "§6");
@@ -255,7 +255,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         t.glyph(reroll, g.pos(reroll, "reroll_x", 7) + qx);
         Glyphs.Line st = g.line("draft_status");
         if (st != null) {
-            String status = picked >= 0 ? "Gewählt!" : !ready ? "Aufdecken …" : "Klick auf eine Karte";
+            String status = picked >= 0 ? "Gewählt!" : !ready ? "Aufdecken …" : "Karte wählen!";
             int sx = g.layoutInt("draft_status_x", 84);
             status = fit(st, status, g.layoutInt("draft_status_right", 170) - sx);
             t.color(picked >= 0 ? "§a" : "§7");
@@ -276,28 +276,101 @@ public final class PackDraftMenu extends Menu implements DraftView {
     /** Name auf der Karte: eine Zeile, sonst zwei Zeilen, sonst klein (ein/zwei Zeilen), sonst gekürzt. */
     private void cardName(GlyphString t, Mutation m, int cx) {
         String name = m.name();
-        int max = g.layoutInt("card_name_max_width", g.layoutInt("card_name_max", cardW() - 8));
+        int max = Math.max(g.layoutInt("card_name_max_width", g.layoutInt("card_name_max", cardW() - 8)), cardW() - 6);
         String color = PackItems.legacy(m.rarity());
         t.color(color);
         try {
+            // 1) normale Größe, eine Zeile
             if (fits("card_name", name, max)) { t.textCentered("card_name", name, cx); return; }
-            String[] two = split(name);
-            if (two != null && g.line("card_name_2") != null && fits("card_name", two[0], max) && fits("card_name_2", two[1], max)) {
-                t.textCentered("card_name", two[0], cx);
-                t.textCentered("card_name_2", two[1], cx);
-                return;
+            // 2) festgelegte Trennstelle (Wortfuge, card-name-breaks.txt): normal, sonst klein
+            String[] fixed = BREAKS.get(name);
+            if (fixed != null) {
+                if (g.line("card_name_2") != null && fits("card_name", fixed[0], max) && fits("card_name_2", fixed[1], max)) {
+                    t.textCentered("card_name", fixed[0], cx);
+                    t.textCentered("card_name_2", fixed[1], cx);
+                    return;
+                }
+                if (g.line("card_name_small_2") != null && fits("card_name_small", fixed[0], max) && fits("card_name_small_2", fixed[1], max)) {
+                    t.textCentered("card_name_small", fixed[0], cx);
+                    t.textCentered("card_name_small_2", fixed[1], cx);
+                    return;
+                }
             }
+            // 3) automatisch zwei Zeilen (an Leerzeichen, sonst mit Trennstrich)
+            if (g.line("card_name_2") != null) {
+                String[] two = wrapTwo(name, "card_name", "card_name_2", max);
+                if (two != null) {
+                    t.textCentered("card_name", two[0], cx);
+                    t.textCentered("card_name_2", two[1], cx);
+                    return;
+                }
+            }
+            // 3) kleine Schrift, eine oder zwei Zeilen
             if (fits("card_name_small", name, max)) { t.textCentered("card_name_small", name, cx); return; }
-            if (two != null && g.line("card_name_small_2") != null && g.line("card_name_small") != null) {
-                t.textCentered("card_name_small", fit(g.line("card_name_small"), two[0], max), cx);
-                t.textCentered("card_name_small_2", fit(g.line("card_name_small_2"), two[1], max), cx);
-                return;
+            if (g.line("card_name_small_2") != null && g.line("card_name_small") != null) {
+                String[] two = wrapTwo(name, "card_name_small", "card_name_small_2", max);
+                if (two != null) {
+                    t.textCentered("card_name_small", two[0], cx);
+                    t.textCentered("card_name_small_2", two[1], cx);
+                    return;
+                }
             }
             Glyphs.Line line = g.line("card_name");
             if (line != null) t.textCentered("card_name", fit(line, name, max), cx);
         } finally {
             t.white();
         }
+    }
+
+    /**
+     * Teilt einen Namen auf zwei Zeilen: zuerst an Leerzeichen (möglichst ausgewogen), sonst wird das
+     * längste Wort mit Trennstrich geteilt. null, wenn es nicht passt.
+     */
+    private String[] wrapTwo(String name, String l1, String l2, int max) {
+        String[] best = null;
+        int bestScore = Integer.MAX_VALUE;
+        // an Leerzeichen
+        for (int i = name.indexOf(' '); i > 0; i = name.indexOf(' ', i + 1)) {
+            String a = name.substring(0, i), b = name.substring(i + 1);
+            if (fits(l1, a, max) && fits(l2, b, max)) {
+                int score = Math.abs(a.length() - b.length());
+                if (score < bestScore) { bestScore = score; best = new String[]{a, b}; }
+            }
+        }
+        if (best != null) return best;
+        // mit Trennstrich (mindestens 3 Buchstaben je Teil, nicht nach Leerzeichen trennen)
+        for (int i = 3; i <= name.length() - 3; i++) {
+            char before = name.charAt(i - 1), after = name.charAt(i);
+            if (before == ' ' || after == ' ' || before == '-') continue;
+            String a = name.substring(0, i) + "-", b = name.substring(i);
+            if (a.contains(" ") && b.contains(" ")) continue;
+            if (fits(l1, a, max) && fits(l2, b, max)) {
+                int score = Math.abs(a.length() - b.length()) * 2 + (isVowel(before) && !isVowel(after) ? 0 : 1);
+                if (score < bestScore) { bestScore = score; best = new String[]{a, b}; }
+            }
+        }
+        return best;
+    }
+
+    private static boolean isVowel(char c) { return "aeiouäöüyAEIOUÄÖÜY".indexOf(c) >= 0; }
+
+    /** Name → {Zeile 1 (mit Trennstrich, außer bei Leerzeichen), Zeile 2} aus card-name-breaks.txt. */
+    private static final java.util.Map<String, String[]> BREAKS = loadBreaks();
+
+    private static java.util.Map<String, String[]> loadBreaks() {
+        java.util.Map<String, String[]> map = new java.util.HashMap<>();
+        try (java.io.InputStream in = PackDraftMenu.class.getClassLoader().getResourceAsStream("card-name-breaks.txt")) {
+            if (in == null) return map;
+            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                String[] p = line.split("\\|");
+                if (p.length != 3) continue;
+                boolean atSpace = p[0].length() > p[1].length() && p[0].charAt(p[1].length()) == ' ';
+                map.put(p[0], new String[]{atSpace ? p[1] : p[1] + "-", p[2]});
+            }
+        } catch (java.io.IOException ignored) {
+        }
+        return map;
     }
 
     private boolean fits(String line, String text, int max) {
