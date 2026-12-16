@@ -216,6 +216,10 @@ public final class DamagePipeline implements Listener {
         // 6. onDamaged
         if (vap != null) match.hooks().damaged(vap, info);
         if (info.isCancelled()) return false;
+        // Arena-Laune „Blutmond“: +25 % Schaden für alle
+        if (aap != null && aap.bout() != null && aap.bout().instance() != null && aap.bout().instance().hasFlag("blutmond")) {
+            info.multiplyDamage(1.25);
+        }
         // 7. Reduktion
         if (vap != null && !info.isTrueDamage()) {
             info.multiplyDamage(1 - Math.min(0.75, vap.stats().get(StatType.DAMAGE_REDUCTION)));
@@ -275,6 +279,7 @@ public final class DamagePipeline implements Listener {
         if (attacker != null) match.hud().damageNumber(attacker, info.victim(), dealt, info.isCritical());
         if (!info.reason().startsWith("dornen")) {
             double ls = aap.stats().get(StatType.LIFESTEAL);
+            if (aap.bout() != null && aap.bout().instance() != null && aap.bout().instance().hasFlag("blutmond")) ls += 0.15;
             if (ls > 0 && attacker != null && attacker.isOnline()) match.context().heal(attacker, ls * dealt);
         }
         if (vap != null && victimAlive && info.isMelee() && attacker != null) {

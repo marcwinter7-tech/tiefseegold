@@ -37,10 +37,7 @@ public final class GeyserEvent extends ArenaEvent {
             vents.add(l);
             if (vents.size() >= 3) break;
         }
-        if (lava) arena.announce("<#ff5a1f><bold>🌋 Lava-Geysire brodeln!</bold> <gray>Weg von den rauchenden Spalten!",
-                Sound.BLOCK_LAVA_POP, 0.5f);
-        else arena.announce("<#7fe3ff><bold>🫧 Blasenfontänen!</bold> <gray>Die Strömung schleudert nach oben!",
-                Sound.BLOCK_BUBBLE_COLUMN_UPWARDS_INSIDE, 0.8f);
+        present(lava ? "vulkan" : "fontaene", WARN, ERUPT);
     }
 
     @Override
@@ -61,7 +58,7 @@ public final class GeyserEvent extends ArenaEvent {
         if (t == WARN) {
             BlockData d = Bukkit.createBlockData(lava ? Material.LAVA : Material.WATER);
             for (Location v : vents) {
-                for (int i = 0; i < 3; i++) {
+                for (int i = 0; i < (lava ? 5 : 3); i++) {
                     Block b = v.clone().add(0, i, 0).getBlock();
                     if (b.getType().isAir() && !occupied(b)) { arena.setTemp(b, d); column.add(b); }
                 }
@@ -71,7 +68,8 @@ public final class GeyserEvent extends ArenaEvent {
         if (t < WARN + ERUPT) {
             for (Location v : vents) {
                 arena.particle(lava ? Particle.FLAME : Particle.BUBBLE_COLUMN_UP, v.clone().add(0, 2.5, 0), 6, 0.3, 2.0, 0.3, 0.08);
-                if (lava && t % 2 == 0) arena.particle(Particle.LAVA, v.clone().add(0, 3, 0), 2, 0.3, 1, 0.3, 0);
+                if (lava && t % 2 == 0) arena.particle(Particle.LAVA, v.clone().add(0, 5, 0), 3, 0.4, 0.3, 0.4, 0);
+                if (lava && t % 4 == 0) arena.particle(Particle.LARGE_SMOKE, v.clone().add(0, 5.5, 0), 2, 0.3, 0.2, 0.3, 0.03);
                 if (!lava) arena.particle(Particle.SPLASH, v.clone().add(0, 4, 0), 8, 0.6, 0.6, 0.6, 0.1);
                 for (Player p : arena.fighters()) {
                     if (!near(p, v, 1.9, 1.5, 6)) continue;

@@ -14,7 +14,7 @@ public final class ResonanceEvent extends ArenaEvent {
 
     public ResonanceEvent(SlotInstance arena) {
         super(arena);
-        arena.announce("<#d39bff><bold>🔮 Die Kristalle beginnen zu singen …</bold>", Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8f);
+        present("resonanz", WARN, 160);
     }
 
     @Override
@@ -29,11 +29,16 @@ public final class ResonanceEvent extends ArenaEvent {
         if (t % 10 == 0 && t <= WARN) for (Player p : arena.viewers())
             p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 0.5f + t / 40f);
         if (t == WARN) {
-            arena.announce("<#d39bff><bold>🔮 Resonanz!</bold> <gray>Alle Kämpfer leuchten – niemand kann sich verstecken.",
-                    Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.4f);
+            for (Player p : arena.viewers()) p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1f, 1.4f);
             for (Player p : arena.fighters())
                 p.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 160, 0, false, false, true));
         }
-        return t < WARN + 5;
+        if (t > WARN && t < WARN + 160 && t % 3 == 0) {
+            // Kristallwellen: wachsende Ringe aus Leucht-Partikeln um die Mitte
+            double r = ((t - WARN) % 40) * 0.6;
+            Location c = arena.center().add(0, 1.2, 0);
+            ring(ground(c).add(0, 0.6, 0), r, Particle.WAX_OFF, Math.max(12, (int) (r * 5)));
+        }
+        return t < WARN + 160;
     }
 }

@@ -19,8 +19,7 @@ public final class SporeEvent extends ArenaEvent {
     public SporeEvent(SlotInstance arena) {
         super(arena);
         spots = targets(1, 1, 4.0);
-        arena.announce("<#c58bff><bold>🍄 Die Pilze stoßen Sporen aus!</bold> <gray>Haltet Abstand zu den Wolken!",
-                Sound.BLOCK_FUNGUS_BREAK, 0.5f);
+        present("sporen", WARN, 40);
     }
 
     @Override

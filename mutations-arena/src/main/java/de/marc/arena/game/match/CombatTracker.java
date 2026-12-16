@@ -86,6 +86,17 @@ public final class CombatTracker {
         if (killer != null) {
             killer.addKill();
             int got = match.context().giveGold(killer, match.config().killGold, "Kill", true);
+            // Arena-Laune „Kopfgeld“: Belohnung für den Kill am markierten Spieler
+            if (vp != null && vp.getScoreboardTags().remove(de.marc.arena.arena.event.BountyEvent.TAG)) {
+                int bounty = match.context().giveGold(killer, 250, "Kopfgeld", false);
+                broadcastBout(bout, "<#FFD15C><bold>♛ Kopfgeld!</bold> " + killer.side().color().tag() + killer.name()
+                        + " <gray>kassiert <gold>" + bounty + " Gold <gray>für " + vName + "<gray>.");
+                vp.removePotionEffect(org.bukkit.potion.PotionEffectType.GLOWING);
+            }
+            // Kill-Serie: ab Runde 4 wird der Spieler mit 3+ Kills in Folge markiert
+            if (killer.streak() == 3 && match.round() >= 4 && bout != null && bout.instance() != null && !match.isSandbox()) {
+                bout.instance().triggerEvent("kopfgeld:" + killer.uuid());
+            }
             if (kp != null) {
                 kp.playSound(kp.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, 1f, 0.8f);
                 match.hud().killTitle(kp, vName, got);

@@ -70,6 +70,8 @@ public final class SlotInstance implements ArenaInstance {
     private int age;
     private int nextEventAt;
     private Function<SlotInstance, ArenaEvent> lastEvent;
+    private String pendingEvent;
+    private final java.util.Set<String> flags = new java.util.HashSet<>();
 
     SlotInstance(JavaPlugin plugin, ArenaType type, BuiltArena built, int slot, World world, int ox, int oy, int oz) {
         this.plugin = plugin;
@@ -182,9 +184,11 @@ public final class SlotInstance implements ArenaInstance {
     public void stopRound() {
         if (task != null) { task.cancel(); task = null; }
         for (ArenaEvent e : running) {
-            try { e.restore(); } catch (Throwable t) { plugin.getLogger().warning("Ereignis-Abbruch: " + t); }
+            try { e.dispose(); } catch (Throwable t) { plugin.getLogger().warning("Ereignis-Abbruch: " + t); }
         }
         running.clear();
+        pendingEvent = null;
+        flags.clear();
         restoreTempBlocks();
         for (Entity e : tempEntities) if (e.isValid()) e.remove();
         tempEntities.clear();
@@ -257,6 +261,20 @@ public final class SlotInstance implements ArenaInstance {
             if (sound != null) p.playSound(p.getLocation(), sound, 0.9f, pitch);
         }
     }
+
+    /** Ein Ereignis (oder eine Arena-Laune) nach Id auslösen, sobald kein anderes läuft. */
+    @Override
+    public boolean triggerEvent(String id) {
+        if (!roundActive || !ArenaEffects.knows(id)) return false;
+        pendingEvent = id;
+        return true;
+    }
+
+    /** Laufendes Ereignis-Flag (z. B. "blutmond") – für Kampfregeln im Spielmodul. */
+    @Override
+    public boolean hasFlag(String flag) { return flags.contains(flag); }
+
+    public void setFlag(String flag, boolean on) { if (on) flags.add(flag); else flags.remove(flag); }
 
     /** Partikel an alle Betrachter in Sichtweite senden. */
     public <T> void particle(Particle particle, Location l, int count, double dx, double dy, double dz, double speed, T data) {
@@ -359,6 +377,14 @@ public final class SlotInstance implements ArenaInstance {
                 try { e.restore(); } catch (Throwable ignored) {}
                 running.remove(e);
             }
+        }
+        if (pendingEvent != null && running.isEmpty() && !fighters().isEmpty()) {
+            String id = pendingEvent;
+            pendingEvent = null;
+            ArenaEvent ev = ArenaEffects.create(id, this);
+            if (ev != null) running.add(ev);
+            nextEventAt = Math.max(nextEventAt, age + 20 * 20);
+            return;
         }
         List<Function<SlotInstance, ArenaEvent>> evs = type.events();
         if (evs.isEmpty() || age < nextEventAt) return;

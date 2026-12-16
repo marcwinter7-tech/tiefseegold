@@ -32,6 +32,7 @@ public final class ArenaPlayer {
     private int gold;
     private int goldEarned;
     private int kills, deaths, assists;
+    private int streak;
     private double damageDealt, damageTaken;
     private int rerollTokens;
 
@@ -85,9 +86,12 @@ public final class ArenaPlayer {
     public void addGoldEarned(int amount) { goldEarned += Math.max(0, amount); }
 
     public int kills() { return kills; }
-    public void addKill() { kills++; }
+    public int streak() { return streak; }
+    public void resetStreak() { streak = 0; }
+
+    public void addKill() { streak++; kills++; }
     public int deaths() { return deaths; }
-    public void addDeath() { deaths++; }
+    public void addDeath() { streak = 0; deaths++; }
     public int assists() { return assists; }
     public void addAssist() { assists++; }
     public double damageDealt() { return damageDealt; }

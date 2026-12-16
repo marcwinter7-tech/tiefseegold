@@ -2,8 +2,16 @@ package de.marc.arena.arena;
 
 import de.marc.arena.arena.build.ArenaDesign;
 import de.marc.arena.arena.event.ArenaEvent;
+import de.marc.arena.arena.event.BlizzardEvent;
+import de.marc.arena.arena.event.BloodMoonEvent;
+import de.marc.arena.arena.event.BountyEvent;
+import de.marc.arena.arena.event.GoldRainEvent;
+import de.marc.arena.arena.event.MaelstromEvent;
+import de.marc.arena.arena.event.MeteorEvent;
+import de.marc.arena.arena.event.MushroomPadEvent;
+import de.marc.arena.arena.event.NightEvent;
+import de.marc.arena.arena.event.ZeroGravityEvent;
 import de.marc.arena.arena.event.CrumbleEvent;
-import de.marc.arena.arena.event.CurrentEvent;
 import de.marc.arena.arena.event.FallingSpikesEvent;
 import de.marc.arena.arena.event.GeyserEvent;
 import de.marc.arena.arena.event.GustEvent;
@@ -27,6 +35,37 @@ import java.util.function.Function;
 final class ArenaEffects {
     private ArenaEffects() {}
 
+    /** Ereignis nach Id (für /arena event und die Arena-Launen). "kopfgeld:<uuid>" markiert einen Spieler. */
+    static ArenaEvent create(String id, SlotInstance s) {
+        if (id.startsWith("kopfgeld:")) {
+            try { return new BountyEvent(s, java.util.UUID.fromString(id.substring(9))); } catch (IllegalArgumentException e) { return null; }
+        }
+        return switch (id) {
+            case "blitz" -> new LightningEvent(s);
+            case "sturm" -> new GustEvent(s);
+            case "vulkan" -> new GeyserEvent(s, true);
+            case "fontaene" -> new GeyserEvent(s, false);
+            case "nacht" -> new NightEvent(s);
+            case "blizzard" -> new BlizzardEvent(s);
+            case "mahlstrom" -> new MaelstromEvent(s);
+            case "pilze" -> new MushroomPadEvent(s);
+            case "resonanz" -> new ResonanceEvent(s);
+            case "sporen" -> new SporeEvent(s);
+            case "tropfstein" -> new FallingSpikesEvent(s, false);
+            case "bruecke" -> new CrumbleEvent(s, "bridge", 6, false);
+            case "hecken" -> new CrumbleEvent(s, "gate", 4, true);
+            case "goldregen" -> new GoldRainEvent(s);
+            case "blutmond" -> new BloodMoonEvent(s);
+            case "meteor" -> new MeteorEvent(s);
+            case "schwerelos" -> new ZeroGravityEvent(s);
+            default -> null;
+        };
+    }
+
+    static boolean knows(String id) {
+        return id != null && (id.startsWith("kopfgeld:") || ArenaEvent.META.containsKey(id));
+    }
+
     static ArenaType typeFor(ArenaDesign d) {
         List<ArenaType.Ambient> amb;
         List<Function<SlotInstance, ArenaEvent>> ev;
@@ -45,19 +84,19 @@ final class ArenaEffects {
             }
             case "labyrinth" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.FIREFLY, 3, 10, 0));
-                ev = List.of(s -> new CrumbleEvent(s, "gate", 4, true));
+                ev = List.of(s -> new CrumbleEvent(s, "gate", 4, true), NightEvent::new);
             }
             case "eisfeld" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.SNOWFLAKE, 4, 12, 0.02));
-                ev = List.of(s -> new FallingSpikesEvent(s, true));
+                ev = List.of(BlizzardEvent::new);
             }
             case "unterwasser_dom" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.UNDERWATER, 6, 10, 0), new ArenaType.Ambient(Particle.GLOW, 1, 10, 0));
-                ev = List.of(CurrentEvent::new, s -> new GeyserEvent(s, false));
+                ev = List.of(MaelstromEvent::new, s -> new GeyserEvent(s, false));
             }
             case "pilzwald" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.SPORE_BLOSSOM_AIR, 3, 12, 0), new ArenaType.Ambient(Particle.MYCELIUM, 4, 10, 0));
-                ev = List.of(SporeEvent::new);
+                ev = List.of(MushroomPadEvent::new, SporeEvent::new);
             }
             case "amethyst_hoehle" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.GLOW, 1, 12, 0), new ArenaType.Ambient(Particle.WAX_OFF, 1, 10, 0));

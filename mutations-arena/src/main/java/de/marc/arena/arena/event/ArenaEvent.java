@@ -1,31 +1,190 @@
 package de.marc.arena.arena.event;
 
 import de.marc.arena.arena.SlotInstance;
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * Ein Arena-Ereignis: wird angekündigt (Warnphase mit Partikeln/Ton), wirkt dann kurz und räumt
  * am Ende selbst auf. {@link #restore()} muss alle veränderten Blöcke sofort zurücksetzen.
+ *
+ * <p>Präsentation (abgenommenes Design „Arena-Events – Minecraft-Fassung“): Title mit Event-Plakette
+ * (Pack-Glyphe), Eventname groß in Eventfarbe, Untertitel, Vanilla-Bossbar mit Kerben-Countdown in der
+ * Warnphase, Chatzeile mit Symbol. Das Spielmodul setzt dafür {@link #host}.
  */
 public abstract class ArenaEvent {
 
+    /** Beschreibung eines Events (gleiche Daten wie tools/pack-src/eventart.py). */
+    public record Meta(String id, String name, String sub, TextColor color, BossBar.Color bar, boolean laune) {}
+
+    public static final Map<String, Meta> META = new LinkedHashMap<>();
+
+    private static void meta(String id, String name, String sub, String hex, BossBar.Color bar, boolean laune) {
+        META.put(id, new Meta(id, name, sub, TextColor.fromHexString(hex), bar, laune));
+    }
+
+    static {
+        meta("blitz", "Zorn der Götter", "Blitze schlagen in den Funkenkreisen ein!", "#9FC8FF", BossBar.Color.BLUE, false);
+        meta("sturm", "Sturmfront", "Starker Wind – schleich dich fest!", "#E8F6FF", BossBar.Color.WHITE, false);
+        meta("vulkan", "Vulkanausbruch", "Lavafontänen schießen aus dem Boden!", "#FF8A3A", BossBar.Color.YELLOW, false);
+        meta("nacht", "Nachtschatten", "Das Licht erlischt – nur Glühwürmchen leuchten", "#C8FF40", BossBar.Color.GREEN, false);
+        meta("blizzard", "Blizzard", "Schneesturm! Eiszapfen fallen in die Kreise", "#BFE6FF", BossBar.Color.WHITE, false);
+        meta("mahlstrom", "Mahlstrom", "Ein Strudel zieht alle zur Mitte!", "#7FE6FF", BossBar.Color.BLUE, false);
+        meta("pilze", "Sprungpilze", "Die Pilzkappen werden zu Trampolinen!", "#FF6B6B", BossBar.Color.PINK, false);
+        meta("resonanz", "Kristallresonanz", "Die Kristalle singen – alle leuchten durch Wände", "#C88CFF", BossBar.Color.PURPLE, false);
+        meta("goldregen", "Goldregen", "Goldnuggets regnen – jedes +10 Gold!", "#FFD15C", BossBar.Color.YELLOW, true);
+        meta("blutmond", "Blutmond", "+25 % Schaden · Treffer heilen 15 %", "#FF4D5E", BossBar.Color.PINK, true);
+        meta("meteor", "Meteoritenschauer", "Achtet auf die Schatten am Boden!", "#FF9A3A", BossBar.Color.YELLOW, true);
+        meta("schwerelos", "Schwerelosigkeit", "Die Schwerkraft fällt aus!", "#CFE6FF", BossBar.Color.WHITE, true);
+        meta("kopfgeld", "Kopfgeld", "Ein Spieler ist markiert – sein Kill bringt Gold!", "#FFD15C", BossBar.Color.YELLOW, true);
+        meta("bruecke", "Brückenbruch", "Die Planken knirschen – runter von der Brücke!", "#D9B38C", BossBar.Color.WHITE, false);
+        meta("hecken", "Wandernde Hecken", "Das Labyrinth verändert sich …", "#9BE36B", BossBar.Color.GREEN, false);
+        meta("sporen", "Sporenwolken", "Giftige Sporen – haltet Abstand!", "#C58BFF", BossBar.Color.PURPLE, false);
+        meta("tropfstein", "Höhlenbeben", "Tropfsteine fallen – raus aus den Kreisen!", "#D3A6FF", BossBar.Color.PURPLE, false);
+        meta("fontaene", "Blasenfontänen", "Die Fontänen schleudern nach oben!", "#7FE3FF", BossBar.Color.BLUE, false);
+    }
+
+    /** Darstellung (Title/Chat/Sound) – vom Spielmodul gesetzt, sonst nur Actionbar. */
+    public interface Host {
+        void announce(SlotInstance arena, Meta meta, List<Player> viewers);
+        void warnSecond(SlotInstance arena, Meta meta, List<Player> viewers, int secondsLeft);
+        void activate(SlotInstance arena, Meta meta, List<Player> viewers);
+        void end(SlotInstance arena, Meta meta, List<Player> viewers);
+        /** Gold gutschreiben (Goldregen). @return tatsächlich gutgeschrieben */
+        default int giveGold(Player p, int amount, String reason) { return 0; }
+    }
+
+    public static Host host = new Host() {
+        @Override public void announce(SlotInstance a, Meta m, List<Player> v) {
+            for (Player p : v) p.sendActionBar(Component.text(m.name() + "! ", m.color(), TextDecoration.BOLD)
+                    .append(Component.text(m.sub(), NamedTextColor.GRAY).decoration(TextDecoration.BOLD, false)));
+        }
+        @Override public void warnSecond(SlotInstance a, Meta m, List<Player> v, int s) {}
+        @Override public void activate(SlotInstance a, Meta m, List<Player> v) {}
+        @Override public void end(SlotInstance a, Meta m, List<Player> v) {}
+    };
+
+    /** Ob ein Spieler das Resource Pack geladen hat (für Pack-Modelle) – vom Spielmodul gesetzt. */
+    public static java.util.function.Predicate<Player> packActive = p -> false;
+
     protected final SlotInstance arena;
     protected int t;
+    private Meta meta;
+    private int warn, act;
+    private BossBar bar;
+    private final Set<UUID> barViewers = new HashSet<>();
+    private boolean activated, finished;
 
     protected ArenaEvent(SlotInstance arena) { this.arena = arena; }
 
+    /**
+     * Einheitliche Ankündigung: Title + Bossbar (Warnphase mit Kerben, dann Wirkdauer) + Chat.
+     * @param warnTicks Dauer der Warnphase, @param actTicks Dauer der Wirkung (für die Bossbar)
+     */
+    protected void present(String id, int warnTicks, int actTicks) {
+        meta = META.get(id);
+        if (meta == null) return;
+        warn = Math.max(1, warnTicks);
+        act = Math.max(1, actTicks);
+        bar = BossBar.bossBar(barName(true, (warn + 19) / 20), 1f, BossBar.Color.RED == meta.bar() ? BossBar.Color.PINK : meta.bar(),
+                BossBar.Overlay.NOTCHED_10);
+        List<Player> v = arena.viewers();
+        syncBar(v);
+        try { host.announce(arena, meta, v); } catch (Throwable ignored) {}
+    }
+
+    public Meta meta() { return meta; }
+
+    private Component barName(boolean warning, int secs) {
+        if (meta == null) return Component.empty();
+        if (warning) return Component.text("⚠ ", NamedTextColor.WHITE).append(Component.text(meta.name(), meta.color()))
+                .append(Component.text(" in " + secs + " s", NamedTextColor.WHITE));
+        return Component.text(meta.name(), meta.color()).append(Component.text(" – aktiv", NamedTextColor.WHITE));
+    }
+
+    private void syncBar(List<Player> v) {
+        if (bar == null) return;
+        Set<UUID> now = new HashSet<>();
+        for (Player p : v) {
+            now.add(p.getUniqueId());
+            if (barViewers.add(p.getUniqueId())) p.showBossBar(bar);
+        }
+        for (UUID id : new ArrayList<>(barViewers)) {
+            if (!now.contains(id)) {
+                Player p = org.bukkit.Bukkit.getPlayer(id);
+                if (p != null) p.hideBossBar(bar);
+                barViewers.remove(id);
+            }
+        }
+    }
+
+    private void hideBar() {
+        if (bar == null) return;
+        for (UUID id : barViewers) {
+            Player p = org.bukkit.Bukkit.getPlayer(id);
+            if (p != null) p.hideBossBar(bar);
+        }
+        barViewers.clear();
+    }
+
     /** Ein Takt. @return false, wenn das Ereignis vorbei ist. */
-    public final boolean tick() { return step(t++); }
+    public final boolean tick() {
+        if (meta != null && !finished) {
+            if (t % 10 == 0) syncBar(arena.viewers());
+            if (t < warn) {
+                bar.progress(Math.max(0f, 1f - t / (float) warn));
+                if ((warn - t) % 20 == 0) {
+                    int s = (warn - t) / 20;
+                    bar.name(barName(true, s));
+                    try { host.warnSecond(arena, meta, arena.viewers(), s); } catch (Throwable ignored) {}
+                }
+            } else {
+                if (!activated) {
+                    activated = true;
+                    bar.name(barName(false, 0));
+                    bar.overlay(BossBar.Overlay.PROGRESS);
+                    try { host.activate(arena, meta, arena.viewers()); } catch (Throwable ignored) {}
+                }
+                bar.progress(Math.max(0f, Math.min(1f, 1f - (t - warn) / (float) act)));
+            }
+        }
+        boolean go = step(t++);
+        if (!go) finish();
+        return go;
+    }
+
+    private void finish() {
+        if (finished) return;
+        finished = true;
+        hideBar();
+        if (meta != null) try { host.end(arena, meta, arena.viewers()); } catch (Throwable ignored) {}
+    }
 
     protected abstract boolean step(int t);
 
     /** Sofort aufräumen (Blöcke wiederherstellen, Entities entfernen). */
     public void restore() {}
+
+    /** Abbruch von außen (Rundenende): Bossbar weg, dann aufräumen. */
+    public final void dispose() {
+        finished = true;
+        hideBar();
+        restore();
+    }
 
     // ------------------------------------------------------------------ Hilfen
 
@@ -71,6 +230,14 @@ public abstract class ArenaEvent {
         for (int i = 0; i < points; i++) {
             double a = Math.PI * 2 * i / points + t * 0.07;
             arena.particle(particle, c.clone().add(Math.cos(a) * r, 0.15, Math.sin(a) * r), 1, 0, 0, 0, 0);
+        }
+    }
+
+    /** Partikel-Kreis mit Daten (z. B. farbiger Staub). */
+    protected <D> void ring(Location c, double r, org.bukkit.Particle particle, int points, D data) {
+        for (int i = 0; i < points; i++) {
+            double a = Math.PI * 2 * i / points + t * 0.07;
+            arena.particle(particle, c.clone().add(Math.cos(a) * r, 0.15, Math.sin(a) * r), 1, 0, 0, 0, 0, data);
         }
     }
 }

@@ -25,18 +25,19 @@ public final class FallingSpikesEvent extends ArenaEvent {
     private static final int WARN = 34, FALL = 10, HEIGHT = 14;
     private final List<Location> spots;
     private final List<BlockDisplay> displays = new ArrayList<>();
+    private final List<org.bukkit.entity.ItemDisplay> items = new ArrayList<>();
     private final BlockData spike;
     private final boolean ice;
 
-    public FallingSpikesEvent(SlotInstance arena, boolean ice) {
+    public FallingSpikesEvent(SlotInstance arena, boolean ice) { this(arena, ice, true); }
+
+    /** @param standalone false = Teil eines anderen Ereignisses (Blizzard), ohne eigene Ankündigung */
+    public FallingSpikesEvent(SlotInstance arena, boolean ice, boolean standalone) {
         super(arena);
         this.ice = ice;
         spots = targets(1, 3, 3.0);
         spike = Bukkit.createBlockData("minecraft:pointed_dripstone[vertical_direction=down,thickness=tip]");
-        if (ice) arena.announce("<#bfefff><bold>❄ Eiszapfen stürzen herab!</bold> <gray>Raus aus den Schneekreisen!",
-                Sound.BLOCK_POWDER_SNOW_BREAK, 0.6f);
-        else arena.announce("<#d3a6ff><bold>💎 Die Höhlendecke bebt!</bold> <gray>Tropfsteine fallen – Kreisen ausweichen!",
-                Sound.BLOCK_POINTED_DRIPSTONE_FALL, 0.6f);
+        if (standalone) present(ice ? "blizzard" : "tropfstein", WARN, 12);
     }
 
     @Override
@@ -60,11 +61,33 @@ public final class FallingSpikesEvent extends ArenaEvent {
                     });
                     arena.trackEntity(d);
                     displays.add(d);
+                    if (ice) {
+                        org.bukkit.entity.ItemDisplay icy = arena.world().spawn(top.clone().add(0.75, 1.65, 0.75), org.bukkit.entity.ItemDisplay.class, e -> {
+                            org.bukkit.inventory.ItemStack st = new org.bukkit.inventory.ItemStack(org.bukkit.Material.PACKED_ICE);
+                            org.bukkit.inventory.meta.ItemMeta im = st.getItemMeta();
+                            im.setItemModel(new org.bukkit.NamespacedKey("mutationsarena", "eiszapfen"));
+                            st.setItemMeta(im);
+                            e.setItemStack(st);
+                            e.setPersistent(false);
+                            e.setTeleportDuration(FALL);
+                            e.setVisibleByDefault(false);
+                            e.setBrightness(new org.bukkit.entity.Display.Brightness(13, 15));
+                            e.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.6f, 3.3f, 1.6f), new AxisAngle4f()));
+                        });
+                        arena.trackEntity(icy);
+                        items.add(icy);
+                        d.setVisibleByDefault(false);
+                        for (Player p : arena.viewers()) {
+                            if (packActive.test(p)) p.showEntity(arena.plugin(), icy); else p.showEntity(arena.plugin(), d);
+                        }
+                    }
                 }
             }
             if (t == WARN - FALL + 1) {
                 for (int i = 0; i < displays.size(); i++)
                     displays.get(i).teleport(spots.get(i).clone().add(-0.75, -0.6, -0.75));
+                for (int i = 0; i < items.size(); i++)
+                    items.get(i).teleport(spots.get(i).clone().add(0, 1.05, 0));
             }
             return true;
         }
@@ -91,5 +114,7 @@ public final class FallingSpikesEvent extends ArenaEvent {
     public void restore() {
         for (BlockDisplay d : displays) if (d.isValid()) d.remove();
         displays.clear();
+        for (org.bukkit.entity.ItemDisplay d : items) if (d.isValid()) d.remove();
+        items.clear();
     }
 }

@@ -38,10 +38,7 @@ public final class CrumbleEvent extends ArenaEvent {
         if (hedge && groups >= 2) pick.add((g + groups / 2) % groups);
         for (int i : pick)
             for (int[] m : arena.built().marker(prefix + i)) blocks.add(arena.relBlock(m[0], m[1], m[2]));
-        if (hedge) arena.announce("<#9be36b><bold>🌿 Das Labyrinth verändert sich!</bold> <gray>Geheime Durchgänge öffnen sich …",
-                Sound.BLOCK_AZALEA_LEAVES_PLACE, 0.7f);
-        else arena.announce("<#d9b38c><bold>⚠ Eine Brücke bröckelt!</bold> <gray>Runter von den knirschenden Planken!",
-                Sound.BLOCK_GRAVEL_BREAK, 0.6f);
+        present(hedge ? "hecken" : "bruecke", warn, gone);
     }
 
     @Override

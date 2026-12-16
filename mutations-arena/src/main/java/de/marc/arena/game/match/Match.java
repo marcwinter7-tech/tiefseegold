@@ -784,7 +784,13 @@ public final class Match {
                     StatApplier.apply(p, ap.stats());
                 }
             }
-            if (!bout.goldPileSpawned() && combatTick >= cfg.goldPileDelaySeconds * 20 && !bout.ended()) {
+            if (combatTick == cfg.launenAtSeconds * 20 && round >= cfg.launenFromRound && !sandbox && random.nextDouble() < cfg.launenChance) {
+                List<String> launen = new ArrayList<>(List.of("goldregen", "blutmond", "meteor", "schwerelos"));
+                String aid = inst.arena() == null ? "" : inst.arena().id();
+                if (aid.contains("inseln") || aid.contains("lava")) launen.remove("schwerelos");
+                inst.triggerEvent(launen.get(random.nextInt(launen.size())));
+            }
+            if (!bout.goldPileSpawned() && combatTick >= Math.max(1, cfg.goldPileDelaySeconds * 20 - 100) && !bout.ended()) {
                 bout.setGoldPileSpawned();
                 spawnGoldPile(bout);
             }
@@ -816,13 +822,11 @@ public final class Match {
         try {
             Location loc = bout.instance().randomPointInRing();
             if (loc == null) return;
-            goldPiles.add(new GoldPile(bout, loc, cfg.goldPile));
-            for (ArenaPlayer ap : bout.participants()) {
-                Player p = ap.player();
-                if (p == null) continue;
-                p.sendMessage(Text.msg("<gold><bold>Ein Goldhaufen ist erschienen!</bold> <gray>(+" + cfg.goldPile + " Gold für den Ersten)"));
-                p.playSound(p.getLocation(), Sound.BLOCK_BELL_USE, 1f, 1.4f);
-            }
+            // auf festen Boden absenken
+            Location g = loc.clone();
+            g.setY(Math.floor(g.getY()) + 1);
+            for (int i = 0; i < 10 && g.clone().subtract(0, 1, 0).getBlock().isPassable(); i++) g.subtract(0, 1, 0);
+            goldPiles.add(new GoldPile(bout, plugin, g.add(0, 0.0, 0), cfg.goldPile, cfg.goldPileMode, cfg.goldPileCaptureTicks));
         } catch (Exception e) {
             plugin.getLogger().log(Level.WARNING, "Goldhaufen konnte nicht erscheinen", e);
         }
@@ -830,20 +834,17 @@ public final class Match {
 
     private void tickGoldPiles() {
         for (GoldPile pile : new ArrayList<>(goldPiles)) {
-            if (pile.collected()) continue;
-            pile.tick();
-            if (combatTick % 2 != 0) continue;
-            for (ArenaPlayer ap : pile.bout().alive()) {
-                Player p = ap.player();
-                if (p != null && isFighting(p) && pile.inReach(p)) {
-                    pile.collect(p);
-                    int got = ctx.giveGold(ap, cfg.goldPile, "Goldhaufen", true);
-                    for (ArenaPlayer o : pile.bout().participants()) {
-                        Player op = o.player();
-                        if (op != null) op.sendMessage(Text.msg(ap.side().color().tag() + ap.name() + " <gray>schnappt sich den Goldhaufen <gold>(+" + got + ")"));
-                    }
-                    break;
-                }
+            if (pile.done()) { goldPiles.remove(pile); continue; }
+            Player winner;
+            try { winner = pile.tick(pile.bout().alive().stream().filter(a -> a.player() != null && isFighting(a.player())).toList()); }
+            catch (Exception e) { plugin.getLogger().log(Level.WARNING, "Goldhaufen-Fehler", e); pile.remove(); continue; }
+            if (winner == null) continue;
+            ArenaPlayer ap = player(winner);
+            if (ap == null) continue;
+            int got = ctx.giveGold(ap, cfg.goldPile, "Goldhaufen", true);
+            for (ArenaPlayer o : pile.bout().participants()) {
+                Player op = o.player();
+                if (op != null) op.sendMessage(Text.msg(ap.side().color().tag() + ap.name() + " <gray>schnappt sich den Goldhaufen <gold>(+" + got + ")"));
             }
         }
     }

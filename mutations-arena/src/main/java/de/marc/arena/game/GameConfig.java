@@ -28,6 +28,12 @@ public final class GameConfig {
     public final boolean localJoinLobby;
     /** Feuerring: Schrumpfen beginnt/endet nach so vielen Sekunden Kampf (nur Anzeige, die Arena steuert den Ring). */
     public final int ringStartSeconds, ringEndSeconds;
+    /** Arena-Launen: ab welcher Runde, Wahrscheinlichkeit pro Runde, Zeitpunkt (s nach Kampfbeginn). */
+    public final int launenFromRound, launenAtSeconds;
+    public final double launenChance;
+    /** Goldhaufen: "sofort" (drüberlaufen) oder "einnehmen" (2 s im Ring stehen). */
+    public final String goldPileMode;
+    public final int goldPileCaptureTicks;
 
     private static final int[][] DEFAULT_TABLE = {
             {55, 35, 10, 0, 0, 0},
@@ -59,6 +65,11 @@ public final class GameConfig {
         lossStreakGold = c.getInt("gold.verlierer-bonus", 100);
         lossStreakMax = c.getInt("gold.verlierer-bonus-max", 400);
         goldPile = c.getInt("gold.goldhaufen", 100);
+        launenFromRound = c.getInt("ereignisse.launen-ab-runde", 4);
+        launenChance = c.getDouble("ereignisse.launen-chance", 0.3);
+        launenAtSeconds = c.getInt("ereignisse.launen-nach", 18);
+        goldPileMode = c.getString("goldhaufen.modus", "sofort");
+        goldPileCaptureTicks = Math.max(10, (int) Math.round(c.getDouble("goldhaufen.einnehmen-sekunden", 2.0) * 20));
 
         List<Integer> rounds = c.getIntegerList("draft.runden");
         draftRounds = rounds.isEmpty() ? List.of(1, 3, 5, 8, 11, 14) : List.copyOf(rounds);

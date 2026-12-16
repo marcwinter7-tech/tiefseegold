@@ -42,4 +42,10 @@ public interface ArenaInstance {
 
     /** Tiefster Y-Wert, unter dem ein Spieler als "rausgefallen" gilt und ausscheidet. */
     double voidY();
+
+    /** Ereignis/Arena-Laune nach Id auslösen (siehe ArenaEvent.META). @return false, wenn unbekannt oder keine Runde läuft */
+    default boolean triggerEvent(String id) { return false; }
+
+    /** Ob gerade ein Ereignis-Flag aktiv ist (z. B. "blutmond", "schwerelos"). */
+    default boolean hasFlag(String flag) { return false; }
 }

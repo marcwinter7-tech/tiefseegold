@@ -36,6 +36,17 @@ EVENTS = [
      'Die Schwerkraft fällt aus!'),
     ('kopfgeld', 'Kopfgeld', 'laune', '', '#FFD15C', 'item/golden_helmet.png', 'yellow',
      'Bot_Ben ist markiert – 250 Gold für den Kill!'),
+    # weitere (bestehende) Arena-Ereignisse
+    ('bruecke', 'Brückenbruch', 'arena', 'Schwebende Inseln', '#D9B38C', 'block/oak_planks.png', 'white',
+     'Die Planken knirschen – runter von der Brücke!'),
+    ('hecken', 'Wandernde Hecken', 'arena', 'Labyrinth', '#9BE36B', 'block/azalea_leaves.png', 'green',
+     'Das Labyrinth verändert sich …'),
+    ('sporen', 'Sporenwolken', 'arena', 'Pilzwald', '#C58BFF', 'item/fermented_spider_eye.png', 'purple',
+     'Giftige Sporen – haltet Abstand!'),
+    ('tropfstein', 'Höhlenbeben', 'arena', 'Amethyst-Höhle', '#D3A6FF', 'item/pointed_dripstone.png', 'purple',
+     'Tropfsteine fallen – raus aus den Kreisen!'),
+    ('fontaene', 'Blasenfontänen', 'arena', 'Unterwasser-Dom', '#7FE3FF', 'item/nautilus_shell.png', 'blue',
+     'Die Fontänen schleudern nach oben!'),
 ]
 
 

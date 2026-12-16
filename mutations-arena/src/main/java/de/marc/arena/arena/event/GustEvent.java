@@ -18,8 +18,7 @@ public final class GustEvent extends ArenaEvent {
         int d = arena.random.nextInt(4);
         dir = switch (d) { case 0 -> new Vector(1, 0, 0); case 1 -> new Vector(0, 0, 1); case 2 -> new Vector(-1, 0, 0); default -> new Vector(0, 0, -1); };
         name = switch (d) { case 0 -> "Osten"; case 1 -> "Süden"; case 2 -> "Westen"; default -> "Norden"; };
-        arena.announce("<#cfe9ff><bold>🌬 Windböe aus dem " + (d == 0 ? "Westen" : d == 1 ? "Norden" : d == 2 ? "Osten" : "Süden")
-                + "!</bold> <gray>Haltet euch fest (Schleichen)!", Sound.ENTITY_BREEZE_IDLE_AIR, 0.7f);
+        present("sturm", WARN, BLOW);
     }
 
     @Override

@@ -3,11 +3,11 @@
 zeiten:
   vorbereitung: 25          # Lobby-Phase zwischen den Runden
   vorbereitung-draft: 45    # Lobby-Phase in Draft-Runden
-  ankuendigung: 3           # Countdown in der Arena (eingefroren)
-  rundenende: 4             # Sieger-Anzeige, danach zurück in die Lobby
+  ankuendigung: 7           # Runden-Start: Arena-Titel, VS-Balken, 3-2-1, KAMPF! (eingefroren)
+  rundenende: 9             # Ergebnis, Leben, Gold-Abrechnung, danach zurück in die Lobby
   kampf-limit: 150          # Sicherheitslimit: danach gewinnt die Seite mit mehr Rest-Leben (%)
   goldhaufen: 30            # Goldhaufen erscheint so lange nach Kampfbeginn
-  matchende: 12             # Siegerfeier
+  matchende: 28             # Siegerehrung in der Ruhmeshalle
   alle-bereit: 3            # Restzeit, wenn alle "Bereit" geklickt und gedraftet haben
 
 leben:
@@ -23,6 +23,15 @@ gold:
   verlierer-bonus: 100      # pro Niederlage in Folge
   verlierer-bonus-max: 400
   goldhaufen: 100
+
+goldhaufen:
+  modus: sofort             # sofort = drüberlaufen · einnehmen = einige Sekunden im Ring stehen (Gegner im Ring = umkämpft)
+  einnehmen-sekunden: 2
+
+ereignisse:
+  launen-ab-runde: 4        # Arena-Launen (Goldregen, Blutmond, Meteoritenschauer, Schwerelosigkeit) ab dieser Runde
+  launen-chance: 0.3        # Wahrscheinlichkeit pro Runde
+  launen-nach: 18           # Sekunden nach Kampfbeginn
 
 draft:
   runden: [1, 3, 5, 8, 11, 14]
