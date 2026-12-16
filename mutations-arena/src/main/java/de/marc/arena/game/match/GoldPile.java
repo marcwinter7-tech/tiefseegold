@@ -39,6 +39,8 @@ import java.util.UUID;
 public final class GoldPile {
 
     private static final int ANNOUNCE = 100, DROP = 10;
+    /** Modell, Münze, Schild schweben einen Block über dem Boden (Ring und Einnehm-Zone bleiben am Boden). */
+    private static final double LIFT = 1.0;
     private static final TextColor GOLD = TextColor.color(0xFFD15C);
     private static final Color GOLD_C = Color.fromRGB(255, 209, 92);
 
@@ -167,9 +169,9 @@ public final class GoldPile {
     }
 
     private void spawnFalling() {
-        Location top = center.clone().add(0, 14, 0);
+        Location top = center.clone().add(0, 14 + LIFT, 0);
         // Strahl: Lichtsäule (Pack-Modell, voll hell) – kurz breit, dann schmal
-        beam = center.getWorld().spawn(center.clone().add(0, 8, 0), ItemDisplay.class, e -> {
+        beam = center.getWorld().spawn(center.clone().add(0, 8 + LIFT, 0), ItemDisplay.class, e -> {
             e.setItemStack(model(Material.GLOWSTONE_DUST, "lichtsaeule"));
             e.setPersistent(false);
             e.setVisibleByDefault(false);
@@ -204,8 +206,8 @@ public final class GoldPile {
         entities.add(pileFallback);
         showFor(pileFallback, false);
         org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (pile != null && pile.isValid()) pile.teleport(center);
-            if (pileFallback != null && pileFallback.isValid()) pileFallback.teleport(center.clone().add(0, 0.4, 0));
+            if (pile != null && pile.isValid()) pile.teleport(center.clone().add(0, LIFT, 0));
+            if (pileFallback != null && pileFallback.isValid()) pileFallback.teleport(center.clone().add(0, 0.4 + LIFT, 0));
         }, 1L);
         for (Player p : viewers()) {
             if (Screen.pack(p)) Screen.sound(p, "gold.beam", 1f, 1f);
@@ -224,7 +226,7 @@ public final class GoldPile {
             beam.setInterpolationDuration(8);
             beam.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.1f, 16f, 1.1f), new AxisAngle4f()));
         }
-        Location fx = center.clone().add(0, 0.6, 0);
+        Location fx = center.clone().add(0, 0.6 + LIFT, 0);
         for (Player p : viewers()) {
             if (Particle.FLASH.getDataType() == Color.class) p.spawnParticle(Particle.FLASH, fx, 1, 0, 0, 0, 0, Color.fromRGB(255, 236, 170));
             else if (Particle.FLASH.getDataType() == Void.class) p.spawnParticle(Particle.FLASH, fx, 1, 0, 0, 0, 0);
@@ -244,7 +246,7 @@ public final class GoldPile {
             final double r = k * 0.9;
             org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> ringParticles(r, (int) (12 + r * 8), Color.fromRGB(255, 236, 160), 1.6f), k * 2L);
         }
-        coin = center.getWorld().spawn(center.clone().add(0, 1.45, 0), ItemDisplay.class, e -> {
+        coin = center.getWorld().spawn(center.clone().add(0, 1.45 + LIFT, 0), ItemDisplay.class, e -> {
             e.setItemStack(model(Material.GOLD_NUGGET, "goldmuenze"));
             e.setPersistent(false);
             e.setVisibleByDefault(false);
@@ -256,7 +258,7 @@ public final class GoldPile {
         });
         entities.add(coin);
         showFor(coin, true);
-        label = center.getWorld().spawn(center.clone().add(0, 2.35, 0), TextDisplay.class, e -> {
+        label = center.getWorld().spawn(center.clone().add(0, 2.35 + LIFT, 0), TextDisplay.class, e -> {
             e.setPersistent(false);
             e.setBillboard(Display.Billboard.CENTER);
             e.setShadowed(true);
@@ -283,27 +285,27 @@ public final class GoldPile {
         double bob = Math.sin(age / 9.0) * 0.12;
         float yaw = (age * 2.2f) % 360f;
         if (pile != null && pile.isValid()) {
-            Location l = center.clone().add(0, bob, 0);
+            Location l = center.clone().add(0, bob + LIFT, 0);
             l.setYaw(yaw);
             pile.teleport(l);
         }
         if (pileFallback != null && pileFallback.isValid()) {
-            Location l = center.clone().add(0, 0.4 + bob, 0);
+            Location l = center.clone().add(0, 0.4 + bob + LIFT, 0);
             l.setYaw(yaw * 2);
             pileFallback.teleport(l);
         }
         if (coin != null && coin.isValid()) {
-            Location l = center.clone().add(0, 1.45 + bob * 1.4, 0);
+            Location l = center.clone().add(0, 1.45 + bob * 1.4 + LIFT, 0);
             l.setYaw((age * 9f) % 360f);
             coin.teleport(l);
         }
         List<Player> v = viewers();
         if (age % 4 == 0) for (Player p : v) {
-            p.spawnParticle(Particle.WAX_ON, center.clone().add(0, 0.9, 0), 3, 0.6, 0.5, 0.6, 0.4);
+            p.spawnParticle(Particle.WAX_ON, center.clone().add(0, 0.9 + LIFT, 0), 3, 0.6, 0.5, 0.6, 0.4);
             if (!Screen.pack(p) && age % 10 == 0) for (double y = 0; y < 12; y += 0.8)
                 p.spawnParticle(Particle.END_ROD, center.clone().add(0, y, 0), 1, 0.05, 0.1, 0.05, 0);
         }
-        if (age % 6 == 0) for (Player p : v) p.spawnParticle(Particle.END_ROD, center.clone().add(0, 0.5, 0), 1, 0.15, 0, 0.15, 0.06);
+        if (age % 6 == 0) for (Player p : v) p.spawnParticle(Particle.END_ROD, center.clone().add(0, 0.5 + LIFT, 0), 1, 0.15, 0, 0.15, 0.06);
         if (age % 2 == 0 && capture) ringParticles(1.8, 18, contested ? Color.fromRGB(255, 77, 94) : GOLD_C, 1.1f);
         else if (age % 4 == 0) ringParticles(1.8, 14, GOLD_C, 1.0f);
         if (age % 18 == 0) for (Player p : v) if (Screen.pack(p) && p.getLocation().distanceSquared(center) < 14 * 14) Screen.sound(p, "gold.shimmer", 0.5f, 1f);
@@ -385,7 +387,7 @@ public final class GoldPile {
         collectedAt = age;
         bar.progress(0f);
         hideBar();
-        Location fx = center.clone().add(0, 0.8, 0);
+        Location fx = center.clone().add(0, 0.8 + LIFT, 0);
         for (ItemDisplay d : new ItemDisplay[]{pile, pileFallback, coin, beam}) {
             if (d == null || !d.isValid()) continue;
             Transformation tr = d.getTransformation();

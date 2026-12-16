@@ -277,7 +277,12 @@ public final class MatchContext implements GameContext {
     @Override
     public void actionBar(Player player, String miniMessage) {
         if (player == null) return;
-        net.kyori.adventure.text.Component c = Text.mm(miniMessage);
+        actionBar(player, Text.mm(miniMessage));
+    }
+
+    /** Actionbar mit fertiger Component (z. B. Spielerköpfe, Herz-Glyphen), 2 s gesperrt gegen das HUD. */
+    public void actionBar(Player player, net.kyori.adventure.text.Component c) {
+        if (player == null) return;
         ArenaPlayer ap = match.player(player);
         if (ap != null) {
             ap.setActionBarLockUntil(Bukkit.getCurrentTick() + 40);

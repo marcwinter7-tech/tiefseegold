@@ -1745,8 +1745,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/start_emblem_saeulenhalle.png",
-   "height": 33,
-   "ascent": 33,
+   "height": 13,
+   "ascent": 13,
    "chars": [
     "\ue0bf"
    ]
@@ -1754,8 +1754,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/start_emblem_schwebende_inseln.png",
-   "height": 33,
-   "ascent": 33,
+   "height": 13,
+   "ascent": 13,
    "chars": [
     "\ue0c0"
    ]
@@ -1763,8 +1763,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/start_emblem_lavagrube.png",
-   "height": 33,
-   "ascent": 33,
+   "height": 13,
+   "ascent": 13,
    "chars": [
     "\ue0c1"
    ]
@@ -1772,8 +1772,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/start_emblem_labyrinth.png",
-   "height": 33,
-   "ascent": 33,
+   "height": 13,
+   "ascent": 13,
    "chars": [
     "\ue0c2"
    ]
@@ -1781,8 +1781,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/start_emblem_eisfeld.png",
-   "height": 33,
-   "ascent": 33,
+   "height": 13,
+   "ascent": 13,
    "chars": [
     "\ue0c3"
    ]
@@ -1790,8 +1790,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/start_emblem_unterwasser_dom.png",
-   "height": 33,
-   "ascent": 33,
+   "height": 13,
+   "ascent": 13,
    "chars": [
     "\ue0c4"
    ]
@@ -1799,8 +1799,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/start_emblem_pilzwald.png",
-   "height": 33,
-   "ascent": 33,
+   "height": 13,
+   "ascent": 13,
    "chars": [
     "\ue0c5"
    ]
@@ -1808,8 +1808,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/start_emblem_amethyst_hoehle.png",
-   "height": 33,
-   "ascent": 33,
+   "height": 13,
+   "ascent": 13,
    "chars": [
     "\ue0c6"
    ]
@@ -1817,8 +1817,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/start_emblem_netherfestung.png",
-   "height": 33,
-   "ascent": 33,
+   "height": 13,
+   "ascent": 13,
    "chars": [
     "\ue0c7"
    ]
@@ -1826,8 +1826,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/count_3.png",
-   "height": 64,
-   "ascent": 35,
+   "height": 16,
+   "ascent": 16,
    "chars": [
     "\ue0c8"
    ]
@@ -1835,8 +1835,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/count_2.png",
-   "height": 64,
-   "ascent": 35,
+   "height": 16,
+   "ascent": 16,
    "chars": [
     "\ue0c9"
    ]
@@ -1844,8 +1844,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/count_1.png",
-   "height": 64,
-   "ascent": 35,
+   "height": 16,
+   "ascent": 16,
    "chars": [
     "\ue0ca"
    ]
@@ -1853,8 +1853,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/fight_0.png",
-   "height": 45,
-   "ascent": 25,
+   "height": 23,
+   "ascent": 16,
    "chars": [
     "\ue0cb"
    ]
@@ -1862,8 +1862,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/fight_1.png",
-   "height": 45,
-   "ascent": 25,
+   "height": 23,
+   "ascent": 16,
    "chars": [
     "\ue0cc"
    ]
@@ -1951,7 +1951,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/heart_half.png",
+   "file": "mutationsarena:font/heart_full_s.png",
    "height": 9,
    "ascent": 8,
    "chars": [
@@ -1960,7 +1960,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/heart_empty.png",
+   "file": "mutationsarena:font/heart_half.png",
    "height": 9,
    "ascent": 8,
    "chars": [
@@ -1969,7 +1969,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/heart_break_1.png",
+   "file": "mutationsarena:font/heart_half_s.png",
    "height": 9,
    "ascent": 8,
    "chars": [
@@ -1978,7 +1978,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/heart_break_2.png",
+   "file": "mutationsarena:font/heart_empty.png",
    "height": 9,
    "ascent": 8,
    "chars": [
@@ -1987,7 +1987,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/heart_break_3.png",
+   "file": "mutationsarena:font/heart_empty_s.png",
    "height": 9,
    "ascent": 8,
    "chars": [
@@ -1996,61 +1996,61 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_coin.png",
-   "height": 8,
-   "ascent": 7,
+   "file": "mutationsarena:font/heart_break_1.png",
+   "height": 9,
+   "ascent": 8,
    "chars": [
     "\ue0db"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_trophy.png",
-   "height": 8,
-   "ascent": 7,
+   "file": "mutationsarena:font/heart_break_1_s.png",
+   "height": 9,
+   "ascent": 8,
    "chars": [
     "\ue0dc"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_sword.png",
-   "height": 8,
-   "ascent": 7,
+   "file": "mutationsarena:font/heart_break_2.png",
+   "height": 9,
+   "ascent": 8,
    "chars": [
     "\ue0dd"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_heart.png",
-   "height": 8,
-   "ascent": 7,
+   "file": "mutationsarena:font/heart_break_2_s.png",
+   "height": 9,
+   "ascent": 8,
    "chars": [
     "\ue0de"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_crown.png",
-   "height": 8,
-   "ascent": 7,
+   "file": "mutationsarena:font/heart_break_3.png",
+   "height": 9,
+   "ascent": 8,
    "chars": [
     "\ue0df"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_star.png",
-   "height": 8,
-   "ascent": 7,
+   "file": "mutationsarena:font/heart_break_3_s.png",
+   "height": 9,
+   "ascent": 8,
    "chars": [
     "\ue0e0"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_skull.png",
+   "file": "mutationsarena:font/chat_coin.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2059,7 +2059,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_emerald.png",
+   "file": "mutationsarena:font/chat_trophy.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2068,7 +2068,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_shield.png",
+   "file": "mutationsarena:font/chat_sword.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2077,7 +2077,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_blitz.png",
+   "file": "mutationsarena:font/chat_heart.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2086,7 +2086,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_sturm.png",
+   "file": "mutationsarena:font/chat_crown.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2095,7 +2095,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_vulkan.png",
+   "file": "mutationsarena:font/chat_star.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2104,7 +2104,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_nacht.png",
+   "file": "mutationsarena:font/chat_skull.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2113,7 +2113,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_blizzard.png",
+   "file": "mutationsarena:font/chat_emerald.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2122,7 +2122,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_mahlstrom.png",
+   "file": "mutationsarena:font/chat_shield.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2131,7 +2131,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_pilze.png",
+   "file": "mutationsarena:font/chat_ev_blitz.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2140,7 +2140,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_resonanz.png",
+   "file": "mutationsarena:font/chat_ev_sturm.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2149,7 +2149,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_goldregen.png",
+   "file": "mutationsarena:font/chat_ev_vulkan.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2158,7 +2158,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_blutmond.png",
+   "file": "mutationsarena:font/chat_ev_nacht.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2167,7 +2167,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_meteor.png",
+   "file": "mutationsarena:font/chat_ev_blizzard.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2176,7 +2176,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_schwerelos.png",
+   "file": "mutationsarena:font/chat_ev_mahlstrom.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2185,7 +2185,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_kopfgeld.png",
+   "file": "mutationsarena:font/chat_ev_pilze.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2194,7 +2194,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_bruecke.png",
+   "file": "mutationsarena:font/chat_ev_resonanz.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2203,7 +2203,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_hecken.png",
+   "file": "mutationsarena:font/chat_ev_goldregen.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2212,7 +2212,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_sporen.png",
+   "file": "mutationsarena:font/chat_ev_blutmond.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2221,7 +2221,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_tropfstein.png",
+   "file": "mutationsarena:font/chat_ev_meteor.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2230,7 +2230,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/chat_ev_fontaene.png",
+   "file": "mutationsarena:font/chat_ev_schwerelos.png",
    "height": 8,
    "ascent": 7,
    "chars": [
@@ -2239,11 +2239,65 @@
   },
   {
    "type": "bitmap",
+   "file": "mutationsarena:font/chat_ev_kopfgeld.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0f6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/chat_ev_bruecke.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0f7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/chat_ev_hecken.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0f8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/chat_ev_sporen.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0f9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/chat_ev_tropfstein.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0fa"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/chat_ev_fontaene.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "\ue0fb"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "mutationsarena:font/match_trophy.png",
    "height": 19,
    "ascent": 19,
    "chars": [
-    "\ue0f6"
+    "\ue0fc"
    ]
   },
   {
@@ -2252,7 +2306,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue0f7"
+    "\ue0fd"
    ]
   },
   {
@@ -2261,7 +2315,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue0f8"
+    "\ue0fe"
    ]
   },
   {
@@ -2270,7 +2324,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue0f9"
+    "\ue0ff"
    ]
   },
   {
@@ -2279,7 +2333,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue0fa"
+    "\ue100"
    ]
   },
   {
@@ -2288,7 +2342,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue0fb"
+    "\ue101"
    ]
   },
   {
@@ -2297,7 +2351,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue0fc"
+    "\ue102"
    ]
   },
   {
@@ -2306,7 +2360,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue0fd"
+    "\ue103"
    ]
   },
   {
@@ -2315,7 +2369,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue0fe"
+    "\ue104"
    ]
   },
   {
@@ -2324,7 +2378,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue0ff"
+    "\ue105"
    ]
   },
   {
@@ -2333,7 +2387,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue100"
+    "\ue106"
    ]
   },
   {
@@ -2342,7 +2396,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue101"
+    "\ue107"
    ]
   },
   {
@@ -2351,7 +2405,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue102"
+    "\ue108"
    ]
   },
   {
@@ -2360,7 +2414,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue103"
+    "\ue109"
    ]
   },
   {
@@ -2369,7 +2423,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue104"
+    "\ue10a"
    ]
   },
   {
@@ -2378,7 +2432,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue105"
+    "\ue10b"
    ]
   },
   {
@@ -2387,7 +2441,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue106"
+    "\ue10c"
    ]
   },
   {
@@ -2396,7 +2450,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue107"
+    "\ue10d"
    ]
   },
   {
@@ -2405,7 +2459,7 @@
    "height": 15,
    "ascent": 15,
    "chars": [
-    "\ue108"
+    "\ue10e"
    ]
   },
   {
@@ -2414,7 +2468,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue109"
+    "\ue10f"
    ]
   },
   {
@@ -2423,7 +2477,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue10b"
+    "\ue111"
    ]
   },
   {
@@ -2432,7 +2486,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue10c"
+    "\ue112"
    ]
   },
   {
@@ -2441,7 +2495,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue110"
+    "\ue116"
    ]
   },
   {
@@ -2450,7 +2504,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue111"
+    "\ue117"
    ]
   },
   {
@@ -2459,7 +2513,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue112"
+    "\ue118"
    ]
   },
   {
@@ -2468,7 +2522,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue114"
+    "\ue11a"
    ]
   },
   {
@@ -2477,7 +2531,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue115"
+    "\ue11b"
    ]
   },
   {
@@ -2486,7 +2540,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue116"
+    "\ue11c"
    ]
   },
   {
@@ -2495,7 +2549,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue117"
+    "\ue11d"
    ]
   },
   {
@@ -2504,7 +2558,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue118"
+    "\ue11e"
    ]
   },
   {
@@ -2513,7 +2567,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue11b"
+    "\ue121"
    ]
   },
   {
@@ -2522,7 +2576,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue11e"
+    "\ue124"
    ]
   },
   {
@@ -2531,7 +2585,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue121"
+    "\ue127"
    ]
   },
   {
@@ -2540,7 +2594,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue122"
+    "\ue128"
    ]
   },
   {
@@ -2549,7 +2603,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue123"
+    "\ue129"
    ]
   },
   {
@@ -2558,7 +2612,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue126"
+    "\ue12c"
    ]
   },
   {
@@ -2567,7 +2621,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue127"
+    "\ue12d"
    ]
   },
   {
@@ -2576,7 +2630,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue12a"
+    "\ue130"
    ]
   },
   {
@@ -2585,7 +2639,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue12b"
+    "\ue131"
    ]
   },
   {
@@ -2594,7 +2648,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue12e"
+    "\ue134"
    ]
   },
   {
@@ -2603,7 +2657,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue12f"
+    "\ue135"
    ]
   },
   {
@@ -2612,7 +2666,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue131"
+    "\ue137"
    ]
   },
   {
@@ -2621,7 +2675,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue133"
+    "\ue139"
    ]
   },
   {
@@ -2630,7 +2684,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue135"
+    "\ue13b"
    ]
   },
   {
@@ -2639,7 +2693,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue136"
+    "\ue13c"
    ]
   },
   {
@@ -2648,7 +2702,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue137"
+    "\ue13d"
    ]
   },
   {
@@ -2657,7 +2711,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue138"
+    "\ue13e"
    ]
   },
   {
@@ -2666,7 +2720,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue139"
+    "\ue13f"
    ]
   },
   {
@@ -2675,7 +2729,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue13a"
+    "\ue140"
    ]
   },
   {
@@ -2684,7 +2738,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue13b"
+    "\ue141"
    ]
   },
   {
@@ -2693,7 +2747,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue13c"
+    "\ue142"
    ]
   },
   {
@@ -2702,7 +2756,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue13e"
+    "\ue144"
    ]
   },
   {
@@ -2711,7 +2765,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue13f"
+    "\ue145"
    ]
   },
   {
@@ -2720,7 +2774,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue140"
+    "\ue146"
    ]
   },
   {
@@ -2729,7 +2783,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue141"
+    "\ue147"
    ]
   },
   {
@@ -2738,7 +2792,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue143"
+    "\ue149"
    ]
   },
   {
@@ -2747,7 +2801,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue145"
+    "\ue14b"
    ]
   },
   {
@@ -2756,7 +2810,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue146"
+    "\ue14c"
    ]
   },
   {
@@ -2765,7 +2819,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue148"
+    "\ue14e"
    ]
   },
   {
@@ -2774,7 +2828,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue149"
+    "\ue14f"
    ]
   },
   {
@@ -2783,7 +2837,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue14a"
+    "\ue150"
    ]
   },
   {
@@ -2792,7 +2846,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue14b"
+    "\ue151"
    ]
   },
   {
@@ -2801,7 +2855,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue14c"
+    "\ue152"
    ]
   },
   {
@@ -2810,7 +2864,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue14d"
+    "\ue153"
    ]
   },
   {
@@ -2819,7 +2873,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue14e"
+    "\ue154"
    ]
   },
   {
@@ -2828,7 +2882,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue14f"
+    "\ue155"
    ]
   },
   {
@@ -2837,7 +2891,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue150"
+    "\ue156"
    ]
   },
   {
@@ -2846,7 +2900,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue151"
+    "\ue157"
    ]
   },
   {
@@ -2855,7 +2909,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue154"
+    "\ue15a"
    ]
   },
   {
@@ -2864,7 +2918,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue158"
+    "\ue15e"
    ]
   },
   {
@@ -2873,7 +2927,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue15a"
+    "\ue160"
    ]
   },
   {
@@ -2882,7 +2936,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue15b"
+    "\ue161"
    ]
   },
   {
@@ -2891,7 +2945,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue15c"
+    "\ue162"
    ]
   },
   {
@@ -2900,7 +2954,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue15d"
+    "\ue163"
    ]
   },
   {
@@ -2909,7 +2963,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue15e"
+    "\ue164"
    ]
   },
   {
@@ -2918,7 +2972,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue15f"
+    "\ue165"
    ]
   },
   {
@@ -2927,7 +2981,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue162"
+    "\ue168"
    ]
   },
   {
@@ -2936,7 +2990,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue163"
+    "\ue169"
    ]
   },
   {
@@ -2945,7 +2999,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue164"
+    "\ue16a"
    ]
   },
   {
@@ -2954,7 +3008,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue167"
+    "\ue16d"
    ]
   },
   {
@@ -2963,7 +3017,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue169"
+    "\ue16f"
    ]
   },
   {
@@ -2972,7 +3026,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue16a"
+    "\ue170"
    ]
   },
   {
@@ -2981,7 +3035,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue16b"
+    "\ue171"
    ]
   },
   {
@@ -2990,7 +3044,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue16c"
+    "\ue172"
    ]
   },
   {
@@ -2999,7 +3053,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue16d"
+    "\ue173"
    ]
   },
   {
@@ -3008,7 +3062,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue16e"
+    "\ue174"
    ]
   },
   {
@@ -3017,7 +3071,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue16f"
+    "\ue175"
    ]
   },
   {
@@ -3026,7 +3080,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue170"
+    "\ue176"
    ]
   },
   {
@@ -3035,7 +3089,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue171"
+    "\ue177"
    ]
   },
   {
@@ -3044,7 +3098,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue172"
+    "\ue178"
    ]
   },
   {
@@ -3053,7 +3107,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue175"
+    "\ue17b"
    ]
   },
   {
@@ -3062,7 +3116,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue176"
+    "\ue17c"
    ]
   },
   {
@@ -3071,7 +3125,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue177"
+    "\ue17d"
    ]
   },
   {
@@ -3080,7 +3134,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue178"
+    "\ue17e"
    ]
   },
   {
@@ -3089,7 +3143,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue179"
+    "\ue17f"
    ]
   },
   {
@@ -3098,7 +3152,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue17b"
+    "\ue181"
    ]
   },
   {
@@ -3107,7 +3161,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue17e"
+    "\ue184"
    ]
   },
   {
@@ -3116,7 +3170,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue181"
+    "\ue187"
    ]
   },
   {
@@ -3125,7 +3179,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue182"
+    "\ue188"
    ]
   },
   {
@@ -3134,7 +3188,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue184"
+    "\ue18a"
    ]
   },
   {
@@ -3143,7 +3197,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue185"
+    "\ue18b"
    ]
   },
   {
@@ -3152,7 +3206,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue186"
+    "\ue18c"
    ]
   },
   {
@@ -3161,7 +3215,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue187"
+    "\ue18d"
    ]
   },
   {
@@ -3170,7 +3224,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue188"
+    "\ue18e"
    ]
   },
   {
@@ -3179,7 +3233,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue189"
+    "\ue18f"
    ]
   },
   {
@@ -3188,7 +3242,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue18d"
+    "\ue193"
    ]
   },
   {
@@ -3197,7 +3251,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue18e"
+    "\ue194"
    ]
   },
   {
@@ -3206,7 +3260,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue18f"
+    "\ue195"
    ]
   },
   {
@@ -3215,7 +3269,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue190"
+    "\ue196"
    ]
   },
   {
@@ -3224,7 +3278,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue191"
+    "\ue197"
    ]
   },
   {
@@ -3233,7 +3287,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue194"
+    "\ue19a"
    ]
   },
   {
@@ -3242,7 +3296,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue195"
+    "\ue19b"
    ]
   },
   {
@@ -3251,7 +3305,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue196"
+    "\ue19c"
    ]
   },
   {
@@ -3260,7 +3314,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue198"
+    "\ue19e"
    ]
   },
   {
@@ -3269,7 +3323,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue199"
+    "\ue19f"
    ]
   },
   {
@@ -3278,7 +3332,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue19a"
+    "\ue1a0"
    ]
   },
   {
@@ -3287,10 +3341,10 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue10a\ue10d\ue10e\ue10f\ue113\ue119\ue11a\ue11c\ue11d\ue11f\ue120\ue124\ue125\ue128\ue129\ue12c",
-    "\ue12d\ue130\ue132\ue134\ue13d\ue142\ue144\ue147\ue152\ue153\ue155\ue156\ue157\ue159\ue160\ue161",
-    "\ue165\ue166\ue168\ue173\ue174\ue17a\ue17c\ue17d\ue17f\ue180\ue183\ue18a\ue18b\ue18c\ue192\ue193",
-    "\ue197\ue19b\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+    "\ue110\ue113\ue114\ue115\ue119\ue11f\ue120\ue122\ue123\ue125\ue126\ue12a\ue12b\ue12e\ue12f\ue132",
+    "\ue133\ue136\ue138\ue13a\ue143\ue148\ue14a\ue14d\ue158\ue159\ue15b\ue15c\ue15d\ue15f\ue166\ue167",
+    "\ue16b\ue16c\ue16e\ue179\ue17a\ue180\ue182\ue183\ue185\ue186\ue189\ue190\ue191\ue192\ue198\ue199",
+    "\ue19d\ue1a1\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
    ]
   },
   {

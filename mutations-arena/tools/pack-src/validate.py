@@ -29,7 +29,10 @@ ALLOWED_VANILLA = {'font/default.json'} | {'textures/gui/sprites/hud/%s.png' % n
     'textures/gui/sprites/boss_bar/%s' % n for n in ('red_background.png', 'red_progress.png',
                                                     'red_background.png.mcmeta', 'red_progress.png.mcmeta')} | {
     # Blutmond: ersetzt nur den sonst unsichtbaren Neumond (Arena-Welten sind tagsüber; nur das Event stellt Phase 4 ein)
-    'textures/environment/celestial/moon/new_moon.png'}
+    'textures/environment/celestial/moon/new_moon.png'} | {
+    # Hotbar und Spielerinventar im dunklen Shop-Stil (Nutzerwunsch; Pack ist nur in der Arena aktiv)
+    'textures/gui/container/inventory.png'} | {'textures/gui/sprites/hud/%s.png' % n for n in (
+    'hotbar', 'hotbar_offhand_left', 'hotbar_offhand_right', 'hotbar_selection')}
 
 errors = []
 

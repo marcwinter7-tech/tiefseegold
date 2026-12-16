@@ -105,7 +105,7 @@ public final class PackShopMenu extends Menu {
         t.glyph("shop_bg", g.pos("shop_bg", "shop_bg_x", -10));
         int ci = category.ordinal();
         String tab = "shop_tab_" + ci;
-        t.glyph(tab, g.pos(tab, null, g.layoutListInt("shop_tab_x", ci, 7 + ci * 18) + g.layoutInt("shop_tab_glyph_dx", -1)));
+        t.glyph(tab, g.layoutListInt("shop_tab_x", ci, 7 + ci * 18) + g.layoutInt("shop_tab_glyph_dx", -1));
         // Zustands-Markierungen der Waren (zu teuer / max / gesperrt)
         for (int i = 0; i < wares.size(); i++) {
             String st = stateFor(wares.get(i));

@@ -272,6 +272,7 @@ def build(assets, pack, out_json):
 
     other_assets(pack, assets, font)
     FL.models(pack, assets, font)
+    FL.dark_skin(pack, assets)
 
     table = {
         'format': 1,
@@ -343,7 +344,8 @@ def other_assets(pack, assets, font):
     for n, prog in (('red_background', False), ('red_progress', True)):
         px.save(H.boss_bar(prog), os.path.join(bb, n + '.png'))
         with open(os.path.join(bb, n + '.png.mcmeta'), 'w', encoding='utf-8') as f:
-            json.dump({'animation': {'frametime': 2}}, f, indent=2)
+            # 26.3: Bildgröße pro Animationsbild angeben (sonst Fehlertextur)
+            json.dump({'animation': {'frametime': 2, 'width': 182, 'height': 5}}, f, indent=2)
             f.write('\n')
     # Tooltip-Stile
     tt = os.path.join(ma, 'textures', 'gui', 'sprites', 'tooltip')

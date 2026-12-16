@@ -248,15 +248,15 @@ def build_flow(reg, font, assets, pack):
     for k, s in enumerate('abcd'):
         reg.bitmap('start_rays_%s' % s, rays(k), 'title', -50, height=52)
     for aid, name, col in ARENAS:
-        put(reg, 'start_emblem_%s' % aid, emblem(assets, aid, col), 'title', -36, 4)
+        put(reg, 'start_emblem_%s' % aid, emblem(assets, aid, col), 'title', -16, 8)
     cols = {3: '#FFD15C', 2: '#FF9A3A', 1: '#FF4D3A'}
     for n in (3, 2, 1):
-        reg.bitmap('count_%d' % n, count_digit(font, n, cols[n]), 'title', -38, height=64)
+        reg.bitmap('count_%d' % n, count_digit(font, n, cols[n]), 'title', -19, height=16)
     fight = outline_text(font, 'KAMPF!', 6, hexc('#FFE7C4'), hexc('#FF3B2A'), glow=(1, 0.3, 0.2, 0.7), bold=True)
-    fh = fight.shape[0] + (fight.shape[0] % 2)
-    fc = px.canvas(fight.shape[1] + (fight.shape[1] % 2), fh)
+    fh = fight.shape[0] + (-fight.shape[0]) % 4
+    fc = px.canvas(fight.shape[1] + (-fight.shape[1]) % 4, fh)
     px.over(fc, fight, 0, 0)
-    reg.bitmap_wide('fight', fc, 'title', -6 - fh // 4, height=fh // 2)
+    reg.bitmap_wide('fight', fc, 'title', -8 - fh // 8, height=fh // 4)
     vs = outline_text(font, 'VS', 3, hexc('#FFF1B8'), hexc('#FFB13B'), bold=True, pad=4)
     reg.bitmap('vs', vs, 'subtitle', 2, height=vs.shape[0] // 2 if vs.shape[0] % 2 == 0 else vs.shape[0])
     # ---------------- Rundenende
@@ -273,6 +273,8 @@ def build_flow(reg, font, assets, pack):
         reg.bitmap_wide(key, cv, 'title', -6 - h2 // 4, height=h2 // 2)
     for name, img in heart_imgs(assets).items():
         reg.bitmap(name, img, 'subtitle', 4, height=9)
+        # kleine Herzen für die Actionbar (Rundenende)
+        reg.bitmap(name + '_s', img, 'chat', -1, height=9, file=name + '_s')
     # ---------------- Chat-Symbole (8 px, Vanilla-Texturen)
     chat_icons = {
         'chat_coin': 'item/gold_nugget.png', 'chat_trophy': 'item/totem_of_undying.png', 'chat_sword': 'item/netherite_sword.png',
@@ -424,3 +426,43 @@ def models(pack, assets, font):
     mdir = os.path.join(pack, 'assets', 'minecraft', 'textures', 'environment', 'celestial', 'moon')
     os.makedirs(mdir, exist_ok=True)
     Image.fromarray(red.astype(np.uint8), 'RGBA').save(os.path.join(mdir, 'new_moon.png'))
+
+
+def dark_skin(pack, assets):
+    """Hotbar und Spielerinventar im dunklen Shop-Stil (Vanilla-Texturen umgefärbt, Formen bleiben gleich)."""
+    def recolor(rel, table, ramp):
+        src = Image.open(os.path.join(assets, 'textures', rel)).convert('RGBA')
+        a = np.array(src)
+        out = a.copy()
+        h, w = a.shape[:2]
+        for y in range(h):
+            for x in range(w):
+                r, g, b, al = (int(v) for v in a[y, x])
+                if al == 0:
+                    continue
+                key = (r, g, b)
+                if key in table:
+                    nr, ng, nb, na = table[key]
+                    out[y, x] = (nr, ng, nb, al if na is None else na)
+                else:
+                    lum = (r * 0.3 + g * 0.59 + b * 0.11) / 255
+                    lo, hi = ramp
+                    out[y, x] = (int(lo[0] + (hi[0] - lo[0]) * lum), int(lo[1] + (hi[1] - lo[1]) * lum),
+                                 int(lo[2] + (hi[2] - lo[2]) * lum), al)
+        dst = os.path.join(pack, 'assets', 'minecraft', 'textures', rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        Image.fromarray(out, 'RGBA').save(dst, optimize=True)
+
+    ramp = ((7, 6, 11), (80, 72, 100))
+    inv = {(139, 139, 139): (21, 18, 28, None), (198, 198, 198): (34, 30, 43, None), (0, 0, 0): (7, 6, 11, None),
+           (255, 255, 255): (63, 57, 80, None), (55, 55, 55): (11, 10, 16, None), (85, 85, 85): (21, 18, 28, None)}
+    recolor('gui/container/inventory.png', inv, ramp)
+    hot = {(147, 147, 147): (63, 57, 80, None), (126, 126, 126): (44, 39, 56, None), (93, 93, 93): (34, 30, 43, None),
+           (0, 0, 0): (7, 6, 11, None), (39, 37, 5): (21, 18, 28, 205), (37, 36, 4): (21, 18, 28, 205),
+           (39, 36, 6): (21, 18, 28, 205), (38, 36, 4): (21, 18, 28, 205), (38, 36, 5): (21, 18, 28, 205),
+           (39, 36, 5): (21, 18, 28, 205), (4, 4, 4): (11, 10, 16, 205)}
+    for n in ('hotbar', 'hotbar_offhand_left', 'hotbar_offhand_right'):
+        recolor('gui/sprites/hud/%s.png' % n, hot, ramp)
+    sel = {(213, 232, 208): (255, 209, 92, None), (161, 178, 157): (200, 150, 31, None), (95, 109, 92): (122, 90, 16, None),
+           (247, 249, 247): (255, 243, 196, None), (154, 171, 150): (184, 138, 28, None), (0, 0, 0): (7, 6, 11, None)}
+    recolor('gui/sprites/hud/hotbar_selection.png', sel, ((60, 40, 5), (255, 230, 150)))

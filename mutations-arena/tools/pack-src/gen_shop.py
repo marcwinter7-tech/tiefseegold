@@ -69,9 +69,7 @@ def shop_bg(font, assets):
     bx, by = BIG_ITEM
     stage = px.radial(26, 20, 13, 10, 13, hexc('#2E2840'), hexc('#18151F', 0), steps=5)
     px.over(c, stage, ox + bx - 5, oy + by - 2)
-    # Stufenleiter (Reihe 3, Spalten 6..8): kleine Zellen
-    for col_i in range(3):
-        S.slot_cell(c, ox + 115 + 18 * col_i + 1, oy + 71 + 1, size=16, inner='#15121C', hi='#2C2738', lo='#0B0A10')
+    # (früher: drei leere Zellen unter dem Text – entfernt, sie wirkten wie überlappende Slots)
     # Ausrüstung (Reihe 5)
     px.rect(c, ox + 4, oy + GEAR_Y - 1, 168, 1, S.BEVEL_LO)
     px.rect(c, ox + 4, oy + GEAR_Y, 168, 19, hexc('#15121C'))
