@@ -40,6 +40,8 @@ public final class GameManager {
     private final DamagePipeline pipeline;
     private final Map<UUID, Integer> teamSelection = new HashMap<>();
     private final AdminSettings admin = new AdminSettings();
+    private final de.marc.arena.game.stats.MutationCollection collection;
+    private de.marc.arena.game.ui.Museum museum;
     private Match match;
     private boolean worldReady;
 
@@ -59,6 +61,7 @@ public final class GameManager {
             org.bukkit.Location spawn = arenas.lobbySpawn();
             return spawn != null && spawn.getWorld() == p.getWorld() && spawn.distanceSquared(p.getLocation()) < 90 * 90;
         };
+        this.collection = new de.marc.arena.game.stats.MutationCollection(plugin);
         this.snapshots = new PlayerSnapshots(plugin);
         this.pipeline = new DamagePipeline(this);
     }
@@ -69,6 +72,9 @@ public final class GameManager {
     public MutationRegistry registry() { return registry; }
     public ShopCatalog catalog() { return catalog; }
     public HallOfFame hallOfFame() { return hallOfFame; }
+    public de.marc.arena.game.stats.MutationCollection collection() { return collection; }
+    public de.marc.arena.game.ui.Museum museum() { return museum; }
+    public void museum(de.marc.arena.game.ui.Museum m) { this.museum = m; }
     public PlayerSnapshots snapshots() { return snapshots; }
     public DamagePipeline pipeline() { return pipeline; }
     public Map<UUID, Integer> teamSelection() { return teamSelection; }

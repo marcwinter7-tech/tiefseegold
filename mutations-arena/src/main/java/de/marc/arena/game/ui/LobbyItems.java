@@ -10,10 +10,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
-/** Lobby-Hotbar: Shop, Draft, Bereit, Katalog, Statistik. */
+/** Lobby-Hotbar: Shop, Draft, Bereit, Kosmetik, Statistik. (Mutationen: im Museum unter der Lobby.) */
 public final class LobbyItems {
 
-    public static final String SHOP = "shop", DRAFT = "draft", READY = "ready", CATALOG = "catalog", STATS = "stats", COSMETICS = "cosmetics";
+    public static final String SHOP = "shop", DRAFT = "draft", READY = "ready", STATS = "stats", COSMETICS = "cosmetics";
 
     private LobbyItems() {}
 
@@ -39,7 +39,6 @@ public final class LobbyItems {
             }
         }
         inv.setItem(6, cosmetics());
-        inv.setItem(7, catalog());
         inv.setItem(8, stats());
         inv.setHeldItemSlot(active && prep ? 0 : 8);
     }
@@ -49,18 +48,12 @@ public final class LobbyItems {
         PlayerInventory inv = p.getInventory();
         inv.clear();
         inv.setItem(6, cosmetics());
-        inv.setItem(7, catalog());
         inv.setItem(8, stats());
     }
 
     private static ItemStack cosmetics() {
         return Items.of(Material.ARMOR_STAND).name("<light_purple>Kosmetik <gray>(Rechtsklick)")
                 .lore("<gray>Kill-Effekte, Siegeseffekte, Spuren, Titel").tag(Keys.LOBBY_ITEM, COSMETICS).build();
-    }
-
-    private static ItemStack catalog() {
-        return Items.of(Material.KNOWLEDGE_BOOK).name("<aqua>Mutations-Katalog <gray>(Rechtsklick)")
-                .lore("<gray>Alle Mutationen nach Seltenheit").tag(Keys.LOBBY_ITEM, CATALOG).build();
     }
 
     private static ItemStack stats() {

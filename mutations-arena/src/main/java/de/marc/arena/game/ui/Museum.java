@@ -22,12 +22,16 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Mutations-Museum im Inselkern der Lobby: jede Mutation als drehendes Symbol mit Namensschild auf einem Sockel,
  * sortiert nach Seltenheit (die seltensten nahe der Mitte). Secret in Glasvitrinen, Verflucht in Käfigen.
- * Rechtsklick auf ein Ausstellungsstück zeigt die Beschreibung.
+ * Jeder Spieler sieht nur die Mutationen aufgedeckt, die er schon einmal im Draft gezogen hat
+ * (MutationCollection); alle anderen stehen als dunkle Silhouette mit "???" da.
+ * Rechtsklick auf ein Ausstellungsstück zeigt die Beschreibung, sofern freigeschaltet.
  */
 public final class Museum {
 
@@ -36,7 +40,10 @@ public final class Museum {
 
     private final GameManager manager;
     private final List<ItemDisplay> spinners = new ArrayList<>();
+    /** Je Mutation: Entities der aufgedeckten Fassung und der Silhouette (pro Spieler ein- oder ausgeblendet). */
+    private final Map<String, List<Entity>> shown = new HashMap<>(), hidden = new HashMap<>();
     private int spin;
+    private boolean rotating;
 
     public Museum(GameManager manager) { this.manager = manager; }
 
@@ -46,6 +53,9 @@ public final class Museum {
         var world = slots.get(0).getWorld();
         for (Entity e : world.getNearbyEntities(manager.arenas().lobbySpawn(), 60, 60, 60))
             if (e.getScoreboardTags().contains(TAG)) e.remove();
+        spinners.clear();
+        shown.clear();
+        hidden.clear();
         List<Mutation> normal = new ArrayList<>(), cursed = new ArrayList<>(), secret = new ArrayList<>();
         for (Mutation m : manager.registry().all()) {
             if (m.rarity() == Rarity.CURSED) cursed.add(m);
@@ -61,7 +71,21 @@ public final class Museum {
         place(secret, manager.arenas().lobbyMarkers("museum_secret"));
         if (normal.size() > slots.size())
             manager.plugin().getLogger().warning("Museum: " + (normal.size() - slots.size()) + " Mutationen ohne Platz.");
-        Bukkit.getScheduler().runTaskTimer(manager.plugin(), this::rotate, 20L, 40L);
+        if (!rotating) {
+            rotating = true;
+            Bukkit.getScheduler().runTaskTimer(manager.plugin(), this::rotate, 20L, 40L);
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) refresh(p);
+    }
+
+    /** Blendet für den Spieler je Mutation die aufgedeckte Fassung oder die Silhouette ein. */
+    public void refresh(Player p) {
+        var col = manager.collection();
+        for (var e : shown.entrySet()) {
+            boolean has = col != null && col.has(p.getUniqueId(), e.getKey());
+            for (Entity en : e.getValue()) if (en.isValid()) { if (has) p.showEntity(manager.plugin(), en); else p.hideEntity(manager.plugin(), en); }
+            for (Entity en : hidden.getOrDefault(e.getKey(), List.of())) if (en.isValid()) { if (has) p.hideEntity(manager.plugin(), en); else p.showEntity(manager.plugin(), en); }
+        }
     }
 
     private void place(List<Mutation> list, List<Location> slots) {
@@ -69,22 +93,45 @@ public final class Museum {
     }
 
     private void exhibit(Mutation m, Location at) {
-        var w = at.getWorld();
+        List<Entity> open = shown.computeIfAbsent(m.id(), k -> new ArrayList<>());
+        List<Entity> locked = hidden.computeIfAbsent(m.id(), k -> new ArrayList<>());
+        String c = Text.color(m.rarity());
+        String kind = m.kind() == MutationKind.ACTIVE ? "aktiv" : "passiv";
+        open.add(icon(m, at, 15));
+        open.add(label(m, at, c + "<bold>" + m.name() + "</bold>\n" + Text.stars(m.rarity()) + " <dark_gray>· <gray>" + kind));
+        locked.add(icon(m, at, 0));
+        locked.add(label(m, at, "<dark_gray><bold>???</bold>\n" + c + Text.stars(m.rarity())));
+        at.getWorld().spawn(at.clone().add(0, -0.1, 0), Interaction.class, it -> {
+            it.setInteractionWidth(0.9f);
+            it.setInteractionHeight(1.1f);
+            it.setPersistent(false);
+            it.addScoreboardTag(TAG);
+            it.addScoreboardTag(ID_PREFIX + m.id());
+        });
+    }
+
+    /** Drehendes Symbol; Helligkeit 0 ergibt eine dunkle Silhouette. */
+    private ItemDisplay icon(Mutation m, Location at, int light) {
         boolean special = m.rarity().special();
         float sc = special ? 0.7f : 0.55f;
-        ItemDisplay item = w.spawn(at.clone().add(0, special ? 0.35 : 0.2, 0), ItemDisplay.class, d -> {
+        ItemDisplay item = at.getWorld().spawn(at.clone().add(0, special ? 0.35 : 0.2, 0), ItemDisplay.class, d -> {
+            d.setVisibleByDefault(false);
             d.setItemStack(new ItemStack(m.icon()));
             d.setPersistent(false);
             d.addScoreboardTag(TAG);
-            d.setBrightness(new Display.Brightness(15, 15));
+            d.setBrightness(new Display.Brightness(light, light));
             d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(sc, sc, sc), new AxisAngle4f()));
             d.setInterpolationDuration(40);
         });
         spinners.add(item);
-        String c = Text.color(m.rarity());
-        w.spawn(at.clone().add(0, special ? 0.95 : 0.78, 0), TextDisplay.class, t -> {
-            t.text(Text.mm(c + "<bold>" + m.name() + "</bold>\n" + Text.stars(m.rarity())
-                    + " <dark_gray>· <gray>" + (m.kind() == MutationKind.ACTIVE ? "aktiv" : "passiv")));
+        return item;
+    }
+
+    private TextDisplay label(Mutation m, Location at, String text) {
+        boolean special = m.rarity().special();
+        return at.getWorld().spawn(at.clone().add(0, special ? 0.95 : 0.78, 0), TextDisplay.class, t -> {
+            t.setVisibleByDefault(false);
+            t.text(Text.mm(text));
             t.setBillboard(Display.Billboard.CENTER);
             t.setPersistent(false);
             t.addScoreboardTag(TAG);
@@ -93,13 +140,6 @@ public final class Museum {
             t.setViewRange(0.18f);
             float s = special ? 0.55f : 0.45f;
             t.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(s, s, s), new AxisAngle4f()));
-        });
-        w.spawn(at.clone().add(0, -0.1, 0), Interaction.class, it -> {
-            it.setInteractionWidth(0.9f);
-            it.setInteractionHeight(1.1f);
-            it.setPersistent(false);
-            it.addScoreboardTag(TAG);
-            it.addScoreboardTag(ID_PREFIX + m.id());
         });
     }
 
@@ -121,10 +161,22 @@ public final class Museum {
             Mutation m = manager.registry().prototype(tag.substring(ID_PREFIX.length()));
             if (m == null) return true;
             String c = Text.color(m.rarity());
+            var col = manager.collection();
+            int total = manager.registry().all().size();
+            int have = col == null ? 0 : col.count(p.getUniqueId());
+            if (col != null && !col.has(p.getUniqueId(), m.id())) {
+                p.sendMessage(Text.mm("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
+                p.sendMessage(Text.mm("<dark_gray><bold>???</bold> <dark_gray>· " + c + Text.stars(m.rarity()) + " " + m.rarity().displayName()));
+                p.sendMessage(Text.mm("<gray>Diese Mutation hast du noch nie gezogen. Zieh sie im Draft, dann wird sie hier für dich freigeschaltet."));
+                p.sendMessage(Text.mm("<dark_gray>Deine Sammlung: <white>" + have + "<dark_gray>/" + total));
+                p.playSound(p.getLocation(), Sound.BLOCK_CHEST_LOCKED, 0.7f, 1.2f);
+                return true;
+            }
             p.sendMessage(Text.mm("<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
             p.sendMessage(Text.mm(c + "<bold>" + m.name() + "</bold> <dark_gray>· " + Text.stars(m.rarity()) + " " + c + m.rarity().displayName()
                     + " <dark_gray>· <gray>" + (m.kind() == MutationKind.ACTIVE ? "aktiv, " + m.cooldownSeconds() + " s Abklingzeit" : "passiv")));
             p.sendMessage(Text.mm(m.description()));
+            p.sendMessage(Text.mm("<dark_gray>Deine Sammlung: <white>" + have + "<dark_gray>/" + total));
             p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 1.1f);
             return true;
         }

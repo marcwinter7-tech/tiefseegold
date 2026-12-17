@@ -119,7 +119,9 @@ public final class ArenaCommand implements TabExecutor {
                     for (Mutation m : manager.registry().all()) sender.sendMessage(m.rarity().displayName() + " | " + m.id() + " | " + m.name());
                     return true;
                 }
-                new CatalogMenu(p, manager).open();
+                if (p.hasPermission("arena.admin")) new CatalogMenu(p, manager).open();
+                else p.sendMessage(Text.msg("<gray>Deine Mutationen findest du im <light_purple>Museum</light_purple> unter der Lobby – die Treppe hinunter. <dark_gray>("
+                        + manager.collection().count(p.getUniqueId()) + "/" + manager.registry().all().size() + " gesammelt)"));
             }
             case "verlassen", "leave" -> {
                 if (!(sender instanceof Player p)) return playerOnly(sender);
@@ -246,7 +248,7 @@ public final class ArenaCommand implements TabExecutor {
         };
         String[][] all = {
                 {"/arena hilfe", "diese Übersicht"},
-                {"/arena mutations", "Katalog aller Mutationen"},
+                {"/arena mutations", "Wo du deine Mutationen findest (Admins: Katalog)"},
                 {"/arena verlassen", "zurück zu altem Ort und Inventar"},
                 {"/arena pack", "Resource Pack (neu) laden · /arena pack status"},
                 {"/shop", "Shop (in der Vorbereitung)"},
@@ -274,7 +276,7 @@ public final class ArenaCommand implements TabExecutor {
             sender.sendMessage(Text.mm(" <yellow>/arena list <gray>– Arenen"));
             sender.sendMessage(Text.mm(" <yellow>/arena give <spieler> <id> <gray>– Mutation geben"));
         }
-        sender.sendMessage(Text.mm(" <yellow>/arena mutations <gray>– Katalog"));
+        sender.sendMessage(Text.mm(" <yellow>/arena mutations <gray>– Museum-Sammlung"));
         sender.sendMessage(Text.mm(" <yellow>/arena verlassen <gray>– zurück zum alten Ort/Inventar"));
         sender.sendMessage(Text.mm(" <yellow>/shop /draft /stats"));
         sender.sendMessage(Text.mm(" <gray>Alle Befehle: <yellow>/arena hilfe"));

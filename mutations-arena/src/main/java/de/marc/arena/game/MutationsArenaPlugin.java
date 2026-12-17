@@ -81,7 +81,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
                 World w = manager.world();
                 if (w != null && w.getDifficulty() == Difficulty.PEACEFUL) w.setDifficulty(Difficulty.NORMAL);
                 getLogger().info("Arena-Welt bereit (" + arenas.arenas().size() + " Arenen).");
-                try { new de.marc.arena.game.ui.Museum(manager).spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Museum", t); }
+                try { var museum = new de.marc.arena.game.ui.Museum(manager); manager.museum(museum); museum.spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Museum", t); }
                 for (Player p : getServer().getOnlinePlayers()) {
                     if (config.localJoinLobby) {
                         manager.bringToLobby(p);

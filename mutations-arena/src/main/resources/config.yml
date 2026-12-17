@@ -111,6 +111,10 @@ resourcepack:
   hinweis: "<gold>MutationsArena</gold> <gray>nutzt ein eigenes Resource Pack (Menüs, HUD, Sounds). Nur in der Arena aktiv."
   abgelehnt: "<gray>Ohne Resource Pack siehst du die einfache Optik. Mit <yellow>/arena pack</yellow> kannst du es jederzeit laden."
 
+museum:
+  # true = im Museum sind alle Mutationen für alle sichtbar (zum Testen), sonst nur die selbst gezogenen (collection.yml)
+  alle-freigeschaltet: false
+
 kosmetik:
   # true = alle Cosmetics für alle Spieler frei (zum Ausprobieren), sonst über Erfolge (stats.yml)
   alle-freigeschaltet: false

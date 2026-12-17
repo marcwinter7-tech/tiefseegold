@@ -10,7 +10,6 @@ import de.marc.arena.game.match.Phase;
 import de.marc.arena.game.match.PlayerStates;
 import de.marc.arena.game.mutation.AbilityService;
 import de.marc.arena.game.shop.ShopMenu;
-import de.marc.arena.game.ui.CatalogMenu;
 import de.marc.arena.game.ui.LobbyItems;
 import de.marc.arena.game.ui.StatsMenu;
 import de.marc.arena.game.util.Items;
@@ -52,6 +51,7 @@ public final class PlayerListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
+        if (manager.museum() != null) manager.museum().refresh(p);
         Match match = manager.match();
         if (match != null && match.player(p) != null) {
             match.onJoin(p);
@@ -148,7 +148,6 @@ public final class PlayerListener implements Listener {
             case LobbyItems.SHOP -> openShop(p);
             case LobbyItems.DRAFT -> { if (ap != null) match.openDraft(ap, p); }
             case LobbyItems.READY -> { if (ap != null) match.toggleReady(ap, p); }
-            case LobbyItems.CATALOG -> new CatalogMenu(p, manager).open();
             case LobbyItems.STATS -> new StatsMenu(p, manager).open();
             case LobbyItems.COSMETICS -> new de.marc.arena.game.ui.CosmeticMenu(p).open();
             default -> {}

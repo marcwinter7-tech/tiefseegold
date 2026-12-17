@@ -202,6 +202,7 @@ public final class DraftService {
         Mutation proto = offer.cards().get(index);
         offer.choose(proto.id());
         Mutation m = match.acquireMutation(ap, proto.id());
+        unlock(ap, player, proto);
         if (player != null) {
             if (player.getOpenInventory().getTopInventory().getHolder() instanceof DraftView view && !view.onChosen(index)) {
                 player.closeInventory();
@@ -210,6 +211,19 @@ public final class DraftService {
         }
         refreshPartners(ap);
         match.onDraftChoice(ap);
+    }
+
+    /** Gezogene Mutation in die Sammlung des Spielers aufnehmen (Museum unter der Lobby). */
+    private void unlock(ArenaPlayer ap, Player player, Mutation proto) {
+        if (match.isSandbox()) return;
+        var col = match.manager().collection();
+        if (col == null || !col.add(ap.uuid(), proto.id())) return;
+        if (player != null) {
+            de.marc.arena.game.util.Chat.send(player, Text.msg("<gradient:#C58BFF:#4DFFF3>Neu im Museum:</gradient> " + Text.color(proto.rarity())
+                    + proto.name() + " <dark_gray>(" + col.count(ap.uuid()) + "/" + match.manager().registry().all().size() + ")"));
+            var museum = match.manager().museum();
+            if (museum != null) museum.refresh(player);
+        }
     }
 
     /** Wer bis zum Ende nicht gewählt hat, bekommt eine zufällige der drei Karten. */
