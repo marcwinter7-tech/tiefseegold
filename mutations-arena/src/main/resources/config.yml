@@ -1,8 +1,9 @@
 # MutationsArena – Einstellungen. Alle Zeiten in Sekunden.
 
 zeiten:
-  vorbereitung: 25          # Lobby-Phase zwischen den Runden
-  vorbereitung-draft: 45    # Lobby-Phase in Draft-Runden
+  auf-bereit-warten: true   # true = Vorbereitung ohne Zeitlimit, die Runde startet, wenn alle "Bereit" geklickt haben
+  vorbereitung: 25          # Lobby-Phase zwischen den Runden (nur bei auf-bereit-warten: false)
+  vorbereitung-draft: 45    # Lobby-Phase in Draft-Runden (nur bei auf-bereit-warten: false)
   ankuendigung: 7           # Runden-Start: Arena-Titel, VS-Balken, 3-2-1, KAMPF! (eingefroren)
   rundenende: 9             # Ergebnis, Leben, Gold-Abrechnung, danach zurück in die Lobby
   kampf-limit: 150          # Sicherheitslimit: danach gewinnt die Seite mit mehr Rest-Leben (%)

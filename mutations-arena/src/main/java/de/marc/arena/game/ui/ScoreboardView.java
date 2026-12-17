@@ -135,7 +135,8 @@ public final class ScoreboardView {
             l.add("<dark_gray>/arena stop beendet");
             return l;
         }
-        String time = phase == Phase.WAITING ? "…" : Text.time(match.phaseSecondsLeft());
+        int[] rc = match.waitingForReady() ? match.readyCount() : null;
+        String time = phase == Phase.WAITING ? "…" : rc != null ? "Bereit " + rc[0] + "/" + rc[1] : Text.time(match.phaseSecondsLeft());
         Player viewer = self != null ? self.player() : null;
         String heart = heart(viewer, "heart_full_s"), dead = heart(viewer, "heart_empty_s");
         l.add("<gray>Runde <white><bold>" + match.round() + "</bold> <yellow>" + time);

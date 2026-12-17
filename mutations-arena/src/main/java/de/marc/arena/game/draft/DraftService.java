@@ -340,6 +340,53 @@ public final class DraftService {
         }
     }
 
+    /**
+     * Sonderkarten für alle sichtbar machen: oben als Leiste (bleibt auch über offenen Menüs sichtbar)
+     * und als Chat-Zeile, deren Beschreibung beim Darüberfahren erscheint – auch wenn Match-Chat aus ist.
+     */
+    private void announceSpecial(ArenaPlayer ap, Mutation m, String label) {
+        Rarity r = m.rarity();
+        String c = Text.color(r);
+        net.kyori.adventure.text.Component lore = net.kyori.adventure.text.Component.join(
+                net.kyori.adventure.text.JoinConfiguration.newlines(), CardRenderer.lore(m, null));
+        net.kyori.adventure.text.Component hover = Text.mm(CardRenderer.title(m)).appendNewline().append(lore);
+        net.kyori.adventure.text.Component line = Text.msg(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat gezogen: ")
+                .append(Text.mm(c + "<bold><u>" + m.name() + "</u></bold>").hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(hover)))
+                .append(Text.mm(" <dark_gray>(drüberfahren für Details)"));
+        net.kyori.adventure.bossbar.BossBar bar = net.kyori.adventure.bossbar.BossBar.bossBar(
+                Text.mm(label + " <white>" + ap.name() + " <gray>· " + c + "<bold>" + m.name() + "</bold> <dark_gray>· <gray>" + shortDesc(m)),
+                1f, r == Rarity.SECRET ? net.kyori.adventure.bossbar.BossBar.Color.BLUE
+                        : r == Rarity.CURSED ? net.kyori.adventure.bossbar.BossBar.Color.GREEN : net.kyori.adventure.bossbar.BossBar.Color.RED,
+                net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS);
+        List<Player> shown = new ArrayList<>();
+        for (ArenaPlayer other : match.players()) {
+            Player p = other.player();
+            if (p == null) continue;
+            p.sendMessage(line);
+            p.showBossBar(bar);
+            shown.add(p);
+        }
+        org.bukkit.plugin.Plugin plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(DraftService.class);
+        int total = r == Rarity.SECRET ? 200 : 160;
+        int[] t = {0};
+        org.bukkit.Bukkit.getScheduler().runTaskTimer(plugin, task -> {
+            t[0] += 5;
+            bar.progress(Math.max(0f, 1f - t[0] / (float) total));
+            if (t[0] >= total) {
+                for (Player p : shown) p.hideBossBar(bar);
+                task.cancel();
+            }
+        }, 5L, 5L);
+    }
+
+    /** Erster Satz der Beschreibung, gekürzt für die Leiste. */
+    private static String shortDesc(Mutation m) {
+        String d = m.description().replaceAll("<[^>]+>", "");
+        int dot = d.indexOf(". ");
+        if (dot > 0) d = d.substring(0, dot + 1);
+        return d.length() > 70 ? d.substring(0, 67).trim() + " …" : d;
+    }
+
     private void celebrate(ArenaPlayer ap, Player player, Mutation m) {
         Rarity r = m.rarity();
         String c = Text.color(r);
@@ -370,6 +417,7 @@ public final class DraftService {
                     : "<gradient:#FFF3C4:#FFB13B:#C8761A><bold>" + m.name() + "</bold></gradient>";
             String rarityWord = secret ? "Secret-" : cursed ? "verfluchte" : mythic ? "mythische" : "legendäre";
             match.broadcast(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat eine " + rarityWord + (secret ? "" : " ") + "Mutation gezogen: " + c + "<bold>" + m.name() + "</bold><gray>!");
+            if (secret || cursed || mythic) announceSpecial(ap, m, label);
             String rays = PackService.glyphs().has("title_rays_" + r.ordinal()) ? PackService.glyphs().glyph("title_rays_" + r.ordinal()).chars() : null;
             boolean inPrep = match.phase() == de.marc.arena.game.match.Phase.PREPARATION;
             for (ArenaPlayer other : match.players()) {

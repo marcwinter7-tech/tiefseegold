@@ -12,6 +12,8 @@ public final class GameConfig {
 
     public final int prepSeconds, prepDraftSeconds, announceSeconds, roundEndSeconds, combatLimitSeconds,
             goldPileDelaySeconds, matchEndSeconds, readySkipSeconds;
+    /** true = keine Zeitbegrenzung in der Vorbereitung: die Runde startet, sobald alle „Bereit“ geklickt haben. */
+    public final boolean waitForReady;
     public final int startLives, lossBase;
     public final int startGold, baseIncome, baseIncomePerRound, winGold, killGold, assistGold, lossStreakGold, lossStreakMax, goldPile;
     public final List<Integer> draftRounds;
@@ -58,6 +60,7 @@ public final class GameConfig {
         goldPileDelaySeconds = c.getInt("zeiten.goldhaufen", 30);
         matchEndSeconds = c.getInt("zeiten.matchende", 12);
         readySkipSeconds = c.getInt("zeiten.alle-bereit", 3);
+        waitForReady = c.getBoolean("zeiten.auf-bereit-warten", true);
 
         startLives = c.getInt("leben.start", 20);
         lossBase = c.getInt("leben.verlust-basis", 2);

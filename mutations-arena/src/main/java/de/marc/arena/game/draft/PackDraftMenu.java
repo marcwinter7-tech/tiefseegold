@@ -456,7 +456,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
             }
         }
         // Ticken in den letzten 10 Sekunden
-        if (picked < 0 && match.phase() == Phase.PREPARATION) {
+        if (picked < 0 && match.phase() == Phase.PREPARATION && !match.waitingForReady()) {
             int secs = match.phaseSecondsLeft();
             if (secs != lastTickSecond) {
                 lastTickSecond = secs;
@@ -539,7 +539,11 @@ public final class PackDraftMenu extends Menu implements DraftView {
         if (offer != null && g.line("title") != null) {
             t.color("§7");
             t.text("title", "Draft " + offer.number() + "/" + match.config().draftRounds.size(), 8 + qx);
-            if (match.phase() == Phase.PREPARATION) {
+            if (match.waitingForReady()) {
+                int[] rc = match.readyCount();
+                t.color("§a");
+                t.textRight("title", "Bereit " + rc[0] + "/" + rc[1], g.layoutInt("timer_text_right", 117) + qx);
+            } else if (match.phase() == Phase.PREPARATION) {
                 int secs = match.phaseSecondsLeft();
                 t.color(secs <= 10 ? "§c" : "§6");
                 t.textRight("title", secs + " s", g.layoutInt("timer_text_right", 117) + qx);

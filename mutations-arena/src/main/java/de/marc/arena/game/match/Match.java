@@ -522,7 +522,7 @@ public final class Match {
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1.2f);
             }
         }
-        broadcast("<gold><bold>Runde " + round + "</bold> <gray>– Vorbereitung (" + (phaseTotal / 20) + " s)"
+        broadcast("<gold><bold>Runde " + round + "</bold> <gray>– Vorbereitung " + (cfg.waitForReady ? "<dark_gray>(<gray>klickt <green>Bereit</green>, wenn ihr fertig seid<dark_gray>)" : "(" + (phaseTotal / 20) + " s)")
                 + (draftNo > 0 ? " <dark_gray>· <light_purple>Draft " + draftNo + "/" + cfg.draftRounds.size() : ""));
     }
 
@@ -580,7 +580,30 @@ public final class Match {
         return true;
     }
 
+    /** Vorbereitung ohne Zeitlimit: wartet noch auf "Bereit" (bis alle bereit sind, steht die Zeit still). */
+    public boolean waitingForReady() {
+        return phase == Phase.PREPARATION && cfg.waitForReady && phaseTicks > cfg.readySkipSeconds * 20;
+    }
+
+    /** {bereit, gesamt} der aktiven Spieler, die online sind. */
+    public int[] readyCount() {
+        int r = 0, n = 0;
+        for (ArenaPlayer ap : activePlayers()) {
+            if (!ap.isOnline()) continue;
+            n++;
+            if (ap.ready()) r++;
+        }
+        return new int[]{r, n};
+    }
+
     private void tickPreparation() {
+        if (waitingForReady()) {
+            if (everyoneReady()) {
+                phaseTicks = cfg.readySkipSeconds * 20;
+                broadcast("<green>Alle sind bereit!");
+            }
+            return;
+        }
         phaseTicks--;
         if (phaseTicks > cfg.readySkipSeconds * 20 && everyoneReady()) {
             phaseTicks = cfg.readySkipSeconds * 20;

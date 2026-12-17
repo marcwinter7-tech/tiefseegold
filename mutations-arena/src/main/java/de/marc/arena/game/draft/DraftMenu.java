@@ -68,7 +68,7 @@ public final class DraftMenu extends Menu implements DraftView {
         for (int s = 45; s < 54; s++) inventory.setItem(s, Items.filler(Material.GRAY_STAINED_GLASS_PANE));
         inventory.setItem(45, Items.of(Material.CLOCK)
                 .name("<yellow>Draft " + offer.number() + "/" + match.config().draftRounds.size())
-                .lore("<gray>Restzeit: <white>" + Text.time(match.phaseSecondsLeft()))
+                .lore(match.waitingForReady() ? "<gray>Die Runde startet, wenn alle bereit sind" : "<gray>Restzeit: <white>" + Text.time(match.phaseSecondsLeft()))
                 .lore("<gray>Wer nicht wählt, bekommt eine zufällige Karte.")
                 .build());
         boolean free = offer.freeRerolls() > 0;

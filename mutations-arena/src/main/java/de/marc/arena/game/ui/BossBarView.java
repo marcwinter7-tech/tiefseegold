@@ -46,8 +46,13 @@ public final class BossBarView {
         Phase phase = match.phase();
         String time = Text.time(match.phaseSecondsLeft());
         switch (phase) {
-            case PREPARATION -> set(bar, "<green>Vorbereitung <dark_gray>· <gray>Shop" + (match.draft().currentNumber() > 0 && match.config().draftNumber(match.round()) > 0 ? " & Draft" : "") + " <dark_gray>· <white>" + time,
-                    match.phaseProgress(), BossBar.Color.GREEN);
+            case PREPARATION -> {
+                String what = "<green>Vorbereitung <dark_gray>· <gray>Shop" + (match.draft().currentNumber() > 0 && match.config().draftNumber(match.round()) > 0 ? " & Draft" : "");
+                if (match.waitingForReady()) {
+                    int[] rc = match.readyCount();
+                    set(bar, what + " <dark_gray>· <white>Bereit " + rc[0] + "/" + rc[1], rc[1] == 0 ? 0f : rc[0] / (float) rc[1], BossBar.Color.GREEN);
+                } else set(bar, what + " <dark_gray>· <white>" + time, match.phaseProgress(), BossBar.Color.GREEN);
+            }
             case WAITING -> set(bar, "<yellow>Arena wird aufgebaut …", 1f, BossBar.Color.YELLOW);
             case ANNOUNCE -> set(bar, "<light_purple>" + (match.arena() == null ? "Arena" : match.arena().displayName()) + " <dark_gray>· <white>gleich geht's los", match.phaseProgress(), BossBar.Color.PURPLE);
             case COMBAT -> combat(p, bar, time);
