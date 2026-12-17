@@ -149,7 +149,7 @@ public final class PlayerListener implements Listener {
             case LobbyItems.DRAFT -> { if (ap != null) match.openDraft(ap, p); }
             case LobbyItems.READY -> { if (ap != null) match.toggleReady(ap, p); }
             case LobbyItems.STATS -> new StatsMenu(p, manager).open();
-            case LobbyItems.COSMETICS -> new de.marc.arena.game.ui.CosmeticMenu(p).open();
+            case LobbyItems.COSMETICS -> de.marc.arena.game.ui.PackCosmeticMenu.open(p);
             default -> {}
         }
     }

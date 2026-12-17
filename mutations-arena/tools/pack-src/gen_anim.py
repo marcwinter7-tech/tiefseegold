@@ -220,8 +220,16 @@ def _wing(rot, scale, shift):
 
 
 def wing_frames():
-    emerge = [(-55, 0.3, -90), (-30, 0.55, -50), (-12, 0.8, -20), (-3, 0.95, -4), (0, 1.0, 0)]
-    flap = [(0, 1.0, 0), (-3, 1.0, 0), (-6, 1.01, 0), (-3, 1.0, 0)]
+    # 10 Bilder Ausklappen (weich auslaufend), 16 Bilder Flügelschlag – je ein Bild pro Tick
+    emerge = []
+    for i in range(10):
+        t = (i + 1) / 10
+        e = 1 - (1 - t) ** 3
+        emerge.append((-55 * (1 - e), 0.3 + 0.7 * e, -90 * (1 - e)))
+    flap = []
+    for i in range(16):
+        c = math.cos(2 * math.pi * i / 16)
+        flap.append((-3 + 3 * c, 1.0 + 0.006 * (1 - c), 0))
     return [_wing(*e) for e in emerge], [_wing(*f) for f in flap]
 
 
@@ -274,6 +282,9 @@ def mpulse(k):
 FLAME_BASE = 188
 
 
+FLAME_N = 12
+
+
 def _flame_heights(W, seed, n, hmax, k, drift):
     R = rng(seed)
     xs = np.arange(W) + 0.5
@@ -282,8 +293,9 @@ def _flame_heights(W, seed, n, hmax, k, drift):
     while x < W + 40:
         w = 14 + R.rand() * 22
         ph = R.rand() * 6.28
-        H = hmax * (0.45 + 0.55 * R.rand()) * (0.78 + 0.22 * math.sin(ph + k * 1.05))
-        cxx = x + drift * k + math.sin(ph + k * 0.7) * 3
+        a = 2 * math.pi * k / FLAME_N          # nahtlose Schleife über FLAME_N Bilder (1 Bild pro Tick)
+        H = hmax * (0.45 + 0.55 * R.rand()) * (0.78 + 0.22 * math.sin(ph + a))
+        cxx = x + drift * 2 * math.sin(ph * 0.5 + a) + math.sin(ph + 2 * a) * 3
         lean = (R.rand() - 0.5) * 0.6
         t = np.clip(1 - np.abs(xs - cxx) / w, 0, 1)
         prof = t ** 1.8 * H
@@ -319,7 +331,7 @@ def mflame(level, k):
     R = rng(40 + level)
     for i in range(18 + level * 6):
         x = int(R.rand() * F2W)
-        y = int(base - hmax * (0.6 + R.rand()) - ((k * 9 + R.rand() * 80) % 80))
+        y = int(base - hmax * (0.6 + R.rand()) - ((k * 80 / FLAME_N + R.rand() * 80) % 80))
         px.fill(g, x, y, 2, 2, hexc('#FFD25A') if i % 2 else hexc('#FF7A1A'))
     return g
 
@@ -827,7 +839,7 @@ def build(reg, font, curse_banner, myth_banner):
         _fs1(reg, 'fx_mpulse_%d' % k, mpulse(k))
         _fs1(reg, 'fx_mgold_%d' % k, mgold(k))
     for lv in range(4):
-        for k in range(6):
+        for k in range(FLAME_N):
             _fs2(reg, 'fx_mflame_%d_%d' % (lv, k), mflame(lv, k))
     _fs1(reg, 'fx_meclipse', meclipse())
     for k in range(4):
@@ -846,7 +858,7 @@ def build(reg, font, curse_banner, myth_banner):
     for lv in range(5):
         _fs2(reg, 'fx_cfog_%d' % lv, cfog(lv))
     _fs2(reg, 'fx_cvoid', cfog(4, void=True))
-    for k in range(6):
+    for k in range(12):
         _fs2(reg, 'fx_cglitch_%d' % k, cglitch(k))
     for k in range(3):
         _fs2(reg, 'fx_cscan_%d' % k, cscan(k))

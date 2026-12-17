@@ -272,14 +272,14 @@ public final class PackDraftMenu extends Menu implements DraftView {
             case 5 -> {
                 if (e >= 20 && e < 106) {
                     l.add("fx_mheat_" + Math.min(4, (int) (p * 5)));
-                    l.add("fx_mflame_" + Math.min(3, (int) (p * 4)) + "_" + ((e / 2) % 6));
+                    l.add("fx_mflame_" + Math.min(3, (int) (p * 4)) + "_" + (e % 12));
                     if (since < 6) l.add("fx_mpulse_" + since / 2);
                 } else if (e >= 106 && e < D) {
                     l.add("fx_meclipse");
-                    l.add("fx_mflame_0_" + ((e / 2) % 6));
+                    l.add("fx_mflame_0_" + (e % 12));
                 } else if (e >= D) {
                     l.add("title_rays_5" + anim);
-                    l.add("fx_mflame_" + (e < D + 35 ? 3 : 1) + "_" + ((e / 2) % 6));
+                    l.add("fx_mflame_" + (e < D + 35 ? 3 : 1) + "_" + (e % 12));
                     if (e < D + 10) l.add("fx_mfwave_" + Math.min(4, (e - D) / 2));
                     if (e < D + 6) l.add("fx_mgold_" + Math.min(2, (e - D) / 2));
                 }
@@ -289,14 +289,14 @@ public final class PackDraftMenu extends Menu implements DraftView {
                     l.add("fx_cfog_" + Math.min(4, (int) (p * 5)));
                     if (p > 0.1f) l.add("fx_chands_" + Math.min(3, (int) (p * 4)) + "_" + ((e / 6) % 2));
                     l.add("fx_cscan_" + ((e / 2) % 3));
-                    if (since < 6) l.add("fx_cglitch_" + ((fxEvIdx * 2 + since / 2) % 6));
+                    if (since < 6) l.add("fx_cglitch_" + ((fxEvIdx * 6 + since) % 12));
                 } else if (e >= 112 && e < D) {
                     l.add(e < 131 ? "fx_cvoid" : "fs_black");
                     l.add("fx_cscan_" + ((e / 2) % 3));
                 } else if (e >= D) {
                     if (e >= D + 6) l.add("title_rays_6" + anim);
                     if (e < D + 18) l.add("fx_csouls_" + Math.min(5, (e - D) / 3));
-                    if (e < D + 14) l.add("fx_cglitch_" + (e % 6));
+                    if (e < D + 14) l.add("fx_cglitch_" + (e % 12));
                     if (e < D + 20) l.add("fx_cscan_" + ((e / 2) % 3));
                     if (e < D + 6) l.add("fx_cflash_" + Math.min(2, (e - D) / 2));
                 }
@@ -518,7 +518,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         // hinter dem Menü: Engelsflügel (Secret), Sonne (Mythisch)
         if (fxKind == 7 && fe >= fxLength(7) + 2 && picked < 0) {
             int w = fe - fxLength(7) - 2;
-            String f = w < 10 ? "e" + (w / 2) : "f" + ((w / 5) % 4);
+            String f = w < 10 ? "e" + w : "f" + ((w - 10) % 16);
             menuGlyph(t, "sx_wing_l_" + f, qx);
             menuGlyph(t, "sx_wing_r_" + f, qx);
         }

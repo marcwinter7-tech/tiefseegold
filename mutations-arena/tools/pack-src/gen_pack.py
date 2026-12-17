@@ -18,6 +18,7 @@ import px  # noqa: E402
 import style as S  # noqa: E402
 import gen_draft as D  # noqa: E402
 import gen_shop as SH  # noqa: E402
+import gen_cosmetic as CO  # noqa: E402
 import gen_hud as H  # noqa: E402
 import gen_flow as FL  # noqa: E402
 import gen_anim as AN  # noqa: E402
@@ -113,6 +114,8 @@ def build(assets, pack, out_json):
 
     # ================= Shop =================
     reg.bitmap('shop_bg', SH.shop_bg(font, assets), 'menu', SH.BG_Y, x=SH.BG_X)
+    # Kosmetik-Menü (gleicher Stil wie der Shop)
+    CO.build(reg, font)
     for i in range(7):
         reg.bitmap('shop_tab_%d' % i, SH.tab_highlight(i), 'menu', SH.TAB_Y - 1, x=-1)
         reg.bitmap('shop_glow_%d' % i, SH.detail_glow(i), 'menu', SH.BIG_ITEM[1] + 8 - 13, x=SH.BIG_ITEM[0] + 8 - 15)

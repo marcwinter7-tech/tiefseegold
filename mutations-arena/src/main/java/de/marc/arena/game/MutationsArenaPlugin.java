@@ -67,7 +67,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
         register("stats", pc);
         register("kosmetik", new org.bukkit.command.TabExecutor() {
             @Override public boolean onCommand(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
-                if (sender instanceof org.bukkit.entity.Player p) new de.marc.arena.game.ui.CosmeticMenu(p).open();
+                if (sender instanceof org.bukkit.entity.Player p) de.marc.arena.game.ui.PackCosmeticMenu.open(p);
                 return true;
             }
             @Override public java.util.List<String> onTabComplete(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
