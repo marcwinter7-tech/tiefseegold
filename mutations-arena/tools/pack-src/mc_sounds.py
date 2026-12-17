@@ -108,6 +108,8 @@ RECIPES.update({
                           ('fire/fire', 1.5, 0.8, 0.7), ('mob/blaze/breathe2', 2.5, 0.6, 0.6), ('ambient/weather/thunder2', 2.8, 0.5, 0.6)],
     'draft.myth.eclipse': [('block/bell/resonate', 0, 0.9, 0.55), ('block/beacon/deactivate', 0, 0.7, 0.5), ('mob/warden/sonic_charge1', 0.1, 0.6, 0.7)],
     'draft.myth.whistle': [('item/elytra/elytra_loop', 0, 0.9, 2.0), ('mob/ghast/fireball4', 0.55, 0.7, 0.6), ('fire/ignite', 0.2, 0.6, 0.6)],
+    'lobby.jumpscare': [('mob/ghast/scream5', 0, 1.0, 0.75), ('mob/endermen/scream3', 0, 1.0, 0.8), ('mob/goat/scream4', 0.03, 0.9, 0.7),
+                        ('random/explode1', 0, 0.6, 0.5), ('mob/ghast/scream2', 0.25, 0.8, 0.6)],
     'draft.myth.impact': [('random/explode2', 0, 1.0, 0.7), ('item/trident/thunder1', 0, 0.8, 0.9), ('mob/blaze/death', 0.05, 0.5, 0.6),
                           ('fire/fire', 0.1, 0.9, 0.8), ('note/bd', 0, 0.9, 0.5), ('ui/toast/challenge_complete', 0.25, 0.7, 0.8),
                           ('event/raid/raidhorn_01', 0.3, 0.45, 0.9)],
@@ -125,7 +127,7 @@ RECIPES.update({
                      ('note/pling', 0.1, 0.7, st(12)), ('note/pling', 0.25, 0.7, st(16)), ('note/pling', 0.4, 0.7, st(19)),
                      ('note/pling', 0.55, 0.8, st(24)), ('ui/toast/challenge_complete', 0.2, 0.9, 1.2)],
 })
-MAXLEN = {'draft.charge.6': 1.6, 'draft.curse': 3.0, 'draft.reveal.6': 3.0, 'draft.pick.6': 3.0, 'draft.charge.7': 2.2,
+MAXLEN = {'lobby.jumpscare': 2.2, 'draft.charge.6': 1.6, 'draft.curse': 3.0, 'draft.reveal.6': 3.0, 'draft.pick.6': 3.0, 'draft.charge.7': 2.2,
           'draft.secret.rise': 1.8, 'draft.secret.dark': 1.6, 'draft.secret.boom': 5.0, 'draft.reveal.7': 4.0, 'draft.pick.7': 4.5,
           'draft.secret.drone': 8.6, 'draft.myth.rumble': 4.4, 'draft.curse.drone': 4.6, 'draft.secret.choir': 6.5,
           'draft.myth.impact': 4.0, 'draft.curse.burst': 4.0, 'draft.secret.heart': 1.0, 'draft.myth.drum': 0.9,

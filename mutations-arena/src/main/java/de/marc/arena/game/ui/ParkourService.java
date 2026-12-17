@@ -101,7 +101,8 @@ public final class ParkourService {
             }
             // heruntergefallen: zurück zum letzten Kontrollpunkt (bzw. Start)
             Location back = r.cp() == 0 ? start : cps.get(r.cp() - 1);
-            if (l.getY() < back.getY() - 10) {
+            Location ahead = r.cp() < cps.size() ? cps.get(r.cp()) : end;
+            if (l.getY() < Math.min(back.getY(), ahead.getY()) - 10) {
                 Location to = back.clone().add(0, 0.2, 0);
                 to.setYaw(l.getYaw());
                 to.setPitch(l.getPitch());

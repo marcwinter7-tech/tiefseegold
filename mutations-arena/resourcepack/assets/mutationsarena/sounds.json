@@ -894,5 +894,13 @@
         "stream": false
       }
     ]
+  },
+  "lobby.jumpscare": {
+    "sounds": [
+      {
+        "name": "mutationsarena:lobby/jumpscare",
+        "stream": false
+      }
+    ]
   }
 }

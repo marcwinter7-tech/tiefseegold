@@ -614,8 +614,41 @@ public final class Match {
         }
     }
 
+    /** Seit wann (Server-Tick) alle außer einem bereit sind; -1 = nicht der Fall. */
+    private int allButOneSince = -1, lastScare = -1;
+
+    /** Wartet die Runde nur noch auf einen Spieler, bekommt er nach 15 s (dann alle 20 s) einen Jumpscare – nur er. */
+    private void checkLastNotReady() {
+        int now = org.bukkit.Bukkit.getCurrentTick();
+        int[] rc = readyCount();
+        ArenaPlayer late = null;
+        if (waitingForReady() && rc[1] >= 2 && rc[0] == rc[1] - 1)
+            for (ArenaPlayer ap : activePlayers()) if (ap.isOnline() && !ap.ready()) { late = ap; break; }
+        if (late == null) { allButOneSince = -1; lastScare = -1; return; }
+        if (allButOneSince < 0) allButOneSince = now;
+        boolean first = lastScare < 0 && now - allButOneSince >= 15 * 20;
+        boolean again = lastScare >= 0 && now - lastScare >= 20 * 20;
+        if (!first && !again) return;
+        lastScare = now;
+        Player p = late.player();
+        if (p == null) return;
+        closeMenu(p);
+        if (de.marc.arena.game.ui.Screen.pack(p)) {
+            de.marc.arena.game.ui.Screen.title(p, de.marc.arena.game.ui.Screen.overlay("fx_jumpscare", null), net.kyori.adventure.text.Component.empty(), 0, 26, 6);
+            de.marc.arena.game.ui.Screen.sound(p, "lobby.jumpscare", 1f, 1f);
+        } else {
+            showTitle(p, "<dark_red><bold>BUH!", "<red>Alle warten auf dich!", 0, 30, 8);
+        }
+        p.playSound(p.getLocation(), Sound.ENTITY_GHAST_SCREAM, 1f, 0.6f);
+        p.playSound(p.getLocation(), Sound.ENTITY_ENDERMAN_SCREAM, 1f, 0.7f);
+        p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS, 40, 0, false, false, false));
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (p.isOnline()) p.sendActionBar(Text.mm("<red><bold>Alle anderen sind bereit!</bold> <gray>Klick auf <green>Bereit</green> oder lauf durchs Sternentor."));
+        }, 34L);
+    }
+
     private void tickPreparation() {
-        if (org.bukkit.Bukkit.getCurrentTick() % 5 == 0) checkGateReady();
+        if (org.bukkit.Bukkit.getCurrentTick() % 5 == 0) { checkGateReady(); checkLastNotReady(); }
         if (waitingForReady()) {
             if (everyoneReady()) {
                 phaseTicks = cfg.readySkipSeconds * 20;

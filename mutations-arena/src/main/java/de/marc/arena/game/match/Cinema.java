@@ -424,7 +424,8 @@ final class Cinema {
     private Side winner;
     private final List<ArenaPlayer> podium = new ArrayList<>();
     private final List<TextDisplay> tags = new ArrayList<>();
-    private Location podiumBase;
+    private Location podiumBase, trashSpot;
+    private ArenaPlayer trash;
     private final List<String[]> awards = new ArrayList<>();
     private String lastKill = "";
 
@@ -464,11 +465,17 @@ final class Cinema {
             podium.addAll(ranked.subList(0, Math.min(3, ranked.size())));
         }
         try {
-            Location spawn = m.arenasService().lobbySpawn();
-            podiumBase = spawn.clone().add(-22, 0, -8);
+            List<Location> pm = m.arenasService().lobbyMarkers("podium");
+            podiumBase = pm.isEmpty() ? m.arenasService().lobbySpawn().clone().add(-26, 0, -10) : pm.get(0);
+            List<Location> tm = m.arenasService().lobbyMarkers("podium_trash");
+            trashSpot = tm.isEmpty() ? null : tm.get(0);
         } catch (Exception e) {
             podiumBase = null;
         }
+        // Platz 4 (nur wenn genau einer übrig bleibt): ab in die Tonne
+        trash = null;
+        for (int i = ranked.size() - 1; i >= 0; i--) if (!podium.contains(ranked.get(i))) { trash = ranked.get(i); break; }
+        if (ranked.size() != 4) trash = null;
         // Auszeichnungen
         List<ArenaPlayer> all = new ArrayList<>(m.players());
         if (!all.isEmpty()) {
@@ -508,9 +515,17 @@ final class Cinema {
             p.teleport(l);
             m.freezeForCeremony(p.getUniqueId(), true);
         }
+        if (trash != null && trashSpot != null && trash.player() != null) {
+            Player p = trash.player();
+            Location l = trashSpot.clone().add(0, 0.3, 0);
+            l.setYaw(-90);
+            l.setPitch(0);
+            p.teleport(l);
+            m.freezeForCeremony(p.getUniqueId(), true);
+        }
         int k = 0;
         for (ArenaPlayer ap : m.players()) {
-            if (podium.contains(ap)) continue;
+            if (podium.contains(ap) || ap == trash) continue;
             Player p = ap.player();
             if (p == null) continue;
             Location l = podiumBase.clone().add(8.5, 0, -2.5 + (k++ % 6) * 1.2);
@@ -552,6 +567,7 @@ final class Cinema {
             }
         }
         // Namensschilder über dem Podest (Platz 3, 2, 1)
+        if (trash != null && trashSpot != null) trashTick(elapsed, online);
         int[] tagAt = {120, 105, 90};
         for (int i = 0; i < podium.size() && i < 3; i++) {
             if (elapsed != tagAt[i]) continue;
@@ -578,6 +594,33 @@ final class Cinema {
         int secs = Math.max(0, m.ticksNow() / 20);
         return Component.text("Endstand " + String.join(" : ", parts) + " · " + m.round() + " Runden · " + secs / 60 + ":" + String.format("%02d", secs % 60) + " Min.",
                 NamedTextColor.WHITE);
+    }
+
+    /** Platz 4 steht in der Mülltonne: Schild, Fliegen (Rauch), Mitleids-Sound. */
+    private void trashTick(int elapsed, List<Player> online) {
+        Location at = trashSpot.clone().add(0, 1.1, 0);
+        if (elapsed == 135) {
+            TextDisplay d = at.getWorld().spawn(at.clone().add(0, 1.6, 0), TextDisplay.class, e -> {
+                e.setPersistent(false);
+                e.setBillboard(Display.Billboard.CENTER);
+                e.setShadowed(true);
+                e.text(Component.text().append(Component.text("4. PLATZ", TextColor.color(0x8FA36B), TextDecoration.BOLD)).append(Component.newline())
+                        .append(Component.text(trash.name(), NamedTextColor.WHITE)).append(Component.newline())
+                        .append(Component.text("ab in die Tonne", NamedTextColor.GRAY)).build());
+            });
+            tags.add(d);
+            for (Player p : online) {
+                p.playSound(at, org.bukkit.Sound.ENTITY_VILLAGER_NO, 1f, 0.8f);
+                p.playSound(at, org.bukkit.Sound.BLOCK_COMPOSTER_FILL_SUCCESS, 1f, 0.6f);
+            }
+            Player tp = trash.player();
+            if (tp != null) Screen.title(tp, Component.empty(), Component.text("Platz 4 – willkommen in der Tonne", TextColor.color(0x8FA36B)), 5, 60, 15);
+        }
+        if (elapsed >= 135 && elapsed < matchTotal - 20 && elapsed % 6 == 0) {
+            at.getWorld().spawnParticle(org.bukkit.Particle.SMOKE, at, 3, 0.25, 0.3, 0.25, 0.005);
+            if (elapsed % 18 == 0) at.getWorld().spawnParticle(org.bukkit.Particle.SPORE_BLOSSOM_AIR, at.clone().add(0, 0.6, 0), 2, 0.4, 0.3, 0.4, 0);
+            if (elapsed % 48 == 0) at.getWorld().playSound(at, org.bukkit.Sound.ENTITY_BEE_LOOP, 0.4f, 1.8f);
+        }
     }
 
     private void spawnTag(int place) {

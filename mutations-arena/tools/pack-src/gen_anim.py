@@ -793,6 +793,52 @@ def banner_glitch(base, k):
 # Registrierung
 # =====================================================================================
 
+def jumpscare():
+    """Fratze für den Bereit-Jumpscare (480x256): fahles Gesicht, leere Augen, rot glühende Pupillen, Zahnreihe."""
+    from PIL import Image, ImageDraw, ImageFilter
+    W, H = 480, 256
+    img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    bg = Image.new('RGBA', (W, H), (6, 0, 0, 235))
+    img.alpha_composite(bg)
+    d = ImageDraw.Draw(img)
+    cx, cy = W // 2, H // 2 + 6
+    # Gesicht
+    d.ellipse([cx - 96, cy - 118, cx + 96, cy + 128], fill=(178, 182, 160, 255))
+    d.ellipse([cx - 84, cy - 104, cx + 84, cy + 116], fill=(204, 206, 186, 255))
+    # Risse und Adern
+    import random
+    rnd = random.Random(7)
+    for _ in range(26):
+        x, y = cx + rnd.randint(-80, 80), cy + rnd.randint(-100, 100)
+        for _k in range(5):
+            nx, ny = x + rnd.randint(-12, 12), y + rnd.randint(-10, 14)
+            d.line([x, y, nx, ny], fill=(120, 40, 40, 170), width=1)
+            x, y = nx, ny
+    # Augenhöhlen
+    for sx in (-1, 1):
+        ex, ey = cx + sx * 40, cy - 26
+        d.ellipse([ex - 30, ey - 36, ex + 30, ey + 30], fill=(8, 4, 4, 255))
+        d.ellipse([ex - 7, ey - 6, ex + 7, ey + 8], fill=(255, 30, 20, 255))
+        d.ellipse([ex - 3, ey - 2, ex + 3, ey + 4], fill=(255, 220, 160, 255))
+        d.line([ex + sx * 6, ey + 28, ex + sx * 10, ey + 84], fill=(20, 4, 4, 220), width=3)    # schwarze Tränen
+    # Mund mit Zähnen
+    mx0, mx1, my0, my1 = cx - 62, cx + 62, cy + 44, cy + 104
+    d.ellipse([mx0, my0, mx1, my1], fill=(10, 2, 2, 255))
+    for k in range(10):
+        tx = mx0 + 10 + k * 10.4
+        d.polygon([(tx, my0 + 8), (tx + 8, my0 + 8), (tx + 4, my0 + 26)], fill=(232, 226, 200, 255))
+        d.polygon([(tx + 2, my1 - 8), (tx + 10, my1 - 8), (tx + 6, my1 - 24)], fill=(222, 216, 190, 255))
+    # roter Schimmer und Vignette
+    glow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([cx - 150, cy - 160, cx + 150, cy + 170], fill=(160, 0, 0, 90))
+    glow = glow.filter(ImageFilter.GaussianBlur(30))
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    out.alpha_composite(glow)
+    out.alpha_composite(img)
+    return np.asarray(out, dtype=np.float64) / 255.0
+
+
 def _menu(reg, name, cv, x, top):
     h = cv.shape[0]
     asc = ascent_for('menu', top)
@@ -813,6 +859,7 @@ def _fs2(reg, name, cv):
 
 
 def build(reg, font, curse_banner, myth_banner):
+    _fs2(reg, 'fx_jumpscare', jumpscare())
     # ---- Secret
     for lv in range(5):
         _fs1(reg, 'fx_sdark_%d' % lv, sdark(lv))
