@@ -19,7 +19,7 @@ public final class GameConfig {
     public final List<Integer> draftRounds;
     public final int freeRerolls;
     public final int[][] draftTable;
-    public final double attackSpeed;
+    public final double attackSpeed, damageTaken, bonusHealth;
     public final int noDamageTicks, assistSeconds, killCreditSeconds;
     public final int rerollTokenPrice;
     public final double sellFactor;
@@ -104,7 +104,9 @@ public final class GameConfig {
         }
         draftTable = table;
 
-        attackSpeed = c.getDouble("kampf.angriffs-tempo", 1024);
+        attackSpeed = c.getDouble("kampf.angriffs-tempo", 4);
+        damageTaken = Math.max(0.05, c.getDouble("kampf.schaden-faktor", 0.65));
+        bonusHealth = Math.max(0, c.getDouble("kampf.herzen", 15) * 2 - 20);
         noDamageTicks = c.getInt("kampf.no-damage-ticks", 20);
         assistSeconds = c.getInt("kampf.assist-sekunden", 8);
         killCreditSeconds = c.getInt("kampf.kill-zuschreibung-sekunden", 10);

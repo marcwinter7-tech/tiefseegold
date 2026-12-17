@@ -18,8 +18,11 @@ public final class StatApplier {
 
     private StatApplier() {}
 
+    /** Zusätzliche Grund-Leben im Match (aus der Config, z. B. +10 für 15 Herzen). */
+    public static double bonusHealth = 0;
+
     public static void apply(Player player, PlayerStats stats) {
-        set(player, Attribute.MAX_HEALTH, StatType.MAX_HEALTH, Math.max(-18, stats.get(StatType.MAX_HEALTH)), AttributeModifier.Operation.ADD_NUMBER);
+        set(player, Attribute.MAX_HEALTH, StatType.MAX_HEALTH, Math.max(-18, bonusHealth + stats.get(StatType.MAX_HEALTH)), AttributeModifier.Operation.ADD_NUMBER);
         set(player, Attribute.MOVEMENT_SPEED, StatType.MOVE_SPEED, clamp(stats.get(StatType.MOVE_SPEED), -0.9, 3), AttributeModifier.Operation.ADD_SCALAR);
         set(player, Attribute.SCALE, StatType.SIZE, clamp(stats.get(StatType.SIZE), -0.8, 4), AttributeModifier.Operation.ADD_SCALAR);
         set(player, Attribute.JUMP_STRENGTH, StatType.JUMP_STRENGTH, clamp(stats.get(StatType.JUMP_STRENGTH), -0.95, 3), AttributeModifier.Operation.ADD_SCALAR);

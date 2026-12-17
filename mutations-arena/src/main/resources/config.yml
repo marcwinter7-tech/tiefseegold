@@ -1,5 +1,5 @@
 # Version der Standardwerte (das Plugin übernimmt neue Gold-Werte automatisch, alles andere bleibt)
-config-version: 3
+config-version: 4
 
 # MutationsArena – Einstellungen. Alle Zeiten in Sekunden.
 
@@ -60,8 +60,10 @@ draft:
   secret-ab-draft: 3
 
 kampf:
-  angriffs-tempo: 1024      # altes PvP: kein Schlag-Cooldown
-  no-damage-ticks: 20       # klassischer Treffer-Takt
+  angriffs-tempo: 4         # 4 = normales Kampfsystem mit Schlag-Cooldown · 1024 = altes 1.8-PvP ohne Cooldown
+  no-damage-ticks: 20       # Treffer-Takt
+  herzen: 15                # Herzen pro Spieler im Match (Mutationen kommen obendrauf)
+  schaden-faktor: 0.65      # Schaden gegen Spieler × 0,65 (= 35 % weniger); der Feuerring bleibt voll
   assist-sekunden: 8
   kill-zuschreibung-sekunden: 10
 

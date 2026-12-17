@@ -35,7 +35,7 @@ public final class ShopCatalog {
 
     public ShopCatalog(Map<String, int[]> priceOverrides, int rerollPrice) {
         // ---------------- Waffen ----------------
-        add(ShopItem.track(SWORD, Category.WEAPONS, "Schwert", "Schnelle, verlässliche Nahkampfwaffe. <white>2 Treffer/s</white> im klassischen Takt.",
+        add(ShopItem.track(SWORD, Category.WEAPONS, "Schwert", "Schnelle, verlässliche Nahkampfwaffe. <white>1,6 Schläge/s</white> – warte den Schlag-Cooldown ab für vollen Schaden.",
                 1, new String[]{"Holz", "Stein", "Eisen", "Diamant", "Netherit"},
                 new Material[]{Material.WOODEN_SWORD, Material.STONE_SWORD, Material.IRON_SWORD, Material.DIAMOND_SWORD, Material.NETHERITE_SWORD},
                 new int[]{150, 350, 650, 850}, null, null));
@@ -90,11 +90,11 @@ public final class ShopCatalog {
         ench(LOYALTY, "Loyalität", "Der Dreizack kehrt nach dem Wurf zurück.", 3, new int[]{150, 200, 250}, l -> l.has(TRIDENT), "Benötigt einen Dreizack");
 
         // ---------------- Verbrauchsgüter ----------------
-        add(ShopItem.consumable("goldapfel", "Goldener Apfel", "Regeneration II und 2 Absorptionsherzen.", Material.GOLDEN_APPLE, 150, 1, 6, null, null,
+        add(ShopItem.consumable("goldapfel", "Goldener Apfel", "Regeneration II und 2 Absorptionsherzen.", Material.GOLDEN_APPLE, 225, 1, 6, null, null,
                 (n, c) -> tagged(Items.of(Material.GOLDEN_APPLE, n).build(), "goldapfel")));
-        add(ShopItem.consumable("heiltrank", "Wurftrank der Heilung", "Heilt sofort 4 Herzen (auch Verbündete).", Material.SPLASH_POTION, 120, 1, 6, null, null,
+        add(ShopItem.consumable("heiltrank", "Wurftrank der Heilung", "Heilt sofort 4 Herzen (auch Verbündete).", Material.SPLASH_POTION, 180, 1, 6, null, null,
                 (n, c) -> potion(Material.SPLASH_POTION, PotionType.STRONG_HEALING, n, "heiltrank")));
-        add(ShopItem.consumable("regentrank", "Trank der Regeneration", "Regeneration für 45 s.", Material.POTION, 160, 1, 3, null, null,
+        add(ShopItem.consumable("regentrank", "Trank der Regeneration", "Regeneration für 45 s.", Material.POTION, 230, 1, 3, null, null,
                 (n, c) -> potion(Material.POTION, PotionType.REGENERATION, n, "regentrank")));
         add(ShopItem.consumable("staerketrank", "Trank der Stärke", "+3 Nahkampfschaden für 3 Minuten.", Material.POTION, 250, 1, 3, null, null,
                 (n, c) -> potion(Material.POTION, PotionType.STRENGTH, n, "staerketrank")));
@@ -129,7 +129,7 @@ public final class ShopCatalog {
         add(ShopItem.talisman("schattenschleier", "Schattenschleier", "Chance, Treffern auszuweichen.", Material.PHANTOM_MEMBRANE, 480, StatType.DODGE_CHANCE, 0.07));
         add(ShopItem.talisman("felsenfaust", "Felsenfaust", "Mehr Rückstoß bei deinen Schlägen.", Material.COBBLESTONE, 320, StatType.ATTACK_KNOCKBACK, 0.4));
         add(ShopItem.talisman("ankerkette", "Ankerkette", "Weniger Rückstoß gegen dich.", Material.IRON_CHAIN, 320, StatType.KNOCKBACK_RESIST, 0.3));
-        add(ShopItem.talisman("heilkristall", "Heilkristall", "Jede Heilung wirkt stärker.", Material.AMETHYST_SHARD, 280, StatType.HEALING_POWER, 0.25));
+        add(ShopItem.talisman("heilkristall", "Heilkristall", "Jede Heilung wirkt stärker.", Material.AMETHYST_SHARD, 380, StatType.HEALING_POWER, 0.25));
 
         // ---------------- Draft ----------------
         add(ShopItem.token(REROLL, "Reroll-Token", "Ziehe im Draft drei neue Karten. Wird automatisch verwendet, wenn der freie Reroll verbraucht ist.",

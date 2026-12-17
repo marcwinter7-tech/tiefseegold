@@ -32,7 +32,7 @@ public final class LoadoutBuilder {
     /** Gesamtschaden (inkl. 1 Grundschaden) wie im alten PvP. */
     private static final double[] SWORD_DAMAGE = {4, 5, 6, 7, 8};
     private static final double[] AXE_DAMAGE = {6, 7, 8, 9};
-    private static final double AXE_SPEED = 1.25, MACE_DAMAGE = 6, MACE_SPEED = 1.0, TRIDENT_DAMAGE = 7, TRIDENT_SPEED = 1.4;
+    private static final double SWORD_SPEED = 1.6, AXE_SPEED = 1.25, MACE_DAMAGE = 6, MACE_SPEED = 1.0, TRIDENT_DAMAGE = 7, TRIDENT_SPEED = 1.4;
 
     private final ShopCatalog catalog;
     private final double attackSpeed;
@@ -58,7 +58,7 @@ public final class LoadoutBuilder {
         List<ItemStack> hotbar = new ArrayList<>();
         List<ItemStack> extra = new ArrayList<>();
         int sword = Math.max(1, l.level(ShopCatalog.SWORD));
-        hotbar.add(weapon(catalog.get(ShopCatalog.SWORD).icon(sword), SWORD_DAMAGE[Math.min(sword, 5) - 1], -1, l, true));
+        hotbar.add(weapon(catalog.get(ShopCatalog.SWORD).icon(sword), SWORD_DAMAGE[Math.min(sword, 5) - 1], SWORD_SPEED, l, true));
         if (l.has(ShopCatalog.AXE)) {
             int axe = Math.min(4, l.level(ShopCatalog.AXE));
             hotbar.add(weapon(catalog.get(ShopCatalog.AXE).icon(axe), AXE_DAMAGE[axe - 1], AXE_SPEED, l, true));

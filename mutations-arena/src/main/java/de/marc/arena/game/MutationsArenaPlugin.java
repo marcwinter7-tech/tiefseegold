@@ -32,15 +32,19 @@ public final class MutationsArenaPlugin extends JavaPlugin {
     private void migrateConfig() {
         var c = getConfig();
         int v = c.getInt("config-version", 1);
-        if (v >= 3) return;
+        if (v >= 4) return;
         var d = c.getDefaults();
         if (d == null) return;
-        for (String k : new String[]{"gold.start", "gold.grundeinkommen", "gold.grundeinkommen-pro-runde", "gold.sieg", "gold.kill", "gold.assist"})
-            c.set(k, d.get(k));
-        if (!c.isSet("zeiten.auf-bereit-warten")) c.set("zeiten.auf-bereit-warten", true);
-        c.set("config-version", 3);
+        if (v < 3) {
+            for (String k : new String[]{"gold.start", "gold.grundeinkommen", "gold.grundeinkommen-pro-runde", "gold.sieg", "gold.kill", "gold.assist"})
+                c.set(k, d.get(k));
+            if (!c.isSet("zeiten.auf-bereit-warten")) c.set("zeiten.auf-bereit-warten", true);
+        }
+        // Version 4: normales Kampfsystem (Schlag-Cooldown), 15 Herzen, −35 % Schaden
+        for (String k : new String[]{"kampf.angriffs-tempo", "kampf.herzen", "kampf.schaden-faktor"}) c.set(k, d.get(k));
+        c.set("config-version", 4);
         saveConfig();
-        getLogger().info("config.yml auf Version 3 aktualisiert (neue Gold-Werte).");
+        getLogger().info("config.yml auf Version 4 aktualisiert (Kampfsystem, Herzen, Schaden).");
     }
 
     @Override
@@ -49,6 +53,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
         migrateConfig();
         Keys.init(this);
         GameConfig config = new GameConfig(getConfig());
+        de.marc.arena.game.combat.StatApplier.bonusHealth = config.bonusHealth;
         pack = new de.marc.arena.game.pack.PackService(this);
 
         MutationRegistry registry = new MutationRegistry();

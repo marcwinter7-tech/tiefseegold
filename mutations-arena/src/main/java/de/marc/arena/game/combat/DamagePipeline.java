@@ -25,6 +25,8 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.projectiles.ProjectileSource;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -48,7 +50,22 @@ public final class DamagePipeline implements Listener {
     private DamageInfo pendingAbility;
     private Entity pendingVictim;
 
+    /** Aufladung des letzten Schlags (Schlag-Cooldown 0–1) und der Tick dazu – vor dem Zurücksetzen gemessen. */
+    private final Map<UUID, double[]> swings = new HashMap<>();
+
     public DamagePipeline(GameManager manager) { this.manager = manager; }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPreAttack(io.papermc.paper.event.player.PrePlayerAttackEntityEvent e) {
+        swings.put(e.getPlayer().getUniqueId(), new double[]{e.getPlayer().getAttackCooldown(), org.bukkit.Bukkit.getCurrentTick()});
+    }
+
+    /** Aufladung des gerade ausgeführten Nahkampfschlags (1 = voll); ohne frische Messung 1. */
+    private double charge(Player p) {
+        double[] s = swings.get(p.getUniqueId());
+        if (s == null || org.bukkit.Bukkit.getCurrentTick() - s[1] > 1) return 1;
+        return Math.max(0, Math.min(1, s[0]));
+    }
 
     // ------------------------------------------------------------------ Event
 
@@ -206,17 +223,19 @@ public final class DamagePipeline implements Listener {
                 mult += info.isProjectile() ? s.get(StatType.PROJECTILE_DAMAGE) : s.get(StatType.MELEE_DAMAGE);
             }
             info.multiplyDamage(Math.max(0, mult));
+            // Schlag-Cooldown: halb aufgeladene Schläge machen weniger Bonusschaden und lösen keine Treffer-Effekte aus
+            double charge = info.isMelee() && info.attacker() != null ? charge(info.attacker()) : 1;
             if (!info.isAbility()) {
-                info.addDamage(s.get(StatType.FLAT_DAMAGE));
+                info.addDamage(s.get(StatType.FLAT_DAMAGE) * charge * charge);
                 double crit = s.get(StatType.CRIT_CHANCE);
-                if (crit > 0 && match.random().nextDouble() < crit) {
+                if (charge >= 0.9 && crit > 0 && match.random().nextDouble() < crit) {
                     info.multiplyDamage(Math.max(1, 1.5 + s.get(StatType.CRIT_DAMAGE)));
                     info.setCritical(true);
                     info.victim().getWorld().spawnParticle(Particle.ENCHANTED_HIT, info.victim().getLocation().add(0, 1.2, 0), 15, 0.3, 0.4, 0.3, 0.2);
                     info.victim().getWorld().playSound(info.victim().getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 1f, 1.1f);
                 }
                 // 5. onAttack
-                if (match.isFighting(info.attacker()) || match.isSandbox()) match.hooks().attack(aap, info);
+                if (charge >= 0.85 && (match.isFighting(info.attacker()) || match.isSandbox())) match.hooks().attack(aap, info);
             }
         }
         if (info.isCancelled()) return false;
@@ -231,6 +250,8 @@ public final class DamagePipeline implements Listener {
         if (vap != null && !info.isTrueDamage()) {
             info.multiplyDamage(1 - Math.min(0.75, vap.stats().get(StatType.DAMAGE_REDUCTION)));
         }
+        // Allgemeiner Schadensfaktor gegen Spieler (längere Kämpfe) – der Feuerring bleibt unverändert
+        if (vap != null && !"feuerring".equals(info.reason())) info.multiplyDamage(manager.config().damageTaken);
         return !info.isCancelled();
     }
 
