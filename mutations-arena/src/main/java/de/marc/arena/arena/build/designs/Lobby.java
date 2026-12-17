@@ -41,6 +41,7 @@ public final class Lobby extends ArenaDesign {
         gardens(c);
         perimeter(c);
         islets(c);
+        museum(c);
         c.mark("spawn", 0, 0, 8);
     }
 
@@ -341,7 +342,7 @@ public final class Lobby extends ArenaDesign {
 
     private void gardens(Canvas c) {
         // Kirschbäume in den vier Zwischenräumen
-        int[][] trees = {{15, 13}, {-14, 15}, {-16, -13}, {13, -15}, {24, 10}, {-9, 25}, {-25, -6}, {9, -26}, {20, 20}, {-20, -21}};
+        int[][] trees = {{15, 13}, {-14, 15}, {-16, -13}, {19, -11}, {24, 10}, {-9, 25}, {-25, -6}, {9, -26}, {20, 20}, {-20, -21}};
         for (int[] t : trees) {
             if (Math.abs(t[0]) <= 2 || Math.abs(t[1]) <= 2) continue;
             Kit.bigTree(c, t[0], 0, t[1], 5 + c.rnd.nextInt(2), "cherry_log", "cherry_wood", "cherry_leaves", c.rnd, 3.2);
@@ -404,5 +405,162 @@ public final class Lobby extends ArenaDesign {
             else Kit.bush(c, i[0], i[1] + 1, i[2], "flowering_azalea_leaves", c.rnd);
         }
         Kit.danglers(c, -60, -60, 60, 60, -30, 25, 0.15, "roots");
+    }
+
+    // ------------------------------------------------------------------ Mutations-Museum (im Inselkern)
+
+    static final int MX = 15, MZ = 11, FLOOR = -15, CEIL = -6;
+    static final int SX = 13, SZ = -16;   // Wendeltreppe (Nordost)
+
+    private void museum(Canvas c) {
+        // Halle aushöhlen + Hülle (zwei Blöcke dick, außen Fels-Optik)
+        for (int x = -MX - 2; x <= MX + 2; x++)
+            for (int z = -MZ - 2; z <= MZ + 2; z++)
+                for (int y = FLOOR - 1; y <= CEIL + 1; y++) {
+                    boolean inside = Math.abs(x) < MX && Math.abs(z) < MZ && y > FLOOR && y < CEIL;
+                    if (inside) { c.clear(x, y, z); continue; }
+                    boolean wall = Math.abs(x) == MX || Math.abs(z) == MZ || y == FLOOR || y == CEIL;
+                    if (wall) c.set(x, y, z, Pal.of("polished_deepslate", 3, "deepslate_bricks", 2, "deepslate_tiles", 1).pick(c.rnd));
+                    else if (c.isEmpty(x, y, z)) c.set(x, y, z, Pal.of("deepslate", 3, "tuff", 2, "stone", 2).pick(c.rnd));
+                }
+        // Boden: Fliesen mit Goldlinie, roter Läufer in der Mitte
+        for (int x = -MX + 1; x < MX; x++)
+            for (int z = -MZ + 1; z < MZ; z++) {
+                String f = ((x + z) & 1) == 0 ? "polished_deepslate" : "deepslate_tiles";
+                if (Math.abs(z) == 1 || Math.abs(x) == 11 && Math.abs(z) < 9) f = "polished_blackstone_bricks";
+                if (z == 0 && Math.abs(x) >= 7) f = "red_terracotta";
+                c.set(x, FLOOR, z, f);
+            }
+        // Wände: Calcit-Paneele, Quarzpfeiler, Decke mit Lichtraster
+        for (int x = -MX + 1; x < MX; x++)
+            for (int y = FLOOR + 1; y < CEIL; y++) {
+                boolean pillar = Math.floorMod(x, 6) == 0;
+                for (int z : new int[]{-MZ, MZ}) c.set(x, y, z, pillar ? "quartz_pillar[axis=y]" : (y == FLOOR + 1 || y == CEIL - 1) ? "polished_deepslate" : "calcite");
+            }
+        for (int z = -MZ + 1; z < MZ; z++)
+            for (int y = FLOOR + 1; y < CEIL; y++) {
+                boolean pillar = Math.floorMod(z, 6) == 0;
+                for (int x : new int[]{-MX, MX}) c.set(x, y, z, pillar ? "quartz_pillar[axis=y]" : (y == FLOOR + 1 || y == CEIL - 1) ? "polished_deepslate" : "calcite");
+            }
+        for (int x = -MX + 1; x < MX; x++)
+            for (int z = -MZ + 1; z < MZ; z++)
+                c.set(x, CEIL, z, Math.floorMod(x, 4) == 0 && Math.floorMod(z, 4) == 0 ? "sea_lantern" : "smooth_quartz");
+        // Mitte: erhöhte Schaubühne für Secret (Glasvitrinen) und Verflucht (Käfige)
+        for (int x = -6; x <= 6; x++)
+            for (int z = -3; z <= 3; z++) c.set(x, FLOOR + 1, z, Math.abs(x) == 6 || Math.abs(z) == 3 ? "polished_blackstone_brick_slab[type=bottom]" : "chiseled_polished_blackstone");
+        for (int x = -3; x <= 3; x += 2) {
+            c.set(x, FLOOR + 2, -2, "quartz_bricks");
+            for (int[] d : Kit.DIR) c.set(x + d[0], FLOOR + 3, -2 + d[1], "glass_pane");
+            c.set(x, FLOOR + 4, -2, "glass");
+            c.mark("museum_secret", x, FLOOR + 3, -2);
+        }
+        for (int x = -5; x <= 5; x += 2) {
+            c.set(x, FLOOR + 2, 2, "polished_blackstone");
+            for (int[] d : Kit.DIR) c.set(x + d[0], FLOOR + 3, 2 + d[1], "iron_bars");
+            c.set(x, FLOOR + 4, 2, "polished_blackstone_slab[type=bottom]");
+            c.mark("museum_cursed", x, FLOOR + 3, 2);
+        }
+        c.mark("text_museum_secret", 0, FLOOR + 6, -2);
+        c.mark("text_museum_cursed", 0, FLOOR + 6, 2);
+        // Ausstellungsreihen (Sockel), von innen nach außen: z = ±2 (außerhalb der Bühne), ±5, ±8
+        int[][] rows = {{2, 8}, {-2, 8}, {5, -14}, {-5, -14}, {8, -14}, {-8, -14}};
+        for (int[] r : rows) {
+            int z = r[0];
+            for (int x = -14; x <= 14; x += 2) {
+                if (Math.abs(x) < Math.abs(r[1]) && r[1] > 0) continue;
+                c.set(x, FLOOR + 1, z, "smooth_quartz_slab[type=bottom]");
+                c.mark("museum_slot", x, FLOOR + 2, z);
+            }
+        }
+        // Wandregale: Stirnseiten (x = ±MX) und Längsseiten (z = ±MZ), je zwei Ebenen
+        for (int level : new int[]{FLOOR + 4, FLOOR + 7})
+            for (int sx : new int[]{-1, 1}) {
+                for (int z = -9; z <= 9; z += 2) {
+                    c.set(sx * (MX - 1), level - 1, z, "dark_oak_slab[type=top]");
+                    c.mark("museum_slot", sx * (MX - 1), level, z);
+                }
+            }
+        for (int level : new int[]{FLOOR + 4, FLOOR + 7})
+            for (int sz : new int[]{-1, 1})
+                for (int x = -13; x <= 13; x += 2) {
+                    if (sz < 0 && x >= 11) continue;   // Tür zur Wendeltreppe
+                    c.set(x, level - 1, sz * (MZ - 1), "dark_oak_slab[type=top]");
+                    c.mark("museum_slot", x, level, sz * (MZ - 1));
+                }
+        // Laternen an Ketten, Banner in Seltenheitsfarben
+        for (int x = -12; x <= 12; x += 6)
+            for (int z : new int[]{-6, 6}) Kit.hangLantern(c, x, CEIL - 1, z, 1, false);
+        String[] banners = {"white", "lime", "blue", "purple", "orange", "red", "green", "light_blue"};
+        for (int i = 0; i < banners.length; i++) {
+            int x = -14 + i * 4;
+            c.set(x, CEIL - 2, MZ - 1, banners[i] + "_wall_banner[facing=north]");
+        }
+        c.mark("text_museum_hall", 0, FLOOR + 8, 7);
+        // Tür in der Nordwand zur Wendeltreppe
+        for (int x = 11; x <= 14; x++)
+            for (int y = FLOOR + 1; y <= FLOOR + 3; y++) c.clear(x, y, -MZ);
+        for (int x = 11; x <= 14; x++) c.set(x, FLOOR + 4, -MZ, "chiseled_deepslate");
+        // Gang von der Tür zur Wendeltreppe (mit Laternen)
+        for (int x = 10; x <= 15; x++)
+            for (int z = -MZ - 3; z <= -MZ; z++)
+                for (int y = FLOOR; y <= FLOOR + 4; y++) {
+                    boolean shell = x == 10 || x == 15 || y == FLOOR || y == FLOOR + 4;
+                    if (z == -MZ && !shell) continue;
+                    c.set(x, y, z, shell ? (y == FLOOR ? "polished_deepslate" : "deepslate_bricks") : "air");
+                }
+        c.set(13, FLOOR + 4, -MZ - 2, "deepslate_bricks");
+        c.set(13, FLOOR + 3, -MZ - 2, "lantern[hanging=true]");
+        spiral(c);
+        // Eingangs-Pavillon oben
+        for (int[] p : new int[][]{{SX - 3, SZ - 3}, {SX + 3, SZ - 3}, {SX - 3, SZ + 3}, {SX + 3, SZ + 3}})
+            for (int y = 0; y <= 3; y++) c.set(p[0], y, p[1], y == 3 ? "chiseled_quartz_block" : "quartz_pillar[axis=y]");
+        for (int x = SX - 4; x <= SX + 4; x++)
+            for (int z = SZ - 4; z <= SZ + 4; z++) {
+                int m = Math.max(Math.abs(x - SX), Math.abs(z - SZ));
+                if (m == 4) c.set(x, 4, z, "polished_deepslate_slab[type=bottom]");
+                else if (m == 3) c.set(x, 4, z, "polished_deepslate");
+                else if (m == 2) c.set(x, 5, z, "polished_deepslate_slab[type=bottom]");
+            }
+        c.set(SX, 5, SZ, "amethyst_block");
+        c.set(SX, 6, SZ, "amethyst_cluster[facing=up]");
+        Kit.hangLantern(c, SX, 3, SZ, 0, true);
+        c.mark("text_museum", SX, 7, SZ);
+    }
+
+    /** Wendeltreppe aus halben Stufen um eine Mittelsäule, von der Oberfläche bis zum Gang. */
+    private void spiral(Canvas c) {
+        // Schacht aushöhlen
+        for (int x = SX - 3; x <= SX + 3; x++)
+            for (int z = SZ - 3; z <= SZ + 3; z++) {
+                double d = Math.sqrt((x - SX) * (x - SX) + (z - SZ) * (z - SZ));
+                for (int y = FLOOR; y <= 3; y++) {
+                    if (d <= 2.6) { if (y >= FLOOR + 1) c.clear(x, y, z); }
+                    else if (d <= 3.6 && y < -1) c.set(x, y, z, Pal.of("deepslate_bricks", 3, "polished_deepslate", 1).pick(c.rnd));
+                }
+            }
+        for (int y = FLOOR; y <= -1; y++) c.set(SX, y, SZ, y % 4 == 0 ? "sea_lantern" : "quartz_pillar[axis=y]");
+        // Ring der Stufenpositionen (8 Plätze um die Säule)
+        int[][] ring = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
+        int[][] outer = {{2, 0}, {2, 1}, {1, 2}, {0, 2}, {-1, 2}, {-2, 1}, {-2, 0}, {-2, -1}, {-1, -2}, {0, -2}, {1, -2}, {2, -1}};
+        // Oberkante -1 (Boden oben) bis FLOOR (Gangboden): je Schritt eine halbe Stufe tiefer, zwei Felder breit
+        int steps = (-1 - FLOOR) * 2;
+        for (int k = 0; k <= steps; k++) {
+            double h = -1 - k * 0.5;
+            int y = (int) Math.floor(h);
+            boolean slab = h - y > 0.25;
+            int[] a = ring[k % 8], b = outer[(k * 12 / 8) % 12];
+            for (int[] p : new int[][]{a, b}) {
+                int x = SX + p[0], z = SZ + p[1];
+                c.set(x, y, z, "polished_deepslate");
+                if (slab) c.set(x, y + 1, z, "polished_deepslate_slab[type=bottom]");
+                for (int yy = y + (slab ? 2 : 1); yy <= y + 3; yy++) if (!(x == SX && z == SZ)) c.clear(x, yy, z);
+            }
+        }
+        // Treppenfuß öffnet zum Gang (Süden, Richtung Halle)
+        for (int x = SX - 2; x <= SX + 2; x++)
+            for (int y = FLOOR + 1; y <= FLOOR + 3; y++) c.clear(x, y, SZ + 3);
+        for (int x = SX - 2; x <= SX + 2; x++) c.set(x, FLOOR, SZ + 3, "polished_deepslate");
+        // Fackeln im Schacht
+        for (int y = -4; y >= FLOOR + 2; y -= 4) c.set(SX + 3, y, SZ, "soul_lantern[hanging=false]");
     }
 }

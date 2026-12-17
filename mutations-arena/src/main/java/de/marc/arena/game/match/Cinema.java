@@ -257,6 +257,7 @@ final class Cinema {
                 Screen.sound(p, won ? "end.win" : "end.lose", 1f, 1f);
             }
             if (won && elapsed >= 18 && elapsed < 70 && elapsed % 3 == 0) confetti(p, ap.side());
+            if (won && elapsed == 22 && de.marc.arena.game.cosmetic.CosmeticService.get() != null) de.marc.arena.game.cosmetic.CosmeticService.get().victoryEffect(p, false);
             // Leben mit Vanilla-Herzen; beim Verlierer zerbrechen sie einzeln
             int lifeStart = 46;
             int steps = Math.max(1, loss);
@@ -562,6 +563,8 @@ final class Cinema {
         }
         // Feuerwerk über der Ruhmeshalle
         if (podiumBase != null && elapsed >= 38 && elapsed < 260 && elapsed % 12 == 0) firework(elapsed);
+        if (podiumBase != null && elapsed == 44 && de.marc.arena.game.cosmetic.CosmeticService.get() != null)
+            for (ArenaPlayer w : podium) if (w.side() == winner && w.player() != null) de.marc.arena.game.cosmetic.CosmeticService.get().victoryEffect(w.player(), true);
         if (elapsed == matchTotal - 2) removeTags();
         // Spieler ohne Pack: einfache Titel
         if (elapsed == 38) for (Player p : online) if (!pack(p)) {

@@ -76,6 +76,7 @@ public final class CombatTracker {
         // Effekte
         if (vp != null) {
             Location loc = vp.getLocation();
+            if (kp != null && de.marc.arena.game.cosmetic.CosmeticService.get() != null) de.marc.arena.game.cosmetic.CosmeticService.get().killEffect(kp, loc);
             vp.getWorld().spawnParticle(Particle.SOUL, loc.clone().add(0, 1, 0), 30, 0.4, 0.8, 0.4, 0.05);
             vp.getWorld().spawnParticle(Particle.LARGE_SMOKE, loc.clone().add(0, 1, 0), 20, 0.3, 0.6, 0.3, 0.02);
             vp.getWorld().playSound(loc, Sound.ENTITY_PLAYER_DEATH, 1f, 1f);

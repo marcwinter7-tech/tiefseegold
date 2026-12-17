@@ -52,6 +52,16 @@ public final class HallOfFame {
         inc(p + (mythic ? "gezogen-mythisch" : "gezogen-legendaer"), 1);
     }
 
+    /** Zählt eine gezogene Sonderkarte (verflucht/secret). */
+    public void countSpecial(UUID uuid, String name, boolean secret) {
+        String p = "spieler." + uuid + ".";
+        yaml.set(p + "name", name);
+        inc(p + (secret ? "gezogen-secret" : "gezogen-verflucht"), 1);
+    }
+
+    /** Roher Zähler (z. B. "gezogen-secret"). */
+    public long counter(UUID uuid, String key) { return yaml.getLong("spieler." + uuid + "." + key, 0); }
+
     private void inc(String path, long by) { yaml.set(path, yaml.getLong(path, 0) + by); }
 
     public void save() {

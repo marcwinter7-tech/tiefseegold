@@ -65,6 +65,15 @@ public final class MutationsArenaPlugin extends JavaPlugin {
         register("shop", pc);
         register("draft", pc);
         register("stats", pc);
+        register("kosmetik", new org.bukkit.command.TabExecutor() {
+            @Override public boolean onCommand(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
+                if (sender instanceof org.bukkit.entity.Player p) new de.marc.arena.game.ui.CosmeticMenu(p).open();
+                return true;
+            }
+            @Override public java.util.List<String> onTabComplete(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
+                return java.util.List.of();
+            }
+        });
 
         try {
             arenas.init(() -> {
@@ -72,6 +81,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
                 World w = manager.world();
                 if (w != null && w.getDifficulty() == Difficulty.PEACEFUL) w.setDifficulty(Difficulty.NORMAL);
                 getLogger().info("Arena-Welt bereit (" + arenas.arenas().size() + " Arenen).");
+                try { new de.marc.arena.game.ui.Museum(manager).spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Museum", t); }
                 for (Player p : getServer().getOnlinePlayers()) {
                     if (config.localJoinLobby) {
                         manager.bringToLobby(p);

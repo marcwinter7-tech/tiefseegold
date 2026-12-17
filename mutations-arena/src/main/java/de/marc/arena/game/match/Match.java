@@ -1146,6 +1146,7 @@ public final class Match {
         if (m.rarity() == Rarity.LEGENDARY || m.rarity() == Rarity.MYTHIC) {
             manager.hallOfFame().countDraw(ap.uuid(), ap.name(), m.rarity() == Rarity.MYTHIC);
         }
+        if (m.rarity().special()) manager.hallOfFame().countSpecial(ap.uuid(), ap.name(), m.rarity() == Rarity.SECRET);
         if (isFighting(p)) {
             if (m.kind() == MutationKind.ACTIVE) abilities.giveItems(ap, p);
             if (sandbox) {

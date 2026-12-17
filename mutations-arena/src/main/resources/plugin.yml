@@ -18,6 +18,10 @@ commands:
   stats:
     description: Statistiken und Hall of Fame
     usage: /stats [spieler]
+  kosmetik:
+    description: Kosmetik-Auswahl (Kill-Effekte, Siegeseffekte, Spuren, Titel)
+    usage: /kosmetik
+    aliases: [cosmetics]
 permissions:
   arena.admin:
     description: Matches starten/stoppen, Arenen bauen, Mutationen geben

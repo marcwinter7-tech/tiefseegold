@@ -34,7 +34,7 @@ public final class SecretCards {
 
     public static void register(MutationRegistry r) {
         r.register(Phoenixherz::new);
-        r.register(Seelenernte::new);
+        r.register(Seelenschnitter::new);
         r.register(Weltenbrecher::new);
         r.register(Zeitumkehr::new);
     }
@@ -77,10 +77,10 @@ public final class SecretCards {
         }
     }
 
-    static final class Seelenernte extends ArenaMutation {
+    static final class Seelenschnitter extends ArenaMutation {
         private int souls;
-        Seelenernte() {
-            super("seelenernte", "Seelenernte", SECRET, Material.ECHO_SHARD,
+        Seelenschnitter() {
+            super("seelenschnitter", "Seelenschnitter", SECRET, Material.ECHO_SHARD,
                     "<gray>Jeder Kill und jeder Assist erntet eine Seele: <green>dauerhaft +8 % Schaden, +2 Max. Leben</green> und <green>+3 % Tempo</green> – für den Rest des Matches, ohne Obergrenze. Beim Ernten heilst du 6 Leben.", "kampf", "secret");
         }
         private void reap(Player victim) {
@@ -93,7 +93,7 @@ public final class SecretCards {
             Location from = victim.getLocation().add(0, 1, 0);
             Fx.line(from, owner.getLocation().add(0, 1, 0), 0.4, l -> Fx.particle(l, Particle.SCULK_SOUL, 1, 0.05, 0));
             Fx.sound(loc(), Sound.PARTICLE_SOUL_ESCAPE, 1f, 1.4f);
-            bar("<aqua><bold>Seelenernte</bold> <gray>– " + souls + " Seelen");
+            bar("<aqua><bold>Seelenschnitter</bold> <gray>– " + souls + " Seelen");
         }
         @Override public void onKill(Player victim) { reap(victim); }
         @Override public void onAssist(Player victim) { reap(victim); }

@@ -52,6 +52,13 @@ public final class GameManager {
         de.marc.arena.game.util.Chat.inMatch = p -> match != null && match.player(p) != null;
         this.catalog = new ShopCatalog(config.priceOverrides, config.rerollTokenPrice);
         this.hallOfFame = new HallOfFame(plugin);
+        de.marc.arena.game.cosmetic.CosmeticService cos = new de.marc.arena.game.cosmetic.CosmeticService(plugin, hallOfFame);
+        cos.inLobby = p -> {
+            if (!worldReady || !inArenaWorld(p)) return false;
+            if (match != null && match.isFighting(p)) return false;
+            org.bukkit.Location spawn = arenas.lobbySpawn();
+            return spawn != null && spawn.getWorld() == p.getWorld() && spawn.distanceSquared(p.getLocation()) < 90 * 90;
+        };
         this.snapshots = new PlayerSnapshots(plugin);
         this.pipeline = new DamagePipeline(this);
     }
@@ -212,5 +219,6 @@ public final class GameManager {
             if (inArenaWorld(p) && snapshots.has(p)) snapshots.restore(p);
         }
         hallOfFame.save();
+        if (de.marc.arena.game.cosmetic.CosmeticService.get() != null) de.marc.arena.game.cosmetic.CosmeticService.get().shutdown();
     }
 }

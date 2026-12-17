@@ -82,7 +82,16 @@ public final class PlayerListener implements Listener {
     }
 
     @EventHandler
+    public void onMuseumClick(org.bukkit.event.player.PlayerInteractEntityEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (!e.getRightClicked().getScoreboardTags().contains(de.marc.arena.game.ui.Museum.TAG)) return;
+        e.setCancelled(true);
+        de.marc.arena.game.ui.Museum.click(manager, e.getPlayer(), e.getRightClicked());
+    }
+
+    @EventHandler
     public void onQuit(PlayerQuitEvent e) {
+        if (de.marc.arena.game.cosmetic.CosmeticService.get() != null) de.marc.arena.game.cosmetic.CosmeticService.get().quit(e.getPlayer());
         Match match = manager.match();
         if (match != null) match.onQuit(e.getPlayer());
     }
@@ -141,6 +150,7 @@ public final class PlayerListener implements Listener {
             case LobbyItems.READY -> { if (ap != null) match.toggleReady(ap, p); }
             case LobbyItems.CATALOG -> new CatalogMenu(p, manager).open();
             case LobbyItems.STATS -> new StatsMenu(p, manager).open();
+            case LobbyItems.COSMETICS -> new de.marc.arena.game.ui.CosmeticMenu(p).open();
             default -> {}
         }
     }

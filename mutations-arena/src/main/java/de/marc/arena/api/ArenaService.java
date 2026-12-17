@@ -21,6 +21,9 @@ public interface ArenaService {
 
     Location lobbySpawn();
 
+    /** Weltpositionen (Blockmitte) aller Lobby-Marker dieses Namens, in Bau-Reihenfolge. */
+    java.util.List<Location> lobbyMarkers(String name);
+
     /** Liegt der Ort im Lobby-Bereich (dort ist kein Schaden möglich)? */
     boolean isInLobby(Location location);
 

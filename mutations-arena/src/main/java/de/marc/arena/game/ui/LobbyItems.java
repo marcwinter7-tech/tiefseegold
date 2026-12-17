@@ -13,7 +13,7 @@ import org.bukkit.inventory.PlayerInventory;
 /** Lobby-Hotbar: Shop, Draft, Bereit, Katalog, Statistik. */
 public final class LobbyItems {
 
-    public static final String SHOP = "shop", DRAFT = "draft", READY = "ready", CATALOG = "catalog", STATS = "stats";
+    public static final String SHOP = "shop", DRAFT = "draft", READY = "ready", CATALOG = "catalog", STATS = "stats", COSMETICS = "cosmetics";
 
     private LobbyItems() {}
 
@@ -38,6 +38,7 @@ public final class LobbyItems {
                         .tag(Keys.LOBBY_ITEM, READY).build());
             }
         }
+        inv.setItem(6, cosmetics());
         inv.setItem(7, catalog());
         inv.setItem(8, stats());
         inv.setHeldItemSlot(active && prep ? 0 : 8);
@@ -47,8 +48,14 @@ public final class LobbyItems {
     public static void giveIdle(Player p) {
         PlayerInventory inv = p.getInventory();
         inv.clear();
+        inv.setItem(6, cosmetics());
         inv.setItem(7, catalog());
         inv.setItem(8, stats());
+    }
+
+    private static ItemStack cosmetics() {
+        return Items.of(Material.ARMOR_STAND).name("<light_purple>Kosmetik <gray>(Rechtsklick)")
+                .lore("<gray>Kill-Effekte, Siegeseffekte, Spuren, Titel").tag(Keys.LOBBY_ITEM, COSMETICS).build();
     }
 
     private static ItemStack catalog() {

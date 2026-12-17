@@ -174,6 +174,14 @@ public class ArenaManager implements ArenaService {
     @Override public World world() { return world; }
 
     @Override
+    public List<Location> lobbyMarkers(String name) {
+        List<Location> out = new ArrayList<>();
+        if (lobby == null) return out;
+        for (int[] m : lobby.marker(name)) out.add(new Location(world, m[0] + 0.5, LOBBY_Y + m[1], m[2] + 0.5));
+        return out;
+    }
+
+    @Override
     public Location lobbySpawn() {
         List<int[]> m = lobby != null ? lobby.marker("spawn") : List.of();
         if (!m.isEmpty()) {
@@ -222,6 +230,10 @@ public class ArenaManager implements ArenaService {
         text("text_altar", "<gradient:#d38bff:#7a5cff><bold>✦ Altar der Mutationen</bold></gradient>\n<gray>Hier wird gezogen</gray>", mm);
         text("text_ruhm", "<gradient:#fff2a8:#ffc400><bold>♛ Ruhmeshalle</bold></gradient>", mm);
         text("text_arena", "<gradient:#ff7a3c:#ff2a2a><bold>⚔ Zu den Arenen</bold></gradient>", mm);
+        text("text_museum", "<gradient:#C58BFF:#4DFFF3><bold>✦ Mutations-Museum</bold></gradient>\n<gray>Die Treppe hinunter in den Inselkern</gray>", mm);
+        text("text_museum_hall", "<gradient:#FFE14D:#FF6BD5:#4DFFF3><bold>MUTATIONS-MUSEUM</bold></gradient>\n<gray>Alle Mutationen nach Seltenheit · Rechtsklick für Details</gray>", mm);
+        text("text_museum_secret", "<gradient:#FF6BD5:#FFE14D:#7CFF8A:#4DFFF3:#8B7BFF><bold>✦ SECRET ✦</bold></gradient>", mm);
+        text("text_museum_cursed", "<gradient:#D6FF9A:#8BFF3A:#2E5E12><bold>☠ VERFLUCHT ☠</bold></gradient>", mm);
         for (int[] m : lobby.marker("item_shop")) item(m, Material.EMERALD);
         for (int[] m : lobby.marker("item_altar")) item(m, Material.AMETHYST_SHARD);
     }
