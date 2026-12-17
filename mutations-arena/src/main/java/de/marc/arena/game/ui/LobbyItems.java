@@ -13,7 +13,7 @@ import org.bukkit.inventory.PlayerInventory;
 /** Lobby-Hotbar: Shop, Draft, Bereit, Kosmetik, Statistik. (Mutationen: im Museum unter der Lobby.) */
 public final class LobbyItems {
 
-    public static final String SHOP = "shop", DRAFT = "draft", READY = "ready", STATS = "stats", COSMETICS = "cosmetics";
+    public static final String SHOP = "shop", DRAFT = "draft", READY = "ready", STATS = "stats", COSMETICS = "cosmetics", MUTATIONS = "mutations";
 
     private LobbyItems() {}
 
@@ -37,6 +37,11 @@ public final class LobbyItems {
                         .lore("<gray>Sind alle bereit, startet die Runde sofort.")
                         .tag(Keys.LOBBY_ITEM, READY).build());
             }
+        }
+        if (ap != null) {
+            inv.setItem(2, Items.of(Material.KNOWLEDGE_BOOK).name("<aqua><bold>Meine Mutationen</bold> <gray>(Rechtsklick)")
+                    .lore("<gray>" + ap.mutations().size() + " Mutationen – darüberfahren zeigt, was sie tun")
+                    .tag(Keys.LOBBY_ITEM, MUTATIONS).build());
         }
         inv.setItem(6, cosmetics());
         inv.setItem(8, stats());

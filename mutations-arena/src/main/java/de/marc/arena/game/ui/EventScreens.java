@@ -30,22 +30,35 @@ public final class EventScreens implements ArenaEvent.Host {
         for (Player p : viewers) {
             boolean pack = Screen.pack(p);
             if (pack) {
-                Component title = Screen.behind(name, Screen.overlay("title_band", null), Screen.overlay("ev_kicker_" + m.id(), null));
-                de.marc.arena.game.pack.Glyphs.Line small = Screen.g().line("ev_sub");
-                Component sub = small != null ? Component.text(small.translate(m.sub()), NamedTextColor.WHITE)
-                        : Component.text(m.sub(), NamedTextColor.WHITE);
-                Screen.title(p, title, sub, 4, 52, 12);
+                // kompakt in der Mitte: Name in Untertitelgröße, Beschreibung klein darunter – kein großes Banner
+                Screen.title(p, Component.empty(), compact(m), 4, 56, 12);
                 Screen.sound(p, m.laune() ? "event.laune" : "event.alarm", 1f, 1f);
                 de.marc.arena.game.util.Chat.send(p, Component.text().append(Screen.glyph("chat_ev_" + m.id(), null)).append(Component.text(" "))
                         .append(Component.text(m.laune() ? "Arena-Laune: " : "Ereignis: ", m.color()))
                         .append(Component.text(m.sub(), NamedTextColor.WHITE)).build());
             } else {
-                Screen.title(p, name, Component.text(m.sub(), NamedTextColor.WHITE), 4, 50, 12);
+                Screen.title(p, Component.empty(), Component.text().append(name).append(Component.text("  " + m.sub(), NamedTextColor.WHITE)).build(), 4, 50, 12);
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.8f, m.laune() ? 0.6f : 1.2f);
                 de.marc.arena.game.util.Chat.send(p, Component.text("◆ " + (m.laune() ? "Arena-Laune: " : "Ereignis: "), m.color())
                         .append(Component.text(m.sub(), NamedTextColor.WHITE)));
             }
         }
+    }
+
+    /** Zwei zentrierte Zeilen im Untertitel (versetzte Alphabete aus dem Pack). */
+    private static Component compact(ArenaEvent.Meta m) {
+        de.marc.arena.game.pack.Glyphs g = Screen.g();
+        de.marc.arena.game.pack.Glyphs.Line name = g.line("ev_name"), sub = g.line("ev_sub");
+        if (name == null || sub == null) return Component.text(m.name() + " – " + m.sub(), m.color());
+        String n = m.name().toUpperCase(java.util.Locale.GERMAN), d = m.sub();
+        int w1 = name.width(n), w2 = sub.width(d);
+        int x1 = -w1 / 2, after1 = x1 + w1;
+        int x2 = -w2 / 2, after2 = x2 + w2;
+        return Component.text()
+                .append(Component.text(g.space(x1) + name.translate(n), m.color()))
+                .append(Component.text(g.space(x2 - after1) + sub.translate(d), NamedTextColor.WHITE))
+                .append(Component.text(g.space(-after2)))
+                .build();
     }
 
     @Override

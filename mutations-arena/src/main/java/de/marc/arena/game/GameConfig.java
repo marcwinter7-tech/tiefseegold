@@ -13,7 +13,7 @@ public final class GameConfig {
     public final int prepSeconds, prepDraftSeconds, announceSeconds, roundEndSeconds, combatLimitSeconds,
             goldPileDelaySeconds, matchEndSeconds, readySkipSeconds;
     public final int startLives, lossBase;
-    public final int startGold, baseIncome, winGold, killGold, assistGold, lossStreakGold, lossStreakMax, goldPile;
+    public final int startGold, baseIncome, baseIncomePerRound, winGold, killGold, assistGold, lossStreakGold, lossStreakMax, goldPile;
     public final List<Integer> draftRounds;
     public final int freeRerolls;
     public final int[][] draftTable;
@@ -64,9 +64,10 @@ public final class GameConfig {
 
         startGold = c.getInt("gold.start", 500);
         baseIncome = c.getInt("gold.grundeinkommen", 300);
+        baseIncomePerRound = c.getInt("gold.grundeinkommen-pro-runde", 25);
         winGold = c.getInt("gold.sieg", 200);
-        killGold = c.getInt("gold.kill", 150);
-        assistGold = c.getInt("gold.assist", 75);
+        killGold = c.getInt("gold.kill", 100);
+        assistGold = c.getInt("gold.assist", 50);
         lossStreakGold = c.getInt("gold.verlierer-bonus", 100);
         lossStreakMax = c.getInt("gold.verlierer-bonus-max", 400);
         goldPile = c.getInt("gold.goldhaufen", 100);

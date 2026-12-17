@@ -758,7 +758,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         if (title.equals(lastTitle)) return;
         lastTitle = title;
         try {
-            viewer.getOpenInventory().setTitle(title);
+            de.marc.arena.game.pack.MenuTitles.set(viewer, title);
         } catch (Throwable ignored) {}
     }
 

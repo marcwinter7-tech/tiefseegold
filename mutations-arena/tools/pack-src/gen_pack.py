@@ -238,7 +238,8 @@ def build(assets, pack, out_json):
         ('shop_sub', 'menu', SH.TITLE_Y[1], 'small'),
         ('shop_sub_2', 'menu', SH.TITLE_Y[1] + 5, 'small'),
         ('shop_price', 'menu', SH.PRICE_TOP, 'normal'),
-        ('ev_sub', 'subtitle', 9, 'small'),   # Event-Beschreibung im Untertitel, halbe Größe
+        ('ev_name', 'subtitle', 4, 'normal'),  # Event-Name (kompakt, Untertitelgröße)
+        ('ev_sub', 'subtitle', 14, 'small'),   # Event-Beschreibung darunter, halbe Größe
     ]
     sp4 = reg.extra_space(4)
     sp2 = reg.extra_space(2)

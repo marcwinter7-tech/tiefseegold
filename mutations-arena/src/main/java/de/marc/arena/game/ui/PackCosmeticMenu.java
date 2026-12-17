@@ -94,7 +94,7 @@ public final class PackCosmeticMenu extends Menu {
         String title = buildTitle();
         if (title.equals(lastTitle)) return;
         lastTitle = title;
-        try { viewer.getOpenInventory().setTitle(title); } catch (Throwable ignored) {}
+        try { de.marc.arena.game.pack.MenuTitles.set(viewer, title); } catch (Throwable ignored) {}
     }
 
     // ------------------------------------------------------------------ Items

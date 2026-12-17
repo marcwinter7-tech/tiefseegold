@@ -145,4 +145,16 @@ public final class ProtectionListener implements Listener {
                 && s.getUniqueId().equals(e.getPlayer().getUniqueId())) return;
         e.setCancelled(true);
     }
+
+    // ---------------- Keine Errungenschaften/Rezept-Meldungen in der Arena-Welt ----------------
+
+    @EventHandler(ignoreCancelled = true)
+    public void onAdvancement(com.destroystokyo.paper.event.player.PlayerAdvancementCriterionGrantEvent e) {
+        if (manager.inArenaWorld(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onRecipe(org.bukkit.event.player.PlayerRecipeDiscoverEvent e) {
+        if (manager.inArenaWorld(e.getPlayer())) e.setCancelled(true);
+    }
 }

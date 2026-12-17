@@ -1012,7 +1012,7 @@ public final class Match {
         }
         for (ArenaPlayer ap : players.values()) {
             if (ap.bout() == null) continue;
-            int g = ctx.giveGold(ap, cfg.baseIncome, null, true);
+            int g = ctx.giveGold(ap, cfg.baseIncome + cfg.baseIncomePerRound * Math.max(0, round - 1), null, true);
             income.computeIfAbsent(ap, k -> new ArrayList<>()).add(0, "<yellow>+" + g + " Einkommen");
         }
         training.clearRound();

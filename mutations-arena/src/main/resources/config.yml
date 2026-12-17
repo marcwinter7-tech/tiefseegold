@@ -17,9 +17,10 @@ leben:
 gold:
   start: 500
   grundeinkommen: 300       # jede Runde für alle
+  grundeinkommen-pro-runde: 25   # + so viel mehr je Runde (Runde 9: 500) – damit späte Stufen erreichbar sind
   sieg: 200
-  kill: 150
-  assist: 75
+  kill: 100                 # Teamspiel vor Kill-Jagd
+  assist: 50
   verlierer-bonus: 100      # pro Niederlage in Folge
   verlierer-bonus-max: 400
   goldhaufen: 100

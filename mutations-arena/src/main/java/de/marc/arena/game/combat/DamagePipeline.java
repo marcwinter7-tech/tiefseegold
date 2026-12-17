@@ -33,6 +33,9 @@ import java.util.UUID;
  * Reduktion → Schaden setzen → tödlich? (onLethalDamage / Ausscheiden) → Lebensraub, Dornen.
  */
 public final class DamagePipeline implements Listener {
+    /** Ab diesem Schaden wirkt der Streitkolben-Bonus nur noch zu 35 %. */
+    private static final double MACE_SOFT_CAP = 10.0;
+
 
     private record Attacker(Player player, Projectile projectile, boolean summon, boolean ability, String reason, TrainingBot bot) {
         Attacker(Player player, Projectile projectile, boolean summon, boolean ability, String reason) {
@@ -106,6 +109,10 @@ public final class DamagePipeline implements Listener {
             reason = "feuerring";
             if (manager.admin().ringPaused()) { e.setCancelled(true); return; } // Admin: Feuerring pausiert
         }
+        // Streitkolben: Fall-Schmetterschlag deckeln (mit Windkugeln sonst ein Schlag = ein Kill)
+        if (att.player != null && att.projectile == null && !att.ability
+                && att.player.getInventory().getItemInMainHand().getType() == org.bukkit.Material.MACE && e.getDamage() > MACE_SOFT_CAP)
+            e.setDamage(MACE_SOFT_CAP + (e.getDamage() - MACE_SOFT_CAP) * 0.35);
         DamageInfo info = new DamageInfo(att.player, victim, att.projectile, e.getDamage(), att.ability, att.summon,
                 false, reason);
         if (!process(match, info)) {

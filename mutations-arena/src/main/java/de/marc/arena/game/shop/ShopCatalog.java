@@ -38,13 +38,13 @@ public final class ShopCatalog {
         add(ShopItem.track(SWORD, Category.WEAPONS, "Schwert", "Schnelle, verlässliche Nahkampfwaffe. <white>2 Treffer/s</white> im klassischen Takt.",
                 1, new String[]{"Holz", "Stein", "Eisen", "Diamant", "Netherit"},
                 new Material[]{Material.WOODEN_SWORD, Material.STONE_SWORD, Material.IRON_SWORD, Material.DIAMOND_SWORD, Material.NETHERITE_SWORD},
-                new int[]{150, 350, 700, 1100}, null, null));
+                new int[]{150, 350, 650, 850}, null, null));
         add(ShopItem.track(AXE, Category.WEAPONS, "Axt", "Langsamer, aber <white>+2 Schaden</white> pro Schlag. Für harte Einzeltreffer und Krits aus dem Sprung.",
                 0, new String[]{"Stein", "Eisen", "Diamant", "Netherit"},
                 new Material[]{Material.STONE_AXE, Material.IRON_AXE, Material.DIAMOND_AXE, Material.NETHERITE_AXE},
-                new int[]{200, 420, 780, 1150}, null, null));
+                new int[]{200, 420, 720, 900}, null, null));
         add(ShopItem.track(MACE, Category.WEAPONS, "Streitkolben", "Schaden steigt mit der Fallhöhe. Mit Windkugeln eine Naturgewalt.",
-                0, new String[]{"Streitkolben"}, new Material[]{Material.MACE}, new int[]{900}, null, null));
+                0, new String[]{"Streitkolben"}, new Material[]{Material.MACE}, new int[]{1200}, null, null));
         add(ShopItem.track(TRIDENT, Category.WEAPONS, "Dreizack", "Nahkampf- und Wurfwaffe (8 Schaden geworfen). Muss nach dem Wurf aufgehoben werden – oder Loyalität.",
                 0, new String[]{"Dreizack"}, new Material[]{Material.TRIDENT}, new int[]{650}, null, null));
 
@@ -62,13 +62,13 @@ public final class ShopCatalog {
 
         // ---------------- Rüstung ----------------
         add(armor(HELMET, "Helm", new Material[]{Material.LEATHER_HELMET, Material.CHAINMAIL_HELMET, Material.IRON_HELMET, Material.DIAMOND_HELMET, Material.NETHERITE_HELMET},
-                new int[]{60, 150, 300, 550, 850}));
+                new int[]{60, 150, 300, 500, 650}));
         add(armor(CHEST, "Brustpanzer", new Material[]{Material.LEATHER_CHESTPLATE, Material.CHAINMAIL_CHESTPLATE, Material.IRON_CHESTPLATE, Material.DIAMOND_CHESTPLATE, Material.NETHERITE_CHESTPLATE},
-                new int[]{100, 250, 450, 800, 1200}));
+                new int[]{100, 250, 450, 750, 950}));
         add(armor(LEGS, "Hose", new Material[]{Material.LEATHER_LEGGINGS, Material.CHAINMAIL_LEGGINGS, Material.IRON_LEGGINGS, Material.DIAMOND_LEGGINGS, Material.NETHERITE_LEGGINGS},
-                new int[]{90, 220, 400, 700, 1050}));
+                new int[]{90, 220, 400, 650, 850}));
         add(armor(BOOTS, "Stiefel", new Material[]{Material.LEATHER_BOOTS, Material.CHAINMAIL_BOOTS, Material.IRON_BOOTS, Material.DIAMOND_BOOTS, Material.NETHERITE_BOOTS},
-                new int[]{60, 150, 300, 550, 850}));
+                new int[]{60, 150, 300, 500, 650}));
 
         // ---------------- Verzauberungen ----------------
         ench(SHARPNESS, "Schärfe", "Mehr Schaden für Schwert, Axt und Dreizack.", 5, new int[]{200, 300, 400, 550, 700}, null, null);
@@ -102,7 +102,7 @@ public final class ShopCatalog {
                 (n, c) -> potion(Material.POTION, PotionType.SWIFTNESS, n, "tempotrank")));
         add(ShopItem.consumable("enderperle", "Enderperle", "Teleportiere dich, wohin sie fällt.", Material.ENDER_PEARL, 175, 1, 4, null, null,
                 (n, c) -> tagged(Items.of(Material.ENDER_PEARL, n).build(), "enderperle")));
-        add(ShopItem.consumable("windkugeln", "Windkugeln", "4 Stück. Katapultieren dich und Gegner.", Material.WIND_CHARGE, 120, 4, 16, null, null,
+        add(ShopItem.consumable("windkugeln", "Windkugeln", "4 Stück. Katapultieren dich und Gegner.", Material.WIND_CHARGE, 180, 4, 8, null, null,
                 (n, c) -> tagged(Items.of(Material.WIND_CHARGE, n).build(), "windkugeln")));
         add(ShopItem.consumable("schneebaelle", "Schneebälle", "16 Stück. Kein Schaden, aber Rückstoß.", Material.SNOWBALL, 40, 16, 64, null, null,
                 (n, c) -> tagged(Items.of(Material.SNOWBALL, n).build(), "schneebaelle")));
@@ -114,22 +114,22 @@ public final class ShopCatalog {
                 (n, c) -> tagged(Items.of(Material.TNT, n).build(), "tnt")));
 
         // ---------------- Talismane ----------------
-        add(ShopItem.talisman("vampirzahn", "Vampirzahn", "Heilt dich um einen Teil deines Schadens.", Material.GHAST_TEAR, 600, StatType.LIFESTEAL, 0.08));
-        add(ShopItem.talisman("eisenherz", "Eisenherz", "Mehr maximale Lebenspunkte.", Material.IRON_BLOCK, 500, StatType.MAX_HEALTH, 4));
-        add(ShopItem.talisman("windfeder", "Windfeder", "Schneller laufen.", Material.FEATHER, 450, StatType.MOVE_SPEED, 0.10));
-        add(ShopItem.talisman("klingenstein", "Klingenstein", "Mehr Schaden auf alles.", Material.QUARTZ, 650, StatType.DAMAGE, 0.08));
-        add(ShopItem.talisman("schildkroetenpanzer", "Schildkrötenpanzer", "Weniger Schaden von allem.", Material.TURTLE_SCUTE, 600, StatType.DAMAGE_REDUCTION, 0.08));
-        add(ShopItem.talisman("adlerauge", "Adlerauge", "Mehr Fernkampfschaden.", Material.ENDER_EYE, 500, StatType.PROJECTILE_DAMAGE, 0.15));
-        add(ShopItem.talisman("kampfhandschuh", "Kampfhandschuh", "Mehr Nahkampfschaden.", Material.LEATHER, 500, StatType.MELEE_DAMAGE, 0.10));
-        add(ShopItem.talisman("gluecksklee", "Glücksklee", "Höhere Chance auf kritische Treffer.", Material.LILY_PAD, 550, StatType.CRIT_CHANCE, 0.12));
-        add(ShopItem.talisman("dornenranke", "Dornenranke", "Wirft Nahkampfschaden zurück.", Material.SWEET_BERRIES, 450, StatType.THORNS, 0.15));
-        add(ShopItem.talisman("sanduhr", "Sanduhr", "Kürzere Abklingzeiten aktiver Mutationen.", Material.CLOCK, 550, StatType.COOLDOWN_REDUCTION, 0.15));
-        add(ShopItem.talisman("goldmuenze", "Goldmünze", "Mehr Gold aus allen Einnahmen.", Material.SUNFLOWER, 400, StatType.GOLD_BONUS, 0.15));
-        add(ShopItem.talisman("phoenixfeder", "Phönixfeder", "Regeneriert Leben im Kampf.", Material.BLAZE_POWDER, 550, StatType.REGENERATION, 0.25));
-        add(ShopItem.talisman("schattenschleier", "Schattenschleier", "Chance, Treffern auszuweichen.", Material.PHANTOM_MEMBRANE, 600, StatType.DODGE_CHANCE, 0.07));
-        add(ShopItem.talisman("felsenfaust", "Felsenfaust", "Mehr Rückstoß bei deinen Schlägen.", Material.COBBLESTONE, 400, StatType.ATTACK_KNOCKBACK, 0.4));
-        add(ShopItem.talisman("ankerkette", "Ankerkette", "Weniger Rückstoß gegen dich.", Material.IRON_CHAIN, 400, StatType.KNOCKBACK_RESIST, 0.3));
-        add(ShopItem.talisman("heilkristall", "Heilkristall", "Jede Heilung wirkt stärker.", Material.AMETHYST_SHARD, 350, StatType.HEALING_POWER, 0.25));
+        add(ShopItem.talisman("vampirzahn", "Vampirzahn", "Heilt dich um einen Teil deines Schadens.", Material.GHAST_TEAR, 480, StatType.LIFESTEAL, 0.08));
+        add(ShopItem.talisman("eisenherz", "Eisenherz", "Mehr maximale Lebenspunkte.", Material.IRON_BLOCK, 400, StatType.MAX_HEALTH, 4));
+        add(ShopItem.talisman("windfeder", "Windfeder", "Schneller laufen.", Material.FEATHER, 360, StatType.MOVE_SPEED, 0.10));
+        add(ShopItem.talisman("klingenstein", "Klingenstein", "Mehr Schaden auf alles.", Material.QUARTZ, 520, StatType.DAMAGE, 0.08));
+        add(ShopItem.talisman("schildkroetenpanzer", "Schildkrötenpanzer", "Weniger Schaden von allem.", Material.TURTLE_SCUTE, 480, StatType.DAMAGE_REDUCTION, 0.08));
+        add(ShopItem.talisman("adlerauge", "Adlerauge", "Mehr Fernkampfschaden.", Material.ENDER_EYE, 400, StatType.PROJECTILE_DAMAGE, 0.15));
+        add(ShopItem.talisman("kampfhandschuh", "Kampfhandschuh", "Mehr Nahkampfschaden.", Material.LEATHER, 400, StatType.MELEE_DAMAGE, 0.10));
+        add(ShopItem.talisman("gluecksklee", "Glücksklee", "Höhere Chance auf kritische Treffer.", Material.LILY_PAD, 440, StatType.CRIT_CHANCE, 0.12));
+        add(ShopItem.talisman("dornenranke", "Dornenranke", "Wirft Nahkampfschaden zurück.", Material.SWEET_BERRIES, 360, StatType.THORNS, 0.15));
+        add(ShopItem.talisman("sanduhr", "Sanduhr", "Kürzere Abklingzeiten aktiver Mutationen.", Material.CLOCK, 440, StatType.COOLDOWN_REDUCTION, 0.15));
+        add(ShopItem.talisman("goldmuenze", "Goldmünze", "Mehr Gold aus allen Einnahmen.", Material.SUNFLOWER, 450, StatType.GOLD_BONUS, 0.15));
+        add(ShopItem.talisman("phoenixfeder", "Phönixfeder", "Regeneriert Leben im Kampf.", Material.BLAZE_POWDER, 440, StatType.REGENERATION, 0.25));
+        add(ShopItem.talisman("schattenschleier", "Schattenschleier", "Chance, Treffern auszuweichen.", Material.PHANTOM_MEMBRANE, 480, StatType.DODGE_CHANCE, 0.07));
+        add(ShopItem.talisman("felsenfaust", "Felsenfaust", "Mehr Rückstoß bei deinen Schlägen.", Material.COBBLESTONE, 320, StatType.ATTACK_KNOCKBACK, 0.4));
+        add(ShopItem.talisman("ankerkette", "Ankerkette", "Weniger Rückstoß gegen dich.", Material.IRON_CHAIN, 320, StatType.KNOCKBACK_RESIST, 0.3));
+        add(ShopItem.talisman("heilkristall", "Heilkristall", "Jede Heilung wirkt stärker.", Material.AMETHYST_SHARD, 280, StatType.HEALING_POWER, 0.25));
 
         // ---------------- Draft ----------------
         add(ShopItem.token(REROLL, "Reroll-Token", "Ziehe im Draft drei neue Karten. Wird automatisch verwendet, wenn der freie Reroll verbraucht ist.",
