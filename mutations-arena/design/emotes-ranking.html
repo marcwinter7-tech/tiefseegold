@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emotes, Rangliste, Trophäen, Arena-Wahl</title>
+<meta name="claude:search" content="Entwurf für vier neue Funktionen eines Minecraft-PvP-Modus: fünf witzige Emotes mit animierten Blockfiguren und Auswahlrad, eine leuchtende Ranglistentafel in der Lobby, ein Trophäenraum mit Pokalen für Matchsiege und ein Menü zur Arena-Wahl für den Verlierer. Dunkle Spieloberfläche mit Gold- und Violettakzenten im Stil eines Minecraft-Resourcepacks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0b16;--panel:#1a1626;--panel2:#231d33;--line:#3a3150;--ink:#ece6ff;--mute:#a99fc4;--gold:#ffd36b;--vio:#b78bff;--cyan:#4dfff3;--red:#ff5d6c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Silkscreen,monospace;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,48px);color:var(--gold)}
+h2{font-size:clamp(24px,3.4vw,34px);color:var(--gold);margin-bottom:6px}
+h3{font-size:17px;color:var(--ink)}
+p{margin:.4em 0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:radial-gradient(ellipse at 70% 0%,#3b2470 0%,transparent 60%),radial-gradient(ellipse at 10% 100%,#123f4f 0%,transparent 55%),var(--bg);padding:42px 0 30px;border-bottom:1px solid var(--line)}
+header p{color:var(--mute);max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+nav a{color:var(--ink);text-decoration:none;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:8px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{border-color:var(--gold);outline:none}
+section{padding:46px 0;border-bottom:1px solid var(--line)}
+section:nth-child(even){background:#110e1c}
+.lead{color:var(--mute);max-width:72ch;margin-bottom:22px}
+.grid{display:grid;gap:16px}
+.g5{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card small{color:var(--mute);display:block}
+.tag{display:inline-block;font-size:13px;color:var(--bg);background:var(--gold);border-radius:4px;padding:1px 7px;font-weight:700;margin-right:6px}
+.tag.v{background:var(--vio)}.tag.c{background:var(--cyan)}
+ul{padding-left:20px;margin:.4em 0}
+li{margin:.2em 0}
+/* ---------- Bühne für Emote-Figuren ---------- */
+.stage{height:190px;border-radius:10px;background:linear-gradient(#1b1530,#0f0c1b 70%,#2a2140 70%,#231b36);position:relative;overflow:hidden;margin-bottom:12px}
+.stage .bubble{position:absolute;font-family:Silkscreen,monospace;font-weight:700;color:var(--gold);text-shadow:2px 2px 0 #000}
+.fig{position:absolute;left:50%;bottom:40px;width:40px;height:120px;margin-left:-20px;transform-origin:50% 100%}
+.fig i{position:absolute;display:block}
+.head{width:32px;height:32px;left:4px;top:0;background:#c8946a;box-shadow:inset 0 10px 0 #3b2a1a}
+.head::before,.head::after{content:"";position:absolute;top:14px;width:6px;height:5px;background:#4a6cff}
+.head::before{left:5px}.head::after{right:5px}
+.body{width:32px;height:40px;left:4px;top:32px;background:#2fb5a7}
+.arm{width:12px;height:40px;top:32px;background:#2fb5a7;transform-origin:50% 4px}
+.arm::after{content:"";position:absolute;bottom:0;left:0;width:12px;height:12px;background:#c8946a}
+.al{left:-8px}.ar{left:36px}
+.leg{width:16px;height:40px;top:72px;background:#3b4bb5;transform-origin:50% 0}
+.ll{left:4px}.lr{left:20px}
+@media (prefers-reduced-motion:no-preference){
+ .e67 .al{animation:up 0.5s steps(2) infinite}
+ .e67 .ar{animation:up 0.5s steps(2) infinite .25s}
+ .e67 .b6{animation:pop .5s steps(1) infinite}
+ .e67 .b7{animation:pop .5s steps(1) infinite .25s}
+ .etw .fig{animation:tw .24s steps(2) infinite}
+ .etw .body{animation:bend .24s steps(2) infinite}
+ .esp .fig{animation:spin .6s linear infinite}
+ .efi .fig{animation:flop .5s steps(2) infinite}
+ .ela .fig{animation:shake .18s steps(2) infinite}
+ .ela .ar{transform:rotate(-80deg)}
+ .ela .ha{animation:rise 1.2s linear infinite}
+ .ech .fig{animation:hop .4s steps(2) infinite}
+ .ech .al{transform:rotate(60deg) scaleY(.5)}.ech .ar{transform:rotate(-60deg) scaleY(.5)}
+}
+@keyframes up{0%{transform:rotate(180deg)}50%{transform:rotate(0)}}
+@keyframes pop{0%{opacity:1;transform:translateY(-6px) scale(1.2)}50%{opacity:.25;transform:none}}
+@keyframes tw{0%{transform:translateY(0)}50%{transform:translateY(10px)}}
+@keyframes bend{0%{transform:skewX(0)}50%{transform:skewX(-14deg)}}
+@keyframes spin{to{transform:rotateY(360deg)}}
+@keyframes flop{0%{transform:rotate(-90deg) translate(-20px,0)}50%{transform:rotate(-80deg) translate(-26px,-10px)}}
+@keyframes shake{0%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes rise{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-50px)}}
+@keyframes hop{0%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.efi .fig{transform:rotate(-90deg) translate(-20px,0)}
+/* ---------- Emote-Rad ---------- */
+.wheel{width:min(100%,360px);aspect-ratio:1;margin:0 auto;position:relative;border-radius:50%;background:radial-gradient(circle,#0d0b16 0 22%,#1e1830 23% 64%,#151122 65%);border:2px solid var(--line)}
+.wheel b{position:absolute;width:80px;height:80px;margin:-40px;border-radius:12px;background:var(--panel2);border:2px solid var(--line);display:grid;place-items:center;text-align:center;font:700 12px/1.15 Silkscreen,monospace;color:var(--ink)}
+.wheel b.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px #ffd36b55}
+.wheel .mid{position:absolute;inset:39%;display:grid;place-items:center;text-align:center;font:12px Silkscreen,monospace;color:var(--mute)}
+/* ---------- Tafel ---------- */
+.board{background:linear-gradient(#17122a,#0c0a16);border:3px solid #5a4590;border-radius:6px;padding:18px;box-shadow:0 0 40px #7a4dff40,inset 0 0 30px #00000080;font-family:Silkscreen,monospace}
+.board .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.board .tabs span{padding:4px 9px;border:1px solid var(--line);border-radius:4px;font-size:13px;color:var(--mute)}
+.board .tabs span.on{color:#0d0b16;background:var(--cyan);border-color:var(--cyan)}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) 70px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px dashed #2c2442;font-size:14px}
+.row .n{color:var(--mute)}.row .v{text-align:right;color:var(--gold)}
+.row.g1 .n,.row.g1 .p{color:#ffd700}.row.g2 .n,.row.g2 .p{color:#d9e4ef}.row.g3 .n,.row.g3 .p{color:#e39a5b}
+.bar{height:6px;background:#2a2140;border-radius:3px;margin-top:2px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--cyan));border-radius:3px}
+/* ---------- Trophäen ---------- */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;background:linear-gradient(#2b1f17,#1b130e);border:3px solid #6b4a2e;border-radius:6px;padding:14px}
+.cup{background:#ffffff0d;border:1px solid #ffffff22;border-radius:4px;padding:8px 4px;text-align:center;font:11px/1.2 Silkscreen,monospace;color:var(--mute)}
+.cup svg{display:block;margin:0 auto 6px}
+.cup b{color:var(--ink);display:block;font-size:12px}
+/* ---------- Arena-Wahl ---------- */
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ar-c{border-radius:10px;overflow:hidden;border:2px solid var(--line);background:var(--panel)}
+.ar-c.on{border-color:var(--gold);box-shadow:0 0 22px #ffd36b44}
+.ar-c .pic{height:130px}
+.ar-c div.t{padding:10px 12px}
+.ar-c h3{font-size:15px}
+.timer{font-family:Silkscreen,monospace;color:var(--gold);text-align:center;margin-top:12px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+footer{padding:30px 0;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Emotes, Rangliste, Trophäen und Arena-Wahl</h1>
+<p>Entwurf für die vier neuen Funktionen. So sollen sie im Spiel aussehen und funktionieren. Wenn du einverstanden bist, baue ich sie ein.</p>
+<nav><a href="#emotes">Emotes</a><a href="#rangliste">Ranglistentafel</a><a href="#trophaeen">Trophäenraum</a><a href="#arena">Arena-Wahl</a></nav>
+</div></header>
+
+<section id="emotes"><div class="wrap">
+<h2>Emotes</h2>
+<p class="lead">Taste <b>F</b> (Hand tauschen) öffnet in der Lobby, bei der Rundenauswertung, bei der Siegerehrung und als Zuschauer das Emote-Rad. Im Kampf behält F seine normale Funktion. Andere sehen das Emote direkt, du selbst mit <b>F5</b>. Ein Emote dauert 3–4 Sekunden, danach gibt es 5 Sekunden Pause, damit niemand spammt.</p>
+<div class="grid g2" style="align-items:center;margin-bottom:22px">
+ <div class="wheel" aria-label="Emote-Rad">
+  <b style="left:50%;top:14%" class="on">6-7</b>
+  <b style="left:84%;top:38%">Twerk</b>
+  <b style="left:72%;top:80%">Toter Fisch</b>
+  <b style="left:28%;top:80%">Ausla&shy;chen</b>
+  <b style="left:16%;top:38%">Hühner&shy;tanz</b>
+  <div class="mid">Emote<br>wählen</div>
+ </div>
+ <div class="card">
+  <h3>Wie es funktioniert</h3>
+  <ul>
+   <li>Das Rad ist ein Pack-Menü im gleichen dunklen Stil wie der Shop. Klick auf ein Emote startet es sofort.</li>
+   <li>Alternativ mit <b>/emote 67</b>, <b>/emote twerk</b> und so weiter.</li>
+   <li>Bewegen oder Schlagen bricht das Emote ab.</li>
+   <li>Jedes Emote hat eigene Partikel, Sounds und eine kleine Schrift über dem Kopf.</li>
+   <li>Technisch bewegt sich die echte Spielfigur: Ducken, Liegen und Arme schwingen. Es braucht keine Mods.</li>
+  </ul>
+ </div>
+</div>
+<div class="grid g5" id="emote-cards"></div>
+</div></section>
+
+<section id="rangliste"><div class="wrap">
+<h2>Ranglistentafel</h2>
+<p class="lead">Eine große leuchtende Tafel in der Lobby, gegenüber vom Spawn an der Hallenwand. Sie wechselt alle 8 Sekunden die Kategorie und zeigt die Top 10. Die Werte kommen aus den Statistiken, die das Plugin schon speichert. Darunter steht für jeden Spieler die eigene Platzierung, die nur er selbst sieht.</p>
+<div class="grid g2">
+ <div class="board">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span style="color:var(--gold);font-size:20px">Rangliste</span><span style="color:var(--mute);font-size:13px">Alle Zeiten</span></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="rows"></div>
+  <div class="row" style="border:0;margin-top:8px;color:var(--cyan)"><span>#14</span><span>Du</span><span class="v" style="color:var(--cyan)">7</span></div>
+ </div>
+ <div class="card">
+  <h3>Kategorien</h3>
+  <ul>
+   <li><b>Siege</b>: gewonnene Matches</li>
+   <li><b>Kills</b>: gesamt</li>
+   <li><b>K/D</b>: ab 5 Matches</li>
+   <li><b>Schaden</b>: gesamt</li>
+   <li><b>Sternenpfad</b>: Bestzeit im Parkour</li>
+   <li><b>Glückskind</b>: gezogene mythische, verfluchte und Secret-Karten</li>
+  </ul>
+  <p class="note">Platz 1 bis 3 bekommen Gold, Silber und Bronze. Ein Rechtsklick auf die Tafel blättert selbst weiter. Die Namen sind Beispieldaten.</p>
+ </div>
+</div>
+</div></section>
+
+<section id="trophaeen"><div class="wrap">
+<h2>Trophäenraum</h2>
+<p class="lead">Ein neuer Raum hinter dem Podest in der Ruhmeshalle. Für jeden Matchsieg kommt ein Pokal in die Vitrine, mit Namen, Modus und Datum. Die Pokale sind echte 3D-Objekte im Spiel, die sich langsam drehen. Rechtsklick auf einen Pokal zeigt Details, etwa den Gegner, die Runden und die Lieblingsmutation.</p>
+<div class="grid g2" style="align-items:start">
+ <div class="shelf" id="shelf" aria-label="Vitrine"></div>
+ <div class="card">
+  <h3>Pokalarten</h3>
+  <ul>
+   <li><span class="tag">Gold</span> normaler Matchsieg</li>
+   <li><span class="tag v">Amethyst</span> Sieg ohne eine Runde zu verlieren</li>
+   <li><span class="tag c">Diamant</span> Sieg mit einer Secret-Karte</li>
+  </ul>
+  <p>Über der Vitrine hängt eine Tafel <b>„Meiste Pokale“</b> mit den Top 3. Gezeigt werden die letzten 30 Pokale, alle zählen aber für die Rangliste.</p>
+  <p class="note">Die Pokale nutzen ein neues Modell im Resourcepack. Wer das Pack nicht hat, sieht einen goldenen Block mit Namen.</p>
+ </div>
+</div>
+</div></section>
+
+<section id="arena"><div class="wrap">
+<h2>Arena-Wahl</h2>
+<p class="lead">Wer die letzte Runde verloren hat, wählt die nächste Arena aus zwei Vorschlägen. Das Menü öffnet sich automatisch beim Zurückkommen in die Lobby. Im Team wählt, wer zuerst klickt. Im Jeder-gegen-jeden-Modus wählt der Spieler mit den wenigsten Leben.</p>
+<div class="grid g2" style="align-items:center">
+ <div class="card">
+  <div style="font-family:Silkscreen,monospace;color:var(--gold);text-align:center;margin-bottom:12px">Nächste Arena wählen</div>
+  <div class="vote">
+   <div class="ar-c on"><div class="pic" style="background:linear-gradient(#f7b6d7,#ffd9ea 55%,#6dbf63 55%,#4c9b44)"></div><div class="t"><h3>Kirschgarten</h3><small>Tag · offene Wiese, viel Platz für Bögen</small></div></div>
+   <div class="ar-c"><div class="pic" style="background:linear-gradient(#0a0f1f,#1c2140 55%,#3b3b46 55%,#26262e)"></div><div class="t"><h3>Friedhof</h3><small>Nacht · enge Gänge, gut für Nahkampf</small></div></div>
+  </div>
+  <div class="timer">Noch 12 s · sonst Zufall</div>
+ </div>
+ <div class="card">
+  <h3>Regeln</h3>
+  <ul>
+   <li>Die zwei Vorschläge kommen aus der normalen Rotation, also nie dieselbe Arena zweimal hintereinander.</li>
+   <li>Alle anderen sehen in der Leiste oben: „Anna wählt die Arena …“ und danach die gewählte Arena.</li>
+   <li>Wer nicht wählt, bekommt nach 20 Sekunden eine zufällige der beiden. Wenn vorher alle bereit sind, passiert das sofort.</li>
+   <li>In Runde 1 gibt es keine Wahl, da hat noch niemand verloren.</li>
+   <li>Lässt sich in der Config abschalten (<code>arena-wahl: true</code>).</li>
+  </ul>
+ </div>
+</div>
+</div></section>
+
+<footer><div class="wrap">Entwurf für MutationsArena. Die Spielernamen sind Beispieldaten.</div></footer>
+
+<script>
+{
+const fig = '<div class="fig"><i class="leg ll"></i><i class="leg lr"></i><i class="body"></i><i class="arm al"></i><i class="arm ar"></i><i class="head"></i></div>';
+const emotes = [
+ {c:'e67', n:'6-7', extra:'<span class="bubble b6" style="left:24%;top:22px;font-size:34px">6</span><span class="bubble b7" style="right:24%;top:22px;font-size:34px">7</span>',
+  d:'Die Arme gehen abwechselnd hoch und runter wie beim Meme. Über der linken Hand springt eine 6, über der rechten eine 7. Dazu Notenblock-Bass im Takt.'},
+ {c:'etw', n:'Twerk', extra:'<span class="bubble" style="left:58%;top:30px;font-size:15px">♪ ♫</span>',
+  d:'Blitzschnelles Ducken und Aufstehen. Hinter dir fliegen Notenpartikel, dazu ein Bassbeat aus Notenblöcken. Nach 3 Sekunden gibt es einen Applaus-Sound.'},
+ {c:'efi', n:'Toter Fisch', extra:'<span class="bubble" style="left:56%;top:40px;font-size:14px">*flop*</span>',
+  d:'Du liegst flach auf dem Boden und zappelst wie ein Fisch an Land. Wassertropfen und das Kabeljau-Zappelgeräusch. Perfekt nach einer Niederlage.'},
+ {c:'ela', n:'Auslachen', extra:'<span class="bubble ha" style="left:56%;top:24px;font-size:16px">HAHA</span>',
+  d:'Du zeigst mit dem Arm auf den nächsten Spieler und schüttelst dich vor Lachen. Über dem Kopf steigen „HAHA“ auf, dazu das Lachen der Hexe.'},
+ {c:'ech', n:'Hühnertanz', extra:'<span class="bubble" style="left:58%;top:30px;font-size:14px">gack!</span>',
+  d:'Mit Flügel-Armen hüpfst du auf und ab. Federn fliegen, dazu Hühner-Gackern. Am Ende plumpst ein Ei auf den Boden, das nach 3 Sekunden verschwindet.'},
+];
+document.getElementById('emote-cards').innerHTML = emotes.map(e =>
+ `<div class="card"><div class="stage ${e.c}">${e.extra}${fig}</div><h3>${e.n}</h3><small>${e.d}</small></div>`).join('');
+
+const cats = {
+ 'Siege':[['Marc',18],['Jonas',15],['Lea',11],['Tim',9],['Sara',8],['Ben',6],['Mia',5],['Paul',4],['Nina',3],['Leon',2]],
+ 'Kills':[['Jonas',212],['Marc',198],['Tim',150],['Lea',133],['Ben',101],['Sara',95],['Mia',61],['Paul',48],['Leon',30],['Nina',22]],
+ 'K/D':[['Lea',2.4],['Jonas',2.1],['Marc',1.9],['Tim',1.5],['Sara',1.3],['Ben',1.1],['Mia',0.9],['Paul',0.8],['Nina',0.7],['Leon',0.6]],
+ 'Sternenpfad':[['Tim','1:12,4'],['Marc','1:19,0'],['Lea','1:25,7'],['Jonas','1:31,2'],['Mia','1:44,9'],['Sara','1:52,3'],['Ben','2:05,0'],['Paul','2:11,8'],['Leon','2:30,1'],['Nina','2:48,6']],
+};
+const keys = Object.keys(cats).concat(['Schaden','Glückskind']);
+let cur = 'Siege';
+function draw(){
+ document.getElementById('tabs').innerHTML = keys.map(k=>`<span class="${k===cur?'on':''}">${k}</span>`).join('');
+ const rows = cats[cur];
+ const max = Math.max(...rows.map(r=>typeof r[1]==='number'?r[1]:1));
+ document.getElementById('rows').innerHTML = rows.map((r,i)=>{
+  const w = typeof r[1]==='number' ? r[1]/max*100 : 100-i*8;
+  return `<div class="row g${i+1}"><span class="n">#${i+1}</span><span class="p">${r[0]}<div class="bar"><i style="width:${w}%"></i></div></span><span class="v">${r[1]}</span></div>`;
+ }).join('');
+}
+draw();
+const order = Object.keys(cats); let idx = 0;
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(()=>{idx=(idx+1)%order.length;cur=order[idx];draw();},3000);
+
+const cupSvg = c => `<svg width="40" height="46" viewBox="0 0 20 23" shape-rendering="crispEdges"><rect x="4" y="1" width="12" height="9" fill="${c}"/><rect x="1" y="2" width="3" height="5" fill="${c}" opacity=".7"/><rect x="16" y="2" width="3" height="5" fill="${c}" opacity=".7"/><rect x="6" y="3" width="2" height="5" fill="#fff" opacity=".45"/><rect x="8" y="10" width="4" height="5" fill="${c}"/><rect x="5" y="15" width="10" height="3" fill="#5b3b25"/><rect x="4" y="18" width="12" height="3" fill="#7a5134"/></svg>`;
+const cups = [['Marc','2v2','12.12.','#ffd36b'],['Jonas','FFA','12.12.','#ffd36b'],['Lea','2v2','13.12.','#b78bff'],['Marc','FFA','14.12.','#ffd36b'],['Tim','2v2','14.12.','#4dfff3'],['Sara','FFA','15.12.','#ffd36b'],['Marc','2v2','16.12.','#b78bff'],['Jonas','2v2','16.12.','#ffd36b'],['Ben','FFA','17.12.','#ffd36b'],['Lea','FFA','17.12.','#ffd36b']];
+document.getElementById('shelf').innerHTML = cups.map(c=>`<div class="cup">${cupSvg(c[3])}<b>${c[0]}</b>${c[1]} · ${c[2]}</div>`).join('');
+}
+</script>
+</body>
+</html>
