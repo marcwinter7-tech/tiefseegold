@@ -25,6 +25,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
     private GameManager manager;
     private ArenaManager arenas;
     private de.marc.arena.game.pack.PackService pack;
+    private de.marc.arena.game.ui.LobbyCosmos cosmos;
 
     @Override
     public void onEnable() {
@@ -82,6 +83,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
                 if (w != null && w.getDifficulty() == Difficulty.PEACEFUL) w.setDifficulty(Difficulty.NORMAL);
                 getLogger().info("Arena-Welt bereit (" + arenas.arenas().size() + " Arenen).");
                 try { var museum = new de.marc.arena.game.ui.Museum(manager); manager.museum(museum); museum.spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Museum", t); }
+                try { cosmos = new de.marc.arena.game.ui.LobbyCosmos(manager); cosmos.spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Lobby-Himmel", t); }
                 for (Player p : getServer().getOnlinePlayers()) {
                     if (config.localJoinLobby) {
                         manager.bringToLobby(p);
@@ -109,6 +111,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (cosmos != null) cosmos.stop();
         try {
             if (pack != null) pack.stop();
         } catch (Throwable t) {

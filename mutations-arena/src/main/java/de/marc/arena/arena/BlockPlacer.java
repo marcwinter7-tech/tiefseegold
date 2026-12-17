@@ -115,11 +115,11 @@ final class BlockPlacer {
             // Biom setzen (4x4x4-Zellen), damit Himmel, Nebel, Wasser- und Grasfarbe passen
             Biome biome = Registry.BIOME.get(NamespacedKey.minecraft(j.build.design.biome()));
             if (biome != null) {
-                for (int x = -44; x <= 44; x += 4)
-                    for (int z = -44; z <= 44; z += 4)
+                for (int x = -64; x <= 64; x += 4)
+                    for (int z = -64; z <= 64; z += 4)
                         for (int y = -40; y <= 72; y += 4) j.world.setBiome(j.ox + x, j.oy + y, j.oz + z, biome);
-                for (int cx = (j.ox - 44) >> 4; cx <= (j.ox + 44) >> 4; cx++)
-                    for (int cz = (j.oz - 44) >> 4; cz <= (j.oz + 44) >> 4; cz++)
+                for (int cx = (j.ox - 64) >> 4; cx <= (j.ox + 64) >> 4; cx++)
+                    for (int cz = (j.oz - 64) >> 4; cz <= (j.oz + 64) >> 4; cz++)
                         if (j.world.isChunkLoaded(cx, cz)) j.world.refreshChunk(cx, cz);
             }
             j.phase = 3;

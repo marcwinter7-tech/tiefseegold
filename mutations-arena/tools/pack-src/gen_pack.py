@@ -22,6 +22,7 @@ import gen_cosmetic as CO  # noqa: E402
 import gen_hud as H  # noqa: E402
 import gen_flow as FL  # noqa: E402
 import gen_anim as AN  # noqa: E402
+import gen_lobby as LB  # noqa: E402
 import icons as IC  # noqa: E402
 from fontreg import FontReg, ascent_for  # noqa: E402
 from mcfont import McFont  # noqa: E402
@@ -179,6 +180,7 @@ def build(assets, pack, out_json):
 
     # ================= Runden-Start, Rundenende, Matchende, Events =================
     FL.build_flow(reg, font, assets, pack)
+    LB.build(pack)
 
     # ================= Item-Symbole =================
     mats = IC.mutation_icon_materials(os.path.join(ROOT, 'src', 'main', 'java', 'de', 'marc', 'arena', 'mutation'))

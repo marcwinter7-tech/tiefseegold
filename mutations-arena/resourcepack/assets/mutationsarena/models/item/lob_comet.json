@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:item/lobby/lob_comet","particle":"mutationsarena:item/lobby/lob_comet"},"elements":[{"from":[-16.0,-16.0,8],"to":[32.0,32.0,8],"shade":false,"faces":{"south":{"texture":"#t","uv":[0,0,16,16]},"north":{"texture":"#t","uv":[16,0,0,16]}}}]}

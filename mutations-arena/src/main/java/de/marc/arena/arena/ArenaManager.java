@@ -54,7 +54,9 @@ import java.util.zip.GZIPOutputStream;
 public class ArenaManager implements ArenaService {
 
     public static final String WORLD_NAME = "mutationsarena";
-    static final int LOBBY_Y = 100;
+    /** Lobby über der Wolkenschicht (Wolken bei y≈192). Frühere Fassungen lagen bei 100. */
+    static final int LOBBY_Y = 230;
+    static final int OLD_LOBBY_Y = 100;
     static final int ARENA_Y = 100;
     static final String DECO_TAG = "mutationsarena_deko";
 
@@ -107,8 +109,15 @@ public class ArenaManager implements ArenaService {
                 }
             }
             long[] oldLobby = loadKeys("lobby");
+            int oldY = loadLobbyY();
+            if (oldLobby != null && oldLobby.length > 0 && oldY != LOBBY_Y) {
+                // Lobby ist umgezogen: alte Blöcke an der alten Höhe abräumen
+                placer.submit(new BlockPlacer.Job(world, 0, oldY, 0, oldLobby, null, () -> {}));
+                oldLobby = null;
+            }
             placer.submit(new BlockPlacer.Job(world, 0, LOBBY_Y, 0, oldLobby, lobby, () -> {
                 saveKeys("lobby", lobby.keys);
+                saveLobbyY();
                 spawnLobbyDeco();
                 world.setSpawnLocation(lobbySpawn());
                 startLobbyGuard();
@@ -154,7 +163,7 @@ public class ArenaManager implements ArenaService {
     }
 
     private void keepChunksLoaded() {
-        ticketArea(0, 0, 64);
+        ticketArea(0, 0, 104);   // Lobby samt Himmels-Displays (Planeten, Wolken, Polarlicht)
         for (int i = 0; i < 4; i++) ticketArea(slotX(i), 0, 58);
     }
 
@@ -345,6 +354,18 @@ public class ArenaManager implements ArenaService {
         File dir = new File(plugin.getDataFolder(), "arena-bloecke");
         if (!dir.isDirectory() && !dir.mkdirs()) plugin.getLogger().warning("Ordner nicht anlegbar: " + dir);
         return new File(dir, name + ".bin");
+    }
+
+    private int loadLobbyY() {
+        File f = keyFile("lobby-hoehe");
+        if (!f.isFile()) return OLD_LOBBY_Y;
+        try { return Integer.parseInt(java.nio.file.Files.readString(f.toPath()).trim()); }
+        catch (Exception e) { return OLD_LOBBY_Y; }
+    }
+
+    private void saveLobbyY() {
+        try { java.nio.file.Files.writeString(keyFile("lobby-hoehe").toPath(), String.valueOf(LOBBY_Y)); }
+        catch (IOException e) { plugin.getLogger().warning("Lobby-Höhe nicht speicherbar: " + e); }
     }
 
     private long[] loadKeys(String name) {
