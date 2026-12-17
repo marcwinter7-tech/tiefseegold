@@ -127,7 +127,6 @@ public final class LobbyCosmos {
         Location at = marker("sky_orrery");
         if (at == null) return;
         spin(item(at, "lob_orrery_sun", 1.9f, null), new Quaternionf(), new Vector3f(0, 1, 0), 0.4, 0, 20);
-        item(at, "lob_halo_gold", 3.0f, Display.Billboard.CENTER);
         String[] keys = {"a", "b", "c", "d", "e"};
         double[] periods = {14, 22, 33, 52, 80};
         for (int i = 0; i < keys.length; i++)
@@ -210,7 +209,7 @@ public final class LobbyCosmos {
         for (int i = 0; i < n; i++) {
             double a = Math.toRadians(-160 + i * (140.0 / (n - 1)));    // -160°..-20° (Norden = -z)
             double r = 60 + Math.sin(i * 0.9) * 4;
-            Location at = c.clone().add(Math.cos(a) * r, 46 + Math.sin(i * 1.7) * 3, Math.sin(a) * r);
+            Location at = c.clone().add(Math.cos(a) * r, 56 + Math.sin(i * 1.7) * 3, Math.sin(a) * r);
             float yaw = (float) (-a - Math.PI / 2);   // Ebene (Normale +z) zur Mitte drehen
             ItemDisplay e = item(at, "lob_aurora", 14f, null);
             Quaternionf q = new Quaternionf().rotateY(yaw);

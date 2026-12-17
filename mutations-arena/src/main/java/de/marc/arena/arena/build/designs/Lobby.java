@@ -787,18 +787,49 @@ public final class Lobby extends ArenaDesign {
         miniScope(c, 3, 0, z0 + 11, "south");
     }
 
+    /** Freier Platz für einen Baum: Gras ringsum, darüber nichts Gebautes, nicht am Rand, nicht auf Wegen. */
+    private boolean treeSpot(Canvas c, int x, int z) {
+        if (Math.abs(x) <= 3 || Math.abs(z) <= 3) return false;
+        if (dist(x, z) < 15 || dist(x, z) > edge(x, z) - 4) return false;
+        for (int dx = -2; dx <= 2; dx++)
+            for (int dz = -2; dz <= 2; dz++) {
+                String g = c.get(x + dx, -1, z + dz);
+                if (g == null) return false;
+                String n = Blocks.name(g);
+                if (!(n.equals("grass_block") || n.equals("moss_block") || n.equals("pale_moss_block") || n.equals("podzol"))) return false;
+                for (int y = 0; y <= 6; y++) if (!c.isEmpty(x + dx, y, z + dz)) return false;
+            }
+        return true;
+    }
+
     // ------------------------------------------------------------------ Nachtgarten
 
     private void gardens(Canvas c) {
-        // Bleiche Eichen mit hängendem Moos, Azaleen
-        int[][] trees = {{17, 13}, {-16, -12}, {-14, 22}, {22, 24}, {-27, 9}, {27, -15}, {-14, -25}};
-        for (int[] t : trees) {
-            if (Math.abs(t[0]) <= 3 || Math.abs(t[1]) <= 3) continue;
-            if (dist(t[0], t[1]) > edge(t[0], t[1]) - 3) continue;
-            if (!c.isEmpty(t[0], 0, t[1])) continue;
-            boolean cherry = (t[0] + t[1] & 1) == 0;
-            Kit.bigTree(c, t[0], 0, t[1], 5 + c.rnd.nextInt(2), cherry ? "cherry_log" : "pale_oak_log", cherry ? "cherry_wood" : "pale_oak_wood",
-                    cherry ? "cherry_leaves" : "pale_oak_leaves", c.rnd, 2.4);
+        // Bäume: feste Plätze plus alle freien Gartenflächen (Abstand ≥ 7), Kirsche und bleiche Eiche gemischt
+        java.util.List<int[]> placed = new java.util.ArrayList<>();
+        int[][] fixed = {{17, 13}, {-16, -12}, {-14, 22}, {22, 24}, {-27, 9}, {27, -15}, {-14, -25}};
+        java.util.List<int[]> cand = new java.util.ArrayList<>(java.util.Arrays.asList(fixed));
+        for (int k = 0; k < 220; k++) {
+            double a = Noise.rand(k, 5, 0, seed()) * Math.PI * 2, r = 15 + Noise.rand(k, 6, 0, seed()) * 18;
+            cand.add(new int[]{(int) Math.round(Math.cos(a) * r), (int) Math.round(Math.sin(a) * r)});
+        }
+        int planted = 0;
+        for (int[] t : cand) {
+            if (!treeSpot(c, t[0], t[1])) continue;
+            boolean near = false;
+            for (int[] q : placed) if (dist(q[0] - t[0], q[1] - t[1]) < 7) near = true;
+            if (near) continue;
+            placed.add(t);
+            int kind = planted++ % 3;
+            if (kind == 2) {
+                // kleiner blühender Azaleenbaum
+                Kit.oak(c, t[0], 0, t[1], 3 + c.rnd.nextInt(2), "oak_log", c.rnd.nextBoolean() ? "flowering_azalea_leaves" : "azalea_leaves", c.rnd);
+            } else {
+                boolean cherry = kind == 0;
+                Kit.bigTree(c, t[0], 0, t[1], 4 + c.rnd.nextInt(3), cherry ? "cherry_log" : "pale_oak_log", cherry ? "cherry_wood" : "pale_oak_wood",
+                        cherry ? "cherry_leaves" : "pale_oak_leaves", c.rnd, 2.0 + c.rnd.nextDouble() * 0.6);
+            }
+            if (placed.size() >= 26) break;
         }
         // Moos unter Blättern hängen lassen, Glühflechten an Blattunterseiten
         for (int x = -44; x <= 44; x++)
@@ -904,31 +935,88 @@ public final class Lobby extends ArenaDesign {
     // ------------------------------------------------------------------ Schwebende Felsen ringsum
 
     private void satellites(Canvas c) {
-        int[][] isl = {{50, 6, -20, 5}, {-47, 12, 26, 6}, {14, -10, 52, 4}, {-38, -4, -44, 5}, {40, 16, 36, 3}, {-54, 0, -6, 3}, {30, 22, -48, 3}, {-20, 20, 50, 3}};
+        // x, Höhe, z, Radius, Thema (0 Garten, 1 Kristall, 2 Ruine, 3 Laternen, 4 Teich)
+        int[][] isl = {{50, 6, -20, 6, 0}, {-47, 12, 26, 7, 2}, {14, -10, 52, 5, 4}, {-38, -4, -44, 6, 1}, {40, 16, 36, 4, 3},
+                {-54, 0, -6, 4, 1}, {30, 22, -48, 4, 0}, {-20, 20, 50, 4, 3}, {54, -6, 12, 3, 1}, {-8, 28, -54, 4, 2}};
         for (int[] i : isl) {
-            Kit.floatingIsland(c, i[0], i[1], i[2], i[3], i[3] * 2.4, Pal.of("grass_block", 3, "pale_moss_block", 1, "moss_block", 1),
-                    Pal.of("dirt", 3, "rooted_dirt", 1), Pal.of("deepslate", 4, "tuff", 2, "calcite", 1, "amethyst_block", 1, "blackstone", 1), seed() + i[0]);
-            if (i[3] >= 5) {
-                Kit.bigTree(c, i[0], i[1] + 1, i[2], 4, "pale_oak_log", "pale_oak_wood", "pale_oak_leaves", c.rnd, 2.6);
-            } else if (i[3] == 4) {
-                // kleine Ruine eines Fernrohrs
-                c.set(i[0], i[1] + 1, i[2], "polished_deepslate");
-                c.set(i[0], i[1] + 2, i[2], "lightning_rod[facing=north]");
-                c.set(i[0] + 1, i[1] + 1, i[2], LANTERN);
-            } else {
-                c.set(i[0], i[1] + 1, i[2], "amethyst_block");
-                c.set(i[0], i[1] + 2, i[2], "amethyst_cluster[facing=up]");
+            int x0 = i[0], y0 = i[1], z0 = i[2], r = i[3];
+            Kit.floatingIsland(c, x0, y0, z0, r, r * 2.4, Pal.of("grass_block", 3, "pale_moss_block", 1, "moss_block", 1),
+                    Pal.of("dirt", 3, "rooted_dirt", 1), Pal.of("deepslate", 4, "tuff", 2, "calcite", 1, "amethyst_block", 1, "blackstone", 1), seed() + x0);
+            switch (i[4]) {
+                case 0 -> {   // Garten: Baum, Büsche, Bank mit Laterne
+                    Kit.bigTree(c, x0, y0 + 1, z0, 4, "cherry_log", "cherry_wood", "cherry_leaves", c.rnd, 2.4);
+                    Kit.bush(c, x0 + 2, y0 + 1, z0 - 2, "flowering_azalea_leaves", c.rnd);
+                    Kit.bush(c, x0 - 2, y0 + 1, z0 + 2, "azalea_leaves", c.rnd);
+                    c.set(x0 - 2, y0 + 1, z0 - 2, stairs("pale_oak_stairs", "north", false));
+                    c.set(x0 - 3, y0 + 1, z0 - 2, "pale_oak_fence");
+                    c.set(x0 - 3, y0 + 2, z0 - 2, LANTERN);
+                }
+                case 1 -> {   // Kristall: Amethyst-Nadeln in verschiedenen Höhen
+                    int[][] sp = {{0, 0, 5}, {2, 1, 3}, {-1, 2, 2}, {-2, -1, 3}, {1, -2, 2}};
+                    for (int[] q : sp) {
+                        if (dist(q[0], q[1]) > r - 1) continue;
+                        for (int y = 1; y <= q[2]; y++) c.set(x0 + q[0], y0 + y, z0 + q[1], y == q[2] ? "budding_amethyst" : "amethyst_block");
+                        c.set(x0 + q[0], y0 + q[2] + 1, z0 + q[1], "amethyst_cluster[facing=up]");
+                    }
+                    c.set(x0 + 1, y0 + 1, z0 + 1, "large_amethyst_bud[facing=up]");
+                    c.set(x0 - 1, y0 + 1, z0 - 2, "medium_amethyst_bud[facing=up]");
+                    c.set(x0 + 2, y0 + 1, z0 - 1, "soul_lantern[hanging=false]");
+                }
+                case 2 -> {   // Ruine: zerbrochene Säulen, Bogenrest, umgekipptes Fernrohr
+                    int[][] col = {{-2, -2, 4}, {2, -2, 2}, {-2, 2, 1}, {2, 2, 3}};
+                    for (int[] q : col) {
+                        for (int y = 1; y <= q[2]; y++) c.set(x0 + q[0], y0 + y, z0 + q[1], y == q[2] ? "chiseled_quartz_block" : "quartz_pillar[axis=y]");
+                    }
+                    c.set(x0 - 1, y0 + 4, z0 - 2, "smooth_quartz_slab[type=bottom]");
+                    c.set(x0, y0 + 1, z0, "polished_deepslate");
+                    c.set(x0, y0 + 2, z0, "lightning_rod[facing=east]");
+                    c.set(x0 + 1, y0 + 1, z0, "waxed_cut_copper_slab[type=bottom]");
+                    c.set(x0 - 1, y0 + 1, z0 + 1, "decorated_pot");
+                    c.set(x0 + 1, y0 + 1, z0 - 1, Kit.candle("white", 3));
+                    c.set(x0, y0 + 1, z0 + 2, "mossy_stone_brick_slab[type=bottom]");
+                }
+                case 3 -> {   // Laternen: kleiner Pavillon mit hängenden Laternen
+                    for (int[] q : new int[][]{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}})
+                        for (int y = 1; y <= 3; y++) c.set(x0 + q[0], y0 + y, z0 + q[1], "pale_oak_fence");
+                    for (int dx = -2; dx <= 2; dx++)
+                        for (int dz = -2; dz <= 2; dz++) c.set(x0 + dx, y0 + 4, z0 + dz, Math.abs(dx) == 2 || Math.abs(dz) == 2 ? "waxed_oxidized_cut_copper_slab[type=bottom]" : VERDI_CUT);
+                    Kit.hangLantern(c, x0, y0 + 3, z0, 0, false);
+                    c.set(x0 + 2, y0 + 3, z0, LANTERN_H);
+                    c.set(x0 - 2, y0 + 3, z0, "soul_lantern[hanging=true]");
+                    c.set(x0, y0 + 1, z0 + 1, stairs("pale_oak_stairs", "south", false));
+                }
+                default -> {  // Teich mit Seerosen, Seegurken und Glühwürmchen
+                    for (int dx = -2; dx <= 2; dx++)
+                        for (int dz = -2; dz <= 2; dz++) {
+                            if (dist(dx, dz) > 1.8) continue;
+                            c.set(x0 + dx, y0, z0 + dz, "water");
+                            c.set(x0 + dx, y0 - 1, z0 + dz, "clay");
+                        }
+                    c.set(x0, y0 + 1, z0, "lily_pad");
+                    c.set(x0 + 1, y0, z0 - 1, "sea_pickle[pickles=3,waterlogged=true]");
+                    c.set(x0 + 3, y0 + 1, z0, "firefly_bush");
+                    c.set(x0 - 3, y0 + 1, z0 + 1, "firefly_bush");
+                    c.set(x0, y0 + 1, z0 + 3, "tall_grass[half=lower]");
+                    c.set(x0, y0 + 2, z0 + 3, "tall_grass[half=upper]");
+                    Kit.bush(c, x0 - 2, y0 + 1, z0 - 3, "flowering_azalea_leaves", c.rnd);
+                }
             }
-            c.set(i[0] + 1, i[1] + 1, i[2] - 1, "firefly_bush");
-            c.set(i[0] - 1, i[1] + 1, i[2] + 1, "open_eyeblossom");
-            // Unterseite: Kristall und hängende Laterne
+            // Blumen und Kleinkram auf der ganzen Insel
+            Kit.scatter(c, x0 - r - 2, z0 - r - 2, x0 + r + 2, z0 + r + 2, y0 - 1, y0, n -> n.equals("grass_block") || n.equals("moss_block") || n.equals("pale_moss_block"), 0.55,
+                    Pal.of("short_grass", 6, "fern", 2, "open_eyeblossom", 2, "firefly_bush", 1, "pale_moss_carpet", 2, "wildflowers[facing=north,flower_amount=4]", 2,
+                            "allium", 1, "lily_of_the_valley", 1, "azure_bluet", 1, "torchflower", 1, "bush", 1));
+            // Unterseite: Kristall und Laterne an einer Kette
             int low = Integer.MIN_VALUE;
-            for (int y = i[1] - 30; y <= i[1]; y++) if (!c.isEmpty(i[0], y, i[2])) { low = y; break; }
-            if (low != Integer.MIN_VALUE) {
-                c.set(i[0], low - 1, i[2], "amethyst_cluster[facing=down]");
+            for (int y = y0 - 30; y <= y0; y++) if (!c.isEmpty(x0, y, z0)) { low = y; break; }
+            if (low != Integer.MIN_VALUE) c.set(x0, low - 1, z0, "amethyst_cluster[facing=down]");
+            int lx = x0 + 1, lz = z0 + 1, ll = Integer.MIN_VALUE;
+            for (int y = y0 - 30; y <= y0; y++) if (!c.isEmpty(lx, y, lz)) { ll = y; break; }
+            if (ll != Integer.MIN_VALUE) {
+                for (int k = 1; k <= 3; k++) c.set(lx, ll - k, lz, "waxed_copper_chain[axis=y]");
+                c.set(lx, ll - 4, lz, LANTERN_H);
             }
         }
-        Kit.danglers(c, -60, -60, 60, 60, -12, 25, 0.10, "vines");
+        Kit.danglers(c, -62, -62, 62, 62, -14, 30, 0.12, "vines");
     }
 
     // ------------------------------------------------------------------ Himmel (Ankerpunkte für die Display-Entities)
