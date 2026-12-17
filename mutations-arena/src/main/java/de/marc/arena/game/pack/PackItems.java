@@ -73,6 +73,8 @@ public final class PackItems {
             case EPIC -> "§d";
             case LEGENDARY -> "§6";
             case MYTHIC -> "§c";
+            case CURSED -> "§a";
+            case SECRET -> "§b";
         };
     }
 

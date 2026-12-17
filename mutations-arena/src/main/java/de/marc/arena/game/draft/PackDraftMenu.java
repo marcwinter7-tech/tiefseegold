@@ -50,6 +50,9 @@ public final class PackDraftMenu extends Menu implements DraftView {
     private final int[] chargeFrom = new int[3];
     private List<String> shownIds = List.of();
     private boolean quake, mythIntro, ready;
+    /** Verflucht: Adern-Vignette + Banner. Secret: Abdunkeln, Blitz (0/1), Banner mit Funkenregen, starkes Beben. */
+    private boolean curseIntro, secretBlack, secretIntro, quakeStrong;
+    private int secretFlash = -1;
     private int picked = -1;
     private int age;
     private int lastTickSecond = -1;
@@ -94,6 +97,8 @@ public final class PackDraftMenu extends Menu implements DraftView {
         age = 0;
         picked = -1;
         quake = mythIntro = false;
+        curseIntro = secretBlack = secretIntro = quakeStrong = false;
+        secretFlash = -1;
         List<Mutation> cards = cards();
         shownIds = ids(cards);
         DraftOffer offer = ap.draft();
@@ -117,7 +122,30 @@ public final class PackDraftMenu extends Menu implements DraftView {
                     chargeFrom[pos] = ct;
                     sfx("draft.charge." + tier, 1f);
                 });
-                if (tier == 5) {
+                if (tier == 7) {
+                    // SECRET: langes Aufladen mit Beben → Dunkelheit + Herzschlag → greller Prisma-Blitz → Banner, Funkenregen
+                    at(t + 8, () -> quake = true);
+                    at(t + 22, () -> { quakeStrong = true; sfx("draft.secret.rise", 1f); });
+                    at(t + 34, () -> {
+                        quake = false; quakeStrong = false; secretBlack = true; sfx("draft.secret.dark", 1f);
+                        // ganzer Bildschirm hinter dem Menü wird schwarz
+                        de.marc.arena.game.ui.Screen.title(viewer, de.marc.arena.game.ui.Screen.overlay("fs_black", null), Component.empty(), 4, 30, 0);
+                    });
+                    at(t + 56, () -> {
+                        secretBlack = false; secretFlash = 0; quake = true; quakeStrong = true; sfx("draft.secret.boom", 1f);
+                        de.marc.arena.game.ui.Screen.title(viewer, de.marc.arena.game.ui.Screen.overlay("fs_white", null), Component.empty(), 0, 3, 4);
+                    });
+                    at(t + 58, () -> secretFlash = 1);
+                    at(t + 61, () -> { secretFlash = -1; secretIntro = true; secretRays(); });
+                    at(t + 80, () -> { quake = false; quakeStrong = false; });
+                    at(t + 120, () -> secretIntro = false);
+                    t += 61;
+                } else if (tier == 6) {
+                    // VERFLUCHT: Adern kriechen herein, Banner tropft – unheimlich, aber kürzer als Mythisch
+                    at(t + 4, () -> { curseIntro = true; sfx("draft.curse", 1f); });
+                    t += 30;
+                    at(t + 8, () -> curseIntro = false);
+                } else if (tier == 5) {
                     at(t + 6, () -> quake = true);
                     at(t + 18, () -> { mythIntro = true; sfx("draft.thunder", 1f); });
                     t += 42;
@@ -146,6 +174,20 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
     private void at(int tick, Runnable r) { steps.add(new Step(tick, r)); }
 
+    /** Secret: kreisende Prisma-Strahlen als Vollbild-Title hinter dem Menü (title_rays_7, 4 Drehstufen). */
+    private void secretRays() {
+        if (!g.has("title_rays_7_a")) return;
+        String[] fr = {"_a", "_b", "_c", "_d"};
+        final int[] k = {0};
+        de.marc.arena.game.ui.Screen.title(viewer, PackItems.glyphs(g.glyph("title_rays_7_a").chars()), Component.empty(), 0, 70, 12);
+        Bukkit.getScheduler().runTaskTimer(match.plugin(), task -> {
+            k[0]++;
+            if (k[0] > 22 || !viewer.isOnline()) { task.cancel(); return; }
+            var gl = g.glyph("title_rays_7" + fr[k[0] % 4]);
+            if (gl != null) viewer.sendTitlePart(net.kyori.adventure.title.TitlePart.TITLE, PackItems.glyphs(gl.chars()));
+        }, 3L, 3L);
+    }
+
     private void tick() {
         if (!isOpen()) { cancel(); return; }
         age++;
@@ -164,7 +206,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
                 renderBar();
             }
         }
-        boolean animating = quake || mythIntro || !steps.isEmpty();
+        boolean animating = quake || mythIntro || curseIntro || secretBlack || secretIntro || secretFlash >= 0 || !steps.isEmpty();
         if (animating || age % 2 == 0) pushTitle();
     }
 
@@ -204,7 +246,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
     private String buildTitle() {
         GlyphString t = GlyphString.menuTitle(g);
-        int qx = quake ? QUAKE[age % QUAKE.length] : 0;
+        int qx = quake ? QUAKE[age % QUAKE.length] * (quakeStrong ? 2 : 1) : 0;
         List<Mutation> cards = cards();
         DraftOffer offer = ap.draft();
 
@@ -212,7 +254,9 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
         // Lichtstrahlen hinter allen Karten (Legendär/Mythisch offen)
         int rk = raysCard(cards);
-        if (rk >= 0) cardGlyph(t, anim("rays_" + cards.get(rk).rarity().ordinal(), 3), rk, qx);
+        if (rk >= 0) cardGlyph(t, anim("rays_" + cards.get(rk).rarity().ordinal(), cards.get(rk).rarity().ordinal() == 6 ? 5 : 3), rk, qx);
+        // Secret: alles außer den Karten versinkt im Dunkel
+        if (secretBlack) t.glyph("secret_black", g.pos("secret_black", "secret_black_x", -10));
 
         // Kopfzeile + Restzeit (Vanilla-Zeile des Menütitels)
         if (offer != null && g.line("title") != null) {
@@ -235,7 +279,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
                 if (phase[k] == CHARGE) {
                     back = g.first("card_back_charge_" + tier, "card_back");
                     jitter = ((age - chargeFrom[k]) % 2 == 0) ? 1 : -1;
-                    if (tier == 5) jitter *= 2;
+                    if (tier == 5 || tier == 7) jitter *= 2;
                 }
                 cardGlyph(t, back, k, qx + jitter);
                 continue;
@@ -263,6 +307,17 @@ public final class PackDraftMenu extends Menu implements DraftView {
             t.white();
         }
 
+        // Verflucht: Adern kriechen (4 Stufen), Banner
+        if (curseIntro) {
+            t.glyph(anim("curse_flash", 4), g.pos("curse_flash_a", "curse_flash_x", -10));
+            t.glyphCentered("curse_banner", 88 + qx / 2);
+        }
+        // Secret: Funkenregen + Prisma-Banner, darüber der Blitz
+        if (secretIntro) {
+            t.glyph(anim("secret_sparks", 2), g.pos("secret_sparks_a", "secret_sparks_x", -10));
+            t.glyphCentered(anim("secret_banner", 3), 88 + qx);
+        }
+        if (secretFlash >= 0) t.glyph("secret_flash_" + secretFlash, g.pos("secret_flash_0", "secret_flash_x", -10));
         // Mythisch: Vignette flackert, Banner knallt
         if (mythIntro) {
             if ((age / 2) % 2 == 0) t.glyph("myth_flash", g.pos("myth_flash", "myth_flash_x", -10));
@@ -546,6 +601,8 @@ public final class PackDraftMenu extends Menu implements DraftView {
         picked = index;
         steps.clear();
         quake = mythIntro = false;
+        curseIntro = secretBlack = secretIntro = quakeStrong = false;
+        secretFlash = -1;
         for (int k = 0; k < 3; k++) phase[k] = OPEN;
         ready = true;
         List<Mutation> cards = cards();

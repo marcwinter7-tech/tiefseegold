@@ -155,7 +155,7 @@ def title_rays(tier, frame):
 
 
 def title_rarity(font, tier):
-    stars = '★' * (tier + 1)
+    stars = '★' * (tier + 1) if tier < 6 else '★★★'
     text = stars + ' ' + S.RAR_NAME[tier] + ' ' + stars
     col = S.RAR_COL[tier]
     w = font.text_width(text) * 2 + 8

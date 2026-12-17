@@ -57,6 +57,8 @@ public final class Text {
 
     /** "★★★☆☆☆" in Seltenheitsfarbe. */
     public static String stars(Rarity rarity) {
+        if (rarity == Rarity.CURSED) return "<gradient:#8BFF3A:#2E5E12>☠ VERFLUCHT ☠</gradient>";
+        if (rarity == Rarity.SECRET) return "<gradient:#FF6BD5:#FFE14D:#4DFFF3:#8B7BFF>✦✦✦ SECRET ✦✦✦</gradient>";
         StringBuilder sb = new StringBuilder(color(rarity));
         for (int i = 1; i <= 6; i++) {
             if (i == rarity.tier() + 1) sb.append("<dark_gray>");

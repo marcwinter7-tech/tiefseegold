@@ -702,5 +702,85 @@
         "stream": false
       }
     ]
+  },
+  "draft.charge.6": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/charge/6",
+        "stream": false
+      }
+    ]
+  },
+  "draft.curse": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/curse",
+        "stream": false
+      }
+    ]
+  },
+  "draft.reveal.6": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/reveal/6",
+        "stream": false
+      }
+    ]
+  },
+  "draft.pick.6": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/pick/6",
+        "stream": false
+      }
+    ]
+  },
+  "draft.charge.7": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/charge/7",
+        "stream": false
+      }
+    ]
+  },
+  "draft.secret.rise": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/secret/rise",
+        "stream": false
+      }
+    ]
+  },
+  "draft.secret.dark": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/secret/dark",
+        "stream": false
+      }
+    ]
+  },
+  "draft.secret.boom": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/secret/boom",
+        "stream": false
+      }
+    ]
+  },
+  "draft.reveal.7": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/reveal/7",
+        "stream": false
+      }
+    ]
+  },
+  "draft.pick.7": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/pick/7",
+        "stream": false
+      }
+    ]
   }
 }

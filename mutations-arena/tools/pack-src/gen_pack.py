@@ -43,16 +43,16 @@ def build(assets, pack, out_json):
     # ================= Draft =================
     reg.bitmap('draft_bg', D.draft_bg(font), 'menu', D.BG_Y, x=D.BG_X)
     card_top = D.CARD_Y - D.PAD
-    for t in range(6):
+    for t in range(8):
         reg.bitmap('card_frame_%d' % t, D.card_front(font, t, 0), 'menu', card_top, x=-D.PAD)
-    for t in (4, 5):
+    for t in (4, 5, 6, 7):
         for k, s in enumerate('abcd'):
             reg.bitmap('card_frame_%d_%s' % (t, s), D.card_front(font, t, k), 'menu', card_top, x=-D.PAD)
     reg.bitmap('card_back', D.card_back(None), 'menu', card_top, x=-D.PAD)
-    for t in (3, 4, 5):
+    for t in (3, 4, 5, 6, 7):
         reg.bitmap('card_back_charge_%d' % t, D.card_back(t), 'menu', card_top, x=-D.PAD)
     cx_rel, cy = D.CARD_W // 2, D.CARD_Y + D.CARD_H // 2
-    for t in (2, 3, 4, 5):
+    for t in (2, 3, 4, 5, 6, 7):
         reg.bitmap('card_burst_%d' % t, D.card_burst(t), 'menu', cy - 50, x=cx_rel - 50)
     reg.bitmap('card_selected', D.card_selected(font), 'menu', card_top, x=-D.PAD)
     reg.bitmap('card_dim', D.card_dim(), 'menu', card_top, x=-D.PAD)
@@ -63,7 +63,10 @@ def build(assets, pack, out_json):
     for n in range(1, 7):
         c = D.pips(n, S.RAR_COL[n - 1])
         reg.bitmap('pips_%d' % n, c, 'menu', D.CARD_Y + D.BAND_Y, x=(D.CARD_W - c.shape[1]) // 2)
-    for t in (4, 5):
+    for t in (6, 7):
+        c = D.pips_special(t)
+        reg.bitmap('pips_%d' % (t + 1), c, 'menu', D.CARD_Y + D.BAND_Y, x=(D.CARD_W - c.shape[1]) // 2)
+    for t in (4, 5, 6, 7):
         for k, s in enumerate('abcd'):
             q = D.rays_quadrants(t, k)
             names = []
@@ -74,6 +77,19 @@ def build(assets, pack, out_json):
             reg.composite('rays_%d_%s' % (t, s), names, 512, x=cx_rel - 256)
         reg.alias('rays_%d' % t, 'rays_%d_a' % t)
     reg.bitmap('myth_flash', D.myth_flash(), 'menu', D.BG_Y, x=D.BG_X)
+    # Verflucht: kriechende Adern + tropfendes Banner
+    for k, s in enumerate('abcd'):
+        reg.bitmap('curse_flash_%s' % s, D.curse_flash(k), 'menu', D.BG_Y, x=D.BG_X)
+    cb = D.curse_banner(font)
+    reg.bitmap('curse_banner', cb, 'menu', 70 - cb.shape[0] // 2, x=88 - cb.shape[1] // 2)
+    # Secret: Abdunkeln, Prisma-Blitz, Regenbogen-Banner mit Glanz, Funkenregen
+    reg.bitmap('secret_black', D.secret_black(), 'menu', D.BG_Y, x=D.BG_X)
+    for k in (0, 1):
+        reg.bitmap('secret_flash_%d' % k, D.secret_flash(k), 'menu', D.BG_Y, x=D.BG_X)
+    for k, s in enumerate('abcd'):
+        sb = D.secret_banner(font, k)
+        reg.bitmap('secret_banner_%s' % s, sb, 'menu', 66 - sb.shape[0] // 2, x=88 - sb.shape[1] // 2)
+        reg.bitmap('secret_sparks_%s' % s, D.secret_sparks(k), 'menu', D.BG_Y, x=D.BG_X)
     mb = D.myth_banner(font)
     reg.bitmap('myth_banner', mb, 'menu', 70 - mb.shape[0] // 2, x=88 - mb.shape[1] // 2)
     for k in range(21):
@@ -122,9 +138,9 @@ def build(assets, pack, out_json):
     })
 
     # ================= HUD =================
-    for t in range(6):
+    for t in range(8):
         reg.bitmap('mut_frame_%d' % t, H.mut_frame(t, 0), 'actionbar', H.MUT_TOP, x=0)
-    for t in (4, 5):
+    for t in (4, 5, 6, 7):
         for k, s in enumerate('abcd'):
             reg.bitmap('mut_frame_%d_%s' % (t, s), H.mut_frame(t, k), 'actionbar', H.MUT_TOP, x=0)
     for k in range(9):
@@ -137,7 +153,7 @@ def build(assets, pack, out_json):
     reg.bitmap('_title_backdrop', H.title_backdrop(), 'title', -120, height=240, file='title_backdrop')
     bd_char = reg.glyphs.pop('_title_backdrop')
     reg.glyphs['title_backdrop'] = bd_char
-    for t in (4, 5):
+    for t in (4, 5, 6, 7):
         rr = H.title_rarity(font, t)
         rh = rr.shape[0] // 4
         for k, s in enumerate('abcd'):
@@ -304,7 +320,7 @@ def tooltip_style(tier=None, shop=False):
     grand = shop or tier >= 4
     if grand:
         # Leuchten im (sonst leeren) Außenrand
-        g = px.glow_around(W, W, (8, 8, W - 16, W - 16), col, 7, 0.55 if tier == 5 else 0.42, 4)
+        g = px.glow_around(W, W, (8, 8, W - 16, W - 16), col, 7, 0.55 if tier is not None and tier >= 5 else 0.42, 4)
         px.over(bg, g)
         px.rect(bg, 8, 8, W - 16, W - 16, fillc)
         px.chamfer(bg, 8, 8, W - 16, W - 16, 1)
@@ -326,7 +342,7 @@ def tooltip_style(tier=None, shop=False):
         # Eckverzierung: kleine Raute in jeder Ecke
         orn = ['..#..', '.#o#.', '#ooo#', '.#o#.', '..#..']
         for (x, y) in ((7, 7), (W - 12, 7), (7, W - 12), (W - 12, W - 12)):
-            px.sprite(fr, x, y, orn, {'#': hi, 'o': hexc('#FFF3C4') if (shop or tier == 4) else hexc('#FFE2A8')})
+            px.sprite(fr, x, y, orn, {'#': hi, 'o': hexc('#FFF3C4') if (shop or tier == 4) else hexc('#D6FF9A') if tier == 6 else hexc('#FFFFFF') if tier == 7 else hexc('#FFE2A8')})
     return bg, fr
 
 
@@ -350,7 +366,7 @@ def other_assets(pack, assets, font):
     # Tooltip-Stile
     tt = os.path.join(ma, 'textures', 'gui', 'sprites', 'tooltip')
     os.makedirs(tt, exist_ok=True)
-    styles = [('rarity_%d' % t, t, False) for t in range(6)] + [('shop', None, True)]
+    styles = [('rarity_%d' % t, t, False) for t in range(8)] + [('shop', None, True)]
     for name, t, shop in styles:
         bg, fr = tooltip_style(t, shop)
         px.save(bg, os.path.join(tt, name + '_background.png'))

@@ -22,7 +22,7 @@ import java.util.Locale;
 /** /arena &lt;start|stop|teams|skip|lobby|build|tp|list|give|mutations|verlassen&gt; */
 public final class ArenaCommand implements TabExecutor {
 
-    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen", "naechste");
+    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen", "naechste", "draft");
     private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen", "pack");
 
     private final GameManager manager;
@@ -84,6 +84,20 @@ public final class ArenaCommand implements TabExecutor {
                 if (manager.match() != null && !manager.match().isSandbox()) { sender.sendMessage(Text.msg("<red>Während eines Matches nicht möglich.")); return true; }
                 for (Player p : Bukkit.getOnlinePlayers()) manager.bringToLobby(p);
                 sender.sendMessage(Text.msg("<green>Alle sind in der Lobby."));
+            }
+            case "draft" -> {
+                if (!(sender instanceof Player p)) { playerOnly(sender); return true; }
+                de.marc.arena.api.Rarity r = null;
+                if (args.length >= 2) {
+                    String a = args[1].toLowerCase(java.util.Locale.ROOT);
+                    for (de.marc.arena.api.Rarity x : de.marc.arena.api.Rarity.values())
+                        if (x.name().equalsIgnoreCase(a) || x.displayName().equalsIgnoreCase(a)) r = x;
+                    if (r == null) { sender.sendMessage(Text.msg("<red>Unbekannte Seltenheit.")); return true; }
+                }
+                var m = manager.match();
+                var ap = m == null ? null : m.player(p);
+                if (ap == null) { sender.sendMessage(Text.msg("<red>Nur in einem Match.")); return true; }
+                if (!m.draft().force(ap, p, r)) sender.sendMessage(Text.msg("<red>Keine passenden Karten."));
             }
             case "naechste", "next" -> {
                 if (args.length < 2) { sender.sendMessage(Text.msg("<red>/arena naechste <id>")); return true; }

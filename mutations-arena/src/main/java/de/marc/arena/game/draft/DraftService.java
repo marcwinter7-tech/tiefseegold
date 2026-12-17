@@ -112,8 +112,30 @@ public final class DraftService {
         Set<String> withSeen = new HashSet<>(exclude);
         withSeen.addAll(offer.seen());
         int[] weights = cfg.draftWeights(offer.number());
+        boolean specialDrawn = false;
         for (int i = 0; i < 3; i++) {
             Rarity rarity = offer.forced() != null ? offer.forced() : rollRarity(weights);
+            // erzwungene Sonder-Seltenheit: eine Sonderkarte, die anderen beiden normal
+            if (offer.forced() != null && offer.forced().special() && specialDrawn) rarity = rollRarity(weights);
+            // Sonderziehungen: höchstens eine pro Angebot, Secret nur einmal pro Match und Spieler
+            if (offer.forced() == null && !specialDrawn) {
+                double roll = random.nextDouble();
+                if (offer.number() >= cfg.secretFromDraft && !ap.hasSecret() && roll < cfg.secretChance) rarity = Rarity.SECRET;
+                else if (offer.number() >= cfg.cursedFromDraft && roll < cfg.secretChance + cfg.cursedChance) rarity = Rarity.CURSED;
+            }
+            if (rarity.special()) {
+                Mutation sm = registry.roll(rarity, match.mode(), withSeen, random);
+                if (sm != null) {
+                    specialDrawn = true;
+                    offer.cards().add(sm);
+                    exclude.add(sm.id());
+                    withSeen.add(sm.id());
+                    offer.seen().add(sm.id());
+                    continue;
+                }
+                if (offer.forced() != null && !offer.forced().special()) break;
+                rarity = rollRarity(weights);
+            }
             Mutation m = rollWithFallback(rarity, withSeen);
             if (m == null) m = rollWithFallback(rarity, exclude); // falls alles schon gesehen wurde
             if (m == null) break;
@@ -131,14 +153,14 @@ public final class DraftService {
         int r = random.nextInt(sum);
         for (int i = 0; i < weights.length; i++) {
             r -= weights[i];
-            if (r < 0) return Rarity.values()[i];
+            if (r < 0) return Rarity.STANDARD[Math.min(i, Rarity.STANDARD.length - 1)];
         }
         return Rarity.COMMON;
     }
 
     /** Gewünschte Seltenheit, sonst die nächstgelegene (erst niedriger, dann höher). */
     private Mutation rollWithFallback(Rarity rarity, Set<String> exclude) {
-        Rarity[] all = Rarity.values();
+        Rarity[] all = Rarity.STANDARD;
         int base = rarity.ordinal();
         for (int d = 0; d < all.length; d++) {
             int[] tries = d == 0 ? new int[]{base} : new int[]{base - d, base + d};
@@ -226,6 +248,45 @@ public final class DraftService {
         }, 3L, 3L);
     }
 
+    /** Secret: Blitzschlag (nur Effekt), Prisma-Säule aus Partikeln, Regenbogen-Feuerwerk – für alle sichtbar. */
+    private void secretSpectacle(Player player) {
+        Location base = player.getLocation();
+        player.getWorld().strikeLightningEffect(base);
+        int[] cols = {0xFF6BD5, 0xFFE14D, 0x7CFF8A, 0x4DFFF3, 0x8B7BFF};
+        final int[] step = {0};
+        match.plugin().getServer().getScheduler().runTaskTimer(match.plugin(), task -> {
+            step[0]++;
+            if (step[0] > 40 || !player.isOnline()) { task.cancel(); return; }
+            Location l = player.getLocation();
+            for (int i = 0; i < 5; i++) {
+                double a = step[0] * 0.35 + i * Math.PI * 2 / 5;
+                for (int h = 0; h < 6; h++)
+                    player.getWorld().spawnParticle(Particle.DUST, l.clone().add(Math.cos(a + h * 0.3) * 1.2, 0.3 + h * 0.6 + (step[0] % 10) * 0.05, Math.sin(a + h * 0.3) * 1.2),
+                            1, 0, 0, 0, 0, new Particle.DustOptions(Color.fromRGB(cols[i]), 1.6f));
+            }
+            if (step[0] % 8 == 0) {
+                player.getWorld().spawnParticle(Particle.END_ROD, l.clone().add(0, 1, 0), 30, 0.3, 3, 0.3, 0.05);
+                try {
+                    Firework fw = player.getWorld().spawn(l.clone().add(0, 2.5, 0), Firework.class, f -> {
+                        FireworkMeta meta = f.getFireworkMeta();
+                        meta.addEffect(FireworkEffect.builder().with(FireworkEffect.Type.STAR)
+                                .withColor(Color.fromRGB(cols[step[0] / 8 % 5]), Color.fromRGB(cols[(step[0] / 8 + 2) % 5]))
+                                .withFade(Color.WHITE).flicker(true).trail(true).build());
+                        meta.setPower(0);
+                        f.setFireworkMeta(meta);
+                    });
+                    fw.detonate();
+                } catch (Exception ignored) {}
+            }
+        }, 1L, 2L);
+        for (ArenaPlayer other : match.players()) {
+            Player p = other.player();
+            if (p == null) continue;
+            if (PackService.active(p)) PackService.sound(p, "draft.secret.boom", 0.8f, 1f);
+            else p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.6f);
+        }
+    }
+
     private void celebrate(ArenaPlayer ap, Player player, Mutation m) {
         Rarity r = m.rarity();
         String c = Text.color(r);
@@ -245,29 +306,44 @@ public final class DraftService {
         }
         if (r.ordinal() >= Rarity.LEGENDARY.ordinal()) {
             boolean mythic = r == Rarity.MYTHIC;
-            String label = mythic ? "<gradient:#ff2d55:#b300ff><bold>✦ MYTHISCH ✦</bold></gradient>" : "<gradient:#ffd700:#ff8c00><bold>✦ LEGENDÄR ✦</bold></gradient>";
-            String nameStyled = mythic ? "<gradient:#FFE2A8:#FF3B6B:#9A0F33><bold>" + m.name() + "</bold></gradient>"
+            boolean cursed = r == Rarity.CURSED;
+            boolean secret = r == Rarity.SECRET;
+            String label = secret ? "<gradient:#FF6BD5:#FFE14D:#7CFF8A:#4DFFF3:#8B7BFF><bold>✦✦✦ SECRET ✦✦✦</bold></gradient>"
+                    : cursed ? "<gradient:#D6FF9A:#8BFF3A:#2E5E12><bold>☠ VERFLUCHT ☠</bold></gradient>"
+                    : mythic ? "<gradient:#ff2d55:#b300ff><bold>✦ MYTHISCH ✦</bold></gradient>" : "<gradient:#ffd700:#ff8c00><bold>✦ LEGENDÄR ✦</bold></gradient>";
+            String nameStyled = secret ? "<gradient:#FF6BD5:#FFE14D:#7CFF8A:#4DFFF3:#8B7BFF><bold>" + m.name() + "</bold></gradient>"
+                    : cursed ? "<gradient:#D6FF9A:#8BFF3A:#3E7A1A><bold>" + m.name() + "</bold></gradient>"
+                    : mythic ? "<gradient:#FFE2A8:#FF3B6B:#9A0F33><bold>" + m.name() + "</bold></gradient>"
                     : "<gradient:#FFF3C4:#FFB13B:#C8761A><bold>" + m.name() + "</bold></gradient>";
-            String rarityWord = mythic ? "mythische" : "legendäre";
-            match.broadcast(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat eine " + rarityWord + " Mutation gezogen: " + c + "<bold>" + m.name() + "</bold><gray>!");
+            String rarityWord = secret ? "Secret-" : cursed ? "verfluchte" : mythic ? "mythische" : "legendäre";
+            match.broadcast(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat eine " + rarityWord + (secret ? "" : " ") + "Mutation gezogen: " + c + "<bold>" + m.name() + "</bold><gray>!");
             String rays = PackService.glyphs().has("title_rays_" + r.ordinal()) ? PackService.glyphs().glyph("title_rays_" + r.ordinal()).chars() : null;
             boolean inPrep = match.phase() == de.marc.arena.game.match.Phase.PREPARATION;
             for (ArenaPlayer other : match.players()) {
                 Player p = other.player();
                 if (p == null || !inPrep) continue;   // nicht mitten in den Runden-Start einblenden
+                String sub = other == ap ? "deine " + rarityWord + (secret ? "" : " ") + "Mutation!" : ap.name() + " hat eine " + rarityWord + (secret ? "" : " ") + "Mutation gezogen!";
                 if (PackService.active(p) && rays != null) {
                     // Vollbild-Einblendung: Strahlen als Title-Glyph, Name groß in Seltenheitsfarbe
                     p.showTitle(Title.title(de.marc.arena.game.pack.PackItems.glyphs(rays),
-                            Text.mm(nameStyled + " <gray>· " + (other == ap ? "deine " + rarityWord + " Mutation!" : ap.name() + " hat eine " + rarityWord + " Mutation gezogen!")),
-                            Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2800), Duration.ofMillis(450))));
+                            Text.mm(nameStyled + " <gray>· " + sub),
+                            Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(secret ? 4200 : 2800), Duration.ofMillis(secret ? 900 : 450))));
                     if (other != ap) PackService.sound(p, "draft.reveal." + r.ordinal(), 0.9f, 1f);
                     animateRays(p, r.ordinal());
                 } else {
                     if (other == ap) p.showTitle(Title.title(Text.mm(label), Text.mm(c + m.name()),
                             Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2500), Duration.ofMillis(600))));
-                    p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, mythic ? 0.7f : 1f);
-                    if (mythic) p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.6f, 1.2f);
+                    p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, mythic || secret ? 0.7f : 1f);
+                    if (mythic || secret) p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.6f, 1.2f);
+                    if (cursed) p.playSound(p.getLocation(), Sound.ENTITY_WITHER_AMBIENT, 0.7f, 0.7f);
                 }
+            }
+            if (secret) secretSpectacle(player);
+            if (cursed) {
+                player.getWorld().spawnParticle(Particle.SOUL, loc, 60, 0.6, 1.0, 0.6, 0.04);
+                player.getWorld().spawnParticle(Particle.DUST, loc, 120, 0.8, 1.2, 0.8, 0, new Particle.DustOptions(Color.fromRGB(0x8BFF3A), 1.4f));
+                player.getWorld().spawnParticle(Particle.SQUID_INK, loc, 40, 0.5, 0.8, 0.5, 0.02);
+                return;
             }
             player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, loc, 120, 0.6, 1, 0.6, 0.5);
             if (mythic) {

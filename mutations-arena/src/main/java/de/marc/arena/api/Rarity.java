@@ -15,7 +15,11 @@ public enum Rarity {
     RARE("Selten", NamedTextColor.BLUE, Material.BLUE_STAINED_GLASS_PANE),
     EPIC("Episch", NamedTextColor.DARK_PURPLE, Material.PURPLE_STAINED_GLASS_PANE),
     LEGENDARY("Legendär", NamedTextColor.GOLD, Material.ORANGE_STAINED_GLASS_PANE),
-    MYTHIC("Mythisch", TextColor.color(0xFF2D55), Material.RED_STAINED_GLASS_PANE);
+    MYTHIC("Mythisch", TextColor.color(0xFF2D55), Material.RED_STAINED_GLASS_PANE),
+    /** Verflucht: sehr stark, aber mit schwerem Nachteil. Kommt nicht über die Gewichte-Tabelle, sondern als seltene Sonderziehung. */
+    CURSED("Verflucht", TextColor.color(0x8BFF3A), Material.GREEN_STAINED_GLASS_PANE),
+    /** Secret: spielentscheidend, extrem selten (Sonderziehung). */
+    SECRET("Secret", TextColor.color(0x4DFFF3), Material.LIGHT_BLUE_STAINED_GLASS_PANE);
 
     private final String displayName;
     private final TextColor color;
@@ -31,6 +35,12 @@ public enum Rarity {
     public TextColor color() { return color; }
     /** Glasscheibe, mit der die Karte im Draft-Menü eingerahmt wird. */
     public Material frame() { return frame; }
-    /** 1 bis 6, zum Anzeigen von Sternen. */
+    /** 1 bis 8 (7 = verflucht, 8 = secret), für Pack-Glyphen (pips_N). */
     public int tier() { return ordinal() + 1; }
+
+    /** Sonder-Seltenheiten, die nicht über die Gewichte-Tabelle gezogen werden. */
+    public boolean special() { return this == CURSED || this == SECRET; }
+
+    /** Die sechs normalen Stufen (Gewichte-Tabelle). */
+    public static final Rarity[] STANDARD = {COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC};
 }

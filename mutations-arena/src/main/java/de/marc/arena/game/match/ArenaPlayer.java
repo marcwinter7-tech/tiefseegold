@@ -66,6 +66,12 @@ public final class ArenaPlayer {
 
     public PlayerStats stats() { return stats; }
     public List<Mutation> mutations() { return mutations; }
+
+    /** Hat bereits eine Secret-Mutation (höchstens eine pro Match). */
+    public boolean hasSecret() {
+        for (Mutation m : mutations) if (m.rarity() == de.marc.arena.api.Rarity.SECRET) return true;
+        return false;
+    }
     public boolean hasMutation(String id) {
         for (Mutation m : mutations) if (m.id().equals(id)) return true;
         return pendingMutations.contains(id);

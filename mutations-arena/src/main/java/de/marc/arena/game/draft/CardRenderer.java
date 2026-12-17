@@ -63,6 +63,8 @@ public final class CardRenderer {
             case EPIC -> Material.AMETHYST_SHARD;
             case LEGENDARY -> Material.GOLD_INGOT;
             case MYTHIC -> Material.NETHER_STAR;
+            case CURSED -> Material.WITHER_SKELETON_SKULL;
+            case SECRET -> Material.HEART_OF_THE_SEA;
         };
     }
 }

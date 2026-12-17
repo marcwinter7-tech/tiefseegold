@@ -57,7 +57,7 @@ def card_front(font, tier, frame=0):
     px.rect(c, ix + 1, iy + 1, iw - 2, ih - 2, hexc(f['inner']))
     # Seltenheits-Band: zwei Linien, Mitte frei für pips_N
     n = tier + 1
-    gap = (6 * n - 1) + 6
+    gap = (6 * n - 1) + 6 if tier < 6 else PIPW[tier] + 6
     lx0, lx1 = PAD + bw + 3, PAD + CARD_W // 2 - gap // 2
     rx0, rx1 = PAD + CARD_W - (CARD_W // 2 - gap // 2) + (CARD_W % 2), PAD + CARD_W - bw - 3
     lc = (col[0], col[1], col[2], 0.55)
@@ -81,10 +81,53 @@ def card_front(font, tier, frame=0):
         px.over(c, sw, PAD + ax + 1, PAD + ay + 1)
     if tier == 3:
         px.outline(c, PAD + ax + 1, PAD + ay + 1, aw - 2, ah - 2, (col[0], col[1], col[2], 0.35))
+    if tier == 6:
+        _cursed_deco(c, frame)
+    if tier == 7:
+        _secret_deco(c, frame)
     # Knopf "WÄHLEN"
     bx, by, bwid, bh = BTN
     _button(c, font, PAD + bx, PAD + by, bwid, bh, col, 'WÄHLEN', S.INK)
     return c
+
+
+PIPW = {6: 23, 7: 29}
+
+
+def _cursed_deco(c, frame):
+    """Verflucht: giftgrüne Tropfen an der Oberkante, Risse im Bildfeld (pulsieren über die 4 Bilder)."""
+    g = hexc('#8BFF3A')
+    dk = hexc('#2E5E12')
+    rnd = np.random.RandomState(66)
+    drips = [(int(rnd.rand() * (CARD_W - 12)) + 6, 2 + int(rnd.rand() * 5)) for _ in range(6)]
+    for i, (x, ln) in enumerate(drips):
+        ln2 = ln + (frame + i) % 3
+        for k in range(ln2):
+            px.put(c, PAD + x, PAD + 4 + k, g if k < ln2 - 1 else dk)
+    # Risse im Bildfeld
+    ax, ay, aw, ah = ART
+    pulse = [0.45, 0.65, 0.85, 0.65][frame % 4]
+    for (x0, y0, x1, y1) in ((6, 4, 18, 16), (18, 16, 14, 26), (18, 16, 30, 22), (30, 22, 36, 30), (26, 6, 30, 12)):
+        n = max(abs(x1 - x0), abs(y1 - y0)) + 1
+        for k in range(n):
+            t = k / max(1, n - 1)
+            px.put(c, PAD + ax + int(x0 + (x1 - x0) * t), PAD + ay + int(y0 + (y1 - y0) * t), (g[0], g[1], g[2], pulse))
+
+
+def _secret_deco(c, frame):
+    """Secret: Prisma-Funken im Bildfeld und an den Ecken (wandern über die 4 Bilder)."""
+    ax, ay, aw, ah = ART
+    rnd = np.random.RandomState(77)
+    for i in range(10):
+        x = int(rnd.rand() * (aw - 6)) + 3
+        y = int((rnd.rand() * (ah - 6) + frame * 5) % (ah - 6)) + 3
+        col = S.PRISM[(i + frame) % len(S.PRISM)]
+        px.put(c, PAD + ax + x, PAD + ay + y, col)
+        if i % 3 == 0:
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                px.put(c, PAD + ax + x + dx, PAD + ay + y + dy, (col[0], col[1], col[2], 0.55))
+    for (x, y) in ((PAD + 2, PAD + 2), (PAD + CARD_W - 3, PAD + 2), (PAD + 2, PAD + CARD_H - 3), (PAD + CARD_W - 3, PAD + CARD_H - 3)):
+        px.put(c, x, y, S.PRISM[frame % len(S.PRISM)])
 
 
 def _button(c, font, x, y, w, h, fillc, label, txtc):
@@ -164,6 +207,23 @@ def card_dim():
 
 
 STAR = ['..#..', '.###.', '#####', '.###.', '#...#']
+
+
+SKULL = ['.###.', '#####', '#.#.#', '#####', '.#.#.']
+DIAMOND = ['..#..', '.###.', '#####', '.###.', '..#..']
+
+
+def pips_special(tier):
+    """Verflucht: drei Totenköpfe; Secret: fünf Prisma-Rauten."""
+    if tier == 6:
+        c = px.canvas(PIPW[6], 5)
+        for i in range(3):
+            px.sprite(c, 1 + 8 * i, 0, SKULL, {'#': hexc('#8BFF3A')})
+        return c
+    c = px.canvas(PIPW[7], 5)
+    for i in range(5):
+        px.sprite(c, 6 * i, 0, DIAMOND, {'#': S.PRISM[i]})
+    return c
 
 
 def pips(n, col):
@@ -283,6 +343,12 @@ def rays_quadrants(tier, frame):
     hi = px.mix(col, S.WHITE, 0.12)
     for i in range(3):
         c[..., i] = np.where(a_spoke >= tint, hi[i], col[i])
+    if tier == 7:
+        # jede Speiche in einer Prisma-Farbe
+        idx = (((np.degrees(np.arctan2(X, -Y)) - frame * 5.0) % 360.0) // 20.0).astype(int) % len(S.PRISM)
+        for i in range(3):
+            pal = np.array([p[i] for p in S.PRISM])
+            c[..., i] = np.where(a_spoke >= tint, pal[idx], col[i])
     c[..., 3] = a
     return [c[0:256, 0:256], c[0:256, 256:512], c[256:512, 0:256], c[256:512, 256:512]]
 
@@ -344,4 +410,133 @@ def myth_banner(font):
         colr[..., 3] = cell[..., 3]
         px.over(c, colr)
         x += font.advance(ch) * sc + sp
+    return c
+
+
+# ---------------------------------------------------------------- Verflucht / Secret: Einblendungen
+
+def curse_flash(frame):
+    """Dunkle Vignette mit giftgrünen Adern, die von den Rändern hereinkriechen (4 Stufen)."""
+    c = px.canvas(BG_W, BG_H)
+    d = px.field(BG_W, BG_H, lambda X, Y: np.minimum(np.minimum(X, BG_W - X), np.minimum(Y, BG_H - Y)))
+    a = px.quant(np.clip(1 - d / 46, 0, 1) ** 1.4, 8) * 0.8
+    px.over(c, px.tint_mask(a, hexc('#07040A')))
+    rnd = np.random.RandomState(5)
+    core = np.zeros((BG_H, BG_W))
+    reach = [0.35, 0.55, 0.75, 0.9][frame % 4]
+    for v in range(14):
+        side = v % 4
+        if side == 0: x, y, dx, dy = rnd.rand() * BG_W, 0.0, 0.0, 1.0
+        elif side == 1: x, y, dx, dy = rnd.rand() * BG_W, BG_H - 1.0, 0.0, -1.0
+        elif side == 2: x, y, dx, dy = 0.0, rnd.rand() * BG_H, 1.0, 0.0
+        else: x, y, dx, dy = BG_W - 1.0, rnd.rand() * BG_H, -1.0, 0.0
+        steps = int((40 + rnd.rand() * 40) * reach)
+        for k in range(steps):
+            dx += (rnd.rand() - 0.5) * 0.7
+            dy += (rnd.rand() - 0.5) * 0.7
+            n = max(1e-6, (dx * dx + dy * dy) ** 0.5)
+            dx, dy = dx / n, dy / n
+            x, y = x + dx, y + dy
+            if 0 <= int(x) < BG_W and 0 <= int(y) < BG_H:
+                core[int(y), int(x)] = 1
+    glow = px.quant(np.clip(px.blur_mask(core, 2) * 3, 0, 1), 4) * 0.6
+    px.over(c, px.tint_mask(glow, hexc('#3E7A1A')))
+    px.over(c, px.tint_mask(core, hexc('#8BFF3A')))
+    return c
+
+
+def _banner(font, text, stops, glow, sc=2, sp=2, drip=None, shimmer=None):
+    tw = sum(font.advance(ch) * sc + sp for ch in text) - sp
+    W, H = tw + 14, 7 * sc + 18
+    c = px.canvas(W, H)
+    m = px.canvas(W, H)
+    x = 7
+    for ch in text:
+        font.draw(m, x, 6, ch, (1, 1, 1, 1), scale=sc)
+        x += font.advance(ch) * sc + sp
+    mask = m[..., 3]
+    g = px.blur_mask(mask, 5)
+    px.over(c, px.tint_mask(px.quant(np.clip(g * 1.6, 0, 1), 5) * 0.85, hexc(glow)))
+    x = 7
+    for ch in text:
+        font.draw(c, x + sc, 6 + sc, ch, (0, 0, 0, 1), scale=sc)
+        x += font.advance(ch) * sc + sp
+    ys = np.arange(H)[:, None]
+    xs = np.arange(W)[None, :]
+    t = np.clip((ys - 6) / (7 * sc), 0, 1) * np.ones((1, W))
+    colr = np.zeros((H, W, 4))
+    cols = [hexc(h) for h in stops]
+    seg = len(cols) - 1
+    if shimmer is not None:
+        # Prisma: Farbe nach x (diagonal), wandert pro Bild
+        t = ((xs + ys * 0.6) / W + shimmer * 0.25) % 1.0 * np.ones((H, 1))
+    k = np.minimum((t * seg).astype(int), seg - 1)
+    f = t * seg - k
+    for i in range(3):
+        a0 = np.array([cc[i] for cc in cols])[k]
+        a1 = np.array([cc[i] for cc in cols])[np.minimum(k + 1, seg)]
+        colr[..., i] = a0 + (a1 - a0) * f
+    colr[..., 3] = mask
+    px.over(c, colr)
+    if shimmer is not None:
+        # heller Glanzstreifen
+        band = np.clip(1 - np.abs(((xs - ys * 0.5) / W) - (0.15 + shimmer * 0.28)) / 0.05, 0, 1) * mask
+        px.over(c, px.tint_mask(band * 0.85, S.WHITE))
+    if drip is not None:
+        rnd = np.random.RandomState(9)
+        gcol = hexc(drip)
+        for _ in range(9):
+            x0 = int(rnd.rand() * (W - 10)) + 5
+            col_has = np.nonzero(mask[:, x0] > 0.5)[0]
+            if len(col_has) == 0:
+                continue
+            y0 = int(col_has[-1]) + 1
+            for k2 in range(2 + int(rnd.rand() * 5)):
+                if y0 + k2 < H:
+                    px.put(c, x0, y0 + k2, gcol)
+    return c
+
+
+def curse_banner(font):
+    return _banner(font, 'VERFLUCHT', ['#D6FF9A', '#8BFF3A', '#2E5E12'], '#3E7A1A', drip='#8BFF3A')
+
+
+def secret_black():
+    """Fast schwarze Abdunklung des ganzen Menüs (Ruhe vor dem Knall), Mitte minimal heller."""
+    c = px.canvas(BG_W, BG_H)
+    d = px.field(BG_W, BG_H, lambda X, Y: np.sqrt((X - BG_W / 2) ** 2 + (Y - 70) ** 2))
+    a = 0.86 + px.quant(np.clip(d / 140, 0, 1), 6) * 0.12
+    px.over(c, px.tint_mask(np.clip(a, 0, 0.97), hexc('#02030A')))
+    return c
+
+
+def secret_flash(frame):
+    """Weißer Blitz mit Prisma-Rändern (frame 0 = grell, 1 = ausklingend)."""
+    c = px.canvas(BG_W, BG_H)
+    d = px.field(BG_W, BG_H, lambda X, Y: np.minimum(np.minimum(X, BG_W - X), np.minimum(Y, BG_H - Y)))
+    base = 0.92 if frame == 0 else 0.55
+    px.over(c, px.tint_mask(np.full((BG_H, BG_W), base), S.WHITE))
+    for i, col in enumerate(S.PRISM):
+        band = (np.abs(d - (3 + i * 3)) < 1.5).astype(float) * (0.9 if frame == 0 else 0.5)
+        px.over(c, px.tint_mask(band, col))
+    return c
+
+
+def secret_banner(font, frame):
+    return _banner(font, 'SECRET', ['#FF6BD5', '#FFE14D', '#7CFF8A', '#4DFFF3', '#8B7BFF', '#FF6BD5'], '#8B7BFF', sc=3, sp=3, shimmer=frame)
+
+
+def secret_sparks(frame):
+    """Herabregnende Prisma-Funken über dem ganzen Menü."""
+    c = px.canvas(BG_W, BG_H)
+    rnd = np.random.RandomState(31)
+    for i in range(70):
+        x = int(rnd.rand() * BG_W)
+        y = int((rnd.rand() * BG_H + frame * 9) % BG_H)
+        col = S.PRISM[i % len(S.PRISM)]
+        px.put(c, x, y, col)
+        if i % 4 == 0:
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                if 0 <= x + dx < BG_W and 0 <= y + dy < BG_H:
+                    px.put(c, x + dx, y + dy, (col[0], col[1], col[2], 0.5))
     return c

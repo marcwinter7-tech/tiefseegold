@@ -36,6 +36,9 @@ public final class GameConfig {
     public final int goldPileCaptureTicks;
     /** Chat-Nachrichten des Spiels während eines Matches (Standard: aus). */
     public final boolean matchChat;
+    /** Sonderziehungen im Draft: Chance pro Karte und ab welchem Draft. */
+    public final double cursedChance, secretChance;
+    public final int cursedFromDraft, secretFromDraft;
 
     private static final int[][] DEFAULT_TABLE = {
             {55, 35, 10, 0, 0, 0},
@@ -72,6 +75,10 @@ public final class GameConfig {
         launenAtSeconds = c.getInt("ereignisse.launen-nach", 18);
         goldPileMode = c.getString("goldhaufen.modus", "einnehmen");
         matchChat = c.getBoolean("chat.match-nachrichten", false);
+        cursedChance = c.getDouble("draft.verflucht-chance", 0.025);
+        cursedFromDraft = c.getInt("draft.verflucht-ab-draft", 2);
+        secretChance = c.getDouble("draft.secret-chance", 0.004);
+        secretFromDraft = c.getInt("draft.secret-ab-draft", 3);
         goldPileCaptureTicks = Math.max(10, (int) Math.round(c.getDouble("goldhaufen.einnehmen-sekunden", 2.0) * 20));
 
         List<Integer> rounds = c.getIntegerList("draft.runden");

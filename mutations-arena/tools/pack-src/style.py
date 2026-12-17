@@ -11,8 +11,10 @@ TEXT = hexc('#ECE8F4')
 MUTED = hexc('#9C95B0')
 WHITE = hexc('#F4F1FA')
 
-RAR_COL = [hexc(h) for h in ('#C9CED6', '#5BD16B', '#4F8DFF', '#B067FF', '#FFB13B', '#FF3B6B')]
-RAR_NAME = ['GEWÖHNLICH', 'UNGEWÖHNLICH', 'SELTEN', 'EPISCH', 'LEGENDÄR', 'MYTHISCH']
+RAR_COL = [hexc(h) for h in ('#C9CED6', '#5BD16B', '#4F8DFF', '#B067FF', '#FFB13B', '#FF3B6B', '#8BFF3A', '#4DFFF3')]
+RAR_NAME = ['GEWÖHNLICH', 'UNGEWÖHNLICH', 'SELTEN', 'EPISCH', 'LEGENDÄR', 'MYTHISCH', 'VERFLUCHT', 'SECRET']
+# Prisma-Farben der Secret-Stufe
+PRISM = [hexc(h) for h in ('#FF6BD5', '#FFE14D', '#7CFF8A', '#4DFFF3', '#8B7BFF')]
 
 # Rahmen je Stufe (FRAME im Draft-Prototyp): Verlauf, Innenfläche, Linie, Bildfeld (Mitte, Rand)
 FRAME = [
@@ -24,6 +26,12 @@ FRAME = [
          ring=['#FFF3C4', '#FFB13B', '#8A5A12', '#FFB13B', '#FFF3C4', '#C8761A', '#FFF3C4']),
     dict(bw=4, base='#4A0A1C', inner='#1A060C', line='#8A1634', art=('#C0183F', '#1A050B'),
          ring=['#FF3B6B', '#FFE2A8', '#FF3B6B', '#3A0C18', '#FF7A9A', '#FFE2A8', '#FF3B6B']),
+    # Verflucht: giftgrün auf fauligem Violett-Schwarz
+    dict(bw=4, base='#120A18', inner='#0A0610', line='#2E5E12', art=('#3E7A1A', '#07040A'),
+         ring=['#8BFF3A', '#1A0F22', '#3E7A1A', '#0B0710', '#8BFF3A', '#3A1A4A', '#5BCF2A', '#1A0F22', '#8BFF3A']),
+    # Secret: Prisma-Ring (Regenbogen), tiefblauer Grund
+    dict(bw=4, base='#0E1A2E', inner='#060B16', line='#3A6A9A', art=('#4DFFF3', '#0A0F1C'),
+         ring=['#FF6BD5', '#FFE14D', '#7CFF8A', '#4DFFF3', '#8B7BFF', '#FF6BD5', '#FFFFFF', '#FF6BD5']),
 ]
 
 CAT = [('Waffen', '#FF6B6B'), ('Fernkampf', '#5BD16B'), ('Rüstung', '#4FD4FF'), ('Verzauberung', '#C58BFF'),

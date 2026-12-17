@@ -77,7 +77,34 @@ for a, semis in ARENA_ROOT.items():
     RECIPES['start.title.' + a] = [('block/beacon/activate', 0, 0.9, st(semis)), ('block/bell/resonate', 0.05, 0.45, st(semis)),
                                    ('note/bell', 0.0, 0.6, st(semis)), ('note/bell', 0.15, 0.5, st(semis + 4)),
                                    ('note/bell', 0.3, 0.5, st(semis + 7))]
-MAXLEN = {'start.fight': 2.6, 'match.rise': 1.8, 'event.drone': 4.0, 'end.eliminated': 3.5, 'match.anthem': 6.0}
+# Verflucht und Secret (Draft)
+RECIPES.update({
+    'draft.charge.6': [('mob/vex/idle1', 0, 0.7, 0.6), ('block/respawn_anchor/charge1', 0.1, 0.8, 0.7), ('ambient/cave/cave13', 0, 0.35, 1.3)],
+    'draft.curse': [('mob/wither/idle1', 0, 0.8, 0.7), ('block/sculk_shrieker/shriek1', 0.05, 0.45, 0.6),
+                    ('mob/evocation_illager/prepare_summon', 0.1, 0.6, 0.8), ('note/bass', 0, 0.8, st(-10))],
+    'draft.reveal.6': [('block/trial_spawner/ominous_activate', 0, 0.9, 0.8), ('mob/vex/idle1', 0.15, 0.5, 0.5),
+                       ('note/bell', 0.1, 0.6, st(-6)), ('note/bell', 0.35, 0.55, st(-7))],
+    'draft.pick.6': [('mob/wither/idle1', 0, 0.6, 1.1), ('note/bell', 0, 0.7, st(-6)), ('note/bell', 0.2, 0.7, st(-5)),
+                     ('note/bell', 0.4, 0.8, st(-11)), ('block/trial_spawner/ominous_activate', 0.1, 0.5, 1.0)],
+    'draft.charge.7': [('block/beacon/power1', 0, 0.8, 0.8), ('mob/warden/sonic_charge1', 0.1, 0.6, 1.2), ('block/amethyst/shimmer', 0.2, 0.7, 0.9)],
+    'draft.secret.rise': [('mob/warden/sonic_charge1', 0, 0.9, 0.9), ('block/end_portal/eyeplace1', 0.1, 0.8, 0.8),
+                          ('block/beacon/activate', 0.2, 0.7, 1.4), ('note/pling', 0.4, 0.5, st(12))],
+    'draft.secret.dark': [('mob/warden/heartbeat_1', 0, 1.0, 0.9), ('mob/warden/heartbeat_1', 0.45, 1.0, 0.95),
+                          ('ambient/cave/cave13', 0, 0.4, 0.8), ('mob/warden/heartbeat_1', 0.85, 1.0, 1.0)],
+    'draft.secret.boom': [('mob/warden/sonic_boom1', 0, 0.9, 0.9), ('item/trident/thunder1', 0, 0.8, 1.0),
+                          ('ui/toast/challenge_complete', 0.15, 1.0, 1.0), ('event/raid/raidhorn_01', 0.2, 0.55, 1.4),
+                          ('block/end_portal/endportal', 0.1, 0.45, 1.2), ('block/amethyst/shimmer', 0.2, 0.8, 1.2),
+                          ('note/pling', 0.3, 0.6, st(12)), ('note/pling', 0.45, 0.6, st(16)), ('note/pling', 0.6, 0.7, st(19)),
+                          ('note/pling', 0.75, 0.8, st(24))],
+    'draft.reveal.7': [('item/totem/use_totem', 0, 0.8, 1.2), ('ui/toast/challenge_complete', 0.05, 1.0, 1.1),
+                       ('block/amethyst/shimmer', 0, 0.8, 1.3), ('note/bell', 0.1, 0.6, st(12)), ('note/bell', 0.3, 0.6, st(16))],
+    'draft.pick.7': [('item/totem/use_totem', 0, 0.9, 1.0), ('block/end_portal/endportal', 0, 0.5, 1.3),
+                     ('note/pling', 0.1, 0.7, st(12)), ('note/pling', 0.25, 0.7, st(16)), ('note/pling', 0.4, 0.7, st(19)),
+                     ('note/pling', 0.55, 0.8, st(24)), ('ui/toast/challenge_complete', 0.2, 0.9, 1.2)],
+})
+MAXLEN = {'draft.charge.6': 1.6, 'draft.curse': 3.0, 'draft.reveal.6': 3.0, 'draft.pick.6': 3.0, 'draft.charge.7': 2.2,
+          'draft.secret.rise': 1.8, 'draft.secret.dark': 1.6, 'draft.secret.boom': 5.0, 'draft.reveal.7': 4.0, 'draft.pick.7': 4.5,
+          'start.fight': 2.6, 'match.rise': 1.8, 'event.drone': 4.0, 'end.eliminated': 3.5, 'match.anthem': 6.0}
 
 
 def fetch(version_json, cache):
@@ -130,6 +157,17 @@ def main(version_json, cache, pack):
                         '-i', '-', '-c:a', 'libvorbis', '-q:a', '6', '-map_metadata', '-1', '-fflags', '+bitexact',
                         '-flags:a', '+bitexact', dst], input=pcm, check=True)
         print('%-28s %.2f s' % (name, n / RATE))
+    # sounds.json: fehlende Einträge für gemischte Sounds ergänzen
+    sj_path = os.path.join(pack, 'assets', 'mutationsarena', 'sounds.json')
+    try:
+        with open(sj_path, encoding='utf-8') as f:
+            sj = json.load(f)
+    except FileNotFoundError:
+        sj = {}
+    for name in RECIPES:
+        sj.setdefault(name, {'sounds': [{'name': 'mutationsarena:' + name.replace('.', '/'), 'stream': False}]})
+    with open(sj_path, 'w', encoding='utf-8') as f:
+        json.dump(sj, f, indent=2, ensure_ascii=False)
 
 
 if __name__ == '__main__':

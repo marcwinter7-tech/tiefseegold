@@ -47,6 +47,12 @@ draft:
     - [0, 15, 35, 32, 15, 3]
     - [0, 5, 25, 35, 27, 8]
     - [0, 0, 10, 35, 40, 15]
+  # Sonderziehungen (Chance pro Karte, höchstens eine pro Angebot):
+  # Verflucht = sehr stark mit schwerem Nachteil, Secret = spielentscheidend (max. 1 pro Spieler und Match)
+  verflucht-chance: 0.025
+  verflucht-ab-draft: 2
+  secret-chance: 0.004
+  secret-ab-draft: 3
 
 kampf:
   angriffs-tempo: 1024      # altes PvP: kein Schlag-Cooldown
