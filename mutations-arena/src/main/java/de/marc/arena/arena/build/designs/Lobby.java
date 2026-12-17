@@ -71,6 +71,7 @@ public final class Lobby extends ArenaDesign {
         underside(c);
         satellites(c);
         museum(c);
+        parkour(c);
         sky(c);
         c.mark("spawn", 0, 0, 10);
     }
@@ -285,11 +286,10 @@ public final class Lobby extends ArenaDesign {
                 if (d <= 1.6) c.set(x, 1, z, "waxed_copper_block");
             }
         // Messing-Geländer mit Ketten zwischen kleinen Pfosten auf der mittleren Stufe
-        for (int k = 0; k < 12; k++) {
-            double a = k * Math.PI / 6;
-            int x = (int) Math.round(Math.cos(a) * 3.0), z = (int) Math.round(Math.sin(a) * 3.0);
-            c.set(x, 1, z, "waxed_copper_bars");
-        }
+        // symmetrisch: 12 Pfosten auf dem Ring (±1,±3), (±3,±1), (±2,±2) – N/O/S/W bleiben offen
+        for (int[] q : new int[][]{{1, 3}, {3, 1}, {2, 2}})
+            for (int sx : new int[]{-1, 1})
+                for (int sz : new int[]{-1, 1}) c.set(q[0] * sx, 1, q[1] * sz, "waxed_copper_bars");
         // Mittelsäule mit Zahnrädern; oben sitzt die Sonne (Display, Markierung)
         for (int y = 2; y <= 4; y++) c.set(0, y, 0, y == 3 ? "waxed_chiseled_copper" : "waxed_copper_grate");
         for (int[] d : Kit.DIR) {
@@ -858,7 +858,7 @@ public final class Lobby extends ArenaDesign {
                 else if (r < 0.32) c.set(x, d < 2 ? -2 : -1, z, "sea_pickle[pickles=4,waterlogged=true]");
             }
         // Felsnadeln mit Amethyst und Glühflechten
-        int[][] rocks = {{-29, 3}, {28, 9}, {-7, 21}, {-18, -27}, {29, -11}};
+        int[][] rocks = {{-29, 3}, {28, 9}, {-7, 21}, {-18, -27}};
         for (int[] r : rocks) {
             if (!c.isEmpty(r[0], 0, r[1])) continue;
             Kit.boulder(c, r[0], 0, r[1], 1.8, Pal.of("tuff", 3, "deepslate", 2, "calcite", 1, "smooth_basalt", 2), seed() + r[0]);
@@ -1017,6 +1017,91 @@ public final class Lobby extends ArenaDesign {
             }
         }
         Kit.danglers(c, -62, -62, 62, 62, -14, 30, 0.12, "vines");
+    }
+
+    // ------------------------------------------------------------------ Sternenpfad (Jump & Run über die Nebeninseln)
+
+    /** Start an der Ostkante, dann über vier Nebeninseln (Kristall → Garten → Garten → Ruine) hinauf; Ziel auf der Ruine. */
+    private void parkour(Canvas c) {
+        int[] start = {35, -1, -14};
+        int[][] isl = {{54, -6, 12, 3}, {50, 6, -20, 6}, {30, 22, -48, 4}, {-8, 28, -54, 4}};
+        // Startbalkon über die Kante, Durchgang in der Randmauer
+        for (int x = -3; x <= 3; x++)
+            for (int z = -3; z <= 3; z++) {
+                double d = dist(x, z);
+                if (d > 3.2) continue;
+                int wx = start[0] + x, wz = start[2] + z;
+                c.set(wx, -1, wz, d > 2.4 ? "polished_deepslate" : d < 0.7 ? "waxed_chiseled_copper" : (x + z & 1) == 0 ? "calcite" : "smooth_quartz");
+                c.set(wx, -2, wz, "polished_blackstone");
+                for (int y = 0; y <= 2; y++) c.clear(wx, y, wz);
+            }
+        for (int x = start[0] - 6; x <= start[0] - 3; x++)
+            for (int z = start[2] - 2; z <= start[2] + 2; z++) for (int y = 0; y <= 2; y++) c.clear(x, y, z);
+        c.set(start[0], 0, start[2], "heavy_weighted_pressure_plate");
+        c.mark("parkour_start", start[0], 0, start[2]);
+        c.mark("text_parkour", start[0], 3, start[2]);
+        for (int[] q : new int[][]{{-2, -2}, {-2, 2}}) {
+            c.set(start[0] + q[0], 0, start[2] + q[1], "polished_blackstone_wall");
+            c.set(start[0] + q[0], 1, start[2] + q[1], LANTERN);
+        }
+        // Wege: von Insel zu Insel (Landepunkt → Kontrollpunkt → Absprung auf der Gegenseite)
+        int[] from = {start[0] + 3, start[1], start[2] - 1};
+        int step = 0;
+        for (int n = 0; n < isl.length; n++) {
+            int[] t = isl[n];
+            double dx = t[0] - from[0], dz = t[2] - from[2], len = dist(dx, dz);
+            int[] land = {(int) Math.round(t[0] - dx / len * (t[3] - 1)), t[1], (int) Math.round(t[2] - dz / len * (t[3] - 1))};
+            step = stones(c, from, land, step);
+            // Kontrollpunkt (bzw. Ziel) einen Block innen vom Landepunkt
+            int cx = (int) Math.round(land[0] + dx / len * 1.5), cz = (int) Math.round(land[2] + dz / len * 1.5);
+            c.clear(cx, t[1] + 1, cz);
+            c.clear(cx, t[1] + 2, cz);
+            c.set(cx, t[1], cz, n == isl.length - 1 ? "gold_block" : "waxed_chiseled_copper");
+            c.set(cx, t[1] + 1, cz, n == isl.length - 1 ? "heavy_weighted_pressure_plate" : "light_weighted_pressure_plate");
+            c.mark(n == isl.length - 1 ? "parkour_end" : "parkour_cp", cx, t[1] + 1, cz);
+            c.mark(n == isl.length - 1 ? "text_parkour_end" : "text_parkour_cp", cx, t[1] + 3, cz);
+            if (n + 1 < isl.length) {
+                int[] nx = isl[n + 1];
+                double ex = nx[0] - t[0], ez = nx[2] - t[2], el = dist(ex, ez);
+                from = new int[]{(int) Math.round(t[0] + ex / el * (t[3] - 1)), t[1], (int) Math.round(t[2] + ez / el * (t[3] - 1))};
+                // Weg über die Insel freiräumen (Büsche, Blumen)
+                for (double s = 0; s <= 1; s += 0.05) {
+                    int px = (int) Math.round(cx + (from[0] - cx) * s), pz = (int) Math.round(cz + (from[2] - cz) * s);
+                    for (int y = t[1] + 1; y <= t[1] + 2; y++) {
+                        String b = c.get(px, y, pz);
+                        if (b != null && !Blocks.name(b).contains("log")) c.clear(px, y, pz);
+                    }
+                    if (c.isEmpty(px, t[1], pz)) c.set(px, t[1], pz, "moss_block");
+                }
+            }
+        }
+    }
+
+    /** Trittsteine von a nach b (Oberkanten), höchstens +1 je Sprung, Abstände 2–3 Blöcke. Gibt die laufende Nummer zurück. */
+    private int stones(Canvas c, int[] a, int[] b, int step) {
+        double dx = b[0] - a[0], dz = b[2] - a[2], h = dist(dx, dz);
+        int dy = b[1] - a[1];
+        int n = Math.max(2, Math.max((int) Math.ceil(h / (dy > 0 ? 2.7 : 3.1)), dy + 1));
+        String[] mat = {"calcite", "amethyst_block", VERDI_CUT, "polished_blackstone", "smooth_quartz", "waxed_cut_copper"};
+        for (int k = 1; k < n; k++) {
+            double t = k / (double) n;
+            // leichte Schlangenlinie, damit es nicht wie ein Lineal aussieht
+            double wig = Math.sin(t * Math.PI * 2 + step) * 1.2;
+            int x = (int) Math.round(a[0] + dx * t - dz / h * wig), z = (int) Math.round(a[2] + dz * t + dx / h * wig);
+            int y = a[1] + (int) Math.round(dy * t);
+            step++;
+            boolean pad = step % 9 == 0;
+            String m = step % 4 == 0 ? "pearlescent_froglight" : mat[step % mat.length];
+            if (pad) {
+                for (int[] q : new int[][]{{0, 0}, {1, 0}, {0, 1}, {1, 1}}) c.set(x + q[0], y, z + q[1], q[0] + q[1] == 1 ? "calcite" : "waxed_chiseled_copper");
+                c.set(x + 1, y + 1, z + 1, LANTERN);
+            } else c.set(x, y, z, m);
+            for (int yy = y + 1; yy <= y + 3; yy++) c.clear(x, yy, z);
+            // Zierde unter den Steinen
+            if (step % 3 == 0) c.set(x, y - 1, z, "amethyst_cluster[facing=down]");
+            else if (step % 7 == 0) { c.set(x, y - 1, z, "waxed_copper_chain[axis=y]"); c.set(x, y - 2, z, LANTERN_H); }
+        }
+        return step;
     }
 
     // ------------------------------------------------------------------ Himmel (Ankerpunkte für die Display-Entities)

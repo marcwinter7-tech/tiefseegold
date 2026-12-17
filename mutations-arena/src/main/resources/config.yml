@@ -1,3 +1,6 @@
+# Version der Standardwerte (das Plugin übernimmt neue Gold-Werte automatisch, alles andere bleibt)
+config-version: 3
+
 # MutationsArena – Einstellungen. Alle Zeiten in Sekunden.
 
 zeiten:
@@ -16,10 +19,10 @@ leben:
   verlust-basis: 2          # Verlierer verlieren verlust-basis + runde / 2
 
 gold:
-  start: 500
-  grundeinkommen: 300       # jede Runde für alle
-  grundeinkommen-pro-runde: 25   # + so viel mehr je Runde (Runde 9: 500) – damit späte Stufen erreichbar sind
-  sieg: 200
+  start: 650
+  grundeinkommen: 400       # jede Runde für alle
+  grundeinkommen-pro-runde: 35   # + so viel mehr je Runde (Runde 9: 680) – damit späte Stufen erreichbar sind
+  sieg: 250
   kill: 100                 # Teamspiel vor Kill-Jagd
   assist: 50
   verlierer-bonus: 100      # pro Niederlage in Folge

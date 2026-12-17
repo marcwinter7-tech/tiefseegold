@@ -596,7 +596,26 @@ public final class Match {
         return new int[]{r, n};
     }
 
+    /** Durch das Sternentor laufen = bereit (zusätzlich zum Hotbar-Knopf). */
+    private void checkGateReady() {
+        List<Location> v = arenas.lobbyMarkers("sky_vortex");
+        if (v.isEmpty()) return;
+        Location g = v.get(0);
+        for (ArenaPlayer ap : activePlayers()) {
+            Player p = ap.player();
+            if (p == null || ap.ready() || draft.pending(ap) || !p.getWorld().equals(g.getWorld())) continue;
+            Location l = p.getLocation();
+            double dx = l.getX() - g.getX(), dy = l.getY() - g.getY(), dz = l.getZ() - g.getZ();
+            if (Math.abs(dx) < 5.0 && dy > -6 && dy < 5 && dz > -0.5 && dz < 1.6) {
+                toggleReady(ap, p);
+                p.showTitle(net.kyori.adventure.title.Title.title(Text.mm(""), Text.mm("<green><bold>Bereit!</bold> <gray>– durchs Sternentor"),
+                        net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(100), java.time.Duration.ofMillis(1200), java.time.Duration.ofMillis(300))));
+            }
+        }
+    }
+
     private void tickPreparation() {
+        if (org.bukkit.Bukkit.getCurrentTick() % 5 == 0) checkGateReady();
         if (waitingForReady()) {
             if (everyoneReady()) {
                 phaseTicks = cfg.readySkipSeconds * 20;
@@ -747,6 +766,28 @@ public final class Match {
         loadouts.equip(ap, p);
         abilities.giveItems(ap, p);
         frozen.add(ap.uuid());
+    }
+
+    /** Jeder gegen Jeden: wer sein Duell hinter sich hat, schaut dem noch laufenden Duell zu. */
+    private void spectateOtherBout(Bout done) {
+        Bout other = null;
+        for (Bout b : bouts) if (b != done && !b.ended() && b.instance() != null) { other = b; break; }
+        if (other == null) return;
+        Location view = other.instance().center().clone().add(0, 12, 0);
+        Player follow = null;
+        for (ArenaPlayer f : other.alive()) { Player fp = f.player(); if (fp != null && f.aliveInRound()) { follow = fp; break; } }
+        Player target = follow;
+        for (ArenaPlayer ap : done.participants()) {
+            Player p = ap.player();
+            if (p == null) continue;
+            frozen.remove(ap.uuid());
+            PlayerStates.spectator(p);
+            p.teleport(view);
+            de.marc.arena.game.util.Chat.send(p, Text.msg("<gray>Du schaust dem anderen Duell zu. <dark_gray>(Linksklick auf einen Spieler: ihm folgen)"));
+            if (target != null) plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                if (p.isOnline() && p.getGameMode() == GameMode.SPECTATOR && target.isOnline()) p.setSpectatorTarget(target);
+            }, 10L);
+        }
     }
 
     /** Macht den Spieler zum Zuschauer (folgt einem lebenden Verbündeten, sonst über der Arena). */
@@ -960,11 +1001,14 @@ public final class Match {
         for (Bout b : bouts) if (!b.ended()) { all = false; break; }
         if (all) {
             endRound();
-        } else if (winner != null) {
-            for (ArenaPlayer ap : winner.members()) {
-                Player p = ap.player();
-                if (p != null) showTitle(p, "<green><bold>Gewonnen!", "<gray>Warte auf das andere Duell …", 5, 40, 10);
+        } else {
+            if (winner != null) {
+                for (ArenaPlayer ap : winner.members()) {
+                    Player p = ap.player();
+                    if (p != null) showTitle(p, "<green><bold>Gewonnen!", "<gray>Du schaust jetzt dem anderen Duell zu …", 5, 40, 10);
+                }
             }
+            spectateOtherBout(bout);
         }
     }
 

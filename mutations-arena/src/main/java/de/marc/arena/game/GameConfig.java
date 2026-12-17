@@ -65,10 +65,10 @@ public final class GameConfig {
         startLives = c.getInt("leben.start", 20);
         lossBase = c.getInt("leben.verlust-basis", 2);
 
-        startGold = c.getInt("gold.start", 500);
-        baseIncome = c.getInt("gold.grundeinkommen", 300);
-        baseIncomePerRound = c.getInt("gold.grundeinkommen-pro-runde", 25);
-        winGold = c.getInt("gold.sieg", 200);
+        startGold = c.getInt("gold.start", 650);
+        baseIncome = c.getInt("gold.grundeinkommen", 400);
+        baseIncomePerRound = c.getInt("gold.grundeinkommen-pro-runde", 35);
+        winGold = c.getInt("gold.sieg", 250);
         killGold = c.getInt("gold.kill", 100);
         assistGold = c.getInt("gold.assist", 50);
         lossStreakGold = c.getInt("gold.verlierer-bonus", 100);

@@ -70,7 +70,7 @@ public abstract class Mutation {
     public boolean requiresAlly() { return false; }
 
     /** Wird diese Mutation in diesem Modus angeboten? */
-    public boolean availableIn(ArenaMode mode) { return !(requiresAlly() && mode == ArenaMode.FFA); }
+    public boolean availableIn(ArenaMode mode) { return !((requiresAlly() || tags.contains("team")) && mode == ArenaMode.FFA); }
 
     /** Stat-Quelle für {@link PlayerStats}; der Spielkern entfernt sie bei onRemove automatisch. */
     protected final String source() { return "mut:" + id; }

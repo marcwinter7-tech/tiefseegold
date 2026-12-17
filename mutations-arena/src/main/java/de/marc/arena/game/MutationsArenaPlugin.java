@@ -26,10 +26,27 @@ public final class MutationsArenaPlugin extends JavaPlugin {
     private ArenaManager arenas;
     private de.marc.arena.game.pack.PackService pack;
     private de.marc.arena.game.ui.LobbyCosmos cosmos;
+    private de.marc.arena.game.ui.ParkourService parkour;
+
+    /** Ältere config.yml: neue Gold-Standardwerte übernehmen, alle anderen Einstellungen (z. B. Resource-Pack-Link) bleiben. */
+    private void migrateConfig() {
+        var c = getConfig();
+        int v = c.getInt("config-version", 1);
+        if (v >= 3) return;
+        var d = c.getDefaults();
+        if (d == null) return;
+        for (String k : new String[]{"gold.start", "gold.grundeinkommen", "gold.grundeinkommen-pro-runde", "gold.sieg", "gold.kill", "gold.assist"})
+            c.set(k, d.get(k));
+        if (!c.isSet("zeiten.auf-bereit-warten")) c.set("zeiten.auf-bereit-warten", true);
+        c.set("config-version", 3);
+        saveConfig();
+        getLogger().info("config.yml auf Version 3 aktualisiert (neue Gold-Werte).");
+    }
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        migrateConfig();
         Keys.init(this);
         GameConfig config = new GameConfig(getConfig());
         pack = new de.marc.arena.game.pack.PackService(this);
@@ -84,6 +101,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
                 getLogger().info("Arena-Welt bereit (" + arenas.arenas().size() + " Arenen).");
                 try { var museum = new de.marc.arena.game.ui.Museum(manager); manager.museum(museum); museum.spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Museum", t); }
                 try { cosmos = new de.marc.arena.game.ui.LobbyCosmos(manager); cosmos.spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Lobby-Himmel", t); }
+                try { parkour = new de.marc.arena.game.ui.ParkourService(manager); parkour.start(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Sternenpfad", t); }
                 for (Player p : getServer().getOnlinePlayers()) {
                     if (config.localJoinLobby) {
                         manager.bringToLobby(p);
@@ -112,6 +130,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (cosmos != null) cosmos.stop();
+        if (parkour != null) parkour.stop();
         try {
             if (pack != null) pack.stop();
         } catch (Throwable t) {

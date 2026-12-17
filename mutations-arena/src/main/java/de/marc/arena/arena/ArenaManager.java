@@ -260,6 +260,9 @@ public class ArenaManager implements ArenaService {
         text("text_museum_hall", "<gradient:#FFE14D:#FF6BD5:#4DFFF3><bold>MUTATIONS-MUSEUM</bold></gradient>\n<gray>Deine gezogenen Mutationen · Rechtsklick für Details</gray>", mm);
         text("text_museum_secret", "<gradient:#FF6BD5:#FFE14D:#7CFF8A:#4DFFF3:#8B7BFF><bold>✦ SECRET ✦</bold></gradient>", mm);
         text("text_museum_cursed", "<gradient:#D6FF9A:#8BFF3A:#2E5E12><bold>☠ VERFLUCHT ☠</bold></gradient>", mm);
+        text("text_parkour", "<gradient:#C58BFF:#4DFFF3><bold>✦ Sternenpfad ✦</bold></gradient>\n<gray>Jump & Run über die Inseln · auf die Platte treten", mm);
+        text("text_parkour_cp", "<aqua>Kontrollpunkt", mm);
+        text("text_parkour_end", "<gradient:#FFE14D:#FF6BD5><bold>Ziel</bold></gradient>", mm);
         for (int[] m : lobby.marker("item_shop")) item(m, Material.EMERALD);
         for (int[] m : lobby.marker("item_altar")) item(m, Material.AMETHYST_SHARD);
     }

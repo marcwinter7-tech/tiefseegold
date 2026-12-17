@@ -79,9 +79,9 @@ public final class ShopCatalog {
                 l -> l.has(HELMET) || l.has(CHEST) || l.has(LEGS) || l.has(BOOTS), "Benötigt ein Rüstungsteil");
         ench(FEATHER, "Federfall", "Weniger Fallschaden (Stiefel).", 4, new int[]{80, 120, 160, 220},
                 l -> l.has(BOOTS), "Benötigt Stiefel");
-        ench(POWER, "Stärke", "Mehr Pfeilschaden (Bogen).", 5, new int[]{150, 220, 300, 400, 550}, l -> l.has(BOW), "Benötigt einen Bogen");
-        ench(PUNCH, "Schlag", "Pfeile stoßen zurück (Bogen).", 2, new int[]{200, 350}, l -> l.has(BOW), "Benötigt einen Bogen");
-        ench(FLAME, "Flamme", "Pfeile setzen in Brand (Bogen).", 1, new int[]{300}, l -> l.has(BOW), "Benötigt einen Bogen");
+        ench(POWER, "Stärke", "Mehr Pfeilschaden (Bogen).", 5, new int[]{300, 440, 600, 800, 1100}, l -> l.has(BOW), "Benötigt einen Bogen");
+        ench(PUNCH, "Schlag", "Pfeile stoßen zurück (Bogen).", 2, new int[]{400, 700}, l -> l.has(BOW), "Benötigt einen Bogen");
+        ench(FLAME, "Flamme", "Pfeile setzen in Brand (Bogen).", 1, new int[]{600}, l -> l.has(BOW), "Benötigt einen Bogen");
         ench(QUICK_CHARGE, "Schnellladen", "Armbrust lädt schneller.", 3, new int[]{150, 250, 350}, l -> l.has(CROSSBOW), "Benötigt eine Armbrust");
         ench(MULTISHOT, "Mehrfachschuss", "Armbrust feuert drei Pfeile.", 1, new int[]{400}, l -> l.has(CROSSBOW), "Benötigt eine Armbrust");
         ench(PIERCING, "Durchschuss", "Armbrust-Pfeile durchbohren Ziele.", 3, new int[]{120, 200, 300}, l -> l.has(CROSSBOW), "Benötigt eine Armbrust");
