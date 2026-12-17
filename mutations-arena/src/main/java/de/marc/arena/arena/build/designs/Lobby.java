@@ -734,7 +734,7 @@ public final class Lobby extends ArenaDesign {
                 double a = Math.atan2(y - cy, x);
                 double ray = Math.abs(Math.sin(a * 6));
                 String s;
-                if (d < rin + 0.8) s = "crying_obsidian";
+                if (d < rin + 0.8) s = ray < 0.2 ? "waxed_cut_copper" : "chiseled_polished_blackstone";
                 else if (d > rout - 0.5) s = ray < 0.2 ? "gilded_blackstone" : "polished_blackstone_bricks";
                 else s = ray < 0.2 ? "waxed_chiseled_copper" : "polished_blackstone";
                 for (int z = z0; z <= z0 + 1; z++) if (y >= 0 || d > rin + 1.5) c.set(x, y, z, s);

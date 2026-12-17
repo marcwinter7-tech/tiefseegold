@@ -21,7 +21,7 @@ public final class Riesengarten extends ArenaDesign {
     @Override public String icon() { return "DANDELION"; }
     @Override public int playRadius() { return 34; }
     @Override public int spawnRadius() { return 30; }
-    @Override public long time() { return 4500; }
+    @Override public long time() { return 6000; }
     @Override public String biome() { return "meadow"; }
     @Override public int[] skyColors() { return new int[]{0x6DB4F2, 0xE6F6FF}; }
     @Override public int minY() { return -3; }

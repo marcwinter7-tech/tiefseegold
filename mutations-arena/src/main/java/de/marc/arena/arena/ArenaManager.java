@@ -210,24 +210,41 @@ public class ArenaManager implements ArenaService {
     public void applyLobbyAmbience(Player p) {
         p.setPlayerTime(lobbyDesign.time(), false);
         p.setPlayerWeather(WeatherType.CLEAR);
-        WorldBorder wb = Bukkit.createWorldBorder();
-        wb.setCenter(0.5, 0.5);
-        wb.setSize(lobbyDesign.playRadius() * 2.0 + 4);
-        wb.setWarningDistance(0);
-        wb.setDamageAmount(0);
-        wb.setDamageBuffer(1000);
-        p.setWorldBorder(wb);
+        p.setWorldBorder(null);   // keine sichtbare Grenze in der Lobby (Rand und Absturz-Schutz reichen)
+    }
+
+    /** Zuletzt angewandte Umgebung je Spieler: "lobby", "slot0".."slot3" oder "". */
+    private final Map<java.util.UUID, String> zones = new java.util.HashMap<>();
+
+    /**
+     * Tageszeit und Wetter beim Wechsel zwischen Lobby und Arenen: Lobby immer Nacht (Sternwarte),
+     * jede Arena mit ihrer eigenen Zeit (z. B. Friedhof Nacht, Pharaonengrab Tag). Nur beim Wechsel –
+     * so bleiben Event-Zeiten (Blutmond) innerhalb einer Arena unangetastet.
+     */
+    private void syncZone(Player p, Location l) {
+        String zone = "";
+        SlotInstance inst = null;
+        if (isInLobby(l)) zone = "lobby";
+        else for (int i = 0; i < 4; i++) if (instances[i] != null && instances[i].contains(l)) { zone = "slot" + i; inst = instances[i]; break; }
+        if (zone.isEmpty() || zone.equals(zones.get(p.getUniqueId()))) return;
+        zones.put(p.getUniqueId(), zone);
+        if (inst != null) inst.applyAmbience(p);
+        else applyLobbyAmbience(p);
     }
 
     /** Wer in der Lobby herunterfällt, landet wieder am Spawn. */
     private void startLobbyGuard() {
         if (lobbyTask != null) lobbyTask.cancel();
         lobbyTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            java.util.Set<java.util.UUID> seen = new java.util.HashSet<>();
             for (Player p : world.getPlayers()) {
                 Location l = p.getLocation();
                 if (l.getX() * l.getX() + l.getZ() * l.getZ() < 120 * 120 && l.getY() < LOBBY_Y - 30)
                     p.teleport(lobbySpawn());
+                seen.add(p.getUniqueId());
+                syncZone(p, l);
             }
+            zones.keySet().retainAll(seen);
         }, 20L, 10L);
     }
 

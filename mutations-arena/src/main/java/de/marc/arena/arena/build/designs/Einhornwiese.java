@@ -21,7 +21,7 @@ public final class Einhornwiese extends ArenaDesign {
     @Override public String icon() { return "PINK_PETALS"; }
     @Override public int playRadius() { return 34; }
     @Override public int spawnRadius() { return 30; }
-    @Override public long time() { return 12200; }
+    @Override public long time() { return 6000; }
     @Override public String biome() { return "cherry_grove"; }
     @Override public int[] skyColors() { return new int[]{0x8A7FE8, 0xFFC4E1}; }
     @Override public int minY() { return -3; }

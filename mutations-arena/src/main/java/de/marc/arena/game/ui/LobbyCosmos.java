@@ -139,7 +139,6 @@ public final class LobbyCosmos {
         Location v = marker("sky_vortex");
         if (v != null) {
             Location at = v.clone().add(0, 0.5, 0.5);
-            item(at, "lob_halo_violet", 6.2f, Display.Billboard.CENTER);
             spin(item(at, "lob_vortex_a", 3.7f, null), new Quaternionf(), new Vector3f(0, 0, 1), 1.5, 0, 20);
             spin(item(at, "lob_vortex_b", 3.1f, null), new Quaternionf(), new Vector3f(0, 0, 1), -2.1, 1, 20);
         }
@@ -204,12 +203,12 @@ public final class LobbyCosmos {
     }
 
     private void aurora(Location c) {
-        // Bogen im Norden hinter dem Observatorium; jede Bahn zeigt zur Mitte
-        int n = 15;
+        // Bogen im Süden hinter dem Sternentor (dort stehen keine Planeten); jede Bahn zeigt zur Mitte
+        int n = 13;
         for (int i = 0; i < n; i++) {
-            double a = Math.toRadians(-160 + i * (140.0 / (n - 1)));    // -160°..-20° (Norden = -z)
-            double r = 60 + Math.sin(i * 0.9) * 4;
-            Location at = c.clone().add(Math.cos(a) * r, 56 + Math.sin(i * 1.7) * 3, Math.sin(a) * r);
+            double a = Math.toRadians(48 + i * (84.0 / (n - 1)));       // 48°..132° (Süden = +z)
+            double r = 74 + Math.sin(i * 0.9) * 3;
+            Location at = c.clone().add(Math.cos(a) * r, 30 + Math.sin(i * 1.7) * 3, Math.sin(a) * r);
             float yaw = (float) (-a - Math.PI / 2);   // Ebene (Normale +z) zur Mitte drehen
             ItemDisplay e = item(at, "lob_aurora", 14f, null);
             Quaternionf q = new Quaternionf().rotateY(yaw);

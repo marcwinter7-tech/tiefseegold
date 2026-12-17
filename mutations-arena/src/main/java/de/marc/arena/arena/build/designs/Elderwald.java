@@ -19,7 +19,7 @@ public final class Elderwald extends ArenaDesign {
     @Override public String icon() { return "MOSS_BLOCK"; }
     @Override public int playRadius() { return 34; }
     @Override public int spawnRadius() { return 30; }
-    @Override public long time() { return 13600; }
+    @Override public long time() { return 13400; }
     @Override public String biome() { return "dark_forest"; }
     @Override public int[] skyColors() { return new int[]{0x0F1A33, 0x3D6B5C}; }
     @Override public int minY() { return -3; }

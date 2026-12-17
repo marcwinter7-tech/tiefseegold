@@ -16,7 +16,7 @@ public final class Eisfeld extends ArenaDesign {
     @Override public String icon() { return "PACKED_ICE"; }
     @Override public int playRadius() { return 34; }
     @Override public int spawnRadius() { return 30; }
-    @Override public long time() { return 5000; }
+    @Override public long time() { return 6000; }
     @Override public String weather() { return "downfall"; }
     @Override public String biome() { return "snowy_taiga"; }
     @Override public int[] skyColors() { return new int[]{0x8FB3D9, 0xEEF4FA}; }

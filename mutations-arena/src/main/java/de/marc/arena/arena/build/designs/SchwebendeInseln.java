@@ -20,7 +20,7 @@ public final class SchwebendeInseln extends ArenaDesign {
     @Override public String icon() { return "GRASS_BLOCK"; }
     @Override public int playRadius() { return 35; }
     @Override public int spawnRadius() { return 26; }
-    @Override public long time() { return 4000; }
+    @Override public long time() { return 6000; }
     @Override public String biome() { return "meadow"; }
     @Override public int[] skyColors() { return new int[]{0x4F86E8, 0xD6ECFF}; }
     @Override public int minY() { return -4; }

@@ -20,7 +20,7 @@ public final class Kirschgarten extends ArenaDesign {
     @Override public String icon() { return "CHERRY_LEAVES"; }
     @Override public int playRadius() { return 34; }
     @Override public int spawnRadius() { return 30; }
-    @Override public long time() { return 1500; }
+    @Override public long time() { return 6000; }
     @Override public String biome() { return "cherry_grove"; }
     @Override public int[] skyColors() { return new int[]{0x78A8EC, 0xFFD9E6}; }
     @Override public int minY() { return -3; }

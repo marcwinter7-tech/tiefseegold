@@ -17,7 +17,7 @@ public final class Labyrinth extends ArenaDesign {
     @Override public String icon() { return "AZALEA_LEAVES"; }
     @Override public int playRadius() { return 35; }
     @Override public int spawnRadius() { return 32; }
-    @Override public long time() { return 12600; }
+    @Override public long time() { return 6000; }
     @Override public String biome() { return "forest"; }
     @Override public int[] skyColors() { return new int[]{0x2B2F66, 0xE88F6B}; }
     @Override public int minY() { return -2; }

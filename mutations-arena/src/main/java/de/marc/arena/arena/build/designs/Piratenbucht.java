@@ -22,7 +22,7 @@ public final class Piratenbucht extends ArenaDesign {
     @Override public int playRadius() { return 34; }
     @Override public int spawnRadius() { return 30; }
     @Override public double spawnAngle() { return 45; }
-    @Override public long time() { return 5500; }
+    @Override public long time() { return 6000; }
     @Override public String biome() { return "warm_ocean"; }
     @Override public int[] skyColors() { return new int[]{0x4F9DEB, 0xD5F0FF}; }
     @Override public int minY() { return -3; }

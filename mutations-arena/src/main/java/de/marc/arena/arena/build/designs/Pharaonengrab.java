@@ -20,7 +20,7 @@ public final class Pharaonengrab extends ArenaDesign {
     @Override public String icon() { return "CHISELED_SANDSTONE"; }
     @Override public int playRadius() { return 34; }
     @Override public int spawnRadius() { return 30; }
-    @Override public long time() { return 12300; }
+    @Override public long time() { return 6000; }
     @Override public String biome() { return "desert"; }
     @Override public int[] skyColors() { return new int[]{0x3A2A5C, 0xF2A04E}; }
     @Override public int minY() { return -3; }

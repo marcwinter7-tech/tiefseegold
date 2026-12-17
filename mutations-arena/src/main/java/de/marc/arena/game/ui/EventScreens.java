@@ -31,7 +31,10 @@ public final class EventScreens implements ArenaEvent.Host {
             boolean pack = Screen.pack(p);
             if (pack) {
                 Component title = Screen.behind(name, Screen.overlay("title_band", null), Screen.overlay("ev_kicker_" + m.id(), null));
-                Screen.title(p, title, Component.text(m.sub(), NamedTextColor.WHITE), 4, 52, 12);
+                de.marc.arena.game.pack.Glyphs.Line small = Screen.g().line("ev_sub");
+                Component sub = small != null ? Component.text(small.translate(m.sub()), NamedTextColor.WHITE)
+                        : Component.text(m.sub(), NamedTextColor.WHITE);
+                Screen.title(p, title, sub, 4, 52, 12);
                 Screen.sound(p, m.laune() ? "event.laune" : "event.alarm", 1f, 1f);
                 de.marc.arena.game.util.Chat.send(p, Component.text().append(Screen.glyph("chat_ev_" + m.id(), null)).append(Component.text(" "))
                         .append(Component.text(m.laune() ? "Arena-Laune: " : "Ereignis: ", m.color()))

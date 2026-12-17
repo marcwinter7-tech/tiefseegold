@@ -21,7 +21,7 @@ public final class UhrwerkFabrik extends ArenaDesign {
     @Override public String icon() { return "CLOCK"; }
     @Override public int playRadius() { return 34; }
     @Override public int spawnRadius() { return 30; }
-    @Override public long time() { return 12800; }
+    @Override public long time() { return 18000; }
     @Override public String biome() { return "plains"; }
     @Override public int[] skyColors() { return new int[]{0x2E2236, 0xE0884E}; }
     @Override public int minY() { return -2; }

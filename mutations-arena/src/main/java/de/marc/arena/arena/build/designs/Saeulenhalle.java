@@ -17,7 +17,7 @@ public final class Saeulenhalle extends ArenaDesign {
     @Override public String icon() { return "QUARTZ_PILLAR"; }
     @Override public int playRadius() { return 35; }
     @Override public int spawnRadius() { return 30; }
-    @Override public long time() { return 12250; }
+    @Override public long time() { return 6000; }
     @Override public String biome() { return "plains"; }
     @Override public int[] skyColors() { return new int[]{0x3D4E8C, 0xF2A15E}; }
     @Override public int minY() { return -4; }

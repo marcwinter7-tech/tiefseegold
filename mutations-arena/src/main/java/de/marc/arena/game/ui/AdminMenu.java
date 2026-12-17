@@ -159,9 +159,9 @@ public final class AdminMenu extends Menu {
         if (slot == 45 && view != View.MAIN) { view = View.MAIN; render(); return; }
         switch (view) {
             case MAIN -> clickMain(slot, type);
-            case GIVE_RARITY -> { if (slot >= 20 && slot <= 25) giveRandom(Rarity.values()[slot - 20]); }
+            case GIVE_RARITY -> { if (slot >= 20 && slot < 20 + Rarity.values().length) giveRandom(Rarity.values()[slot - 20]); }
             case DRAFT_RARITY -> {
-                if (slot >= 20 && slot <= 25) forceDraft(Rarity.values()[slot - 20], type.isShiftClick());
+                if (slot >= 20 && slot < 20 + Rarity.values().length) forceDraft(Rarity.values()[slot - 20], type.isShiftClick());
                 else if (slot == 31) forceDraft(null, type.isShiftClick());
             }
             case SIDES -> clickSides(slot, type);

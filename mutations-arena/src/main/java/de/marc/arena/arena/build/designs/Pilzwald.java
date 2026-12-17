@@ -17,7 +17,7 @@ public final class Pilzwald extends ArenaDesign {
     @Override public String icon() { return "RED_MUSHROOM_BLOCK"; }
     @Override public int playRadius() { return 34; }
     @Override public int spawnRadius() { return 30; }
-    @Override public long time() { return 13200; }
+    @Override public long time() { return 18000; }
     @Override public String biome() { return "mushroom_fields"; }
     @Override public int[] skyColors() { return new int[]{0x3B2A5C, 0xC98BB0}; }
     @Override public int minY() { return -2; }

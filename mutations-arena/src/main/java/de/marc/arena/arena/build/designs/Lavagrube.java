@@ -17,7 +17,7 @@ public final class Lavagrube extends ArenaDesign {
     @Override public String icon() { return "MAGMA_BLOCK"; }
     @Override public int playRadius() { return 34; }
     @Override public int spawnRadius() { return 30; }
-    @Override public long time() { return 13600; }
+    @Override public long time() { return 18000; }
     @Override public String biome() { return "basalt_deltas"; }
     @Override public int[] skyColors() { return new int[]{0x2A0F12, 0x8C3A1E}; }
     @Override public int minY() { return -4; }

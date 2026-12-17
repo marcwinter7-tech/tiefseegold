@@ -197,8 +197,9 @@ public final class SlotInstance implements ArenaInstance {
             if (p == null) continue;
             p.setWorldBorder(null);
             p.setVisualFire(TriState.NOT_SET);
-            p.resetPlayerTime();
-            p.resetPlayerWeather();
+            // Wer noch in der Arena steht, behält ihre Tageszeit; draußen übernimmt die Lobby (ArenaManager)
+            if (contains(p.getLocation())) applyAmbience(p);
+            else { p.resetPlayerTime(); p.resetPlayerWeather(); }
         }
         borders.clear();
         outsideSeconds.clear();
