@@ -207,7 +207,7 @@ public final class SlotInstance implements ArenaInstance {
         age = 0;
     }
 
-    void applyAmbience(Player p) {
+    public void applyAmbience(Player p) {
         p.setPlayerTime(type.design().time(), false);
         p.setPlayerWeather("downfall".equals(type.design().weather()) ? WeatherType.DOWNFALL : WeatherType.CLEAR);
     }

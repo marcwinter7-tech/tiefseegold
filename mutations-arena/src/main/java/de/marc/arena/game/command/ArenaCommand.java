@@ -185,6 +185,8 @@ public final class ArenaCommand implements TabExecutor {
             loc = inst.center().clone().add(0, 2, 0);
         }
         p.teleport(loc);
+        // Vorschau mit Tageszeit und Wetter der Arena
+        if (inst instanceof de.marc.arena.arena.SlotInstance si && (manager.match() == null || manager.match().player(p) == null)) si.applyAmbience(p);
     }
 
     private void tp(CommandSender sender, String[] args) {
