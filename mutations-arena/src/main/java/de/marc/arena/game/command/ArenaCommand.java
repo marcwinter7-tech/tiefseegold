@@ -86,7 +86,8 @@ public final class ArenaCommand implements TabExecutor {
                 sender.sendMessage(Text.msg("<green>Alle sind in der Lobby."));
             }
             case "draft" -> {
-                if (!(sender instanceof Player p)) { playerOnly(sender); return true; }
+                Player p = sender instanceof Player sp ? sp : (args.length >= 3 ? Bukkit.getPlayerExact(args[2]) : null);
+                if (p == null) { sender.sendMessage(Text.msg("<red>/arena draft <seltenheit> <spieler>")); return true; }
                 de.marc.arena.api.Rarity r = null;
                 if (args.length >= 2) {
                     String a = args[1].toLowerCase(java.util.Locale.ROOT);

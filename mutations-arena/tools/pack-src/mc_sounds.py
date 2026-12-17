@@ -96,6 +96,29 @@ RECIPES.update({
                           ('block/end_portal/endportal', 0.1, 0.45, 1.2), ('block/amethyst/shimmer', 0.2, 0.8, 1.2),
                           ('note/pling', 0.3, 0.6, st(12)), ('note/pling', 0.45, 0.6, st(16)), ('note/pling', 0.6, 0.7, st(19)),
                           ('note/pling', 0.75, 0.8, st(24))],
+    # große Animationen (Artefakt „Draft-Animationen ingame“)
+    'draft.secret.heart': [('mob/warden/heartbeat_1', 0, 1.0, 0.85), ('note/bd', 0, 0.5, 0.5), ('note/bd', 0.2, 0.4, 0.45)],
+    'draft.secret.drone': [('portal/portal', 0, 0.5, 0.5), ('block/beacon/ambient', 0, 0.6, 0.5), ('ambient/cave/cave13', 1.0, 0.4, 0.7),
+                           ('portal/portal', 3.5, 0.6, 0.6), ('block/beacon/ambient', 4.0, 0.7, 0.6), ('mob/warden/sonic_charge1', 6.3, 0.6, 0.7)],
+    'draft.secret.suck': [('mob/warden/sonic_charge2', 0, 0.9, 1.2), ('portal/trigger', 0, 0.5, 2.0)],
+    'draft.secret.choir': [('synth:choir', 0, 1.0, 1.0), ('block/beacon/activate', 0, 0.35, 1.5), ('block/amethyst/shimmer', 0.3, 0.4, 1.4),
+                           ('note/bell', 0.5, 0.25, st(12)), ('note/bell', 1.6, 0.25, st(17)), ('note/bell', 2.7, 0.25, st(19)), ('note/bell', 3.8, 0.3, st(24))],
+    'draft.myth.drum': [('note/bd', 0, 1.0, 0.5), ('random/explode1', 0, 0.22, 1.7), ('block/campfire/crackle1', 0.02, 0.4, 1.0), ('note/bd', 0, 0.6, 0.7)],
+    'draft.myth.rumble': [('ambient/weather/thunder1', 0, 0.5, 0.5), ('fire/fire', 0, 0.6, 0.6), ('mob/blaze/breathe1', 1.0, 0.5, 0.5),
+                          ('fire/fire', 1.5, 0.8, 0.7), ('mob/blaze/breathe2', 2.5, 0.6, 0.6), ('ambient/weather/thunder2', 2.8, 0.5, 0.6)],
+    'draft.myth.eclipse': [('block/bell/resonate', 0, 0.9, 0.55), ('block/beacon/deactivate', 0, 0.7, 0.5), ('mob/warden/sonic_charge1', 0.1, 0.6, 0.7)],
+    'draft.myth.whistle': [('item/elytra/elytra_loop', 0, 0.9, 2.0), ('mob/ghast/fireball4', 0.55, 0.7, 0.6), ('fire/ignite', 0.2, 0.6, 0.6)],
+    'draft.myth.impact': [('random/explode2', 0, 1.0, 0.7), ('item/trident/thunder1', 0, 0.8, 0.9), ('mob/blaze/death', 0.05, 0.5, 0.6),
+                          ('fire/fire', 0.1, 0.9, 0.8), ('note/bd', 0, 0.9, 0.5), ('ui/toast/challenge_complete', 0.25, 0.7, 0.8),
+                          ('event/raid/raidhorn_01', 0.3, 0.45, 0.9)],
+    'draft.curse.glitch': [('synth:static', 0, 0.7, 1.0), ('block/sculk/break1', 0, 0.6, 1.8), ('mob/vex/hurt1', 0.05, 0.25, 1.9)],
+    'draft.curse.chain': [('block/chain/step1', 0, 0.8, 1.2), ('block/chain/step3', 0.08, 0.7, 1.0), ('block/chain/step5', 0.16, 0.6, 1.3)],
+    'draft.curse.drone': [('ambient/nether/soulsand_valley/mood1', 0, 0.7, 0.8), ('ambient/nether/soulsand_valley/whisper1', 0.5, 0.8, 0.8),
+                          ('mob/vex/idle1', 1.5, 0.5, 0.5), ('ambient/nether/soulsand_valley/whisper1', 2.5, 0.8, 0.7), ('mob/vex/idle2', 3.2, 0.5, 0.45)],
+    'draft.curse.void': [('portal/trigger', 0, 0.7, 0.7), ('mob/warden/sonic_charge2', 0, 0.6, 0.6)],
+    'draft.curse.burst': [('mob/warden/sonic_boom1', 0, 0.8, 0.7), ('block/chain/break1', 0, 0.9, 0.9), ('block/chain/break2', 0.05, 0.9, 1.1),
+                          ('random/glass1', 0.02, 0.7, 0.8), ('synth:static', 0, 0.6, 1.0), ('mob/wither/idle1', 0.2, 0.5, 0.8),
+                          ('note/bell', 0.3, 0.6, st(-6)), ('note/bell', 0.5, 0.6, st(-5))],
     'draft.reveal.7': [('item/totem/use_totem', 0, 0.8, 1.2), ('ui/toast/challenge_complete', 0.05, 1.0, 1.1),
                        ('block/amethyst/shimmer', 0, 0.8, 1.3), ('note/bell', 0.1, 0.6, st(12)), ('note/bell', 0.3, 0.6, st(16))],
     'draft.pick.7': [('item/totem/use_totem', 0, 0.9, 1.0), ('block/end_portal/endportal', 0, 0.5, 1.3),
@@ -104,7 +127,80 @@ RECIPES.update({
 })
 MAXLEN = {'draft.charge.6': 1.6, 'draft.curse': 3.0, 'draft.reveal.6': 3.0, 'draft.pick.6': 3.0, 'draft.charge.7': 2.2,
           'draft.secret.rise': 1.8, 'draft.secret.dark': 1.6, 'draft.secret.boom': 5.0, 'draft.reveal.7': 4.0, 'draft.pick.7': 4.5,
+          'draft.secret.drone': 8.6, 'draft.myth.rumble': 4.4, 'draft.curse.drone': 4.6, 'draft.secret.choir': 6.5,
+          'draft.myth.impact': 4.0, 'draft.curse.burst': 4.0, 'draft.secret.heart': 1.0, 'draft.myth.drum': 0.9,
+          'draft.myth.eclipse': 2.2, 'draft.myth.whistle': 1.15, 'draft.curse.void': 1.5, 'draft.curse.glitch': 0.5,
           'start.fight': 2.6, 'match.rise': 1.8, 'event.drone': 4.0, 'end.eliminated': 3.5, 'match.anthem': 6.0}
+
+
+# ---- synthetische Ebenen (wo Minecraft keinen passenden Klang hat) ----
+def _reverb(x, secs=2.6, wet=0.45, seed=4):
+    r = np.random.RandomState(seed)
+    n = int(secs * RATE)
+    ir = r.randn(n) * np.exp(-np.linspace(0, 6, n))
+    ir[0] = 1.0
+    L = len(x) + n
+    nfft = 1 << (L - 1).bit_length()
+    y = np.fft.irfft(np.fft.rfft(x, nfft) * np.fft.rfft(ir, nfft), nfft)[:L]
+    y = y / (np.max(np.abs(y)) or 1) * (np.max(np.abs(x)) or 1)
+    out = np.zeros(L)
+    out[:len(x)] += x * (1 - wet)
+    out += y * wet
+    return out
+
+
+def synth_choir():
+    """Engelschor „Aah“: Sägezahn-Stimmen (additiv) mit Vokal-Formanten 800/1150/2900 Hz, Vibrato, Hall."""
+    chords = [[261.6, 329.6, 392.0, 523.3, 659.3], [349.2, 440.0, 523.3, 698.5, 880.0],
+              [392.0, 493.9, 587.3, 784.0, 987.8], [261.6, 392.0, 523.3, 659.3, 1046.5]]
+    total = int(5.8 * RATE)
+    out = np.zeros(total)
+    r = np.random.RandomState(8)
+
+    def formant(f):
+        return (1.0 * np.exp(-((f - 800) / 110) ** 2) + 0.55 * np.exp(-((f - 1150) / 130) ** 2)
+                + 0.22 * np.exp(-((f - 2900) / 200) ** 2) + 0.03)
+    for ci, notes in enumerate(chords):
+        t0 = ci * 1.1
+        dur = 3.4 if ci == 3 else 1.7
+        n = int(dur * RATE)
+        t = np.arange(n) / RATE
+        env = np.minimum(1, t / 0.45) * np.minimum(1, (dur - t) / 0.7)
+        env = np.clip(env, 0, 1)
+        sig = np.zeros(n)
+        for f0 in notes:
+            for det in (-0.006, 0.0, 0.005):
+                f = f0 * (1 + det)
+                vib = 5.2 + r.rand() * 0.6
+                phase = 2 * np.pi * (f * t + (f * 0.006 / vib) * np.sin(2 * np.pi * vib * t + r.rand() * 6))
+                for h in range(1, int(4200 / f) + 1):
+                    sig += formant(f * h) / h * np.sin(h * phase)
+        s0 = int(t0 * RATE)
+        seg = sig * env
+        out[s0:s0 + n] += seg[:max(0, total - s0)]
+    out = _reverb(out, 2.8, 0.5)
+    return out / (np.max(np.abs(out)) or 1) * 0.9
+
+
+def synth_static():
+    """Digitales Knistern/Stottern für den Glitch."""
+    r = np.random.RandomState(12)
+    n = int(0.42 * RATE)
+    x = np.zeros(n)
+    pos = 0
+    while pos < n:
+        ln = int(RATE * (0.006 + r.rand() * 0.03))
+        kind = r.rand()
+        seg = r.randn(min(ln, n - pos)) if kind < 0.5 else np.sign(np.sin(np.arange(min(ln, n - pos)) * (0.05 + r.rand() * 0.4)))
+        x[pos:pos + len(seg)] = seg * (0.3 + r.rand() * 0.7)
+        pos += ln + int(RATE * r.rand() * 0.015)
+    # grob quantisiert (Bitcrush)
+    x = np.round(x * 6) / 6
+    return x * np.linspace(1, 0.3, n)
+
+
+SYNTH = {'choir': synth_choir, 'static': synth_static}
+_SYNTH_CACHE = {}
 
 
 def fetch(version_json, cache):
@@ -117,6 +213,11 @@ def fetch(version_json, cache):
 
 
 def load(objects, cache, rel, pitch):
+    if rel.startswith('synth:'):
+        k = rel[6:]
+        if k not in _SYNTH_CACHE:
+            _SYNTH_CACHE[k] = SYNTH[k]()
+        return _SYNTH_CACHE[k]
     key = 'minecraft/sounds/%s.ogg' % rel
     h = objects[key]['hash']
     path = os.path.join(cache, 'objects', h[:2], h)

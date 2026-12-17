@@ -782,5 +782,117 @@
         "stream": false
       }
     ]
+  },
+  "draft.secret.heart": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/secret/heart",
+        "stream": false
+      }
+    ]
+  },
+  "draft.secret.drone": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/secret/drone",
+        "stream": false
+      }
+    ]
+  },
+  "draft.secret.suck": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/secret/suck",
+        "stream": false
+      }
+    ]
+  },
+  "draft.secret.choir": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/secret/choir",
+        "stream": false
+      }
+    ]
+  },
+  "draft.myth.drum": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/myth/drum",
+        "stream": false
+      }
+    ]
+  },
+  "draft.myth.rumble": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/myth/rumble",
+        "stream": false
+      }
+    ]
+  },
+  "draft.myth.eclipse": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/myth/eclipse",
+        "stream": false
+      }
+    ]
+  },
+  "draft.myth.whistle": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/myth/whistle",
+        "stream": false
+      }
+    ]
+  },
+  "draft.myth.impact": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/myth/impact",
+        "stream": false
+      }
+    ]
+  },
+  "draft.curse.glitch": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/curse/glitch",
+        "stream": false
+      }
+    ]
+  },
+  "draft.curse.chain": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/curse/chain",
+        "stream": false
+      }
+    ]
+  },
+  "draft.curse.drone": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/curse/drone",
+        "stream": false
+      }
+    ]
+  },
+  "draft.curse.void": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/curse/void",
+        "stream": false
+      }
+    ]
+  },
+  "draft.curse.burst": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/curse/burst",
+        "stream": false
+      }
+    ]
   }
 }

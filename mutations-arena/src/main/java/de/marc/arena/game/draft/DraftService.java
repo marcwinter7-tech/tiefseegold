@@ -113,8 +113,16 @@ public final class DraftService {
         withSeen.addAll(offer.seen());
         int[] weights = cfg.draftWeights(offer.number());
         boolean specialDrawn = false;
+        // erzwungen Mythisch/Verflucht/Secret: genau eine solche Karte, die anderen beiden normal
+        boolean forcedOne = offer.forced() != null && (offer.forced().special() || offer.forced() == Rarity.MYTHIC);
+        boolean forcedUsed = false;
         for (int i = 0; i < 3; i++) {
             Rarity rarity = offer.forced() != null ? offer.forced() : rollRarity(weights);
+            if (forcedOne) {
+                rarity = forcedUsed ? rollRarity(weights) : offer.forced();
+                if (rarity == Rarity.MYTHIC && forcedUsed) rarity = Rarity.LEGENDARY;
+                forcedUsed = true;
+            }
             // erzwungene Sonder-Seltenheit: eine Sonderkarte, die anderen beiden normal
             if (offer.forced() != null && offer.forced().special() && specialDrawn) rarity = rollRarity(weights);
             // Sonderziehungen: höchstens eine pro Angebot, Secret nur einmal pro Match und Spieler
@@ -144,6 +152,28 @@ public final class DraftService {
             withSeen.add(m.id());
             offer.seen().add(m.id());
         }
+        centerShowpiece(offer.cards());
+    }
+
+    /** Rang der großen Aufdeck-Animation: Secret vor Mythisch vor Verflucht, sonst 0. */
+    public static int showRank(Rarity r) {
+        return switch (r) {
+            case SECRET -> 3;
+            case MYTHIC -> 2;
+            case CURSED -> 1;
+            default -> 0;
+        };
+    }
+
+    /** Mythisch, Verflucht und Secret liegen immer in der Mitte (die Mitte wird zuletzt aufgedeckt). */
+    static void centerShowpiece(List<Mutation> cards) {
+        if (cards.size() < 2) return;
+        int best = -1;
+        for (int i = 0; i < cards.size(); i++) {
+            int r = showRank(cards.get(i).rarity());
+            if (r > 0 && (best < 0 || r > showRank(cards.get(best).rarity()))) best = i;
+        }
+        if (best >= 0 && best != 1) java.util.Collections.swap(cards, best, 1);
     }
 
     private Rarity rollRarity(int[] weights) {
@@ -219,8 +249,17 @@ public final class DraftService {
         var col = match.manager().collection();
         if (col == null || !col.add(ap.uuid(), proto.id())) return;
         if (player != null) {
+            var msg = Text.mm("<gradient:#C58BFF:#4DFFF3>✦ Neu im Museum:</gradient> " + Text.color(proto.rarity())
+                    + proto.name() + " <dark_gray>(" + col.count(ap.uuid()) + "/" + match.manager().registry().all().size() + ")");
             de.marc.arena.game.util.Chat.send(player, Text.msg("<gradient:#C58BFF:#4DFFF3>Neu im Museum:</gradient> " + Text.color(proto.rarity())
                     + proto.name() + " <dark_gray>(" + col.count(ap.uuid()) + "/" + match.manager().registry().all().size() + ")"));
+            // über der Hotbar, sobald das Draft-Menü zu ist (der Chat ist im Match stumm)
+            match.plugin().getServer().getScheduler().runTaskLater(match.plugin(), () -> {
+                if (!player.isOnline()) return;
+                ap.setActionBarMessage(msg);
+                ap.setActionBarLockUntil(org.bukkit.Bukkit.getCurrentTick() + 90);
+                player.sendActionBar(msg);
+            }, 34L);
             var museum = match.manager().museum();
             if (museum != null) museum.refresh(player);
         }

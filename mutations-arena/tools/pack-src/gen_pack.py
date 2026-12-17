@@ -20,6 +20,7 @@ import gen_draft as D  # noqa: E402
 import gen_shop as SH  # noqa: E402
 import gen_hud as H  # noqa: E402
 import gen_flow as FL  # noqa: E402
+import gen_anim as AN  # noqa: E402
 import icons as IC  # noqa: E402
 from fontreg import FontReg, ascent_for  # noqa: E402
 from mcfont import McFont  # noqa: E402
@@ -92,6 +93,8 @@ def build(assets, pack, out_json):
         reg.bitmap('secret_sparks_%s' % s, D.secret_sparks(k), 'menu', D.BG_Y, x=D.BG_X)
     mb = D.myth_banner(font)
     reg.bitmap('myth_banner', mb, 'menu', 70 - mb.shape[0] // 2, x=88 - mb.shape[1] // 2)
+    # große Animationen (Secret 10 s, Mythisch 7 s, Verflucht 7 s)
+    AN.build(reg, font, cb, mb)
     for k in range(21):
         reg.bitmap('timer_%d' % k, D.timer(k), 'menu', D.TIMER[1], x=D.TIMER[0])
     reg.bitmap('reroll_on', D.reroll(font, True), 'menu', D.REROLL[1], x=D.REROLL[0])
