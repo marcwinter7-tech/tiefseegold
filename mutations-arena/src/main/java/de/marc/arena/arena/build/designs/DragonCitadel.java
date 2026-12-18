@@ -36,6 +36,7 @@ public final class DragonCitadel extends ArenaDesign {
         rnd = new Random(seed());
         mountain(c);
         courtyard(c);
+        courtyardDetails(c);
         dragonHeart(c);
         curtainWall(c);
         gatehouse(c);
@@ -59,37 +60,88 @@ public final class DragonCitadel extends ArenaDesign {
                 Pal.of("blackstone", 4, "basalt[axis=y]", 2, "tuff", 1, "polished_blackstone", 1),
                 Pal.of("blackstone", 3, "deepslate", 2, "magma_block", 1),
                 Pal.of("blackstone", 4, "deepslate", 3, "basalt[axis=y]", 2, "magma_block", 1, "gilded_blackstone", 1), seed());
+        // Gelände außerhalb der Mauer: Hügel, Mulden, verschiedene Böden
+        for (int x = -66; x <= 66; x++)
+            for (int z = -66; z <= 66; z++) {
+                String top = c.get(x, -1, z);
+                if (top == null || top.equals("air")) continue;
+                int h = height(x, z);
+                double n = Noise.n2(x, z, 7, seed() + 21), m = Noise.n2(x, z, 4, seed() + 22);
+                String surf = n > 0.72 ? "soul_soil" : n < 0.2 ? "crimson_nylium" : m > 0.75 ? "cobbled_deepslate" : m < 0.22 ? "tuff" : rnd.nextDouble() < 0.5 ? "blackstone" : "basalt[axis=y]";
+                for (int y = 0; y < h; y++) c.set(x, y, z, y == h - 1 ? surf : Pal.of("blackstone", 3, "deepslate", 1).pick(rnd));
+                if (h > 0 && dist(x, z) > R_WALL + 3) c.set(x, -1, z, "blackstone");
+                if (dist(x, z) > R_WALL + 3) {
+                    if (h == 0) c.set(x, -1, z, surf);
+                    // Bewuchs und Kleinkram
+                    double r = rnd.nextDouble();
+                    String deco = null;
+                    if (surf.equals("crimson_nylium")) deco = r < 0.35 ? "crimson_roots" : r < 0.45 ? "crimson_fungus" : null;
+                    else if (surf.equals("soul_soil")) deco = r < 0.05 ? "soul_fire" : r < 0.08 ? "bone_block[axis=x]" : null;
+                    else if (r < 0.025) deco = "dead_bush";
+                    else if (r < 0.035) deco = "skeleton_skull[rotation=" + rnd.nextInt(16) + "]";
+                    else if (r < 0.04) deco = "pointed_dripstone[vertical_direction=up,thickness=tip]";
+                    else if (r < 0.05) deco = "blackstone_slab[type=bottom]";
+                    else if (r < 0.055) deco = "polished_blackstone_button[face=floor,facing=north]";
+                    if (deco != null) c.set(x, h, z, deco);
+                }
+            }
+        // Weg vom Tor zur Brücke mit Laternenpfosten
+        for (int z = R_WALL + 2; z <= 60; z++)
+            for (int x = -4; x <= 4; x++) {
+                if (c.get(x, -1, z) == null) continue;
+                c.set(x, -1, z, Math.abs(x) == 4 ? "polished_blackstone_brick_slab[type=top]" : (x + z) % 3 == 0 ? "cracked_polished_blackstone_bricks" : "polished_blackstone_bricks");
+                if (Math.abs(x) == 4) c.set(x, 0, z, "polished_blackstone_brick_slab[type=bottom]");
+                if (Math.abs(x) == 4 && z % 7 == 0) { for (int y = 0; y <= 3; y++) c.set(x, y, z, "polished_blackstone_wall"); c.set(x, 4, z, "lantern[hanging=false]"); }
+                for (int y = 0; y <= 6; y++) if (Math.abs(x) < 4) c.clear(x, y, z);
+            }
         // Zerklüftete Felsspitzen am Rand
         for (int k = 0; k < 46; k++) {
             double a = rnd.nextDouble() * Math.PI * 2, r = 38 + rnd.nextDouble() * 18;
             int x = (int) (Math.cos(a) * r), z = (int) (Math.sin(a) * r);
             if (Math.abs(x) < 7 && z > 30) continue;   // Torweg frei
-            int h = 4 + rnd.nextInt(16);
+            int base = height(x, z), h = 4 + rnd.nextInt(16);
             for (int y = 0; y < h; y++) {
                 double rr = 2.6 * (1 - y / (double) h) + 0.4;
                 for (int dx = -3; dx <= 3; dx++)
                     for (int dz = -3; dz <= 3; dz++)
-                        if (dx * dx + dz * dz <= rr * rr) c.set(x + dx, y, z + dz, y > h - 3 ? "basalt[axis=y]" : rnd.nextDouble() < 0.1 ? "magma_block" : "blackstone");
+                        if (dx * dx + dz * dz <= rr * rr) c.set(x + dx, base + y, z + dz, y > h - 3 ? "basalt[axis=y]" : rnd.nextDouble() < 0.1 ? "magma_block" : "blackstone");
             }
         }
-        // Lavatümpel verstreut
+        // Lavatümpel verstreut (in Mulden)
         for (int k = 0; k < 30; k++) {
             double a = rnd.nextDouble() * Math.PI * 2, r = R_WALL + 5 + rnd.nextDouble() * 18;
             int x = (int) (Math.cos(a) * r), z = (int) (Math.sin(a) * r);
             if (Math.abs(x) < 6 && z > 0) continue;
-            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (dx * dx + dz * dz <= 3) { c.set(x + dx, -1, z + dz, "lava"); c.set(x + dx, -2, z + dz, "magma_block"); }
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                int dd = dx * dx + dz * dz;
+                if (dd > 8) continue;
+                for (int y = 0; y < 8; y++) c.clear(x + dx, y, z + dz);
+                c.set(x + dx, -1, z + dz, dd <= 4 ? "lava" : "magma_block");
+                c.set(x + dx, -2, z + dz, "magma_block");
+                if (dd > 4 && dd <= 8) c.set(x + dx, 0, z + dz, rnd.nextBoolean() ? "blackstone_slab[type=bottom]" : "air");
+            }
         }
-        // Lavarisse im Boden außerhalb der Mauer
+        // Lavarisse: Schluchten durch das Gelände
         for (int k = 0; k < 9; k++) {
             double a = k * Math.PI * 2 / 9 + 0.2;
             for (double r = R_WALL + 3; r < 56; r += 0.5) {
                 double w = Math.sin(r * 0.35 + k) * 2.5;
                 int x = (int) Math.round(Math.cos(a) * r - Math.sin(a) * w), z = (int) Math.round(Math.sin(a) * r + Math.cos(a) * w);
                 if (Math.abs(x) < 6 && z > 0) continue;
-                c.set(x, -1, z, rnd.nextDouble() < 0.6 ? "lava" : "magma_block");
+                for (int y = 0; y < 9; y++) c.clear(x, y, z);
+                c.set(x, -1, z, rnd.nextDouble() < 0.7 ? "lava" : "magma_block");
                 c.set(x, -2, z, "magma_block");
             }
         }
+    }
+
+    /** Geländehöhe außerhalb der Mauer (0 im Burgbereich und auf dem Torweg). */
+    private int height(int x, int z) {
+        double d = dist(x, z);
+        if (d < R_WALL + 3 || (Math.abs(x) < 6 && z > 0)) return 0;
+        double ramp = Math.min(1, (d - R_WALL - 3) / 7.0);
+        double n = Noise.n2(x, z, 13, seed() + 31) * 5 + Noise.n2(x, z, 5, seed() + 32) * 2.2;
+        return (int) Math.max(0, Math.round((n - 1.2) * ramp));
     }
 
     // ------------------------------------------------------------------ Burghof
@@ -115,6 +167,79 @@ public final class DragonCitadel extends ArenaDesign {
             c.set(x, 2, z, "campfire[lit=true,signal_fire=false]");
             c.mark("brazier", x, 3, z);
         }
+    }
+
+    /** Mehr Tiefe im Burghof: erhöhte Wege mit Bordstein, Laternen, Trümmer, Lager, Gräber, Übungsplatz, Statuen. */
+    private void courtyardDetails(Canvas c) {
+        // Kreuzwege (Nord–Süd, Ost–West) mit Bordsteinen und Laternen
+        for (int i = -29; i <= 29; i++)
+            for (int w = -3; w <= 3; w++) {
+                for (int[] p : new int[][]{{w, i}, {i, w}}) {
+                    int x = p[0], z = p[1];
+                    double d = dist(x, z);
+                    if (d < 9.6 || d > R_WALL - 2) continue;
+                    boolean curb = Math.abs(w) == 3;
+                    c.set(x, -1, z, curb ? "polished_blackstone_bricks" : (Math.floorMod(i, 4) == 0 ? "chiseled_polished_blackstone" : "polished_blackstone_bricks"));
+                    if (curb) c.set(x, 0, z, "polished_blackstone_brick_slab[type=bottom]");
+                    if (curb && Math.floorMod(i, 6) == 0) { for (int y = 0; y <= 3; y++) c.set(x, y, z, "polished_blackstone_wall"); c.set(x, 4, z, "lantern[hanging=false]"); }
+                }
+            }
+        // Trümmer und Bodenrelief überall
+        for (int k = 0; k < 220; k++) {
+            double a = rnd.nextDouble() * Math.PI * 2, r = 10 + rnd.nextDouble() * (R_WALL - 13);
+            int x = (int) Math.round(Math.cos(a) * r), z = (int) Math.round(Math.sin(a) * r);
+            if (Math.abs(x) <= 3 || Math.abs(z) <= 3) continue;
+            if (!c.isEmpty(x, 0, z)) continue;
+            double q = rnd.nextDouble();
+            String b2 = q < 0.3 ? "cracked_polished_blackstone_bricks" : q < 0.55 ? "polished_blackstone_brick_slab[type=bottom]"
+                    : q < 0.7 ? stairs("polished_blackstone_brick_stairs", Kit.FACES[rnd.nextInt(4)], false) : q < 0.8 ? "cobbled_deepslate_slab[type=bottom]"
+                    : q < 0.88 ? "polished_blackstone_button[face=floor,facing=north]" : q < 0.94 ? "cobweb" : "skeleton_skull[rotation=" + rnd.nextInt(16) + "]";
+            c.set(x, 0, z, b2);
+            if (q < 0.3 && rnd.nextBoolean()) c.set(x, 1, z, "polished_blackstone_brick_slab[type=bottom]");
+        }
+        // NO: Übungsplatz – Zielscheiben, Waffenständer
+        for (int k = 0; k < 4; k++) {
+            int x = 9 + k * 3, z = -14;
+            c.set(x, 0, z, "dark_oak_fence"); c.set(x, 1, z, "dark_oak_fence"); c.set(x, 2, z, "target");
+        }
+        for (int x = 9; x <= 17; x++) { c.set(x, 0, -19, "dark_oak_slab[type=top]"); if (x % 2 == 1) c.set(x, 1, -19, "lightning_rod[facing=up]"); }
+        for (int[] b3 : new int[][]{{19, -11}, {20, -11}, {19, -12}}) c.set(b3[0], 0, b3[1], "barrel[facing=up]");
+        c.set(19, 1, -11, "barrel[facing=up]");
+        // NW: Gräber gefallener Drachenreiter
+        for (int k = 0; k < 6; k++) {
+            int x = -10 - (k % 3) * 4, z = -12 - (k / 3) * 5;
+            c.set(x, 0, z, "polished_blackstone_brick_wall");
+            c.set(x, 1, z, "chiseled_polished_blackstone");
+            c.set(x, 0, z + 1, "polished_blackstone_slab[type=bottom]");
+            c.set(x + 1, 0, z + 1, "candle[candles=" + (1 + k % 3) + ",lit=true]");
+        }
+        // SO: Lager mit Kisten, Fässern, Lagerfeuer und Bänken
+        for (int[] b3 : new int[][]{{10, 12}, {11, 12}, {10, 13}, {12, 15}, {13, 15}}) c.set(b3[0], 0, b3[1], rnd.nextBoolean() ? "barrel[facing=up]" : "spruce_planks");
+        c.set(10, 1, 12, "barrel[facing=up]");
+        c.set(15, 0, 10, "campfire[lit=true,signal_fire=false]");
+        for (int[] l : new int[][]{{13, 10, 'z'}, {17, 10, 'z'}, {15, 8, 'x'}, {15, 12, 'x'}}) c.set(l[0], 0, l[1], "stripped_dark_oak_log[axis=" + (char) l[2] + "]");
+        c.set(18, 0, 15, "anvil[facing=east]");
+        c.set(17, 0, 17, "cauldron");
+        // SW: Drachenstatue auf Sockel
+        statue(c, -14, 14);
+        statue(c, 12, 21);
+    }
+
+    /** Wächter-Drachenstatue: Sockel, Körper, Flügelstummel, Drachenkopf. */
+    private void statue(Canvas c, int x, int z) {
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            c.set(x + dx, 0, z + dz, Math.abs(dx) == 2 || Math.abs(dz) == 2 ? "polished_blackstone_brick_stairs[facing=" + (Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? "west" : "east") : (dz > 0 ? "north" : "south")) + "]" : "polished_blackstone_bricks");
+            if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) c.set(x + dx, 1, z + dz, TRIM);
+        }
+        for (int y = 2; y <= 5; y++) c.set(x, y, z, "polished_blackstone");
+        c.set(x, 4, z - 1, "polished_blackstone_stairs[facing=north,half=top]");
+        c.set(x - 1, 5, z, "polished_blackstone_stairs[facing=east,half=top]");
+        c.set(x + 1, 5, z, "polished_blackstone_stairs[facing=west,half=top]");
+        c.set(x - 2, 6, z, "polished_blackstone_slab[type=bottom]");
+        c.set(x + 2, 6, z, "polished_blackstone_slab[type=bottom]");
+        c.set(x, 6, z, "dragon_head[rotation=0]");
+        c.set(x - 1, 1, z - 2, "candle[candles=3,lit=true]");
+        c.set(x + 1, 1, z - 2, "candle[candles=2,lit=true]");
     }
 
     // ------------------------------------------------------------------ Drachenherz (Mitte)
@@ -196,6 +321,26 @@ public final class DragonCitadel extends ArenaDesign {
                 }
             }
         }
+        // Strebepfeiler innen und Pechnasen (Überhang) außen
+        for (int k = 0; k < 40; k++) {
+            double a = k * Math.PI * 2 / 40;
+            int x = (int) Math.round(Math.cos(a) * (R_WALL - 2.5)), z = (int) Math.round(Math.sin(a) * (R_WALL - 2.5));
+            if (Math.abs(x) <= 6 && z > 0) continue;
+            if (x >= -16 && x <= 16 && z <= -20) continue;
+            String f = Math.abs(x) > Math.abs(z) ? (x > 0 ? "west" : "east") : (z > 0 ? "north" : "south");
+            for (int y = 0; y <= 7; y++) c.set(x, y, z, y == 7 ? "polished_blackstone_brick_stairs[facing=" + f + "]" : wall().pick(rnd));
+            int x2 = (int) Math.round(Math.cos(a) * (R_WALL - 3.5)), z2 = (int) Math.round(Math.sin(a) * (R_WALL - 3.5));
+            for (int y = 0; y <= 3; y++) c.set(x2, y, z2, y == 3 ? "polished_blackstone_brick_stairs[facing=" + f + "]" : wall().pick(rnd));
+        }
+        for (double a = 0; a < Math.PI * 2; a += 0.006) {
+            int x = (int) Math.round(Math.cos(a) * (R_WALL + 2.4)), z = (int) Math.round(Math.sin(a) * (R_WALL + 2.4));
+            if (Math.abs(x) <= 5 && z > 0) continue;
+            if (x >= -16 && x <= 16 && z <= -20) continue;
+            String f = Math.abs(x) > Math.abs(z) ? (x > 0 ? "west" : "east") : (z > 0 ? "north" : "south");
+            c.set(x, 11, z, "polished_blackstone_brick_stairs[half=top,facing=" + f + "]");
+            c.set(x, 12, z, "polished_blackstone_bricks");
+            if (((int) Math.round(a * 60)) % 4 == 0) c.set(x, 10, z, "polished_blackstone_brick_wall");
+        }
         // Wandbanner innen
         for (int k = 0; k < 16; k++) {
             double a = k * Math.PI / 8;
@@ -231,6 +376,14 @@ public final class DragonCitadel extends ArenaDesign {
                 }
                 if (d > r - 1.1) c.set(cx + x, h + 1, cz + z, ((x + z) & 1) == 0 ? "polished_blackstone_brick_wall" : "air");
             }
+        // Sockelstufe und Gesimse
+        for (double a = 0; a < Math.PI * 2; a += 0.05) {
+            int x = (int) Math.round(Math.cos(a) * (r + 1)), z = (int) Math.round(Math.sin(a) * (r + 1));
+            String f = Math.abs(x) > Math.abs(z) ? (x > 0 ? "west" : "east") : (z > 0 ? "north" : "south");
+            c.setIfEmpty(cx + x, 0, cz + z, "polished_blackstone_brick_stairs[facing=" + f + "]");
+            for (int y = 9; y < h - 2; y += 9) c.setIfEmpty(cx + x, y, cz + z, "polished_blackstone_brick_stairs[half=top,facing=" + f + "]");
+            c.setIfEmpty(cx + x, h, cz + z, "polished_blackstone_brick_stairs[half=top,facing=" + f + "]");
+        }
         // Kegeldach
         int top = h + 1;
         double rr = r + 0.8;
@@ -331,6 +484,17 @@ public final class DragonCitadel extends ArenaDesign {
                 c.set(x1 + k, h + 1 + k / 2, z, ROOF);
                 c.set(x2 - k, h + 1 + k / 2, z, ROOF);
             }
+        // Strebepfeiler an den Langseiten, Fialen auf dem Dachfirst
+        for (int z = z1 + 3; z < z2 - 2; z += 5)
+            for (int side : new int[]{-1, 1}) {
+                int x = side < 0 ? x1 - 1 : x2 + 1;
+                for (int y = 0; y <= 20; y++) {
+                    int depth = y < 8 ? 2 : y < 15 ? 1 : 0;
+                    for (int k = 0; k <= depth; k++) c.set(x + side * k, y, z, y == 20 || (k == depth && y % 7 == 6) ? "polished_blackstone_brick_stairs[facing=" + (side < 0 ? "east" : "west") + "]" : wall().pick(rnd));
+                }
+            }
+        for (int z = z1; z <= z2; z += 4) { c.set(0, h + 9, z, "polished_blackstone_wall"); c.set(0, h + 10, z, "lightning_rod[facing=up]"); }
+        for (int z = z1 + 2; z < z2; z += 6) for (int x : new int[]{x1 - 1, x2 + 1}) c.set(x, 17, z, "wither_skeleton_wall_skull[facing=" + (x < 0 ? "west" : "east") + "]");
         // Thron
         c.set(0, 0, z1 + 3, "polished_blackstone_bricks");
         c.set(0, 1, z1 + 3, "polished_blackstone_brick_stairs[facing=south]");
