@@ -13,7 +13,7 @@ import org.bukkit.inventory.PlayerInventory;
 /** Lobby-Hotbar: Shop, Draft, Bereit, Kosmetik, Statistik. (Mutationen: im Museum unter der Lobby.) */
 public final class LobbyItems {
 
-    public static final String SHOP = "shop", DRAFT = "draft", READY = "ready", STATS = "stats", COSMETICS = "cosmetics", MUTATIONS = "mutations";
+    public static final String SHOP = "shop", DRAFT = "draft", READY = "ready", STATS = "stats", COSMETICS = "cosmetics", MUTATIONS = "mutations", EXTRAS = "extras";
 
     private LobbyItems() {}
 
@@ -44,6 +44,7 @@ public final class LobbyItems {
                     .tag(Keys.LOBBY_ITEM, MUTATIONS).build());
         }
         inv.setItem(6, cosmetics());
+        inv.setItem(7, extras());
         inv.setItem(8, stats());
         inv.setHeldItemSlot(active && prep ? 0 : 8);
     }
@@ -53,7 +54,13 @@ public final class LobbyItems {
         PlayerInventory inv = p.getInventory();
         inv.clear();
         inv.setItem(6, cosmetics());
+        inv.setItem(7, extras());
         inv.setItem(8, stats());
+    }
+
+    private static ItemStack extras() {
+        return Items.of(Material.LEAD).name("<gold>Haustier & Musik <gray>(Rechtsklick)")
+                .lore("<gray>Lobby-Haustier wählen und Lobby-Musik wechseln").tag(Keys.LOBBY_ITEM, EXTRAS).build();
     }
 
     private static ItemStack cosmetics() {

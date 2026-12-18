@@ -268,7 +268,7 @@ final class Cinema {
             }
             int specialAt = lifeStart + steps * 6 + 10;
             if (elapsed == specialAt && loser != null) {
-                int next = m.config().lossBase + (m.round() + 1) / 2;
+                int next = m.config().lossBase + (m.round() + 1) / m.config().lossStep(m.mode(), m.isTraining());
                 if (loser.lives() <= 0) {
                     p.sendTitlePart(TitlePart.SUBTITLE, Component.text().append(Component.text("AUSGESCHIEDEN: ", TextColor.color(0xFF4D5E), TextDecoration.BOLD))
                             .append(Component.text(loser.plainName(), loser.color().text, TextDecoration.BOLD)).build());
@@ -394,7 +394,7 @@ final class Cinema {
             int before = livesBefore.getOrDefault(s, s.lives());
             int now = loser ? Math.max(0, before - broken) : before;
             out.append(Component.text(s.plainName() + " ", s.color().text, TextDecoration.BOLD));
-            int hearts = Math.max(1, (Math.max(before, m.config().startLives) + 1) / 2);
+            int hearts = Math.max(1, (Math.max(before, m.config().lives(m.mode(), m.isTraining())) + 1) / 2);
             for (int h = 0; h < hearts; h++) {
                 int lifeIdx = h * 2;
                 String g;

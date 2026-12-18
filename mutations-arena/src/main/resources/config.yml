@@ -1,5 +1,5 @@
 # Version der Standardwerte (das Plugin übernimmt neue Gold-Werte automatisch, alles andere bleibt)
-config-version: 4
+config-version: 5
 
 # MutationsArena – Einstellungen. Alle Zeiten in Sekunden.
 
@@ -17,8 +17,12 @@ zeiten:
   arena-wahl-sekunden: 20   # danach (oder wenn alle bereit sind) entscheidet der Zufall
 
 leben:
-  start: 20                 # Leben pro Seite
-  verlust-basis: 2          # Verlierer verlieren verlust-basis + runde / 2
+  start: 20                 # Leben pro Seite (Solo-Training)
+  start-team: 36            # Leben pro Team im 2-gegen-2 (≈ 16 Runden)
+  start-ffa: 22             # Leben pro Spieler im Jeder gegen jeden (≈ 12 Runden)
+  verlust-basis: 2          # Verlierer verlieren verlust-basis + runde / anstieg
+  anstieg-team: 4           # 2-gegen-2: alle 4 Runden kostet eine Niederlage 1 Leben mehr
+  anstieg-ffa: 3            # Jeder gegen jeden: alle 3 Runden 1 Leben mehr
 
 gold:
   start: 650

@@ -30,6 +30,10 @@ public final class MutationsArenaPlugin extends JavaPlugin {
     private de.marc.arena.game.ui.EmoteService emotes;
     private de.marc.arena.game.stats.TrophyService trophies;
     private static de.marc.arena.game.ui.LeaderboardBoard board;
+    private static de.marc.arena.game.ui.LobbyExtras extras;
+
+    /** Haustiere & Lobby-Musik. */
+    public static de.marc.arena.game.ui.LobbyExtras extras() { return extras; }
 
     /** Ranglistentafel (nach Matchende neu zeichnen). */
     public static de.marc.arena.game.ui.LeaderboardBoard board() { return board; }
@@ -38,7 +42,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
     private void migrateConfig() {
         var c = getConfig();
         int v = c.getInt("config-version", 1);
-        if (v >= 4) return;
+        if (v >= 5) return;
         var d = c.getDefaults();
         if (d == null) return;
         if (v < 3) {
@@ -47,10 +51,12 @@ public final class MutationsArenaPlugin extends JavaPlugin {
             if (!c.isSet("zeiten.auf-bereit-warten")) c.set("zeiten.auf-bereit-warten", true);
         }
         // Version 4: normales Kampfsystem (Schlag-Cooldown), 15 Herzen, −35 % Schaden
-        for (String k : new String[]{"kampf.angriffs-tempo", "kampf.herzen", "kampf.schaden-faktor"}) c.set(k, d.get(k));
-        c.set("config-version", 4);
+        if (v < 4) for (String k : new String[]{"kampf.angriffs-tempo", "kampf.herzen", "kampf.schaden-faktor"}) c.set(k, d.get(k));
+        // Version 5: mehr Runden (Team doppelt, Jeder gegen jeden +25 %)
+        for (String k : new String[]{"leben.start-team", "leben.start-ffa", "leben.anstieg-team", "leben.anstieg-ffa"}) c.set(k, d.get(k));
+        c.set("config-version", 5);
         saveConfig();
-        getLogger().info("config.yml auf Version 4 aktualisiert (Kampfsystem, Herzen, Schaden).");
+        getLogger().info("config.yml auf Version 5 aktualisiert (Kampfsystem, Herzen, Schaden, Rundenzahl).");
     }
 
     @Override
@@ -110,6 +116,24 @@ public final class MutationsArenaPlugin extends JavaPlugin {
             }
         });
 
+        extras = new de.marc.arena.game.ui.LobbyExtras(manager);
+        pm.registerEvents(extras, this);
+        extras.start();
+        org.bukkit.command.TabExecutor extrasCmd = new org.bukkit.command.TabExecutor() {
+            @Override public boolean onCommand(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
+                org.bukkit.entity.Player p = sender instanceof org.bukkit.entity.Player pl ? pl : null;
+                if (args.length >= 2 && sender.hasPermission("arena.admin")) p = getServer().getPlayerExact(args[1]);
+                if (p == null) return true;
+                if (args.length == 0) { extras.open(p); return true; }
+                if (!extras.command(p, command.getName().equalsIgnoreCase("musik"), args[0])) sender.sendMessage(de.marc.arena.game.util.Text.msg("<red>Unbekannt oder gesperrt."));
+                return true;
+            }
+            @Override public java.util.List<String> onTabComplete(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
+                return java.util.List.of();
+            }
+        };
+        register("haustier", extrasCmd);
+        register("musik", extrasCmd);
         register("arenawahl", new org.bukkit.command.TabExecutor() {
             @Override public boolean onCommand(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
                 if (!(sender instanceof org.bukkit.entity.Player p)) return true;
@@ -183,6 +207,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
         if (cosmos != null) cosmos.stop();
         if (parkour != null) parkour.stop();
         if (emotes != null) emotes.stop();
+        if (extras != null) extras.stop();
         if (trophies != null) trophies.stop();
         if (board != null) board.stop();
         try {

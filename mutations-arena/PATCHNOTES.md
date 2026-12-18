@@ -1,3 +1,17 @@
+# MutationsArena – Patch Notes 1.0.1
+
+- **🐾 Lobby-Haustiere:** Ein Begleiter folgt dir in der Lobby. Auswahl über die Leine in der Hotbar oder mit `/haustier`.
+  - Sofort verfügbar: Baby-Fuchs und Kätzchen
+  - Axolotl: 1 Sieg · Frosch: 3 · Biene: 5 · Allay: 8 · Baby-Panda: 12 · Papagei: 15 · Baby-Sniffer: 20 Siege
+  - Rechtsklick auf dein Haustier = Herzchen
+- **🎵 Lobby-Musik zum Wechseln:** 5 eigene Notenblock-Lieder (Sternenwalzer, Kupferglocken, Nachtwind, Arena-Groove, Pixelparty) oder aus. Auswahl im selben Menü oder mit `/musik`. Die Lautstärke stellst du unter „Musikblöcke“ ein.
+- **Längere Matches:**
+  - 2 gegen 2: 36 Leben pro Team, eine Niederlage kostet alle 4 Runden 1 Leben mehr. Das sind im Schnitt etwa doppelt so viele Runden (≈ 16 statt 8).
+  - Jeder gegen jeden: 22 Leben, alle 3 Runden 1 mehr. Das sind etwa 25 % mehr Runden (≈ 12 statt 10).
+- **Jumpscare** erst nach 30 statt 15 Sekunden.
+
+---
+
 # MutationsArena – Patch Notes 1.0.0
 
 Alles, was seit unserer letzten gemeinsamen Runde neu ist.

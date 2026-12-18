@@ -28,6 +28,12 @@ commands:
   arenawahl:
     description: Nächste Arena wählen (wenn du die letzte Runde verloren hast)
     usage: /arenawahl
+  haustier:
+    description: Lobby-Haustier wählen (und Lobby-Musik)
+    usage: /haustier
+  musik:
+    description: Lobby-Musik wechseln (und Haustier)
+    usage: /musik
 permissions:
   arena.admin:
     description: Matches starten/stoppen, Arenen bauen, Mutationen geben

@@ -138,7 +138,7 @@ public final class Match {
         int idx = 0;
         for (List<Player> team : teams) {
             if (team.isEmpty()) continue;
-            Side side = new Side(idx, colors[Math.min(idx, colors.length - 1)], mode == ArenaMode.DUO, m.cfg.startLives);
+            Side side = new Side(idx, colors[Math.min(idx, colors.length - 1)], mode == ArenaMode.DUO, m.cfg.lives(mode, false));
             for (Player p : team) {
                 ArenaPlayer ap = new ArenaPlayer(p);
                 ap.setSide(side);
@@ -355,7 +355,7 @@ public final class Match {
         }
         broadcast("<gradient:#ff5f6d:#ffc371><bold>MUTATIONSARENA</bold></gradient> <gray>– " + mode.displayName());
         broadcast(sb.toString());
-        broadcast("<gray>Jede Seite hat <red>" + cfg.startLives + " ❤ Leben<gray>. Startgold: <gold>" + cfg.startGold + "<gray>.");
+        broadcast("<gray>Jede Seite hat <red>" + cfg.lives(mode, trainingMatch) + " ❤ Leben<gray>. Startgold: <gold>" + cfg.startGold + "<gray>.");
         soundAll(Sound.EVENT_RAID_HORN, 1f, 1f);
         round = 1;
         beginPreparation();
@@ -698,7 +698,7 @@ public final class Match {
     /** Seit wann (Server-Tick) alle außer einem bereit sind; -1 = nicht der Fall. */
     private int allButOneSince = -1, lastScare = -1;
 
-    /** Wartet die Runde nur noch auf einen Spieler, bekommt er nach 15 s (dann alle 20 s) einen Jumpscare – nur er. */
+    /** Wartet die Runde nur noch auf einen Spieler, bekommt er nach 30 s (dann alle 20 s) einen Jumpscare – nur er. */
     private void checkLastNotReady() {
         int now = org.bukkit.Bukkit.getCurrentTick();
         int[] rc = readyCount();
@@ -707,7 +707,7 @@ public final class Match {
             for (ArenaPlayer ap : activePlayers()) if (ap.isOnline() && !ap.ready()) { late = ap; break; }
         if (late == null) { allButOneSince = -1; lastScare = -1; return; }
         if (allButOneSince < 0) allButOneSince = now;
-        boolean first = lastScare < 0 && now - allButOneSince >= 15 * 20;
+        boolean first = lastScare < 0 && now - allButOneSince >= 30 * 20;
         boolean again = lastScare >= 0 && now - lastScare >= 20 * 20;
         if (!first && !again) return;
         lastScare = now;
@@ -1156,7 +1156,7 @@ public final class Match {
         phaseTotal = phaseTicks = cfg.roundEndSeconds * 20;
         frozen.clear();
         cinema.beforeRoundEnd();
-        int loss = cfg.lossBase + round / 2;
+        int loss = cfg.lossBase + round / cfg.lossStep(mode, trainingMatch);
         Map<ArenaPlayer, List<String>> income = new LinkedHashMap<>();
         List<String> summary = new ArrayList<>();
 

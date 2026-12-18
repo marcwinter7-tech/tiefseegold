@@ -14,7 +14,7 @@ public final class GameConfig {
             goldPileDelaySeconds, matchEndSeconds, readySkipSeconds;
     /** true = keine Zeitbegrenzung in der Vorbereitung: die Runde startet, sobald alle „Bereit“ geklickt haben. */
     public final boolean waitForReady;
-    public final int startLives, lossBase;
+    public final int startLives, lossBase, livesTeam, livesFfa, lossStepTeam, lossStepFfa;
     public final int startGold, baseIncome, baseIncomePerRound, winGold, killGold, assistGold, lossStreakGold, lossStreakMax, goldPile;
     public final List<Integer> draftRounds;
     public final int freeRerolls;
@@ -65,6 +65,10 @@ public final class GameConfig {
 
         startLives = c.getInt("leben.start", 20);
         lossBase = c.getInt("leben.verlust-basis", 2);
+        livesTeam = Math.max(1, c.getInt("leben.start-team", 36));
+        livesFfa = Math.max(1, c.getInt("leben.start-ffa", 22));
+        lossStepTeam = Math.max(1, c.getInt("leben.anstieg-team", 4));
+        lossStepFfa = Math.max(1, c.getInt("leben.anstieg-ffa", 3));
 
         startGold = c.getInt("gold.start", 650);
         baseIncome = c.getInt("gold.grundeinkommen", 400);
@@ -152,4 +156,16 @@ public final class GameConfig {
         return draftTable[i];
     }
 
+
+    /** Startleben je Modus (Solo-Training: leben.start). */
+    public int lives(de.marc.arena.api.ArenaMode mode, boolean training) {
+        if (training) return startLives;
+        return mode == de.marc.arena.api.ArenaMode.DUO ? livesTeam : livesFfa;
+    }
+
+    /** Nach wie vielen Runden eine Niederlage 1 Leben mehr kostet. */
+    public int lossStep(de.marc.arena.api.ArenaMode mode, boolean training) {
+        if (training) return 2;
+        return mode == de.marc.arena.api.ArenaMode.DUO ? lossStepTeam : lossStepFfa;
+    }
 }
