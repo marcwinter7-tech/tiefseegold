@@ -1,3 +1,13 @@
+# MutationsArena – Patch Notes 1.0.2
+
+- **👑 Drei Boss-Haustiere:**
+  - **Mini-Wither** (30 Siege): schwebt neben dir
+  - **Mini-Enderdrache** (50 Siege): fliegt dir hinterher und schlägt mit den Flügeln
+  - **Mini-Warden** (100 Siege): stapft neben dir her
+  - Alle drei sind harmlos: kein Boss-Balken, keine Explosionen, keine Dunkelheit.
+
+---
+
 # MutationsArena – Patch Notes 1.0.1
 
 - **🐾 Lobby-Haustiere:** Ein Begleiter folgt dir in der Lobby. Auswahl über die Leine in der Hotbar oder mit `/haustier`.

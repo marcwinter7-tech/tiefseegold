@@ -57,15 +57,22 @@ public final class LobbyExtras implements Listener {
         ALLAY("allay", "Allay", EntityType.ALLAY, Material.ALLAY_SPAWN_EGG, 8),
         PANDA("panda", "Baby-Panda", EntityType.PANDA, Material.PANDA_SPAWN_EGG, 12),
         PARROT("papagei", "Papagei", EntityType.PARROT, Material.PARROT_SPAWN_EGG, 15),
-        SNIFFER("sniffer", "Baby-Sniffer", EntityType.SNIFFER, Material.SNIFFER_SPAWN_EGG, 20);
+        SNIFFER("sniffer", "Baby-Sniffer", EntityType.SNIFFER, Material.SNIFFER_SPAWN_EGG, 20),
+        WITHER("wither", "Mini-Wither", EntityType.WITHER, Material.WITHER_SKELETON_SKULL, 30, 0.3, 1.4),
+        DRAGON("drache", "Mini-Enderdrache", EntityType.ENDER_DRAGON, Material.DRAGON_HEAD, 50, 1, 1.8),
+        WARDEN("warden", "Mini-Warden", EntityType.WARDEN, Material.SCULK_SHRIEKER, 100, 0.36, 0);
 
         public final String id, display;
         final EntityType type;
         final Material icon;
         final int wins;
+        /** Verkleinerung (Attribut SCALE); > 0 = ohne KI, wird per Teleport mitgeführt, Schwebehöhe in Blöcken. */
+        final double scale, hover;
 
-        Pet(String id, String display, EntityType type, Material icon, int wins) {
-            this.id = id; this.display = display; this.type = type; this.icon = icon; this.wins = wins;
+        Pet(String id, String display, EntityType type, Material icon, int wins) { this(id, display, type, icon, wins, 0, 0); }
+
+        Pet(String id, String display, EntityType type, Material icon, int wins, double scale, double hover) {
+            this.id = id; this.display = display; this.type = type; this.icon = icon; this.wins = wins; this.scale = scale; this.hover = hover;
         }
 
         static Pet byId(String s) {
@@ -106,6 +113,8 @@ public final class LobbyExtras implements Listener {
         task = null;
         for (Mob m : pets.values()) if (m.isValid()) m.remove();
         pets.clear();
+        for (var l : dragons.values()) for (var d : l) if (d.isValid()) d.remove();
+        dragons.clear();
         var w = manager.world();
         if (w != null) for (Entity e : w.getEntities()) if (e.getScoreboardTags().contains(TAG)) e.remove();
     }
@@ -158,6 +167,13 @@ public final class LobbyExtras implements Listener {
             int s = songOf(p);
             if (lobby && s >= 0) music(p, s);
             else playback.remove(p.getUniqueId());
+            // Mini-Bosse: jede Tick sanft hinterher
+            if (lobby && tick % 5 != 0) {
+                Pet pet = petOf(p);
+                Mob m = pets.get(p.getUniqueId());
+                if (pet == Pet.DRAGON) followDragon(p);
+                else if (pet != null && pet.scale > 0 && m != null && m.isValid() && m.getType() == pet.type) glide(p, pet, m);
+            }
             // Haustier (alle 5 Ticks)
             if (tick % 5 == 0) {
                 Pet pet = lobby ? petOf(p) : null;
@@ -166,6 +182,10 @@ public final class LobbyExtras implements Listener {
             }
         }
         if (tick % 100 == 0) {
+            for (UUID id : new ArrayList<>(dragons.keySet())) {
+                Player p = Bukkit.getPlayer(id);
+                if (p == null || !p.isOnline() || !p.getWorld().equals(w)) despawn(id);
+            }
             pets.entrySet().removeIf(e -> {
                 Player p = Bukkit.getPlayer(e.getKey());
                 if (p == null || !p.isOnline() || !p.getWorld().equals(w)) { if (e.getValue().isValid()) e.getValue().remove(); return true; }
@@ -177,9 +197,127 @@ public final class LobbyExtras implements Listener {
     private void despawn(UUID id) {
         Mob m = pets.remove(id);
         if (m != null && m.isValid()) m.remove();
+        List<org.bukkit.entity.Display> parts = dragons.remove(id);
+        if (parts != null) for (var d : parts) if (d.isValid()) d.remove();
+        dragonPos.remove(id);
+    }
+
+    // ------------------------------------------------------------------ Mini-Enderdrache (aus Display-Teilen)
+
+    private final Map<UUID, List<org.bukkit.entity.Display>> dragons = new HashMap<>();
+    private final Map<UUID, Location> dragonPos = new HashMap<>();
+
+    /** Gesamtgröße des Mini-Drachen. */
+    private static final float DS = 1.3f;
+
+    /** Teile: Material, min x/y/z, Größe x/y/z (Blick nach +Z, Ursprung = Körpermitte). */
+    private static final Object[][] DRAGON = {
+            {Material.BLACK_CONCRETE, -0.17, -0.13, -0.32, 0.34, 0.26, 0.64},      // Körper
+            {Material.BLACK_CONCRETE, -0.08, -0.02, 0.28, 0.16, 0.16, 0.26},       // Hals
+            {Material.BLACK_CONCRETE, -0.07, -0.08, -0.58, 0.14, 0.14, 0.28},      // Schwanz 1
+            {Material.BLACK_CONCRETE, -0.05, -0.06, -0.82, 0.10, 0.10, 0.26},      // Schwanz 2
+            {Material.BLACK_CONCRETE, -0.03, -0.04, -1.02, 0.06, 0.06, 0.22},      // Schwanz 3
+            {Material.GRAY_CONCRETE, -0.03, 0.13, -0.28, 0.06, 0.06, 0.08},        // Rückenzacken
+            {Material.GRAY_CONCRETE, -0.03, 0.13, -0.04, 0.06, 0.06, 0.08},
+            {Material.GRAY_CONCRETE, -0.03, 0.13, 0.20, 0.06, 0.06, 0.08},
+            {Material.BLACK_CONCRETE, 0.10, -0.32, -0.05, 0.07, 0.20, 0.07},       // Beine
+            {Material.BLACK_CONCRETE, -0.17, -0.32, -0.05, 0.07, 0.20, 0.07},
+    };
+
+    private void followDragon(Player p) {
+        UUID id = p.getUniqueId();
+        List<org.bukkit.entity.Display> parts = dragons.get(id);
+        if (parts != null) for (var d : parts) if (!d.isValid()) { despawn(id); parts = null; break; }
+        Location pl = p.getLocation();
+        if (parts == null) {
+            Location at = behind(pl).add(0, 1.6, 0);
+            at.setYaw(pl.getYaw());
+            parts = new ArrayList<>();
+            for (Object[] o : DRAGON) {
+                float[] f = new float[6];
+                for (int i = 0; i < 6; i++) f[i] = ((Number) o[i + 1]).floatValue() * DS;
+                parts.add(at.getWorld().spawn(at, org.bukkit.entity.BlockDisplay.class, b -> {
+                    b.setBlock(((Material) o[0]).createBlockData());
+                    prepDisplay(b);
+                    b.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(f[0], f[1], f[2]), new org.joml.Quaternionf(),
+                            new org.joml.Vector3f(f[3], f[4], f[5]), new org.joml.Quaternionf()));
+                }));
+            }
+            // Flügel (Gelenk an der Körperseite)
+            for (int side = 0; side < 2; side++) {
+                final int sd = side;
+                parts.add(at.getWorld().spawn(at, org.bukkit.entity.BlockDisplay.class, b -> {
+                    b.setBlock(Material.GRAY_CONCRETE.createBlockData());
+                    prepDisplay(b);
+                    b.setTransformation(wing(sd, 0.4f));
+                }));
+            }
+            // Kopf: echter Drachenkopf
+            parts.add(at.getWorld().spawn(at, org.bukkit.entity.ItemDisplay.class, d -> {
+                d.setItemStack(new org.bukkit.inventory.ItemStack(Material.DRAGON_HEAD));
+                d.setItemDisplayTransform(org.bukkit.entity.ItemDisplay.ItemDisplayTransform.FIXED);
+                prepDisplay(d);
+                d.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(0, 0.12f * DS, 0.66f * DS),
+                        new org.joml.Quaternionf().rotateY((float) Math.PI), new org.joml.Vector3f(0.42f * DS, 0.42f * DS, 0.42f * DS), new org.joml.Quaternionf()));
+            }));
+            dragons.put(id, parts);
+            dragonPos.put(id, at);
+            return;
+        }
+        // Zielpunkt: seitlich hinter dem Spieler, schwebend mit Wippen
+        org.bukkit.util.Vector dir = pl.getDirection().setY(0);
+        if (dir.lengthSquared() < 1e-6) dir = new org.bukkit.util.Vector(0, 0, 1);
+        dir.normalize();
+        org.bukkit.util.Vector side = new org.bukkit.util.Vector(-dir.getZ(), 0, dir.getX());
+        Location target = pl.clone().add(dir.clone().multiply(-1.6)).add(side.multiply(-1.1));
+        target.setY(pl.getY() + 1.9 + Math.sin(tick / 8.0) * 0.15);
+        Location cur = dragonPos.get(id);
+        if (cur == null || !cur.getWorld().equals(target.getWorld()) || cur.distanceSquared(target) > 16 * 16) cur = target.clone();
+        Location next = cur.clone().add(target.toVector().subtract(cur.toVector()).multiply(0.18));
+        org.bukkit.util.Vector mv = next.toVector().subtract(cur.toVector());
+        float yaw = mv.clone().setY(0).lengthSquared() > 0.0004 ? (float) Math.toDegrees(Math.atan2(-mv.getX(), mv.getZ())) : pl.getYaw();
+        float prevYaw = cur.getYaw();
+        float dy = ((yaw - prevYaw) % 360 + 540) % 360 - 180;
+        next.setYaw(prevYaw + dy * 0.25f);
+        next.setPitch(0);
+        dragonPos.put(id, next);
+        boolean flapNow = tick % 8 == 0;
+        int flap = (tick / 8) % 2;
+        for (int i = 0; i < parts.size(); i++) {
+            var d = parts.get(i);
+            d.teleport(next);
+            if (flapNow && i >= DRAGON.length && i < DRAGON.length + 2) {
+                d.setInterpolationDelay(0);
+                d.setInterpolationDuration(8);
+                d.setTransformation(wing(i - DRAGON.length, flap == 0 ? 0.75f : -0.35f));
+            }
+        }
+        if (tick % 12 == 0) next.getWorld().spawnParticle(org.bukkit.Particle.DRAGON_BREATH, next.clone().add(0, 0.1, 0), 1, 0.1, 0.05, 0.1, 0.0);
+    }
+
+    /** Flügel: Gelenk an der Körperseite, Spannweite 0,85, nach oben/unten geklappt (Winkel in rad). */
+    private static org.bukkit.util.Transformation wing(int side, float angle) {
+        org.joml.Quaternionf q = new org.joml.Quaternionf();
+        org.joml.Vector3f t;
+        if (side == 0) { q.rotateZ(angle); t = new org.joml.Vector3f(0.15f * DS, 0.08f * DS, -0.24f * DS); }
+        else { q.rotateY((float) Math.PI).rotateZ(angle); t = new org.joml.Vector3f(-0.15f * DS, 0.08f * DS, 0.24f * DS); }
+        return new org.bukkit.util.Transformation(t, q, new org.joml.Vector3f(0.85f * DS, 0.025f * DS, 0.48f * DS), new org.joml.Quaternionf());
+    }
+
+    private static void prepDisplay(org.bukkit.entity.Display d) {
+        d.setPersistent(false);
+        d.addScoreboardTag(TAG);
+        d.setTeleportDuration(2);
+        d.setBrightness(new org.bukkit.entity.Display.Brightness(12, 12));
     }
 
     private void follow(Player p, Pet pet) {
+        if (pet == Pet.DRAGON) {
+            if (pets.containsKey(p.getUniqueId())) { Mob old = pets.remove(p.getUniqueId()); if (old.isValid()) old.remove(); }
+            followDragon(p);
+            return;
+        }
+        if (dragons.containsKey(p.getUniqueId())) despawn(p.getUniqueId());
         Mob m = pets.get(p.getUniqueId());
         if (m != null && (!m.isValid() || m.getType() != pet.type)) { despawn(p.getUniqueId()); m = null; }
         Location pl = p.getLocation();
@@ -189,6 +327,7 @@ public final class LobbyExtras implements Listener {
             pets.put(p.getUniqueId(), m);
             return;
         }
+        if (pet.scale > 0) { glide(p, pet, m); return; }
         double d = m.getLocation().distanceSquared(pl);
         if (d > 14 * 14) {
             m.teleport(behind(pl));
@@ -199,6 +338,30 @@ public final class LobbyExtras implements Listener {
             m.lookAt(p);
         }
         if (m instanceof Axolotl) m.setRemainingAir(m.getMaximumAir());
+    }
+
+    /** Mini-Bosse (ohne KI): gleiten seitlich hinter dem Spieler her, fliegende schweben und wippen. */
+    private void glide(Player p, Pet pet, Mob m) {
+        Location pl = p.getLocation();
+        org.bukkit.util.Vector dir = pl.getDirection().setY(0);
+        if (dir.lengthSquared() < 1e-6) dir = new org.bukkit.util.Vector(0, 0, 1);
+        dir.normalize();
+        org.bukkit.util.Vector side = new org.bukkit.util.Vector(-dir.getZ(), 0, dir.getX());
+        Location target = pl.clone().add(dir.clone().multiply(-1.8)).add(side.multiply(1.1));
+        target.setY(pl.getY() + pet.hover + (pet.hover > 0 ? Math.sin(tick / 9.0) * 0.18 : 0));
+        Location cur = m.getLocation();
+        if (!cur.getWorld().equals(target.getWorld()) || cur.distanceSquared(target) > 16 * 16) { m.teleport(target); return; }
+        double k = 0.16;
+        Location next = cur.clone().add(target.toVector().subtract(cur.toVector()).multiply(k));
+        org.bukkit.util.Vector mv = next.toVector().subtract(cur.toVector());
+        float yaw;
+        if (mv.clone().setY(0).lengthSquared() > 0.0004) yaw = (float) Math.toDegrees(Math.atan2(-mv.getX(), mv.getZ()));
+        else yaw = (float) Math.toDegrees(Math.atan2(-(pl.getX() - cur.getX()), pl.getZ() - cur.getZ()));
+        if (pet == Pet.DRAGON) yaw += 180f;   // Drachenmodell schaut nach hinten
+        next.setYaw(yaw);
+        next.setPitch(0);
+        m.teleport(next);
+        m.setRotation(yaw, 0);
     }
 
     private static Location behind(Location pl) {
@@ -229,6 +392,17 @@ public final class LobbyExtras implements Listener {
             if (en instanceof Panda pa) { pa.setMainGene(Panda.Gene.PLAYFUL); pa.setHiddenGene(Panda.Gene.PLAYFUL); }
             if (en instanceof Parrot pr) pr.setVariant(Parrot.Variant.RED);
             if (en instanceof Allay al) al.setCanDuplicate(false);
+            if (pet.scale > 0 && en instanceof LivingEntity le) {
+                var a = le.getAttribute(org.bukkit.attribute.Attribute.SCALE);
+                if (a != null) a.setBaseValue(pet.scale);
+                if (en instanceof Mob mob) mob.setAI(false);
+                le.setGravity(pet.hover <= 0);
+            }
+            if (en instanceof org.bukkit.entity.Wither wi) { wi.setInvulnerableTicks(0); try { wi.getBossBar().setVisible(false); } catch (Throwable ignored) {} }
+            if (en instanceof org.bukkit.entity.EnderDragon dr) {
+                dr.setPhase(org.bukkit.entity.EnderDragon.Phase.HOVER);
+                try { if (dr.getBossBar() != null) dr.getBossBar().setVisible(false); } catch (Throwable ignored) {}
+            }
         });
         if (!(e instanceof Mob m)) { e.remove(); return null; }
         try { Bukkit.getMobGoals().removeAllGoals(m); } catch (Throwable ignored) {}
@@ -406,8 +580,8 @@ public final class LobbyExtras implements Listener {
     }
 
     private final class ExtrasMenu extends Menu {
-        private static final int[] PET_SLOTS = {10, 11, 12, 13, 14, 15, 16, 21, 23};
-        private static final int NO_PET = 22;
+        private static final int[] PET_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23};
+        private static final int NO_PET = 25;
         private static final int[] SONG_SLOTS = {38, 39, 40, 41, 42};
         private static final int MUSIC_OFF = 37;
 
