@@ -53,6 +53,9 @@ public final class ParkourService {
         task = Bukkit.getScheduler().runTaskTimer(manager.plugin(), this::tick, 20L, 2L);
     }
 
+    /** Bestzeiten (ms) aller Spieler. */
+    public Map<UUID, Long> bestTimes() { return java.util.Collections.unmodifiableMap(best); }
+
     public void stop() {
         if (task != null) task.cancel();
         task = null;

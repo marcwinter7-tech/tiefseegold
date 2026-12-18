@@ -47,6 +47,9 @@ public final class Text {
         return c.applyFallbackStyle(Style.style().decoration(TextDecoration.ITALIC, false).build());
     }
 
+    /** Freitext (z. B. Spielernamen) sicher in MiniMessage einsetzen. */
+    public static String escape(String s) { return s == null ? "" : MM.escapeTags(s); }
+
     public static String plain(Component c) { return PlainTextComponentSerializer.plainText().serialize(c); }
 
     public static String plain(String miniMessage) { return plain(mm(miniMessage)); }

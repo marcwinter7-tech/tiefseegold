@@ -27,6 +27,12 @@ public final class MutationsArenaPlugin extends JavaPlugin {
     private de.marc.arena.game.pack.PackService pack;
     private de.marc.arena.game.ui.LobbyCosmos cosmos;
     private de.marc.arena.game.ui.ParkourService parkour;
+    private de.marc.arena.game.ui.EmoteService emotes;
+    private de.marc.arena.game.stats.TrophyService trophies;
+    private static de.marc.arena.game.ui.LeaderboardBoard board;
+
+    /** Ranglistentafel (nach Matchende neu zeichnen). */
+    public static de.marc.arena.game.ui.LeaderboardBoard board() { return board; }
 
     /** Ältere config.yml: neue Gold-Standardwerte übernehmen, alle anderen Einstellungen (z. B. Resource-Pack-Link) bleiben. */
     private void migrateConfig() {
@@ -83,6 +89,27 @@ public final class MutationsArenaPlugin extends JavaPlugin {
         pm.registerEvents(new CombatListener(manager), this);
         pm.registerEvents(new ProtectionListener(manager), this);
 
+        emotes = new de.marc.arena.game.ui.EmoteService(manager);
+        pm.registerEvents(emotes, this);
+        emotes.start();
+        register("emote", new org.bukkit.command.TabExecutor() {
+            @Override public boolean onCommand(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
+                org.bukkit.entity.Player target = sender instanceof org.bukkit.entity.Player p ? p : null;
+                if (args.length >= 2 && sender.hasPermission("arena.admin")) target = getServer().getPlayerExact(args[1]);
+                if (target == null) return true;
+                if (args.length == 0) { emotes.openMenu(target); return true; }
+                var e = de.marc.arena.game.ui.EmoteService.Emote.byId(args[0]);
+                if (e == null) { sender.sendMessage(de.marc.arena.game.util.Text.msg("<red>Unbekanntes Emote. <gray>67, twerk, fisch, lachen, huhn")); return true; }
+                emotes.play(target, e);
+                return true;
+            }
+            @Override public java.util.List<String> onTabComplete(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
+                java.util.List<String> out = new java.util.ArrayList<>();
+                if (args.length == 1) for (var e : de.marc.arena.game.ui.EmoteService.Emote.values()) out.add(e.id);
+                return out;
+            }
+        });
+
         register("arena", new ArenaCommand(manager));
         PlayerCommands pc = new PlayerCommands(manager, players);
         register("shop", pc);
@@ -107,6 +134,12 @@ public final class MutationsArenaPlugin extends JavaPlugin {
                 try { var museum = new de.marc.arena.game.ui.Museum(manager); manager.museum(museum); museum.spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Museum", t); }
                 try { cosmos = new de.marc.arena.game.ui.LobbyCosmos(manager); cosmos.spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Lobby-Himmel", t); }
                 try { parkour = new de.marc.arena.game.ui.ParkourService(manager); parkour.start(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Sternenpfad", t); }
+                try { trophies = new de.marc.arena.game.stats.TrophyService(manager); trophies.spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Trophäenraum", t); }
+                try {
+                    board = new de.marc.arena.game.ui.LeaderboardBoard(manager, parkour);
+                    getServer().getPluginManager().registerEvents(board, MutationsArenaPlugin.this);
+                    board.start();
+                } catch (Throwable t) { getLogger().log(Level.WARNING, "Ranglistentafel", t); }
                 for (Player p : getServer().getOnlinePlayers()) {
                     if (config.localJoinLobby) {
                         manager.bringToLobby(p);
@@ -136,6 +169,9 @@ public final class MutationsArenaPlugin extends JavaPlugin {
     public void onDisable() {
         if (cosmos != null) cosmos.stop();
         if (parkour != null) parkour.stop();
+        if (emotes != null) emotes.stop();
+        if (trophies != null) trophies.stop();
+        if (board != null) board.stop();
         try {
             if (pack != null) pack.stop();
         } catch (Throwable t) {

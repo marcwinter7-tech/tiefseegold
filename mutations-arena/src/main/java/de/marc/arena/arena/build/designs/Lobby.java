@@ -6,6 +6,8 @@ import de.marc.arena.arena.build.Canvas;
 import de.marc.arena.arena.build.Kit;
 import de.marc.arena.arena.build.Noise;
 import de.marc.arena.arena.build.Pal;
+import java.util.ArrayList;
+import java.util.List;
 
 import static de.marc.arena.arena.build.Kit.stairs;
 
@@ -72,6 +74,7 @@ public final class Lobby extends ArenaDesign {
         satellites(c);
         museum(c);
         sky(c);
+        trophyRoom(c);
         parkour(c);
         c.mark("spawn", 0, 0, 10);
     }
@@ -718,7 +721,8 @@ public final class Lobby extends ArenaDesign {
         c.set(x0 + 3, 0, 5, "dead_bush");
         c.set(x0 + 2, 0, 4, "composter[level=7]");
         c.mark("podium_trash", x0 + 3, 0, 3);
-        c.mark("text_ruhm", x0 - 1, 6, 0);
+        // Ranglistentafel über dem Durchgang zum Trophäenraum (Westbogen)
+        c.mark("leaderboard", x0 - 5, 5, 1);
         c.mark("sky_constellation", x0 - 1, 13, 0);
         // Sockel mit Kristallen vor dem Podest
         for (int z : new int[]{-6, 6}) {
@@ -727,6 +731,114 @@ public final class Lobby extends ArenaDesign {
             c.set(x0 + 3, 2, z, z < 0 ? "waxed_copper_golem_statue[copper_golem_pose=star,facing=east]"
                     : "waxed_exposed_copper_golem_statue[copper_golem_pose=running,facing=east]");
         }
+    }
+
+    // ------------------------------------------------------------------ Trophäenraum (hinter der Ruhmeshalle)
+
+    /**
+     * Rechteckiger Pavillon westlich der Ruhmeshalle, über eine kurze Brücke erreichbar. Innen zwei Regal-Ebenen an
+     * Nord-, West- und Südwand (Markierungen "trophy", in Reihenfolge der Belegung) und ein Podest in der Mitte.
+     */
+    private void trophyRoom(Canvas c) {
+        int xa = -51, xb = -37, za = -4, zb = 7;          // Außenwände
+        Kit.floatingIsland(c, -44, -1, 1, 8.5, 13, Pal.of("moss_block", 2, "pale_moss_block", 1), Pal.of("tuff", 2, "deepslate", 1),
+                Pal.of("deepslate", 4, "amethyst_block", 1, "calcite", 1, "blackstone", 1), seed() + 77);
+        for (int x = xa - 1; x <= xb + 1; x++)
+            for (int z = za - 1; z <= zb + 1; z++)
+                for (int y = 0; y <= 9; y++) c.clear(x, y, z);
+        // Boden: Schachbrett aus Kalzit/Tiefenschiefer, goldene Mittelbahn
+        for (int x = xa; x <= xb; x++)
+            for (int z = za; z <= zb; z++) {
+                boolean edge = x == xa || x == xb || z == za || z == zb;
+                String f = edge ? "polished_blackstone_bricks" : (z == 1 || z == 2) && x > xa + 4 ? "waxed_cut_copper"
+                        : ((x + z) & 1) == 0 ? "calcite" : "polished_deepslate";
+                c.set(x, -1, z, f);
+                c.set(x, -2, z, "polished_blackstone");
+            }
+        // Wände mit Pfeilern und Fensterband
+        for (int x = xa; x <= xb; x++)
+            for (int z = za; z <= zb; z++) {
+                boolean wallX = x == xa || x == xb, wallZ = z == za || z == zb;
+                if (!wallX && !wallZ) continue;
+                boolean corner = wallX && wallZ;
+                int along = wallX ? z : x;
+                boolean pillar = corner || Math.floorMod(along, 3) == 0;
+                for (int y = 0; y <= 5; y++) {
+                    String b;
+                    if (pillar) b = y == 0 || y == 5 ? "chiseled_quartz_block" : "quartz_pillar[axis=y]";
+                    else if (y == 0) b = "polished_blackstone_bricks";
+                    else if (y == 4) b = "purple_stained_glass";
+                    else b = "polished_deepslate";
+                    c.set(x, y, z, b);
+                }
+                c.set(x, 6, z, "waxed_cut_copper");
+            }
+        // Dach: Glas mit Kupferstreben und Leuchten
+        for (int x = xa + 1; x < xb; x++)
+            for (int z = za + 1; z < zb; z++) {
+                boolean beam = Math.floorMod(x, 3) == 0 || Math.floorMod(z, 4) == 0;
+                c.set(x, 6, z, beam ? "waxed_cut_copper" : "tinted_glass");
+                if (Math.floorMod(x, 3) == 0 && Math.floorMod(z, 4) == 0) {
+                    c.set(x, 6, z, "pearlescent_froglight");
+                    c.set(x, 5, z, "end_rod[facing=down]");
+                }
+            }
+        // Eingang (Ostwand) mit Bogen
+        for (int z = 1; z <= 2; z++) for (int y = 0; y <= 2; y++) c.clear(xb, y, z);
+        c.set(xb, 3, 1, "polished_blackstone_brick_stairs[facing=south,half=top]");
+        c.set(xb, 3, 2, "polished_blackstone_brick_stairs[facing=north,half=top]");
+        c.set(xb + 1, 3, 0, LANTERN);
+        c.set(xb + 1, 3, 3, LANTERN);
+        c.mark("text_trophy_room", xb + 1, 4, 1);
+        // Brücke zur Ruhmeshalle
+        for (int x = xb + 1; x <= -32; x++) {
+            for (int z = 0; z <= 3; z++) {
+                for (int y = 0; y <= 3; y++) if (z == 1 || z == 2 || x <= -34) c.clear(x, y, z);
+                if (z == 1 || z == 2) { c.set(x, -1, z, (x & 1) == 0 ? "calcite" : "waxed_cut_copper"); c.set(x, -2, z, "polished_blackstone"); }
+            }
+            if (x <= -34) {
+                c.set(x, -1, 0, "polished_blackstone_bricks");
+                c.set(x, -1, 3, "polished_blackstone_bricks");
+                c.set(x, 0, 0, "polished_blackstone_wall");
+                c.set(x, 0, 3, "polished_blackstone_wall");
+            }
+        }
+        // Regale: Ebene 1 auf Sockeln (y 0), Ebene 2 auf einem Sims (Stufe oben, y 2); Leuchten dahinter in der Wand
+        List<int[]> slots = new ArrayList<>();      // x, z, Wand-dx, Wand-dz
+        for (int x : new int[]{-49, -47, -45, -43, -41, -39}) slots.add(new int[]{x, za + 1, 0, -1});
+        for (int z : new int[]{-2, 0, 3, 5}) slots.add(new int[]{xa + 1, z, -1, 0});
+        for (int x : new int[]{-49, -47, -45, -43, -41, -39}) slots.add(new int[]{x, zb - 1, 0, 1});
+        for (int x = xa + 1; x < xb; x++) {           // durchgehende Theken an Nord- und Südwand
+            for (int z : new int[]{za + 1, zb - 1}) {
+                c.set(x, 0, z, "polished_blackstone_brick_slab[type=bottom]");
+                c.set(x, 2, z, "polished_blackstone_brick_slab[type=top]");
+            }
+        }
+        for (int z = za + 1; z < zb; z++) {
+            c.set(xa + 1, 0, z, "polished_blackstone_brick_slab[type=bottom]");
+            c.set(xa + 1, 2, z, "polished_blackstone_brick_slab[type=top]");
+        }
+        for (int tier = 0; tier < 2; tier++)
+            for (int[] sl : slots) {
+                int y = tier == 0 ? 1 : 3;
+                if (tier == 0) c.set(sl[0], 0, sl[1], "polished_blackstone_bricks");
+                c.set(sl[0] + sl[2], y, sl[1] + sl[3], "ochre_froglight");
+                c.mark("trophy", sl[0], y, sl[1]);
+            }
+        // Mittelpodest mit großem Pokal
+        c.fill(-45, 0, 0, -43, 0, 3, "polished_blackstone_bricks");
+        for (int z = 0; z <= 3; z++) { c.set(-46, 0, z, "polished_blackstone_brick_stairs[facing=east]"); c.set(-42, 0, z, "polished_blackstone_brick_stairs[facing=west]"); }
+        c.set(-44, 0, 1, "gold_block");
+        c.set(-44, 0, 2, "gold_block");
+        c.mark("trophy_center", -44, 1, 1);
+        c.mark("text_trophies", -44, 5, 1);
+        // Banner und Laternen innen
+        for (int x : new int[]{-48, -40}) {
+            c.set(x, 5, za + 1, "yellow_wall_banner[facing=south]");
+            c.set(x, 5, zb - 1, "yellow_wall_banner[facing=north]");
+        }
+        c.set(xa + 1, 5, 1, "purple_wall_banner[facing=east]");
+        c.set(xa + 1, 5, 2, "purple_wall_banner[facing=east]");
     }
 
     // ------------------------------------------------------------------ Sternentor (Süden)
@@ -944,7 +1056,7 @@ public final class Lobby extends ArenaDesign {
     private void satellites(Canvas c) {
         // x, Höhe, z, Radius, Thema (0 Garten, 1 Kristall, 2 Ruine, 3 Laternen, 4 Teich)
         int[][] isl = {{50, 6, -20, 6, 0}, {-47, 12, 26, 7, 2}, {14, -10, 52, 5, 4}, {-38, -4, -44, 6, 1}, {40, 16, 36, 4, 3},
-                {-54, 0, -6, 4, 1}, {30, 22, -48, 4, 0}, {-20, 20, 50, 4, 3}, {54, -6, 12, 3, 1}, {-8, 28, -54, 4, 2}};
+                {30, 22, -48, 4, 0}, {-20, 20, 50, 4, 3}, {54, -6, 12, 3, 1}, {-8, 28, -54, 4, 2}};
         for (int[] i : isl) {
             int x0 = i[0], y0 = i[1], z0 = i[2], r = i[3];
             Kit.floatingIsland(c, x0, y0, z0, r, r * 2.4, Pal.of("grass_block", 3, "pale_moss_block", 1, "moss_block", 1),

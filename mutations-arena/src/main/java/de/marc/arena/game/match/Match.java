@@ -1206,6 +1206,19 @@ public final class Match {
                     ap.assists(), ap.damageDealt(), ap.goldEarned(), ap.side().roundsWon());
         }
         manager.hallOfFame().save();
+        // Pokale für die Sieger (Trophäenraum) und Tafel neu zeichnen
+        if (!trainingMatch && winner != null && de.marc.arena.game.stats.TrophyService.get() != null) {
+            boolean flawless = winner.roundsWon() >= round;
+            for (ArenaPlayer ap : winner.members()) {
+                boolean secret = false;
+                for (Mutation m : ap.mutations()) if (m.rarity() == Rarity.SECRET) secret = true;
+                var kind = secret ? de.marc.arena.game.stats.TrophyService.Kind.DIAMOND
+                        : flawless ? de.marc.arena.game.stats.TrophyService.Kind.AMETHYST : de.marc.arena.game.stats.TrophyService.Kind.GOLD;
+                try { de.marc.arena.game.stats.TrophyService.get().add(ap.uuid(), ap.name(), mode.displayName(), kind); }
+                catch (Exception ex) { manager.plugin().getLogger().warning("Pokal: " + ex); }
+            }
+        }
+        if (de.marc.arena.game.MutationsArenaPlugin.board() != null) de.marc.arena.game.MutationsArenaPlugin.board().render();
         cinema.matchEnd(winner, phaseTotal);
     }
 

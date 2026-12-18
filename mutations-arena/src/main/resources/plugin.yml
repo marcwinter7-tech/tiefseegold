@@ -22,6 +22,9 @@ commands:
     description: Kosmetik-Auswahl (Kill-Effekte, Siegeseffekte, Spuren, Titel)
     usage: /kosmetik
     aliases: [cosmetics]
+  emote:
+    description: Emotes (6-7, Twerk, Toter Fisch, Auslachen, Hühnertanz) – auch mit F außerhalb des Kampfes
+    usage: /emote [67|twerk|fisch|lachen|huhn]
 permissions:
   arena.admin:
     description: Matches starten/stoppen, Arenen bauen, Mutationen geben
