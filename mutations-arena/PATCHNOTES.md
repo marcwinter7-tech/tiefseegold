@@ -1,0 +1,114 @@
+# MutationsArena – Patch Notes 1.0.0
+
+Alles, was seit unserer letzten gemeinsamen Runde neu ist.
+
+---
+
+## ⚔️ Kampf – längere, taktischere Runden
+
+- **Normales Kampfsystem statt 1.8-PvP:** Es gibt wieder den Schlag-Cooldown. Das Schwert schlägt 1,6-mal pro Sekunde, wie in Vanilla.
+- **Spammen lohnt sich nicht mehr:** Halb aufgeladene Schläge machen weniger Schaden.
+  - Kritische Treffer gibt es erst ab 90 % Aufladung.
+  - Treffer-Effekte von Mutationen (z. B. „jeder 3. Treffer“ oder „setzt in Brand“) lösen erst ab 85 % aus.
+- **15 Herzen statt 10** für jeden Spieler im Match. Mutationen mit Extra-Leben kommen obendrauf.
+- **35 % weniger Schaden** gegen Spieler, egal ob von Waffen, Bögen oder Fähigkeiten. Nur der Feuerring macht weiter vollen Schaden.
+
+## 💰 Balancing
+
+**Mehr Gold:**
+
+| | Vorher | Jetzt |
+|---|---|---|
+| Startgold | 500 | 650 |
+| Grundeinkommen pro Runde | 300 | 400 |
+| Zusätzlich je Runde | +25 | +35 |
+| Rundensieg | 200 | 250 |
+
+**Bogen-Verzauberungen doppelt so teuer** (der Bogen war zu stark):
+
+| | Vorher | Jetzt |
+|---|---|---|
+| Stärke I–V | 150 / 220 / 300 / 400 / 550 | 300 / 440 / 600 / 800 / 1100 |
+| Schlag I–II | 200 / 350 | 400 / 700 |
+| Flamme | 300 | 600 |
+
+**Heilung teurer:**
+
+| | Vorher | Jetzt |
+|---|---|---|
+| Goldener Apfel | 150 | 225 |
+| Wurftrank der Heilung | 120 | 180 |
+| Trank der Regeneration | 160 | 230 |
+| Heilkristall (Talisman) | 280 | 380 |
+
+**Team-Mutationen** kommen im Modus „Jeder gegen jeden“ nicht mehr in der Ziehung vor.
+
+## 🃏 Karten und Mutationen
+
+- **Mythisch, verflucht oder Secret bleibt geheim:** Alle anderen sehen nur noch „Name hat eine mythische / verfluchte / Secret-Karte gezogen!“. Welche Karte es ist, sieht nur, wer sie gezogen hat.
+- **Buch „Meine Mutationen“ im Teammodus:** Unten stehen jetzt auch die Mutationen deines Partners.
+
+## ✅ Vorbereitung und Bereit
+
+- **Durch das Sternentor laufen = bereit.** Der Knopf in der Hotbar funktioniert weiterhin.
+- **Jumpscare für Nachzügler 👻:** Sind alle anderen bereit und eine Person trödelt länger als 15 Sekunden, bekommt nur diese Person einen Jumpscare. Das ist ein gruseliges Gesicht über den ganzen Bildschirm mit einem lauten Schrei. Danach kommt er alle 20 Sekunden wieder, bis sie bereit ist.
+- **Arena-Wahl:** Wer die letzte Runde verloren hat, darf zwischen zwei Arenen wählen.
+  - Im Modus „Jeder gegen jeden“ wählt der Spieler mit den wenigsten Leben.
+  - Das Menü öffnet sich automatisch, sonst mit `/arenawahl`. Es gibt auch einen Zufalls-Knopf.
+  - Wer nicht wählt, bekommt nach 20 Sekunden oder sobald alle bereit sind eine zufällige der beiden.
+
+## 👀 Zuschauen
+
+- **Zuschauen im Modus „Jeder gegen jeden“:** Wer schon raus ist, kann den anderen Kampf live verfolgen.
+
+## 🏆 Matchende
+
+- **Die Top 3 stehen auf dem Podest.** Die Statuen, die vorher die Plätze blockiert haben, stehen jetzt auf eigenen Sockeln daneben.
+- **Platz 4 landet in der Mülltonne 🗑️.** Dazu gibt es ein Schild „4. PLATZ – ab in die Tonne“, Rauch, summende Fliegen und ein enttäuschtes „Nö“ vom Dorfbewohner.
+
+## 🕺 Emotes (neu)
+
+Taste **F** öffnet außerhalb des Kampfes das Emote-Menü, alternativ `/emote <name>`.
+
+| Emote | Befehl | Was passiert |
+|---|---|---|
+| **6-7** | `/emote 67` | Die Arme gehen abwechselnd hoch und runter, über den Händen springen eine 6 und eine 7, dazu ein Bassbeat. |
+| **Twerk** | `/emote twerk` | Blitzschnelles Ducken zum Beat, am Ende Applaus. |
+| **Toter Fisch** | `/emote fisch` | Flach auf dem Boden zappeln, mit „*flop*“. |
+| **Auslachen** | `/emote lachen` | Mit dem Finger zeigen und kaputtlachen: „HAHA“. |
+| **Hühnertanz** | `/emote huhn` | Mit Flügel-Armen hüpfen, „gack!“, und am Ende wird ein Ei gelegt. |
+
+Bewegen oder Schaden bricht das Emote ab. Wer sich selbst sehen will, drückt F5.
+
+## 🏛️ Lobby
+
+- **Ranglistentafel** in der Ruhmeshalle:
+  - Zeigt die Top 10 und wechselt alle 8 Sekunden die Kategorie: Siege, Kills, K/D, Schaden, Sternenpfad (Parkour-Bestzeit) und Glückskind (gezogene Sonderkarten).
+  - Mit Rechtsklick blätterst du selbst weiter.
+- **Trophäenraum** hinter der Ruhmeshalle, über eine kleine Brücke erreichbar:
+  - Jeder Matchsieg bekommt einen eigenen Pokal mit Name, Modus und Datum, der sich in der Vitrine langsam dreht.
+  - 🟨 Gold: normaler Sieg
+  - 🟪 Amethyst: Sieg ohne eine einzige verlorene Runde
+  - 🟦 Diamant: Sieg mit einer Secret-Karte
+  - In der Mitte steht die Tafel „Meiste Pokale“.
+- **Sternenpfad (Jump & Run):** Ein Parcours über die schwebenden Inseln mit Timer, Kontrollpunkten und Bestzeiten. Er startet am Balkon an der Ostkante.
+  - Der unmögliche Sprung ist repariert. Alle Sprünge sind nachgemessen und machbar.
+  - Der Parcours ist **doppelt so lang**, mit 6 Kontrollpunkten und drei neuen Abschnitten:
+    - **Himmelsleiter:** eine hohe Säule zum Hochklettern.
+    - **Planetenring:** leuchtende Steine im Bogen um den Kristallplaneten.
+    - **Sternschnuppe:** ein Sturzflug in Sprüngen hinab zum Ziel auf der großen Ruineninsel.
+  - Neue Rekorde werden für alle angesagt.
+- **Geländer am Sonnensystem** ist jetzt symmetrisch.
+
+## 🔧 Für den Server-Admin
+
+- Die `config.yml` wird beim Start automatisch auf die neuen Werte für Gold, Kampf, Herzen und Schaden umgestellt. Alle anderen Einstellungen bleiben erhalten.
+- Neue Einstellungen:
+  - `kampf.herzen: 15`
+  - `kampf.schaden-faktor: 0.65`
+  - `kampf.angriffs-tempo: 4` (mit `1024` gibt es das alte 1.8-PvP zurück)
+  - `zeiten.arena-wahl: true`
+  - `zeiten.arena-wahl-sekunden: 20`
+- Neue Befehle: `/emote`, `/arenawahl`
+- Neue Dateien im Plugin-Ordner: `trophies.yml` (Pokale) und `parkour.yml` (Bestzeiten)
+- **Beim Update:** Die alte `MutationsArena-1.1.x.jar` aus dem `plugins`-Ordner löschen, dann die neue `MutationsArena-1.0.0.jar` hochladen.
