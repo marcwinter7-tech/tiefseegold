@@ -186,9 +186,16 @@ public final class GameManager {
                 p.sendMessage(Text.msg("<gray>Lobby-Wechsel in <white>" + left + "</white> Match" + (left == 1 ? "" : "es") + "."));
             return;
         }
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (match != null) return;
+        Bukkit.getScheduler().runTaskLater(plugin, () -> { if (match == null) switchLobbyNow(); }, 60L);
+    }
+
+    /** Lobby sofort wechseln (auch per /arena lobbywechsel). */
+    public void switchLobbyNow() {
+        if (!(arenas instanceof de.marc.arena.arena.ArenaManager am) || am.citadel() == null) return;
+        int every = Math.max(1, plugin.getConfig().getInt("lobby.wechsel-alle-matches", 3));
+        {
             am.switchLobby();
+            de.marc.arena.game.MutationsArenaPlugin.refreshLobbyServices();
             Location spawn = am.lobbySpawn();
             boolean citadel = am.activeLobby() == 1;
             for (Player p : Bukkit.getOnlinePlayers()) {
@@ -200,7 +207,7 @@ public final class GameManager {
                         Text.mm("<gray>Neue Lobby für die nächsten " + every + " Matches")));
                 p.playSound(p.getLocation(), citadel ? org.bukkit.Sound.ENTITY_ENDER_DRAGON_GROWL : org.bukkit.Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1f);
             }
-        }, 60L);
+        }
     }
 
     /** /arena give – auch ohne Match (startet dann den Testmodus). */

@@ -51,7 +51,7 @@ public final class Museum {
         List<Location> slots = manager.arenas().lobbyMarkers("museum_slot");
         if (slots.isEmpty()) return;
         var world = slots.get(0).getWorld();
-        for (Entity e : world.getNearbyEntities(manager.arenas().lobbySpawn(), 60, 60, 60))
+        for (Entity e : world.getEntities())
             if (e.getScoreboardTags().contains(TAG)) e.remove();
         spinners.clear();
         shown.clear();

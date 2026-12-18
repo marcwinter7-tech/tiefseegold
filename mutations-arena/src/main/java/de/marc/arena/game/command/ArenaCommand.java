@@ -22,7 +22,7 @@ import java.util.Locale;
 /** /arena &lt;start|stop|teams|skip|lobby|build|tp|list|give|mutations|verlassen&gt; */
 public final class ArenaCommand implements TabExecutor {
 
-    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen", "naechste", "draft", "neonstadt", "drachenzitadelle");
+    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen", "naechste", "draft", "neonstadt", "drachenzitadelle", "lobbywechsel");
     private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen", "pack");
 
     private final GameManager manager;
@@ -115,6 +115,7 @@ public final class ArenaCommand implements TabExecutor {
                 if (!(sender instanceof Player p)) return true;
                 if (de.marc.arena.game.ui.CitadelPreview.get() != null) de.marc.arena.game.ui.CitadelPreview.get().open(p);
             }
+            case "lobbywechsel" -> manager.switchLobbyNow();
             case "neonstadt" -> {
                 if (!(sender instanceof Player p)) return true;
                 if (neon == null) neon = new de.marc.arena.game.ui.NeonPreview(manager);

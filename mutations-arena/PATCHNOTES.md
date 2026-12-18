@@ -1,3 +1,15 @@
+# MutationsArena – Patch Notes 1.0.4
+
+- **Drachenzitadelle komplett:** jetzt auch mit
+  - **Trophäen** in den Wandregalen des Thronsaals (großer Pokal am Eingang),
+  - **Ranglistentafel** im Burghof,
+  - **Museum** im Gewölbe unter dem Burghof (Treppe westlich vom Südweg),
+  - **Sternenpfad-Parkour** als Spirale um das Drachenherz hinauf.
+- Beim Lobby-Wechsel ziehen Trophäen, Tafel, Museum und Parkour automatisch mit um.
+- Neuer Admin-Befehl `/arena lobbywechsel` wechselt die Lobby sofort.
+
+---
+
 # MutationsArena – Patch Notes 1.0.3
 
 - **🐉 Zweite Lobby: Drachenzitadelle** – schwarze Burg auf einem schwebenden Berg mit Drachenherz, kreisendem Drachen mit Feueratem, Thronsaal (Siegerehrung), Schmiede (Händler), Altarturm, Kettenbrücke zum Feuertor, Lava-Fällen und Abendrot.

@@ -46,6 +46,10 @@ public final class DragonCitadel extends ArenaDesign {
         skeleton(c);
         lavaFalls(c);
         debris(c);
+        trophies(c);
+        museum(c);
+        parkour(c);
+        c.mark("leaderboard", -24, 5, -12);
         c.mark("spawn", 0, 0, 20);
     }
 
@@ -618,6 +622,98 @@ public final class DragonCitadel extends ArenaDesign {
                     c.set(fx, y, fz, "lava");
                 }
             c.mark("lavafall", (int) Math.round(Math.cos(a) * 57), bottom, (int) Math.round(Math.sin(a) * 57));
+        }
+    }
+
+    // ------------------------------------------------------------------ Trophäen im Thronsaal (Seitenwände)
+
+    private void trophies(Canvas c) {
+        for (int side : new int[]{-1, 1}) {
+            int x = side * 13;
+            for (int z = -52; z <= -25; z++) {
+                c.set(x, 0, z, "polished_blackstone_brick_slab[type=bottom]");
+                c.set(x, 2, z, "polished_blackstone_brick_slab[type=top]");
+            }
+            for (int z = -52; z <= -25; z += 2) {
+                c.set(x, 0, z, "polished_blackstone_bricks");
+                c.set(x + side, 1, z, "shroomlight");
+                c.set(x + side, 3, z, "shroomlight");
+                c.mark("trophy", x, 1, z);
+                c.mark("trophy", x, 3, z);
+            }
+        }
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) c.set(dx, 0, -27 + dz, dx == 0 && dz == 0 ? "gold_block" : "polished_blackstone_bricks");
+        c.mark("trophy_center", 0, 1, -27);
+        c.mark("text_trophies", 0, 6, -27);
+    }
+
+    // ------------------------------------------------------------------ Museum: Gewölbe unter dem Burghof
+
+    private void museum(Canvas c) {
+        int fl = -10, ce = -3;
+        for (int x = -16; x <= 16; x++)
+            for (int z = -14; z <= 14; z++)
+                for (int y = fl - 1; y <= ce; y++) {
+                    boolean wall = Math.abs(x) == 16 || Math.abs(z) == 14;
+                    if (y == fl - 1) c.set(x, y, z, (x + z) % 2 == 0 ? "polished_blackstone_bricks" : "polished_deepslate");
+                    else if (y == ce) c.set(x, y, z, (x % 4 == 0 && z % 4 == 0) ? "shroomlight" : "deepslate_tiles");
+                    else if (wall) c.set(x, y, z, y % 3 == 0 ? TRIM : wall().pick(rnd));
+                    else c.clear(x, y, z);
+                }
+        for (int x = -14; x <= 14; x += 2)
+            for (int z = -11; z <= 11; z += 2) {
+                if (x >= -11 && x <= -7 && z >= 3) continue;   // Treppe
+                c.set(x, fl, z, "polished_blackstone_bricks");
+                c.mark("museum_slot", x, fl + 1, z);
+            }
+        // Sonderkarten an der Nordwand
+        for (int k = 0; k < 6; k++) { int x = -13 + k * 2; c.set(x, fl, -13, "crying_obsidian"); c.mark("museum_cursed", x, fl + 1, -13); }
+        for (int k = 0; k < 4; k++) { int x = 4 + k * 3; c.set(x, fl, -13, "gilded_blackstone"); c.mark("museum_secret", x, fl + 1, -13); }
+        c.mark("text_museum_cursed", -8, fl + 4, -13);
+        c.mark("text_museum_secret", 8, fl + 4, -13);
+        c.mark("text_museum_hall", 0, fl + 5, 0);
+        // Treppe vom Burghof hinab (Westseite des Südwegs)
+        for (int i = 0; i <= 9; i++) {
+            int z = 4 + i, y = -1 - i;
+            for (int x = -10; x <= -8; x++) {
+                for (int yy = y + 1; yy <= y + 4; yy++) c.clear(x, yy, z);
+                c.set(x, y, z, "polished_blackstone_brick_stairs[facing=north]");
+                c.set(x, y - 1, z, "polished_blackstone_bricks");
+            }
+            c.set(-11, y + 1, z, "polished_blackstone_brick_wall");
+            c.set(-7, y + 1, z, "polished_blackstone_brick_wall");
+        }
+        c.set(-11, 2, 4, "lantern[hanging=false]");
+        c.set(-7, 2, 4, "lantern[hanging=false]");
+        c.mark("text_museum", -9, 3, 3);
+    }
+
+    // ------------------------------------------------------------------ Parkour: Spirale um das Drachenherz
+
+    private void parkour(Canvas c) {
+        c.set(-6, 0, 17, "heavy_weighted_pressure_plate");
+        c.mark("parkour_start", -6, 0, 17);
+        c.mark("text_parkour", -6, 3, 17);
+        double a = Math.atan2(17, -6), rr = 18;
+        int px = -6, pz = 17, py = -1, steps = 64;
+        for (int k = 1; k <= steps; k++) {
+            double r = 18 - 7 * k / (double) steps;
+            a -= 2.7 / r;
+            int x = (int) Math.round(Math.cos(a) * r), z = (int) Math.round(Math.sin(a) * r);
+            int y = k / 2;
+            if (x == px && z == pz) continue;
+            String m = k % 8 == 0 ? "magma_block" : k % 2 == 0 ? "polished_blackstone_bricks" : "chiseled_polished_blackstone";
+            c.set(x, y, z, m);
+            for (int yy = y + 1; yy <= y + 4; yy++) c.clear(x, yy, z);
+            if (k % 3 == 0) c.set(x, y - 1, z, "chain[axis=y]");
+            if (k == 22 || k == 44) { c.set(x, y + 1, z, "light_weighted_pressure_plate"); c.mark("parkour_cp", x, y + 1, z); c.mark("text_parkour_cp", x, y + 3, z); c.set(x, y, z, TRIM); }
+            if (k == steps) {
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) c.set(x + dx, y, z + dz, TRIM);
+                c.set(x, y + 1, z, "heavy_weighted_pressure_plate");
+                c.mark("parkour_end", x, y + 1, z);
+                c.mark("text_parkour_end", x, y + 3, z);
+            }
+            px = x; pz = z; py = y;
         }
     }
 
