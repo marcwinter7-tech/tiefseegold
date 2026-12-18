@@ -550,15 +550,22 @@ public final class Match {
     private void prepareArenas() {
         int gen = ++generation;
         prepareFailed = false;
+        ArenaInfo chosen;
         try {
             String forced = manager.admin().consumeForcedArena();
             ArenaInfo f = forced == null ? null : arenas.byId(forced);
-            arena = f != null ? f : arenas.nextInRotation();
+            if (f == null && startVote()) { pendingPrepares = 1; return; }
+            chosen = f != null ? f : arenas.nextInRotation();
         } catch (Exception e) {
             plugin.getLogger().log(Level.SEVERE, "Keine Arena verfügbar", e);
             stop("Keine Arena verfügbar – Match abgebrochen.");
             return;
         }
+        prepareWith(gen, chosen);
+    }
+
+    private void prepareWith(int gen, ArenaInfo chosen) {
+        arena = chosen;
         pendingPrepares = bouts.size();
         for (Bout bout : bouts) {
             try {
@@ -572,6 +579,80 @@ public final class Match {
                 prepareFailed = true;
             }
         }
+    }
+
+    // ------------------------------------------------------------------ Arena-Wahl (Verlierer der letzten Runde)
+
+    private Side lastLoser;
+    private Side voteSide;
+    private List<ArenaInfo> voteOptions;
+    private int voteTicks;
+
+    /** Wählt gerade jemand die Arena? */
+    public boolean voteOpen() { return voteOptions != null; }
+    public List<ArenaInfo> voteOptions() { return voteOptions == null ? List.of() : voteOptions; }
+    public int voteSecondsLeft() { return Math.max(0, (voteTicks + 19) / 20); }
+    public boolean canVote(ArenaPlayer ap) { return voteOptions != null && ap != null && ap.side() == voteSide; }
+
+    private boolean startVote() {
+        if (!cfg.arenaVote || round <= 1 || sandbox || lastLoser == null || lastLoser.eliminated()) return false;
+        boolean online = false;
+        for (ArenaPlayer ap : lastLoser.members()) if (ap.isOnline()) online = true;
+        if (!online || arenas.arenas().size() < 2) return false;
+        ArenaInfo a = arenas.nextInRotation(), b = arenas.nextInRotation();
+        if (b.id().equals(a.id())) b = arenas.nextInRotation();
+        if (b.id().equals(a.id())) return false;
+        voteOptions = List.of(a, b);
+        voteSide = lastLoser;
+        voteTicks = cfg.arenaVoteSeconds * 20;
+        List<String> names = new ArrayList<>();
+        for (ArenaPlayer ap : voteSide.members()) names.add(ap.name());
+        plugin.getLogger().info("Arena-Wahl: " + String.join(" & ", names) + " wählt zwischen " + a.displayName() + " und " + b.displayName());
+        broadcast("<gold>" + String.join(" & ", names) + (names.size() > 1 ? " <gray>wählen" : " <gray>wählt") + " die nächste Arena: <white>" + a.displayName() + " <gray>oder <white>" + b.displayName());
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (voteOptions == null) return;
+            for (ArenaPlayer ap : voteSide.members()) {
+                Player p = ap.player();
+                if (p == null) continue;
+                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1f, 1.2f);
+                if (ap.draft() == null) new de.marc.arena.game.ui.ArenaVoteMenu(p, this).open();
+                else p.sendMessage(Text.msg("<gold>Du darfst die nächste Arena wählen: <yellow>/arenawahl"));
+            }
+        }, 30L);
+        return true;
+    }
+
+    private void tickVote() {
+        if (voteOptions == null) return;
+        if (--voteTicks <= 0 || (cfg.waitForReady && everyoneReady())) resolveVote(null, null);
+        else if (voteTicks % 20 == 0) {
+            for (ArenaPlayer ap : players.values()) {
+                Player p = ap.player();
+                if (p == null || ap.draft() != null) continue;
+                if (ap.side() == voteSide) p.sendActionBar(Text.mm("<gold>Wähle die nächste Arena <gray>(" + voteSecondsLeft() + " s) <dark_gray>· <yellow>/arenawahl"));
+            }
+        }
+    }
+
+    /** Wahl treffen; index -1 oder null = Zufall aus den beiden Vorschlägen. */
+    public void resolveVote(ArenaPlayer chooser, Integer index) {
+        if (voteOptions == null) return;
+        if (chooser != null && chooser.side() != voteSide) return;
+        boolean random = index == null || index < 0 || index >= voteOptions.size();
+        ArenaInfo pick = random ? voteOptions.get(this.random.nextInt(voteOptions.size())) : voteOptions.get(index);
+        voteOptions = null;
+        voteSide = null;
+        plugin.getLogger().info("Arena-Wahl: " + pick.displayName() + (random ? " (Zufall)" : " (gewählt von " + chooser.name() + ")"));
+        broadcast("<gray>Nächste Arena: <gold><bold>" + pick.displayName() + "</bold> <dark_gray>("
+                + (random ? "Zufall" : "gewählt von " + chooser.name()) + ")");
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p == null) continue;
+            if (p.getOpenInventory().getTopInventory().getHolder() instanceof de.marc.arena.game.ui.ArenaVoteMenu) p.closeInventory();
+            p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.1f);
+            p.sendActionBar(Text.mm("<gray>Nächste Arena: <gold>" + pick.displayName()));
+        }
+        prepareWith(generation, pick);
     }
 
     private boolean arenasReady() {
@@ -648,6 +729,7 @@ public final class Match {
     }
 
     private void tickPreparation() {
+        tickVote();
         if (org.bukkit.Bukkit.getCurrentTick() % 5 == 0) { checkGateReady(); checkLastNotReady(); }
         if (waitingForReady()) {
             if (everyoneReady()) {
@@ -690,6 +772,7 @@ public final class Match {
     }
 
     private void endPreparation() {
+        if (voteOptions != null) resolveVote(null, null);
         draft.autoChooseAll();
         for (ArenaPlayer ap : players.values()) {
             Player p = ap.player();
@@ -1083,6 +1166,7 @@ public final class Match {
                 if (p != null && ap.aliveInRound()) loadouts.harvest(ap, p);
             }
         }
+        lastLoser = null;
         for (Bout bout : bouts) {
             Side winner = bout.winner();
             List<String> losers = new ArrayList<>();
@@ -1098,6 +1182,7 @@ public final class Match {
                 } else {
                     side.setLives(side.lives() - loss);
                     side.setLossStreak(side.lossStreak() + 1);
+                    if (!side.eliminated() && side.lives() > 0 && (lastLoser == null || side.lives() < lastLoser.lives())) lastLoser = side;
                     losers.add(side.displayName());
                     int bonus = Math.min(cfg.lossStreakMax, side.lossStreak() * cfg.lossStreakGold);
                     for (ArenaPlayer ap : side.members()) {

@@ -13,6 +13,8 @@ zeiten:
   goldhaufen: 30            # Goldhaufen erscheint so lange nach Kampfbeginn
   matchende: 28             # Siegerehrung in der Ruhmeshalle
   alle-bereit: 3            # Restzeit, wenn alle "Bereit" geklickt und gedraftet haben
+  arena-wahl: true          # Verlierer der letzten Runde wählt die nächste Arena aus zwei Vorschlägen
+  arena-wahl-sekunden: 20   # danach (oder wenn alle bereit sind) entscheidet der Zufall
 
 leben:
   start: 20                 # Leben pro Seite

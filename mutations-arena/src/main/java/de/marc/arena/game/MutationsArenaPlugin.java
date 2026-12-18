@@ -110,6 +110,19 @@ public final class MutationsArenaPlugin extends JavaPlugin {
             }
         });
 
+        register("arenawahl", new org.bukkit.command.TabExecutor() {
+            @Override public boolean onCommand(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
+                if (!(sender instanceof org.bukkit.entity.Player p)) return true;
+                var m = manager.match();
+                if (m == null || !m.canVote(m.player(p))) { p.sendMessage(de.marc.arena.game.util.Text.msg("<gray>Du darfst gerade keine Arena wählen.")); return true; }
+                new de.marc.arena.game.ui.ArenaVoteMenu(p, m).open();
+                return true;
+            }
+            @Override public java.util.List<String> onTabComplete(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
+                return java.util.List.of();
+            }
+        });
+
         register("arena", new ArenaCommand(manager));
         PlayerCommands pc = new PlayerCommands(manager, players);
         register("shop", pc);

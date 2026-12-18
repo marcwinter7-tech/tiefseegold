@@ -64,7 +64,7 @@ public final class EmoteService implements Listener {
     }
 
     private static final String TAG = "mutationsarena_emote";
-    private static final long COOLDOWN_MS = 5000;
+    private static final long COOLDOWN_MS = 2000;
 
     private final class Running {
         final Player p;
