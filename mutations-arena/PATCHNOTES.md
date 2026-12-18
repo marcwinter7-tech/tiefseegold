@@ -1,3 +1,12 @@
+# MutationsArena – Patch Notes 1.0.3
+
+- **🐉 Zweite Lobby: Drachenzitadelle** – schwarze Burg auf einem schwebenden Berg mit Drachenherz, kreisendem Drachen mit Feueratem, Thronsaal (Siegerehrung), Schmiede (Händler), Altarturm, Kettenbrücke zum Feuertor, Lava-Fällen und Abendrot.
+- **Lobby wechselt alle 3 Matches** zwischen Sternwarte und Drachenzitadelle (`lobby.wechsel-alle-matches` in der Config). Nach jedem Match steht im Chat, wie viele Matches es noch bis zum Wechsel sind.
+- In der Zitadelle: bereit werden durchs Feuertor, Siegerpodest und Mülltonne im Thronsaal.
+- Sternenpfad, Trophäenraum, Ranglistentafel und Museum bleiben in der Sternwarte.
+
+---
+
 # MutationsArena – Patch Notes 1.0.2
 
 - **👑 Drei Boss-Haustiere:**

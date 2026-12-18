@@ -93,6 +93,10 @@ training:
   leben-pro-runde: 3         # + pro Runde (Rüstung steigt alle 3 Runden: Leder → Kette → Eisen → Diamant → Netherit)
   leben-max: 80
 
+# Zwei Lobbys (Sternwarte / Drachenzitadelle) wechseln sich ab
+lobby:
+  wechsel-alle-matches: 3
+
 # Komfort für einen lokalen Testserver
 lokaltest:
   lobby-beim-join: false     # true = jeder Spieler kommt beim Betreten in die Arena-Lobby (mit Begrüßung)

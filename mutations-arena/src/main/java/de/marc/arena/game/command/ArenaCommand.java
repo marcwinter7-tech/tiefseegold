@@ -31,8 +31,7 @@ public final class ArenaCommand implements TabExecutor {
 
     /** Vorschau der Neon-Stadt (noch nicht im Spiel). */
     private static de.marc.arena.game.ui.NeonPreview neon;
-    private static de.marc.arena.game.ui.CitadelPreview citadel;
-    public static void stopPreview() { if (neon != null) neon.stop(); if (citadel != null) citadel.stop(); }
+    public static void stopPreview() { if (neon != null) neon.stop(); if (de.marc.arena.game.ui.CitadelPreview.get() != null) de.marc.arena.game.ui.CitadelPreview.get().stop(); }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -114,8 +113,7 @@ public final class ArenaCommand implements TabExecutor {
             case "build" -> build(sender, args);
             case "drachenzitadelle", "zitadelle" -> {
                 if (!(sender instanceof Player p)) return true;
-                if (citadel == null) citadel = new de.marc.arena.game.ui.CitadelPreview(manager);
-                citadel.open(p);
+                if (de.marc.arena.game.ui.CitadelPreview.get() != null) de.marc.arena.game.ui.CitadelPreview.get().open(p);
             }
             case "neonstadt" -> {
                 if (!(sender instanceof Player p)) return true;

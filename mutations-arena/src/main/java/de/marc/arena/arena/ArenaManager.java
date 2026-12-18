@@ -118,11 +118,26 @@ public class ArenaManager implements ArenaService {
             placer.submit(new BlockPlacer.Job(world, 0, LOBBY_Y, 0, oldLobby, lobby, () -> {
                 saveKeys("lobby", lobby.keys);
                 saveLobbyY();
-                spawnLobbyDeco();
-                world.setSpawnLocation(lobbySpawn());
-                startLobbyGuard();
                 plugin.getLogger().info("MutationsArena: Lobby fertig (" + lobby.size() + " Blöcke).");
-                onReady.run();
+                // Zweite Lobby: Drachenzitadelle (dauerhaft, abwechselnd aktiv)
+                CompletableFuture.supplyAsync(() -> new de.marc.arena.arena.build.designs.DragonCitadel().create()).whenComplete((b2, err2) -> Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (err2 != null) plugin.getLogger().log(Level.SEVERE, "Drachenzitadelle konnte nicht berechnet werden", err2);
+                    Runnable finish = () -> {
+                        loadActiveLobby();
+                        spawnLobbyDeco();
+                        world.setSpawnLocation(lobbySpawn());
+                        startLobbyGuard();
+                        onReady.run();
+                    };
+                    if (b2 == null) { finish.run(); return; }
+                    lobby2 = b2;
+                    ticketArea(L2X, L2Z, 112);
+                    placer.submit(new BlockPlacer.Job(world, L2X, LOBBY_Y, L2Z, loadKeys("lobby2"), lobby2, () -> {
+                        saveKeys("lobby2", lobby2.keys);
+                        plugin.getLogger().info("MutationsArena: Drachenzitadelle fertig (" + lobby2.size() + " Blöcke).");
+                        finish.run();
+                    }));
+                }));
             }));
         }));
     }
@@ -182,33 +197,88 @@ public class ArenaManager implements ArenaService {
 
     @Override public World world() { return world; }
 
+    // ------------------------------------------------------------------ Zwei Lobbys (Sternwarte / Drachenzitadelle)
+
+    /** Lage der Drachenzitadelle. */
+    public static final int L2X = 0, L2Z = -6000;
+    private BuiltArena lobby2;
+    /** 0 = Sternwarte, 1 = Drachenzitadelle. */
+    private int activeLobby;
+
+    private BuiltArena lobbyOf(int i) { return i == 1 && lobby2 != null ? lobby2 : lobby; }
+    private int baseX(int i) { return i == 1 && lobby2 != null ? L2X : 0; }
+    private int baseZ(int i) { return i == 1 && lobby2 != null ? L2Z : 0; }
+
+    public int activeLobby() { return lobby2 == null ? 0 : activeLobby; }
+    public String activeLobbyName() { return activeLobby() == 1 ? "Drachenzitadelle" : "Sternwarte"; }
+    public BuiltArena citadel() { return lobby2; }
+
+    /** Wechselt die aktive Lobby (Sternwarte ↔ Drachenzitadelle). */
+    public void switchLobby() {
+        if (lobby2 == null) return;
+        activeLobby = 1 - activeLobby;
+        try { java.nio.file.Files.writeString(keyFile("lobby-aktiv").toPath(), String.valueOf(activeLobby)); } catch (Exception ignored) {}
+        world.setSpawnLocation(lobbySpawn());
+        zones.clear();
+    }
+
+    private void loadActiveLobby() {
+        try { activeLobby = Integer.parseInt(java.nio.file.Files.readString(keyFile("lobby-aktiv").toPath()).trim()) == 1 ? 1 : 0; }
+        catch (Exception e) { activeLobby = 0; }
+    }
+
+    /** Welche Lobby liegt an diesem Ort? -1 = keine. */
+    public int lobbyAt(Location l) {
+        if (l == null || world == null || l.getWorld() == null || !l.getWorld().equals(world) || l.getY() <= 30) return -1;
+        if (l.getX() * l.getX() + l.getZ() * l.getZ() <= 90 * 90) return 0;
+        double dx = l.getX() - L2X, dz = l.getZ() - L2Z;
+        if (lobby2 != null && dx * dx + dz * dz <= 125 * 125) return 1;
+        return -1;
+    }
+
     @Override
     public List<Location> lobbyMarkers(String name) {
         List<Location> out = new ArrayList<>();
         if (lobby == null) return out;
-        for (int[] m : lobby.marker(name)) out.add(new Location(world, m[0] + 0.5, LOBBY_Y + m[1], m[2] + 0.5));
+        int a = activeLobby();
+        for (int i : new int[]{a, 1 - a}) {
+            BuiltArena b = lobbyOf(i);
+            if (b == null || (i == 1 && lobby2 == null)) continue;
+            for (int[] m : b.marker(name)) out.add(new Location(world, baseX(i) + m[0] + 0.5, LOBBY_Y + m[1], baseZ(i) + m[2] + 0.5));
+            if (!out.isEmpty()) break;   // nur die aktive Lobby – außer sie hat diese Markierung nicht
+        }
+        return out;
+    }
+
+    /** Markierungen einer bestimmten Lobby (0 Sternwarte, 1 Drachenzitadelle). */
+    public List<Location> lobbyMarkers(int i, String name) {
+        List<Location> out = new ArrayList<>();
+        BuiltArena b = lobbyOf(i);
+        if (b == null || (i == 1 && lobby2 == null)) return out;
+        for (int[] m : b.marker(name)) out.add(new Location(world, baseX(i) + m[0] + 0.5, LOBBY_Y + m[1], baseZ(i) + m[2] + 0.5));
         return out;
     }
 
     @Override
-    public Location lobbySpawn() {
-        List<int[]> m = lobby != null ? lobby.marker("spawn") : List.of();
+    public Location lobbySpawn() { return lobbySpawn(activeLobby()); }
+
+    public Location lobbySpawn(int i) {
+        BuiltArena b = lobbyOf(i);
+        List<int[]> m = b != null ? b.marker("spawn") : List.of();
         if (!m.isEmpty()) {
             int[] s = m.get(0);
-            return new Location(world, s[0] + 0.5, LOBBY_Y + s[1], s[2] + 0.5, 180f, 0f);
+            return new Location(world, baseX(i) + s[0] + 0.5, LOBBY_Y + s[1], baseZ(i) + s[2] + 0.5, 180f, 0f);
         }
         return new Location(world, 0.5, LOBBY_Y + 1, 8.5, 180f, 0f);
     }
 
     @Override
-    public boolean isInLobby(Location l) {
-        if (l == null || world == null || l.getWorld() == null || !l.getWorld().equals(world)) return false;
-        return l.getX() * l.getX() + l.getZ() * l.getZ() <= 90 * 90 && l.getY() > 30;
-    }
+    public boolean isInLobby(Location l) { return lobbyAt(l) >= 0; }
 
     @Override
     public void applyLobbyAmbience(Player p) {
-        p.setPlayerTime(lobbyDesign.time(), false);
+        boolean citadel = lobbyAt(p.getLocation()) == 1;
+        p.setPlayerTime(citadel ? 12900 : lobbyDesign.time(), false);
         p.setPlayerWeather(WeatherType.CLEAR);
         p.setWorldBorder(null);   // keine sichtbare Grenze in der Lobby (Rand und Absturz-Schutz reichen)
     }
@@ -224,7 +294,8 @@ public class ArenaManager implements ArenaService {
     private void syncZone(Player p, Location l) {
         String zone = "";
         SlotInstance inst = null;
-        if (isInLobby(l)) zone = "lobby";
+        int li = lobbyAt(l);
+        if (li >= 0) zone = "lobby" + li;
         else for (int i = 0; i < 4; i++) if (instances[i] != null && instances[i].contains(l)) { zone = "slot" + i; inst = instances[i]; break; }
         if (zone.isEmpty() || zone.equals(zones.get(p.getUniqueId()))) return;
         zones.put(p.getUniqueId(), zone);
@@ -241,6 +312,9 @@ public class ArenaManager implements ArenaService {
                 Location l = p.getLocation();
                 if (l.getX() * l.getX() + l.getZ() * l.getZ() < 120 * 120 && l.getY() < LOBBY_Y - 30)
                     p.teleport(lobbySpawn());
+                double dx2 = l.getX() - L2X, dz2 = l.getZ() - L2Z;
+                if (lobby2 != null && dx2 * dx2 + dz2 * dz2 < 150 * 150 && l.getY() < LOBBY_Y - 95)
+                    p.teleport(lobbySpawn());
                 seen.add(p.getUniqueId());
                 syncZone(p, l);
             }
@@ -248,9 +322,18 @@ public class ArenaManager implements ArenaService {
         }, 20L, 10L);
     }
 
+    private int decoLobby;
+
     private void spawnLobbyDeco() {
         for (Entity e : world.getNearbyEntities(new Location(world, 0, LOBBY_Y, 0), 80, 60, 80))
             if (e.getScoreboardTags().contains(DECO_TAG)) e.remove();
+        if (lobby2 != null) for (Entity e : world.getNearbyEntities(new Location(world, L2X, LOBBY_Y, L2Z), 120, 80, 120))
+            if (e.getScoreboardTags().contains(DECO_TAG)) e.remove();
+        for (int i = 0; i < (lobby2 != null ? 2 : 1); i++) { decoLobby = i; spawnDecoFor(); }
+        decoLobby = 0;
+    }
+
+    private void spawnDecoFor() {
         MiniMessage mm = MiniMessage.miniMessage();
         text("text_shop", "<gradient:#ffd36b:#ff9e2c><bold>⛃ Händler</bold></gradient>\n<gray>Rechtsklick auf den Smaragd</gray>", mm);
         text("text_altar", "<gradient:#d38bff:#7a5cff><bold>✦ Altar der Mutationen</bold></gradient>\n<gray>Hier wird gezogen</gray>", mm);
@@ -264,13 +347,13 @@ public class ArenaManager implements ArenaService {
         text("text_trophy_room", "<gradient:#FFE14D:#FF9E2C><bold>🏆 Trophäenraum</bold></gradient>\n<gray>Jeder Matchsieg bekommt einen Pokal", mm);
         text("text_parkour_cp", "<aqua>Kontrollpunkt", mm);
         text("text_parkour_end", "<gradient:#FFE14D:#FF6BD5><bold>Ziel</bold></gradient>", mm);
-        for (int[] m : lobby.marker("item_shop")) item(m, Material.EMERALD);
-        for (int[] m : lobby.marker("item_altar")) item(m, Material.AMETHYST_SHARD);
+        for (int[] m : lobbyOf(decoLobby).marker("item_shop")) item(m, Material.EMERALD);
+        for (int[] m : lobbyOf(decoLobby).marker("item_altar")) item(m, Material.AMETHYST_SHARD);
     }
 
     private void text(String marker, String miniMessage, MiniMessage mm) {
-        for (int[] m : lobby.marker(marker)) {
-            Location l = new Location(world, m[0] + 0.5, LOBBY_Y + m[1] + 0.2, m[2] + 0.5);
+        for (int[] m : lobbyOf(decoLobby).marker(marker)) {
+            Location l = new Location(world, baseX(decoLobby) + m[0] + 0.5, LOBBY_Y + m[1] + 0.2, baseZ(decoLobby) + m[2] + 0.5);
             world.spawn(l, TextDisplay.class, t -> {
                 t.text(mm.deserialize(miniMessage));
                 t.setBillboard(Display.Billboard.CENTER);
@@ -284,7 +367,7 @@ public class ArenaManager implements ArenaService {
     }
 
     private void item(int[] m, Material mat) {
-        Location l = new Location(world, m[0] + 0.5, LOBBY_Y + m[1] + 0.5, m[2] + 0.5);
+        Location l = new Location(world, baseX(decoLobby) + m[0] + 0.5, LOBBY_Y + m[1] + 0.5, baseZ(decoLobby) + m[2] + 0.5);
         world.spawn(l, ItemDisplay.class, d -> {
             d.setItemStack(new ItemStack(mat));
             d.setBillboard(Display.Billboard.VERTICAL);

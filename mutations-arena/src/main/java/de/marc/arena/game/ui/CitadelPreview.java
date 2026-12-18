@@ -39,7 +39,9 @@ import java.util.Random;
  */
 public final class CitadelPreview {
 
-    public static final int OX = 0, OY = 140, OZ = -3000;
+    public static final int OX = de.marc.arena.arena.ArenaManager.L2X, OY = 230, OZ = de.marc.arena.arena.ArenaManager.L2Z;
+    private static CitadelPreview instance;
+    public static CitadelPreview get() { return instance; }
     private static final String TAG = "mutationsarena_citadel";
 
     private final GameManager manager;
@@ -62,12 +64,20 @@ public final class CitadelPreview {
     private final List<BlockDisplay> runesA = new ArrayList<>(), runesB = new ArrayList<>();
     private Location heart;
 
-    public CitadelPreview(GameManager manager) { this.manager = manager; }
+    public CitadelPreview(GameManager manager) { this.manager = manager; instance = this; }
+
+    /** Belebt die Drachenzitadelle als zweite Lobby (Drache, Runenringe, Funken, Blitze). */
+    public void start() {
+        built = ((de.marc.arena.arena.ArenaManager) manager.arenas()).citadel();
+        if (built == null) return;
+        spawnEffects();
+    }
 
     private Location at(int[] m) { return new Location(manager.world(), OX + m[0] + 0.5, OY + m[1], OZ + m[2] + 0.5); }
 
     public void open(Player p) {
         if (built != null) { tp(p); return; }
+        if (((de.marc.arena.arena.ArenaManager) manager.arenas()).citadel() != null) { start(); if (built != null) { tp(p); return; } }
         p.sendMessage(Text.msg("<gold>Drachenzitadelle wird aufgebaut … das dauert einen Moment."));
         ((de.marc.arena.arena.ArenaManager) manager.arenas()).placePreview(new DragonCitadel(), OX, OY, OZ, b -> {
             built = b;
@@ -161,11 +171,8 @@ public final class CitadelPreview {
                 new Transformation(new Vector3f(-0.3f, 0, -0.3f), new Quaternionf(), new Vector3f(0.6f, 90f, 0.6f), new Quaternionf()), null, 15);
         // Schilder
         String fire = "<gradient:#FFE14D:#FF6A00:#C21807><bold>";
-        text("sign_gate", fire + "D R A C H E N Z I T A D E L L E</bold></gradient>\n<#FFB080>Lobby 2 · Vorschau", 3.2f);
-        text("sign_portal", fire + "⚔ Feuertor</bold></gradient>\n<#FFB080>zu den Arenen", 2.4f);
-        text("sign_keep", fire + "♛ Thronsaal</bold></gradient>\n<#FFB080>Ruhmeshalle & Trophäen", 3.0f);
-        text("sign_forge", fire + "⚒ Schmiede</bold></gradient>\n<#FFB080>Händler", 2.2f);
-        text("sign_altar", fire + "✦ Altar der Mutationen</bold></gradient>", 2.2f);
+        text("sign_gate", fire + "D R A C H E N Z I T A D E L L E</bold></gradient>", 3.2f);
+        text("sign_keep", fire + "♛ Thronsaal</bold></gradient>\n<#FFB080>Siegerehrung", 3.0f);
         task = Bukkit.getScheduler().runTaskTimer(manager.plugin(), this::tick, 1L, 1L);
     }
 
@@ -202,7 +209,6 @@ public final class CitadelPreview {
         for (Player p : w.getPlayers()) {
             Location pl = p.getLocation();
             if (Math.abs(pl.getZ() - OZ) > 220 || Math.abs(pl.getX() - OX) > 220) continue;
-            if (t % 40 == 0) { p.setPlayerTime(12900, false); p.setPlayerWeather(WeatherType.CLEAR); }
             p.spawnParticle(Particle.ASH, pl.clone().add(0, 6, 0), 30, 14, 6, 14, 0);
             p.spawnParticle(Particle.SMALL_FLAME, pl.clone().add(0, 1, 0), 2, 10, 4, 10, 0.03);
         }

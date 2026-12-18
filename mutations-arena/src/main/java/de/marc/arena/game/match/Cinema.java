@@ -467,6 +467,12 @@ final class Cinema {
         try {
             List<Location> pm = m.arenasService().lobbyMarkers("podium");
             podiumBase = pm.isEmpty() ? m.arenasService().lobbySpawn().clone().add(-26, 0, -10) : pm.get(0);
+            List<Location> fm = m.arenasService().lobbyMarkers("podium_face");
+            faceX = 1; faceZ = 0;
+            if (!fm.isEmpty() && podiumBase != null) {
+                double fx = fm.get(0).getX() - podiumBase.getX(), fz = fm.get(0).getZ() - podiumBase.getZ();
+                if (Math.abs(fx) >= Math.abs(fz)) { faceX = (int) Math.signum(fx); faceZ = 0; } else { faceX = 0; faceZ = (int) Math.signum(fz); }
+            }
             List<Location> tm = m.arenasService().lobbyMarkers("podium_trash");
             trashSpot = tm.isEmpty() ? null : tm.get(0);
         } catch (Exception e) {
@@ -502,15 +508,19 @@ final class Cinema {
     }
 
     /** Spieler auf das Podest bzw. davor stellen (nach PlayerStates.lobby). */
+    private int faceX = 1, faceZ = 0;
+
     void placeForCeremony() {
         if (podiumBase == null) return;
+        int sx = -faceZ, sz = faceX;   // Seitenrichtung (bei Blick nach Osten: +z)
+        float yaw = (float) Math.toDegrees(Math.atan2(-faceX, faceZ));
         Location[] spots = {
-                podiumBase.clone().add(0, 3, 0), podiumBase.clone().add(0, 2, -3), podiumBase.clone().add(0, 1, 3)};
+                podiumBase.clone().add(0, 3, 0), podiumBase.clone().add(-3 * sx, 2, -3 * sz), podiumBase.clone().add(3 * sx, 1, 3 * sz)};
         for (int i = 0; i < podium.size() && i < 3; i++) {
             Player p = podium.get(i).player();
             if (p == null) continue;
             Location l = spots[i].clone();
-            l.setYaw(-90);
+            l.setYaw(yaw);
             l.setPitch(0);
             p.teleport(l);
             m.freezeForCeremony(p.getUniqueId(), true);
@@ -518,7 +528,7 @@ final class Cinema {
         if (trash != null && trashSpot != null && trash.player() != null) {
             Player p = trash.player();
             Location l = trashSpot.clone().add(0, 0.3, 0);
-            l.setYaw(-90);
+            l.setYaw(yaw);
             l.setPitch(0);
             p.teleport(l);
             m.freezeForCeremony(p.getUniqueId(), true);
@@ -528,8 +538,9 @@ final class Cinema {
             if (podium.contains(ap) || ap == trash) continue;
             Player p = ap.player();
             if (p == null) continue;
-            Location l = podiumBase.clone().add(8.5, 0, -2.5 + (k++ % 6) * 1.2);
-            l.setYaw(90);
+            double off = -2.5 + (k++ % 6) * 1.2;
+            Location l = podiumBase.clone().add(8.5 * faceX + off * sx, 0, 8.5 * faceZ + off * sz);
+            l.setYaw(yaw + 180f);
             l.setPitch(-6);
             p.teleport(l);
         }
@@ -631,7 +642,7 @@ final class Cinema {
         TextColor[] pc = {TextColor.color(0xFFD15C), TextColor.color(0xD8DEE6), TextColor.color(0xE08A4F)};
         double[] y = {3 + 2.45, 2 + 2.45, 1 + 2.45};
         double[] z = {0, -3, 3};
-        Location at = podiumBase.clone().add(0, y[place], z[place]);
+        Location at = podiumBase.clone().add(-faceZ * z[place], y[place], faceX * z[place]);
         TextDisplay d = at.getWorld().spawn(at, TextDisplay.class, e -> {
             e.setPersistent(false);
             e.setBillboard(Display.Billboard.CENTER);
@@ -657,7 +668,8 @@ final class Cinema {
 
     private void firework(int elapsed) {
         Color c = winner == null ? Color.WHITE : Color.fromRGB(winner.color().text.value());
-        Location l = podiumBase.clone().add(3 + m.random().nextDouble() * 6, 7 + m.random().nextInt(4), -6 + m.random().nextDouble() * 12);
+        double fwd = 3 + m.random().nextDouble() * 6, side = -6 + m.random().nextDouble() * 12;
+        Location l = podiumBase.clone().add(fwd * faceX - side * faceZ, 7 + m.random().nextInt(4), fwd * faceZ + side * faceX);
         try {
             Firework fw = l.getWorld().spawn(l, Firework.class, f -> {
                 FireworkMeta meta = f.getFireworkMeta();

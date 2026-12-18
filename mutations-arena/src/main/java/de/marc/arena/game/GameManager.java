@@ -171,6 +171,36 @@ public final class GameManager {
     /** Vom Match aufgerufen, wenn es vorbei/abgebrochen ist. */
     public void onMatchFinished(Match finished) {
         if (match == finished) match = null;
+        if (finished == null || finished.isSandbox() || !(arenas instanceof de.marc.arena.arena.ArenaManager am) || am.citadel() == null) return;
+        int every = Math.max(1, plugin.getConfig().getInt("lobby.wechsel-alle-matches", 3));
+        java.io.File f = new java.io.File(plugin.getDataFolder(), "arena-bloecke/lobby-matches.txt");
+        int n = 0;
+        try { n = Integer.parseInt(java.nio.file.Files.readString(f.toPath()).trim()); } catch (Exception ignored) {}
+        n++;
+        boolean sw = n >= every;
+        if (sw) n = 0;
+        try { java.nio.file.Files.writeString(f.toPath(), String.valueOf(n)); } catch (Exception ignored) {}
+        if (!sw) {
+            int left = every - n;
+            for (Player p : Bukkit.getOnlinePlayers()) if (inLobby(p.getLocation()))
+                p.sendMessage(Text.msg("<gray>Lobby-Wechsel in <white>" + left + "</white> Match" + (left == 1 ? "" : "es") + "."));
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (match != null) return;
+            am.switchLobby();
+            Location spawn = am.lobbySpawn();
+            boolean citadel = am.activeLobby() == 1;
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                if (!inLobby(p.getLocation())) continue;
+                p.teleport(spawn);
+                am.applyLobbyAmbience(p);
+                p.showTitle(net.kyori.adventure.title.Title.title(
+                        Text.mm(citadel ? "<gradient:#FFE14D:#FF6A00:#C21807><bold>DRACHENZITADELLE</bold></gradient>" : "<gradient:#C58BFF:#4DFFF3><bold>STERNWARTE</bold></gradient>"),
+                        Text.mm("<gray>Neue Lobby für die nächsten " + every + " Matches")));
+                p.playSound(p.getLocation(), citadel ? org.bukkit.Sound.ENTITY_ENDER_DRAGON_GROWL : org.bukkit.Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1f);
+            }
+        }, 60L);
     }
 
     /** /arena give – auch ohne Match (startet dann den Testmodus). */

@@ -172,6 +172,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
                 try { cosmos = new de.marc.arena.game.ui.LobbyCosmos(manager); cosmos.spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Lobby-Himmel", t); }
                 try { parkour = new de.marc.arena.game.ui.ParkourService(manager); parkour.start(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Sternenpfad", t); }
                 try { trophies = new de.marc.arena.game.stats.TrophyService(manager); trophies.spawn(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Trophäenraum", t); }
+                try { new de.marc.arena.game.ui.CitadelPreview(manager).start(); } catch (Throwable t) { getLogger().log(Level.WARNING, "Drachenzitadelle", t); }
                 try {
                     board = new de.marc.arena.game.ui.LeaderboardBoard(manager, parkour);
                     getServer().getPluginManager().registerEvents(board, MutationsArenaPlugin.this);

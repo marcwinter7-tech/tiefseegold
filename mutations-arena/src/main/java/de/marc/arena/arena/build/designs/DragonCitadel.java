@@ -445,6 +445,8 @@ public final class DragonCitadel extends ArenaDesign {
         }
         for (int x = -5; x <= 5; x++) for (int y = 0; y <= 12; y++) if (x * x + (y - 6) * (y - 6) * 0.85 < 26) c.set(x, y, 104, "orange_stained_glass_pane[east=true,west=true]");
         c.mark("gate", 0, 6, 104);
+        c.mark("sky_vortex", 0, 6, 104);
+        c.mark("text_arena", 0, 15, 104);
         c.mark("sign_portal", 0, 14, 104);
     }
 
@@ -503,6 +505,20 @@ public final class DragonCitadel extends ArenaDesign {
         for (int z = z1 + 5; z < z2; z++) c.set(0, -1, z, "red_carpet");
         for (int z = z1 + 4; z < z2; z += 4) for (int x : new int[]{-8, 8}) { for (int y = 0; y <= 14; y++) c.set(x, y, z, y % 6 == 5 ? TRIM : "polished_blackstone_bricks"); c.set(x, 15, z, "shroomlight"); }
         c.mark("ruhm", 0, 0, -40);
+        // Siegerpodest vor dem Thron (Blick nach Süden zum Eingang): 2 rechts, 1 Mitte, 3 links
+        c.fill(-1, 0, -45, 1, 2, -43, "gold_block");
+        c.fill(2, 0, -45, 4, 1, -43, "iron_block");
+        c.fill(-4, 0, -45, -2, 0, -43, "waxed_copper_block");
+        for (int x = -4; x <= 4; x++) c.set(x, 0, -42, Math.abs(x) <= 1 ? "polished_blackstone_brick_stairs[facing=north]" : "polished_blackstone_stairs[facing=north]");
+        c.mark("podium", 0, 0, -44);
+        c.mark("podium_face", 0, 0, -30);
+        c.mark("text_ruhm", 0, 7, -44);
+        // Platz 4: Mülltonne neben dem Podest
+        c.set(6, 0, -41, "cauldron");
+        c.set(7, 0, -41, "iron_trapdoor[facing=east,half=bottom,open=true]");
+        c.set(6, 0, -40, "dead_bush");
+        c.set(5, 0, -40, "composter[level=7]");
+        c.mark("podium_trash", 6, 0, -41);
         for (int z = z1 + 2; z < z2 - 1; z++) { c.set(-11, -1, z, "lava"); c.set(11, -1, z, "lava"); c.set(-11, -2, z, "magma_block"); c.set(11, -2, z, "magma_block"); }
         for (int z = z1 + 6; z < z2 - 2; z += 8)
             for (int x : new int[]{-4, 4}) {
@@ -540,6 +556,9 @@ public final class DragonCitadel extends ArenaDesign {
         c.set(18, 0, 5, "grindstone[face=floor,facing=north]");
         for (int y = 9; y <= 16; y++) c.set(25, y, 5, y == 16 ? "campfire[lit=true,signal_fire=true]" : "polished_blackstone_bricks");
         c.mark("shop", 18, 0, 0);
+        c.mark("text_shop", 17, 3, 0);
+        c.mark("item_shop", 17, 1, 0);
+        c.set(17, 0, 0, "polished_blackstone_bricks");
         c.mark("sign_forge", 14, 11, 0);
     }
 
@@ -554,6 +573,8 @@ public final class DragonCitadel extends ArenaDesign {
         c.set(cx, 1, cz, "enchanting_table");
         for (int[] d : new int[][]{{2, 2}, {-2, 2}, {2, -2}, {-2, -2}}) { c.set(cx + d[0], 0, cz + d[1], "obsidian"); c.set(cx + d[0], 1, cz + d[1], "end_rod[facing=up]"); }
         c.mark("altar", cx, 2, cz);
+        c.mark("text_altar", cx, 4, cz);
+        c.mark("item_altar", cx, 2, cz);
         c.mark("sign_altar", cx + 7, 10, cz);
     }
 
