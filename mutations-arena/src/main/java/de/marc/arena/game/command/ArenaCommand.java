@@ -22,12 +22,16 @@ import java.util.Locale;
 /** /arena &lt;start|stop|teams|skip|lobby|build|tp|list|give|mutations|verlassen&gt; */
 public final class ArenaCommand implements TabExecutor {
 
-    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen", "naechste", "draft");
+    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen", "naechste", "draft", "neonstadt");
     private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen", "pack");
 
     private final GameManager manager;
 
     public ArenaCommand(GameManager manager) { this.manager = manager; }
+
+    /** Vorschau der Neon-Stadt (noch nicht im Spiel). */
+    private static de.marc.arena.game.ui.NeonPreview neon;
+    public static void stopPreview() { if (neon != null) neon.stop(); }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -107,6 +111,11 @@ public final class ArenaCommand implements TabExecutor {
                         : "<red>Unbekannte Arena. <gray>/arena list"));
             }
             case "build" -> build(sender, args);
+            case "neonstadt" -> {
+                if (!(sender instanceof Player p)) return true;
+                if (neon == null) neon = new de.marc.arena.game.ui.NeonPreview(manager);
+                neon.open(p);
+            }
             case "tp" -> tp(sender, args);
             case "list" -> list(sender);
             case "give" -> {

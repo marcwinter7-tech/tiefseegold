@@ -389,6 +389,18 @@ public class ArenaManager implements ArenaService {
         catch (IOException e) { plugin.getLogger().warning("Lobby-Höhe nicht speicherbar: " + e); }
     }
 
+    /** Vorschau-Bau eines Plans an fester Stelle (nicht Teil des Spiels, z. B. die Neon-Stadt). */
+    public void placePreview(de.marc.arena.arena.build.ArenaDesign design, int ox, int oy, int oz, java.util.function.Consumer<BuiltArena> done) {
+        long[] old = loadKeys("preview_" + design.id());
+        CompletableFuture.supplyAsync(design::create).whenComplete((b, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
+            if (err != null) { plugin.getLogger().log(Level.SEVERE, "Vorschau " + design.id() + " fehlgeschlagen", err); return; }
+            placer.submit(new BlockPlacer.Job(world, ox, oy, oz, old, b, () -> {
+                saveKeys("preview_" + design.id(), b.keys);
+                done.accept(b);
+            }));
+        }));
+    }
+
     private long[] loadKeys(String name) {
         File f = keyFile(name);
         if (!f.isFile()) return null;

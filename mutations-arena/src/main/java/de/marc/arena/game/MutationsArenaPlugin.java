@@ -208,6 +208,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
         if (parkour != null) parkour.stop();
         if (emotes != null) emotes.stop();
         if (extras != null) extras.stop();
+        de.marc.arena.game.command.ArenaCommand.stopPreview();
         if (trophies != null) trophies.stop();
         if (board != null) board.stop();
         try {
