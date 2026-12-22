@@ -69,7 +69,32 @@ public final class CosmeticService {
 
     public boolean unlocked(Player p, Cosmetic c) { return allUnlocked || c.req().met(stat(p)); }
 
+    /** Vorschau: überschreibt kurz die Auswahl. */
+    private Cosmetic forced;
+
+    /** Zeigt ein Cosmetic, ohne es auszuwählen (Admin-Vorschau: /arena effekt). false = gibt es nicht. */
+    public boolean preview(Player p, String id) {
+        Cosmetic c = Cosmetics.ALL.stream().filter(x -> x.id().equals(id)).findFirst().orElse(null);
+        if (c == null || c.cat() == Category.TITLE) return false;
+        Location ahead = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(5));
+        if (c.cat() == Category.TRAIL) {
+            repeat(60, k -> {
+                double a = k * 0.12;
+                Location l = ahead.clone().add(Math.cos(a) * 2.5, 0, Math.sin(a) * 2.5);
+                l.setYaw((float) Math.toDegrees(a));
+                forced(c, () -> trail(p, l));
+            });
+        } else forced(c, () -> { if (c.cat() == Category.KILL) killEffect(p, ahead); else victoryEffect(p, true); });
+        return true;
+    }
+
+    private void forced(Cosmetic c, Runnable r) {
+        forced = c;
+        try { r.run(); } finally { forced = null; }
+    }
+
     public Cosmetic selected(Player p, Category cat) {
+        if (forced != null && forced.cat() == cat) return forced;
         Cosmetic c = Cosmetics.byId(yaml.getString("auswahl." + p.getUniqueId() + "." + cat.name().toLowerCase(), ""));
         if (c == null || c.cat() != cat || !unlocked(p, c)) c = Cosmetics.standard(cat);
         return c;

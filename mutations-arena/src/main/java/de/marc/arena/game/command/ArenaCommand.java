@@ -22,7 +22,7 @@ import java.util.Locale;
 /** /arena &lt;start|stop|teams|skip|lobby|build|tp|list|give|mutations|verlassen&gt; */
 public final class ArenaCommand implements TabExecutor {
 
-    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "item", "event", "goldhaufen", "naechste", "draft", "karten", "neonstadt", "drachenzitadelle", "lobbywechsel");
+    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "item", "effekt", "event", "goldhaufen", "naechste", "draft", "karten", "neonstadt", "drachenzitadelle", "lobbywechsel");
     private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen", "pack");
 
     private final GameManager manager;
@@ -124,6 +124,10 @@ public final class ArenaCommand implements TabExecutor {
             }
             case "tp" -> tp(sender, args);
             case "list" -> list(sender);
+            case "effekt" -> {   // Cosmetic ansehen, ohne es auszuwählen (/arena effekt <id> [Spieler])
+                Player t = args.length > 2 ? Bukkit.getPlayerExact(args[2]) : sender instanceof Player p ? p : null;
+                if (t == null || args.length < 2 || !de.marc.arena.game.cosmetic.CosmeticService.get().preview(t, args[1])) sender.sendMessage(Text.msg("<red>/arena effekt <Kill-, Sieg- oder Spur-ID>"));
+            }
             case "item" -> {   // Admin/Test: Shop-Gegenstand ohne Gold geben (/arena item <Spieler> <id> [Stufe])
                 Player t = args.length > 2 ? Bukkit.getPlayerExact(args[1]) : null;
                 var m = manager.match();
@@ -274,6 +278,8 @@ public final class ArenaCommand implements TabExecutor {
                 {"/arena naechste <id>", "Diese Arena kommt in der nächsten Runde dran"},
                 {"/arena tp <id|lobby>", "zu einer aufgebauten Arena oder in die Lobby"},
                 {"/arena list", "Arenen und Rotation"},
+                {"/arena effekt <id>", "Cosmetic ansehen, ohne es auszuwählen (Tab zeigt alle)"},
+                {"/arena item <spieler> <id> [stufe]", "Shop-Gegenstand ohne Gold geben (zum Testen)"},
                 {"/arena give <spieler> <id>", "Mutation geben (ohne Match: Testmodus)"},
         };
         String[][] all = {
@@ -329,6 +335,7 @@ public final class ArenaCommand implements TabExecutor {
                         if (sub.equals("tp")) options.add("lobby");
                     }
                     case "pack" -> options.add("status");
+                    case "effekt" -> de.marc.arena.game.cosmetic.Cosmetics.ALL.stream().filter(c -> c.cat() != de.marc.arena.game.cosmetic.Cosmetics.Category.TITLE).forEach(c -> options.add(c.id()));
                     case "event" -> options.addAll(de.marc.arena.arena.event.ArenaEvent.META.keySet());
                     case "give" -> { for (Player p : Bukkit.getOnlinePlayers()) options.add(p.getName()); }
                     default -> {}

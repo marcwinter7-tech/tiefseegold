@@ -17,7 +17,7 @@ Automatisch erzeugt aus `MutationCatalog.registerAll` (`tools/mutation-catalog/g
 | ★★★★★★★★★★★ Evolution | 4 | 0 | 4 | 0 |
 | **Summe** | **289** | **82** | **207** | |
 
-Tags: `beschwoerung` 10 · `beschwörung` 2 · `bewegung` 39 · `chaos` 15 · `fernkampf` 34 · `fluch` 6 · `gold` 15 · `heilung` 26 · `kampf` 112 · `kontrolle` 41 · `secret` 4 · `team` 18 · `verteidigung` 69
+Tags: `beschwoerung` 12 · `bewegung` 39 · `chaos` 15 · `fernkampf` 34 · `fluch` 6 · `gold` 15 · `heilung` 26 · `kampf` 112 · `kontrolle` 41 · `secret` 4 · `team` 18 · `verteidigung` 69
 
 ## ★ Gewöhnlich (78)
 
@@ -163,7 +163,7 @@ Tags: `beschwoerung` 10 · `beschwörung` 2 · `bewegung` 39 · `chaos` 15 · `f
 | **Sperrfeuer** | `sperrfeuer` | Passiv | Jeder Projektiltreffer in Folge macht 6 % mehr Schaden (max. 30 %, Pause höchstens 6 s). | fernkampf |
 | **Goldrüstung** | `goldruestung` | Passiv | Pro 400 Gold auf dem Konto nimmst du 2 % weniger Schaden (max. 10 %). | gold, verteidigung |
 | **Schatzkarte** | `schatzkarte` | Passiv | Nach jeder Runde 30 % Chance auf einen Schatz von 160 Gold. | gold |
-| **Silberfischnest** | `silberfischnest` | Passiv | Fällst du unter die Hälfte deines Lebens, kriechen einmal pro Runde 3 Silberfische für dich hervor (10 s). | beschwörung |
+| **Silberfischnest** | `silberfischnest` | Passiv | Fällst du unter die Hälfte deines Lebens, kriechen einmal pro Runde 3 Silberfische für dich hervor (10 s). | beschwoerung |
 | **Geteiltes Leid** | `geteiltes-leid` | Passiv · nur 2v2 | Steht dein Verbündeter in 12 Blöcken, nimmst du 12 % weniger Schaden, und er heilt 1 Leben, wenn du hart getroffen wirst. | team, verteidigung |
 | **Lagerfeuer** | `lagerfeuer` | Passiv · nur 2v2 | Steht dein Verbündeter in 6 Blöcken, heilt ihr beide 0,5 Leben alle 2 s. | heilung, team |
 | **Letzter Gruß** | `letzter-gruss` | Passiv | Scheidest du aus, bekommt dein Bezwinger 6 wahren Schaden (tötet nicht). | chaos |
@@ -177,7 +177,7 @@ Tags: `beschwoerung` 10 · `beschwörung` 2 · `bewegung` 39 · `chaos` 15 · `f
 | **Sprungstoß** | `sprungstoss` | Aktiv · 13 s | Du springst weit nach vorne. Bei der Landung: 3 Schaden in 3 Blöcken. Kein Sturzschaden. | bewegung |
 | **Adrenalinstoß** | `adrenalinstoss` | Aktiv · 25 s | 5 s lang: +18 % Schaden und +15 % Tempo. | kampf |
 | **Blendgranate** | `blendgranate` | Aktiv · 22 s | Wirf eine Granate: Gegner in 4 Blöcken sind 2 s geblendet. | kontrolle |
-| **Strohpuppe** | `strohpuppe` | Aktiv · 24 s | Lässt einen Doppelgänger zurück, der 6 s zuschlägt. Du bist dabei 2 s unsichtbar. | beschwörung |
+| **Strohpuppe** | `strohpuppe` | Aktiv · 24 s | Lässt einen Doppelgänger zurück, der 6 s zuschlägt. Du bist dabei 2 s unsichtbar. | beschwoerung |
 | **Magnet** | `magnet` | Aktiv · 16 s | Zieht alle Gegner in 9 Blöcken ein Stück zu dir und macht 2 Schaden. | kontrolle |
 
 ## ★★★ Selten (55)
@@ -320,7 +320,7 @@ Tags: `beschwoerung` 10 · `beschwörung` 2 · `bewegung` 39 · `chaos` 15 · `f
 
 | Name | ID | Art | Beschreibung | Tags |
 |---|---|---|---|---|
-| **Gläserne Kanone** | `glaeserne-kanone` | Passiv | +120 % Schaden. Fluch: Du hast nur noch die Hälfte deines Max. Lebens (−10). | fluch, kampf |
+| **Gläserne Kanone** | `glaeserne-kanone` | Passiv | +60 % Schaden. Fluch: −12 Max. Leben. | fluch, kampf |
 | **Blutpakt** | `blutpakt` | Passiv | +60 % Schaden und +25 % Krit-Chance. Fluch: Du kannst dich überhaupt nicht heilen – keine Tränke, kein Lebensraub, keine Regeneration. | fluch, kampf |
 | **Midasfluch** | `midasfluch` | Passiv | Jeder Treffer bringt dir 4 Gold, jeder Kill +150 Gold, dazu +50 % Goldbonus. Fluch: Dein Körper wird zu Gold – +35 % erlittener Schaden und −15 % Tempo. | fluch, gold |
 | **Besessenheit** | `besessenheit` | Passiv | Ein Dämon treibt dich an: +45 % Tempo, +30 % Sprungkraft, +20 % Schaden. Fluch: Stehst du länger als 1,5 s still, verlierst du 1 Leben pro Sekunde. | bewegung, fluch |

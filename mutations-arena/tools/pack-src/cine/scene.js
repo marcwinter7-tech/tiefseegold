@@ -77,7 +77,7 @@ function card(g,kind,cx,cy,k,t,cd,sx=1,al=1){const stg=cd&&cd[3].length>1?(STG!=
 const D=$('stage').getContext('2d',{willReadFrequently:true}),A=mk(8,8),B=mk(8,8),T1=mk(8,8),T2=mk(8,8);
 // Bühne: 512x256 GUI-Pixel, Ausschnitt (-16, 8) der alten 480x270-Bühne
 let Z=2;const size=z=>{Z=z;for(const g of[D,A,B,T1,T2]){g.canvas.width=512*z;g.canvas.height=256*z}
- for(const g of[D,T1])g.setTransform(z/2,0,0,z/2,16*z,-8*z);for(const g of[A,B])g.setTransform(z,0,0,z,16*z,-8*z);for(const g of[A,B,T1,T2])g.imageSmoothingEnabled=false};
+ for(const g of[D,T1])g.setTransform(z/2,0,0,z/2,16*z,-8*z);for(const g of[A,B])g.setTransform(z,0,0,z,16*z,-8*z);for(const g of[D,A,B,T1,T2])g.imageSmoothingEnabled=false};
 const raw=(g,c,ox=0,oy=0)=>{g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(ox*Z/2),Math.round(oy*Z/2));g.restore()};
 const cut=(g,c,x,y,w,q,dx,dy)=>{const f=Z/2,R=Math.round;g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;const X=R((x+32)*f),Y=R((y-16)*f),W=R((x+w+32)*f)-X,Q=R((y+q-16)*f)-Y;g.drawImage(c,X,Y,W,Q,X+R((dx-x)*f),Y+R((dy-y)*f),W,Q);g.restore()};
 const wipe=g=>{g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,1024,512);g.restore()};

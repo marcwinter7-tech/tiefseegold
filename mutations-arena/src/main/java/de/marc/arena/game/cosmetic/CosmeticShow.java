@@ -195,7 +195,7 @@ final class CosmeticShow {
                     double a = k * 0.34;
                     float r = k < 34 ? 1.7f : 1.7f * (1 - (k - 34) / 10f), y = 0.4f + k * 0.11f;
                     float s = k < 38 ? 1.7f * Math.min(1, k / 5f) : 0.001f;
-                    pose(head, new Vector3f((float) Math.cos(a) * r, y, (float) Math.sin(a) * r), new Quaternionf().rotateY((float) -a + (k < 1 ? 0 : 0)).rotateX(0.35f), cube(Math.max(0.001f, s)), k == 0 ? 0 : 2);
+                    pose(head, new Vector3f((float) Math.cos(a) * r, y, (float) Math.sin(a) * r), new Quaternionf().rotateY((float) -a + PI).rotateX(0.35f), cube(Math.max(0.001f, s)), k == 0 ? 0 : 2);
                     for (int i = 0; i < 9; i++) {   // Drachenkörper aus Glut hinter dem Kopf
                         double b = a - 0.16 * (i + 1);
                         Location t = at.clone().add(Math.cos(b) * r, y - 0.05 * (i + 1), Math.sin(b) * r);

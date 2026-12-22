@@ -1,3 +1,47 @@
+# MutationsArena – Patch Notes 1.2.0
+
+**Karten-Animationen**
+- Göttlich, Glitch und Evolution sind schärfer und laufen flüssiger.
+- **Mythisch** und **Verflucht** sind nach dem gleichen Prinzip neu gemacht: Sonnenfinsternis mit Meteor, Runenkreis mit Ketten und Riesenauge.
+- **Secret** hat eine komplett neue Szene: Die Karte wird zum Lichtpunkt, fünf Ringe rasten ein und drehen immer schneller, alles stürzt zusammen – und im Urknall entsteht eine Galaxie um deine Karte.
+- Beim Drüberfahren über eine Karte sieht man keine Inventar-Kästchen mehr.
+- Behoben: Wer den Draft mitten in einer Animation mit Escape geschlossen hat, konnte ein eingefrorenes Menü vor sich haben.
+
+**Kampf und Shop**
+- **Schild** (neu, 550 Gold): Fängt Treffer von vorn ab, bis seine Haltbarkeit leer ist, dann ist er einige Sekunden zerbrochen. Äxte schlagen ihn sofort weg, der Streitkolben trifft ihn doppelt. Drei Ausbaustufen für 350, 500 und 700 Gold: Haltbarkeit 16 → 24 → 34 → 46, und er ist schneller wieder da.
+  - **Schildstoß:** stößt geblockte Angreifer zurück.
+  - **Schilddornen:** wirft 10 % je Stufe des geblockten Schadens zurück.
+- **Streitkolben:** 850 statt 1200 Gold, Dichte günstiger, Windkugeln 150 statt 180.
+  - **Windstoß** (neu): Ein Schlag aus dem Fall wirft dich wieder hoch, rund 11 Blöcke auf Stufe I und 18 auf Stufe II. Dann kannst du gleich noch einmal zuschlagen.
+- **Neue Rüstungs-Verzauberungen:** Schusssicher (Pfeile), Explosionsschutz, Feuerschutz und Stacheln.
+- **Unsichtbarkeit** versteckt jetzt auch Rüstung, Waffe und Spuren.
+- **Gläserne Kanone** abgeschwächt: +60 % Schaden (vorher +120 %) und −12 maximales Leben (vorher −10).
+- **Blöcke** gibt es nicht mehr zu kaufen.
+
+**Zu dritt**
+- Es kämpfen immer nur 2 Spieler, der dritte schaut zu. Wer aussetzt, wechselt reihum.
+
+**20 neue Cosmetics** (je 5 Kill-Effekte, Siegeseffekte, Spuren und Titel)
+- Kill: Eisgrab (100 Kills), Meteoreinschlag (300 Kills), Schwarzes Loch (30 Siege), Drachenzorn (60 Siege), Himmelsgericht (750 Kills).
+- Sieg, Spur und Titel: vom leichten Einstieg bis „Der Unsterbliche“ für 150 Siege. Einige gibt es nur, wenn du eine Göttlich- oder Glitch-Karte gezogen hast.
+
+**Drachenzitadelle**
+- Der Drache ist komplett neu gebaut, schlägt mit den Flügeln und speit Feuer.
+- Vier riesige Vulkane mit Lava, Glut und Aschewolken stehen am Horizont.
+
+**Lobby**
+- **Jump'n'Run:** Du kannst jederzeit abbrechen (Item in der Hotbar), dann sind die Kontrollpunkte weg. Ohne neuen Kontrollpunkt verfallen sie nach 90 Sekunden von selbst.
+- Das **Statistik-Buch** zeigt keine Mutationen mehr. Die Karten deines Partners siehst du nur in „Meine Mutationen“ und nur im 2 gegen 2.
+
+**Für Admins**
+- `/arena effekt <id>` zeigt ein Cosmetic an, ohne es freizuschalten. `/arena item <spieler> <id> [stufe]` gibt einen Shop-Gegenstand ohne Gold.
+
+**Gut zu wissen**
+- Das Resource Pack ist durch die schärferen Animationen größer geworden (rund 43 statt 22 MB).
+- Für die Vulkane sollte die Sichtweite am Server auf mindestens 10 stehen.
+
+---
+
 # MutationsArena – Patch Notes 1.1.0
 
 **3 neue Seltenheiten, je 4 Karten – mit eigener Vollbild-Animation**

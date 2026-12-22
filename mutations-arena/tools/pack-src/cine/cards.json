@@ -1,132 +1,132 @@
 {
  "myth": [
   [
-   "riese",
    "Riese",
+   "riese",
    "Passiv"
   ],
   [
-   "alles-oder-nichts",
    "Alles oder Nichts",
+   "alles-oder-nichts",
    "Passiv"
   ],
   [
-   "mondgravitation",
    "Mondgravitation",
+   "mondgravitation",
    "Passiv"
   ],
   [
-   "blutmond",
    "Blutmond",
+   "blutmond",
    "Passiv"
   ],
   [
-   "seuchentraeger",
    "Seuchenträger",
+   "seuchentraeger",
    "Passiv"
   ],
   [
-   "doppelgaenger",
    "Doppelgänger",
+   "doppelgaenger",
    "Passiv"
   ],
   [
-   "zeitherrscher",
    "Zeitherrscher",
+   "zeitherrscher",
    "Passiv"
   ],
   [
-   "maertyrer",
    "Märtyrer",
+   "maertyrer",
    "Passiv"
   ],
   [
-   "gottmodus",
    "Gottmodus",
+   "gottmodus",
    "Aktiv"
   ],
   [
-   "kaefigkampf",
    "Käfigkampf",
+   "kaefigkampf",
    "Aktiv"
   ],
   [
-   "zeitstillstand",
    "Zeitstillstand",
+   "zeitstillstand",
    "Aktiv"
   ],
   [
-   "apokalypse",
    "Apokalypse",
+   "apokalypse",
    "Aktiv"
   ],
   [
-   "chaoswuerfel",
    "Chaoswürfel",
+   "chaoswuerfel",
    "Aktiv"
   ],
   [
-   "schwarzes-loch",
    "Schwarzes Loch",
+   "schwarzes-loch",
    "Aktiv"
   ],
   [
-   "drachenschwingen",
    "Drachenschwingen",
+   "drachenschwingen",
    "Aktiv"
   ]
  ],
  "curse": [
   [
-   "glaeserne-kanone",
    "Gläserne Kanone",
+   "glaeserne-kanone",
    "Passiv"
   ],
   [
-   "blutpakt",
    "Blutpakt",
+   "blutpakt",
    "Passiv"
   ],
   [
-   "midasfluch",
    "Midasfluch",
+   "midasfluch",
    "Passiv"
   ],
   [
-   "besessenheit",
    "Besessenheit",
+   "besessenheit",
    "Passiv"
   ],
   [
-   "untot",
    "Untot",
+   "untot",
    "Passiv"
   ],
   [
-   "seelenhandel",
    "Seelenhandel",
+   "seelenhandel",
    "Aktiv"
   ]
  ],
  "secret": [
   [
-   "phoenixherz",
    "Phönixherz",
+   "phoenixherz",
    "Passiv"
   ],
   [
-   "seelenschnitter",
    "Seelenschnitter",
+   "seelenschnitter",
    "Passiv"
   ],
   [
-   "weltenbrecher",
    "Weltenbrecher",
+   "weltenbrecher",
    "Aktiv"
   ],
   [
-   "zeitumkehr",
    "Zeitumkehr",
+   "zeitumkehr",
    "Aktiv"
   ]
  ]

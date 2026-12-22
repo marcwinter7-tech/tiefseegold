@@ -79,7 +79,7 @@ public final class ShieldService implements Listener {
             }, 1, 0);
         }
         int spikes = ap.loadout().level(ShopCatalog.SHIELD_SPIKES);
-        if (spikes > 0) match.resources().schedule(() -> manager.pipeline().dealAbility(match, victim, attacker, raw * 0.15 * spikes, false, "dornen:schild"), 1, 0);
+        if (spikes > 0) match.resources().schedule(() -> manager.pipeline().dealAbility(match, victim, attacker, raw * 0.10 * spikes, false, "dornen:schild"), 1, 0);
     }
 
     private void tick() {

@@ -364,6 +364,8 @@ public final class PackDraftMenu extends Menu implements DraftView {
         }
     }
 
+    private boolean scenePlaying() { return fxKind != 0 && age - fxStart < fxLength(fxKind); }
+
     private org.bukkit.inventory.ItemStack[] stash;
 
     /** Hotbar während der Szene leeren (die Symbole lägen sonst über dem Bild) … */
@@ -613,7 +615,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
     @Override
     public void render() {
         inventory.clear();
-        if (stash != null) return;   // Vollbild-Szene läuft
+        if (scenePlaying()) return;   // sonst lägen Kartentexte über der Vollbild-Szene
         List<Mutation> cards = cards();
         for (int k = 0; k < 3; k++) {
             int col = k * 3;
@@ -658,7 +660,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
     private void renderBar() {
         DraftOffer offer = ap.draft();
-        if (offer == null || stash != null) return;
+        if (offer == null || scenePlaying()) return;
         // Reroll (Spalten 0–2)
         boolean free = offer.freeRerolls() > 0;
         List<Component> rl = new ArrayList<>();

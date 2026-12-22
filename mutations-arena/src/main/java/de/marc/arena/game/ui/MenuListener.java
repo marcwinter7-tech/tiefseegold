@@ -38,6 +38,12 @@ public final class MenuListener implements Listener {
     public void onClose(InventoryCloseEvent e) {
         if (e.getInventory().getHolder() instanceof Menu menu) {
             try { menu.onClose(); } catch (Exception ignored) {}
+            // Animierte Menüs schicken laufend neue Titel. Ist einer unterwegs, während der Spieler schließt, geht
+            // das Menü bei ihm als totes Fenster wieder auf – darum das Schließen einmal bestätigen.
+            if (e.getPlayer() instanceof org.bukkit.entity.Player p && e.getReason() == InventoryCloseEvent.Reason.PLAYER)
+                org.bukkit.Bukkit.getScheduler().runTask(org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(MenuListener.class), () -> {
+                    if (p.isOnline() && p.getOpenInventory().getType() == org.bukkit.event.inventory.InventoryType.CRAFTING) p.closeInventory();
+                });
         }
     }
 }

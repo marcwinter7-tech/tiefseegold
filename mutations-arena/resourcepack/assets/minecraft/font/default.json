@@ -8288,7 +8288,7 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/cine_evo_2_03_00.png",
-   "height": 84,
+   "height": 86,
    "ascent": -79,
    "chars": [
     "\udb83\udf26\udb83\udf27\udb83\udf28"
@@ -8297,7 +8297,7 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/cine_evo_2_04_00.png",
-   "height": 84,
+   "height": 86,
    "ascent": -79,
    "chars": [
     "\udb83\udf29\udb83\udf2a\udb83\udf2b"
@@ -8315,7 +8315,7 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/cine_evo_2_06_00.png",
-   "height": 84,
+   "height": 86,
    "ascent": -79,
    "chars": [
     "\udb83\udf2f\udb83\udf30\udb83\udf31"
@@ -8342,7 +8342,7 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/cine_evo_2_09_00.png",
-   "height": 84,
+   "height": 86,
    "ascent": -79,
    "chars": [
     "\udb83\udf38\udb83\udf39\udb83\udf3a"
@@ -8765,8 +8765,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/cine_evo_3_05_00.png",
-   "height": 92,
-   "ascent": -73,
+   "height": 94,
+   "ascent": -71,
    "chars": [
     "\udb83\udfbf\udb83\udfc0\udb83\udfc1"
    ]
@@ -8783,8 +8783,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/cine_evo_3_07_00.png",
-   "height": 92,
-   "ascent": -73,
+   "height": 94,
+   "ascent": -71,
    "chars": [
     "\udb83\udfc5\udb83\udfc6\udb83\udfc7"
    ]
@@ -8810,8 +8810,8 @@
   {
    "type": "bitmap",
    "file": "mutationsarena:font/cine_evo_3_10_00.png",
-   "height": 116,
-   "ascent": -73,
+   "height": 118,
+   "ascent": -71,
    "chars": [
     "\udb83\udfce\udb83\udfcf\udb83\udfd0"
    ]

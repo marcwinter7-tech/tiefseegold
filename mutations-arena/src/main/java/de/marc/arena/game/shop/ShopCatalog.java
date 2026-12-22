@@ -94,13 +94,13 @@ public final class ShopCatalog {
         ench(PIERCING, "Durchschuss", "Armbrust-Pfeile durchbohren Ziele.", 3, new int[]{120, 200, 300}, l -> l.has(CROSSBOW), "Benötigt eine Armbrust");
         ench(DENSITY, "Dichte", "Mehr Fallschaden-Bonus (Streitkolben).", 3, new int[]{130, 220, 320}, l -> l.has(MACE), "Benötigt einen Streitkolben");
         ench(BREACH, "Bresche", "Streitkolben ignoriert Rüstung teilweise.", 2, new int[]{220, 380}, l -> l.has(MACE), "Benötigt einen Streitkolben");
-        ench(WIND_BURST, "Windstoß", "Ein Schmetterschlag aus dem Fall (ab 2 Blöcken) katapultiert dich wieder hoch – und du kannst gleich noch einmal zuschlagen.", 3, new int[]{200, 280, 380}, l -> l.has(MACE), "Benötigt einen Streitkolben");
+        ench(WIND_BURST, "Windstoß", "Ein Schmetterschlag aus dem Fall (ab 2 Blöcken) katapultiert dich wieder hoch – und du kannst gleich noch einmal zuschlagen.", 2, new int[]{220, 340}, l -> l.has(MACE), "Benötigt einen Streitkolben");
         ench(PROJECTILE_PROT, "Schusssicher", "Je Stufe rund 8 % weniger Schaden durch Pfeile und andere Geschosse (Brustpanzer).", 4, new int[]{150, 220, 300, 400}, l -> l.has(CHEST), "Benötigt einen Brustpanzer");
         ench(BLAST_PROT, "Explosionsschutz", "Je Stufe rund 8 % weniger Explosionsschaden und weniger Rückstoß durch Explosionen (Hose).", 3, new int[]{100, 150, 210}, l -> l.has(LEGS), "Benötigt eine Hose");
         ench(FIRE_PROT, "Feuerschutz", "Je Stufe rund 8 % weniger Schaden durch Feuer und Lava, du brennst kürzer (Helm).", 3, new int[]{100, 150, 210}, l -> l.has(HELMET), "Benötigt einen Helm");
         ench(THORNS, "Stacheln", "Nahkämpfer bekommen manchmal Schaden zurück: 15 % Chance je Stufe (Brustpanzer).", 3, new int[]{160, 240, 340}, l -> l.has(CHEST), "Benötigt einen Brustpanzer");
         ench(SHIELD_BASH, "Schildstoß", "Geblockte Nahkämpfer werden zurückgestoßen (Schild).", 2, new int[]{180, 280}, l -> l.has(SHIELD), "Benötigt einen Schild");
-        ench(SHIELD_SPIKES, "Schilddornen", "Je Stufe bekommt der Angreifer 15 % des geblockten Nahkampfschadens zurück (Schild).", 3, new int[]{180, 260, 360}, l -> l.has(SHIELD), "Benötigt einen Schild");
+        ench(SHIELD_SPIKES, "Schilddornen", "Je Stufe bekommt der Angreifer 10 % des geblockten Nahkampfschadens zurück (Schild).", 3, new int[]{180, 260, 360}, l -> l.has(SHIELD), "Benötigt einen Schild");
         ench(LOYALTY, "Loyalität", "Der Dreizack kehrt nach dem Wurf zurück.", 3, new int[]{150, 200, 250}, l -> l.has(TRIDENT), "Benötigt einen Dreizack");
 
         // ---------------- Verbrauchsgüter ----------------
