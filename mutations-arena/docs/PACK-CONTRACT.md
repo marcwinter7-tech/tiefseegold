@@ -51,7 +51,6 @@ Draft (6-Reihen-Kiste, 54 Slots; Karte i belegt Spalten 3i..3i+2 in Reihen 0..4,
 - `card_burst_2` … `card_burst_5` (Lichtring beim Aufdecken), `card_selected` (heller Auswahlrand), `card_dim` (Abdunkeln).
 - `badge_active`, `badge_passive` (AKTIV mit Blitz / PASSIV gestrichelt mit ∞), `pips_1` … `pips_6` (Sterne/Punkte).
 - `rays_4`, `rays_5` (große Lichtstrahlen hinter allen Karten, weich auslaufend; `_a`…`_d` = 4 Drehstufen).
-- `myth_flash` (rote Vignette über das ganze Menü), `myth_banner` („MYTHISCH“ als Bild, mittig).
 - `timer_0` … `timer_20` (Timer-Leiste in 21 Füllstufen, ab Stufe ≤4 rot), `reroll_on`, `reroll_off`.
 Shop (6-Reihen-Kiste): Reihe 0 Spalten 0–6 = 7 Kategorien, Spalte 8 = Gold; Reihen 1–4 Spalten 0–5 = Waren
 (24 Felder); Spalten 6–8 Reihen 1–3 = Detailfeld (Spalte 7 Reihe 1 = großes Item), Reihe 4 Spalten 6–7 = Kaufen,

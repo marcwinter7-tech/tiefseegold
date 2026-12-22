@@ -45,7 +45,7 @@ if [ "$SOUNDS" = 1 ]; then
 fi
 
 # 3a) Szenenbilder für Göttlich/Glitch/Evolution (nur neu, wenn sich die Szene geändert hat)
-CINE="$CACHE/cine-$(cat tools/pack-src/cine/scene.js tools/pack-src/cine/render.js | sha1sum | cut -c1-12)"
+CINE="$CACHE/cine-$(cat tools/pack-src/cine/*.js tools/pack-src/cine/cards.json tools/pack-src/cine/frame_*.png | sha1sum | cut -c1-12)"
 if [ ! -f "$CINE/meta.json" ]; then
   NODE_PATH="${NODE_PATH:-$(npm root -g 2>/dev/null)}:/opt/node-tools/node_modules" node tools/pack-src/cine/render.js "$CINE"
 fi

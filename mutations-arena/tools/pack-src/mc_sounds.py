@@ -133,7 +133,7 @@ def at(t, *parts):
     return [(rel, round(t - 1.1 + (p[0] if len(p) > 2 else 0), 3), p[-2], p[-1]) for rel, *p in parts]
 
 
-# Göttlich, Glitch, Evolution: je EIN durchkomponierter Klang zur Szene, nur aus echten Minecraft-Aufnahmen
+# Sonder-Seltenheiten: je EIN durchkomponierter Klang zur Szene, nur aus echten Minecraft-Aufnahmen
 RECIPES.update({
     'draft.scene.8': (
         # Wolken ziehen auf, Wind, fernes Grollen
@@ -202,6 +202,57 @@ RECIPES.update({
         + at(7.05, ('item/shield/block3', 0, 0.6, 0.8), ('block/end_portal/eyeplace1', 0, 0.8, 0.9))
         + at(7.3, ('item/goat_horn/call3', 0, 0.45, 1.0), ('ui/toast/challenge_complete', 0, 0.6, 0.9), ('block/cherry_leaves/break2', 0.1, 0.5, 0.8),
              ('mob/allay/idle_with_item2', 0.9, 0.3, 1.0))),
+    'draft.scene.5': (
+        # Glut, fernes Grollen; Trommeln werden schneller
+        at(1.1, ('ambient/weather/thunder2', 0, 0.45, 0.5), ('liquid/lava', 0.3, 0.6, 0.6), ('fire/fire', 0.2, 0.7, 0.7), ('fire/fire', 1.8, 0.8, 0.6))
+        + [p for i, q in enumerate((1.45, 1.9, 2.25, 2.55, 2.8, 3.0, 3.17, 3.32)) for p in at(q, ('note/bd', 0, 0.75 + i * 0.04, 0.55 + i * 0.03), ('random/anvil_land', 0, 0.07, 0.5))]
+        # der Mond schiebt sich vor die Sonne: Ziegenhorn, dann der Lichtblitz am Rand
+        + at(2.75, ('item/goat_horn/call2', 0, 0.55, 0.75), ('block/end_portal/endportal', 0.75, 0.35, 0.7))
+        + at(3.6, ('block/bell/bell_use01', 0, 0.6, 0.5), ('block/amethyst/shimmer', 0, 0.5, 0.8))
+        # Meteor stürzt herab
+        + at(3.8, ('item/elytra/elytra_loop', 0, 0.45, 1.3), ('mob/ghast/fireball4', 0, 0.6, 0.5), ('mob/breeze/inhale1', 0.1, 0.7, 0.8))
+        + at(4.55, ('random/explode1', 0, 1.0, 0.55), ('random/explode4', 0.04, 0.9, 0.7), ('ambient/weather/thunder1', 0, 0.8, 0.8), ('random/anvil_land', 0, 0.35, 0.5),
+             ('random/glass3', 0.05, 0.4, 0.6))
+        # Karte steigt glühend auf und kühlt zischend ab
+        + at(4.95, ('item/trident/riptide2', 0, 0.45, 0.8), ('mob/blaze/breathe2', 0.1, 0.5, 0.8))
+        + at(5.5, ('random/fizz', 0, 0.45, 0.7), ('block/smithing_table/smithing_table1', 0.1, 0.7, 0.8))
+        + at(5.75, ('ui/toast/challenge_complete', 0, 0.75, 0.85), ('item/goat_horn/call0', 0, 0.4, 0.8), ('fire/fire', 0.3, 0.6, 0.8))),
+    'draft.scene.6': (
+        at(1.1, ('ambient/cave/cave13', 0, 0.4, 0.7), ('mob/warden/heartbeat_1', 0.35, 0.9, 1.0), ('mob/warden/heartbeat_2', 0.56, 0.8, 1.0))
+        # Herzschlag wird schneller
+        + [p for i, q in enumerate((2.1, 2.68, 3.15, 3.54, 3.86, 4.1)) for p in at(q, ('mob/warden/heartbeat_%d' % (1 + i % 4), 0, 1.0, 1.0 + i * 0.05), ('mob/warden/heartbeat_%d' % (1 + (i + 1) % 4), 0.17, 0.7, 1.0 + i * 0.05))]
+        # Adern kriechen, Ketten schlagen ein
+        + [p for i in range(8) for p in at(1.4 + i * 0.26, ('block/sculk/spread%d' % (1 + i % 5), 0.5, 0.7))]
+        + [p for i, q in enumerate((2.1, 2.68, 3.15, 3.54, 3.86, 3.98)) for p in at(q, ('block/chain/break%d' % (1 + i % 4), 0, 0.95, 0.7 + i * 0.04), ('random/anvil_land', 0, 0.16, 0.9 + i * 0.05))]
+        + at(3.4, ('mob/warden/sonic_charge2', 0, 0.45, 0.8), ('mob/endermen/stare', 0.1, 0.3, 0.6))
+        # Ketten reißen, Stille
+        + at(4.3, ('random/explode2', 0, 0.9, 0.7), ('block/chain/break2', 0, 1.0, 0.5), ('block/chain/break3', 0.05, 1.0, 0.6), ('random/glass2', 0, 0.6, 0.5), ('mob/wither/hurt2', 0, 0.35, 0.6))
+        # das Auge öffnet sich, Seelen strömen
+        + at(4.75, ('mob/warden/roar_2', 0, 0.6, 0.8), ('block/bell/resonate', 0, 0.6, 0.45), ('mob/slime/big3', 0, 0.7, 0.6))
+        + at(5.15, ('item/trident/riptide1', 0, 0.4, 0.6), ('mob/ghast/moan4', 0.1, 0.3, 0.6), ('mob/ghast/moan2', 0.7, 0.25, 0.7))
+        + at(5.85, ('mob/wither/spawn', 0, 0.45, 0.9), ('block/bell/bell_use02', 0, 0.55, 0.5))
+        + at(6.4, ('mob/slime/big1', 0, 0.45, 0.8), ('mob/slime/big2', 0.5, 0.4, 0.7), ('mob/warden/heartbeat_1', 0.3, 0.7, 0.9), ('mob/warden/heartbeat_2', 0.5, 0.55, 0.9))),
+    'draft.scene.7': (
+        # die Karte wird zu einem Lichtpunkt
+        at(1.1, ('portal/portal', 0, 0.25, 0.7), ('block/amethyst/shimmer', 0.2, 0.4, 0.6), ('mob/breeze/inhale2', 0.35, 0.5, 1.1))
+        + at(1.9, ('block/amethyst/resonate1', 0, 0.6, 0.8))
+        # fünf Ringe rasten ein, jeder einen Ton höher
+        + [p for i, q in enumerate((2.0, 2.5, 2.93, 3.28, 3.56)) for p in at(q, ('block/end_portal/eyeplace%d' % (1 + i % 3), 0, 0.95, 0.65 + i * 0.09),
+            ('block/bell/bell_use01', 0, 0.45, st((0, 4, 7, 11, 14)[i] - 7)), ('note/harp', 0, 0.7, st((0, 4, 7, 11, 14)[i] - 5)), ('random/anvil_land', 0, 0.16, 0.6 + i * 0.07),
+            ('tile/piston/in', -0.12, 0.5, 0.8 + i * 0.06))]
+        # die Kugel dreht sich immer schneller, dann stürzt alles ein
+        + at(3.8, ('block/beacon/power1', 0, 0.8, 0.8), ('block/respawn_anchor/charge2', 0, 0.6, 0.9), ('item/trident/riptide3', 0.2, 0.6, 0.7))
+        + [p for i in range(8) for p in at(3.95 + i * 0.12 - i * i * 0.003, ('mob/phantom/flap%d' % (1 + i % 4), 0.4, 0.9 + i * 0.12))]
+        + at(4.7, ('mob/breeze/inhale1', 0, 0.9, 1.3), ('block/beacon/deactivate', 0.05, 0.8, 1.0))
+        + at(5.2, ('mob/warden/heartbeat_1', 0, 0.8, 0.8))
+        # Urknall
+        + at(5.5, ('random/explode1', 0, 1.0, 0.45), ('random/explode3', 0.05, 0.9, 0.6), ('ambient/weather/thunder3', 0, 0.8, 0.7), ('item/trident/thunder1', 0, 0.7, 0.8),
+             ('block/end_portal/endportal', 0.05, 0.9, 0.9), ('mob/warden/sonic_boom1', 0, 0.6, 0.7))
+        # Galaxie entfaltet sich, die Karte entsteht
+        + at(6.1, ('fireworks/twinkle_far1', 0, 0.5, 1.0), ('block/amethyst/shimmer', 0, 0.6, 0.9), ('item/goat_horn/call1', 0.1, 0.5, 0.9))
+        + at(6.85, ('ui/toast/challenge_complete', 0, 0.9, 1.0), ('block/bell/bell_use02', 0, 0.6, 0.75), ('item/totem/use_totem', 0, 0.35, 0.9))
+        + [p for i in range(6) for p in at(7.2 + i * 0.14, ('note/bell', 0.35, st((0, 4, 7, 11, 14, 19)[i] - 7)))]
+        + at(8.0, ('block/amethyst/shimmer', 0, 0.45, 1.2), ('mob/allay/idle_with_item1', 0.1, 0.25, 0.8))),
     'draft.pick.8': [('item/trident/thunder2', 0, 0.6, 1.2), ('block/bell/bell_use01', 0, 0.8, 0.75), ('block/bell/resonate', 0.05, 0.6, 1.0),
                      ('item/goat_horn/call1', 0.1, 0.45, 1.1), ('ui/toast/challenge_complete', 0.1, 0.7, 1.0)],
     'draft.pick.9': [('note/bit', 0, 0.6, st(0)), ('note/bit', 0.09, 0.6, st(7)), ('note/bit', 0.18, 0.7, st(12)), ('block/copper_bulb/toggle', 0.3, 0.8, 1.6),
@@ -216,9 +267,9 @@ RECIPES.update({
                        ('block/beacon/activate', 1.7, 0.6, 1.6)],
 })
 # Raumklang (leichter Hall) für die Szenen: verbindet die Einzelklänge
-WET = {'draft.scene.8': 0.16, 'draft.scene.9': 0.07, 'draft.scene.10': 0.12, 'draft.pick.8': 0.14}
+WET = {'draft.scene.5': 0.12, 'draft.scene.6': 0.16, 'draft.scene.7': 0.18, 'draft.scene.8': 0.16, 'draft.scene.9': 0.07, 'draft.scene.10': 0.12, 'draft.pick.8': 0.14}
 
-MAXLEN = {'draft.scene.8': 9.6, 'draft.scene.9': 8.8, 'draft.scene.10': 9.8, 'draft.pick.8': 4.5, 'draft.pick.9': 2.4, 'draft.pick.10': 3.8,
+MAXLEN = {'draft.scene.5': 9.2, 'draft.scene.6': 9.0, 'draft.scene.7': 10.6, 'draft.scene.8': 9.6, 'draft.scene.9': 8.8, 'draft.scene.10': 9.8, 'draft.pick.8': 4.5, 'draft.pick.9': 2.4, 'draft.pick.10': 3.8,
           'mut.evolve': 3.4, 'mut.bluescreen': 2.6, 'lobby.jumpscare': 2.2, 'draft.charge.6': 1.6, 'draft.curse': 3.0, 'draft.reveal.6': 3.0, 'draft.pick.6': 3.0, 'draft.charge.7': 2.2,
           'draft.secret.rise': 1.8, 'draft.secret.dark': 1.6, 'draft.secret.boom': 5.0, 'draft.reveal.7': 4.0, 'draft.pick.7': 4.5,
           'draft.secret.drone': 8.6, 'draft.myth.rumble': 4.4, 'draft.curse.drone': 4.6, 'draft.secret.choir': 6.5,

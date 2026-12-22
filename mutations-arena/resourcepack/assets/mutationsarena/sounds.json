@@ -966,5 +966,29 @@
         "stream": false
       }
     ]
+  },
+  "draft.scene.5": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/scene/5",
+        "stream": false
+      }
+    ]
+  },
+  "draft.scene.6": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/scene/6",
+        "stream": false
+      }
+    ]
+  },
+  "draft.scene.7": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/scene/7",
+        "stream": false
+      }
+    ]
   }
 }

@@ -13,7 +13,7 @@ REQUIRED_GLYPHS = (
     + ['card_burst_%d' % i for i in range(2, 6)] + ['card_selected', 'card_dim', 'badge_active', 'badge_passive']
     + ['pips_%d' % i for i in range(1, 7)]
     + ['rays_4', 'rays_5'] + ['rays_%d_%s' % (t, s) for t in (4, 5) for s in 'abcd']
-    + ['myth_flash', 'myth_banner'] + ['timer_%d' % i for i in range(21)] + ['reroll_on', 'reroll_off']
+    + ['timer_%d' % i for i in range(21)] + ['reroll_on', 'reroll_off']
     + ['shop_bg'] + ['shop_tab_%d' % i for i in range(7)] + ['shop_select', 'shop_buy', 'shop_buy_upgrade',
        'shop_buy_locked', 'shop_buy_poor', 'shop_buy_max', 'shop_sell_on', 'shop_sell_off', 'shop_flash_buy', 'shop_flash_error']
     + ['mut_frame_%d' % i for i in range(6)] + ['mut_frame_%d_%s' % (t, s) for t in (4, 5) for s in 'abcd']

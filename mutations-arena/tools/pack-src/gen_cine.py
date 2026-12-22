@@ -1,7 +1,8 @@
-"""Vollbild-Szenen für Göttlich (8), Glitch (9) und Evolution (10): fertige Einzelbilder aus cine/render.js als
+"""Vollbild-Szenen der sechs Sonder-Seltenheiten (Mythisch 5 … Evolution 10): fertige Einzelbilder aus cine/render.js als
 Menü-Glyphen, dazu Kartenrahmen, Kartenaufschriften, die Entwicklung mitten im Match und der Bluescreen.
 
-Die Bühne ist 480x270 GUI-Pixel groß und liegt mittig hinter der Kiste: Bühne (0, 0) = Menü (-152, -24)."""
+Die Bühne ist 512x256 GUI-Pixel groß und liegt mittig hinter der Kiste. Die Mitte (256x256) hat 1,5 oder 2 Texturpixel je
+GUI-Pixel (scharf), die abgedunkelten Seiten 1. Koordinaten der alten 480x270-Bühne: (0, 0) = Menü (-152, -24)."""
 import json
 import os
 
@@ -12,10 +13,10 @@ import px
 import style as S
 from px import hexc
 
-KINDS = {'god': 8, 'glitch': 9, 'evo': 10}
+KINDS = {'myth': 5, 'curse': 6, 'secret': 7, 'god': 8, 'glitch': 9, 'evo': 10}
 OX, OY = -152, -24
-W, H = 480, 270
-TW, TH = 240, 90
+SX, SY, SW = -168, -16, 512   # Bühne im Menü
+T = 128                       # Kachel in der Mitte (GUI-Pixel)
 CARD_IDS = {'god': ['zorn-des-himmels', 'aegis', 'waage-der-goetter', 'juengster-tag'],
             'glitch': ['fehler-404', 'lag', 'copy-paste', 'bluescreen'],
             'evo': ['drachenei', 'rostige-klinge', 'kokon', 'saatkorn']}
@@ -29,16 +30,11 @@ def load(d, n):
     return np.asarray(Image.open(os.path.join(d, n + '.png')).convert('RGBA'))
 
 
-def _edge():
-    """Ränder laufen ins Dunkle, damit die Szene auch bei kleinerer GUI-Größe sauber in den schwarzen Grund übergeht."""
-    ys, xs = np.mgrid[0:H, 0:W]
-    d = np.minimum(np.minimum(xs, W - 1 - xs) / 26.0, np.minimum(ys, H - 1 - ys) / 16.0)
-    return np.clip(np.floor(d * 8) / 8 + 0.06, 0, 1)[..., None]
-
-
-def _sheet(reg, file, cells, ctx, top, cw, ch):
+def _sheet(reg, file, cells, ctx, top, cw, ch, height=None):
     """Zellen (RGBA uint8) untereinander/nebeneinander in eine Textur; gibt je Zelle (Zeichen, Vorschub) zurück."""
-    cols = max(1, min(len(cells), 480 // cw))
+    height = height or ch
+    adv = lambda nz: int(0.5 + (int(nz[-1]) + 1) * height / ch) + 1 if len(nz) else 1
+    cols = min(len(cells), 1024 // cw, 4 if cw > 128 else 8)
     rows = (len(cells) + cols - 1) // cols
     img = np.zeros((rows * ch, cols * cw, 4), np.uint8)
     out, grid = [], []
@@ -52,12 +48,11 @@ def _sheet(reg, file, cells, ctx, top, cw, ch):
             img[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw] = cells[i]
             g = reg.alloc_cine()
             line += g
-            nz = np.nonzero(cells[i][..., 3].max(axis=0))[0]
-            out.append((g, int(nz[-1]) + 2 if len(nz) else 1))
+            out.append(g)
         grid.append(line)
     im = Image.fromarray(img)
     if (img[..., 3] == 255).all():
-        im = im.convert('RGB').quantize(160, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        im = im.convert('RGB').quantize(240, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     else:
         im = im.quantize(200, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
     p = os.path.join(reg.tex_dir, file + '.png')
@@ -65,12 +60,12 @@ def _sheet(reg, file, cells, ctx, top, cw, ch):
     # Vorschub aus der gespeicherten Datei bestimmen (Alpha kann beim Reduzieren wegfallen)
     back = np.asarray(Image.open(p).convert('RGBA'))[..., 3]
     fixed = []
-    for i, (g, _) in enumerate(out):
+    for i, g in enumerate(out):
         r, c = divmod(i, cols)
         nz = np.nonzero(back[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw].max(axis=0))[0]
-        fixed.append((g, int(nz[-1]) + 2 if len(nz) else 1))
+        fixed.append((g, adv(nz)))
     from fontreg import ascent_for
-    reg.ref_bitmap('mutationsarena:font/%s.png' % file, ch, ascent_for(ctx, top), grid)
+    reg.ref_bitmap('mutationsarena:font/%s.png' % file, height, ascent_for(ctx, top), grid)
     return fixed
 
 
@@ -84,58 +79,78 @@ def _entry(reg, name, parts, width, x):
 
 
 def scenes(reg, d, meta):
-    edge = _edge()
-    dark = np.array(DARK, float)
     for kind, tier in KINDS.items():
         m = meta[kind]
         n = len(m['at'])
+        at = list(m['at'])
+        # 6 Kacheln je Bild: Mitte 2x2 (scharf), dazu je ein Streifen links und rechts (1x)
+        spots = [(128, 0, T), (256, 0, T), (128, T, T), (256, T, T), (0, 0, 256), (384, 0, 256)]
         frames = []
         for i in range(n):
-            f = load(d, '%s_%03d' % (kind, i)).astype(float)
-            rgb = f[..., :3] * edge + dark * (1 - edge)
-            frames.append(np.dstack([rgb, np.full((H, W), 255.0)]).round().astype(np.uint8))
-        at = list(m['at'])
+            im = Image.open(os.path.join(d, '%s_%03d.png' % (kind, i))).convert('RGB')
+            z = m['z'][i]
+            px_ = lambda v: int(v * z)
+            cells = []
+            for x, y, h in spots:
+                cell = im.crop((px_(x), px_(y), px_(x + T), px_(y + h)))
+                if h == 256:
+                    cell = cell.resize((T, 256), Image.Resampling.BOX)
+                a = np.asarray(cell)
+                cells.append(np.dstack([a, np.full(a.shape[:2], 255, np.uint8)]))
+            frames.append(cells)
+
+        def faded(cells, alpha):
+            out = [c.copy() for c in cells]
+            for c in out:
+                c[..., 3] = int(alpha * 255)
+            return out
         # Einblenden über dem echten Menü und Ausblenden auf die aufgedeckte Karte
         for i, a in enumerate(FADE_IN):
-            frames[i][..., 3] = int(a * 255)
+            frames[i] = faded(frames[i], a)
+        last = frames[n - 1]
         for i, a in enumerate(FADE_OUT):
-            f = frames[n - 1].copy()
-            f[..., 3] = int(a * 255)
-            frames.append(f)
+            frames.append(faded(last, a))
             at.append(m['len'] + 2 * i)
         at.append(m['len'] + 2 * len(FADE_OUT))
         n = len(frames)
         tiles = [[None] * 6 for _ in range(n)]
-        for r in range(3):
-            solid = list(range(3, n - 3))
-            groups = [[0, 1, 2, n - 3, n - 2, n - 1]] + [solid[i:i + SHEET] for i in range(0, len(solid), SHEET)]
+        for t, (x, y, h) in enumerate(spots):
+            seen, order = {}, {}
+            for i in range(n):          # gleiche Kacheln nur einmal speichern
+                key = frames[i][t].tobytes()
+                order[i] = key
+                seen.setdefault(key, frames[i][t])
+            groups, cur = [], []
+            for key, cell in seen.items():
+                kind_ = (cell.shape, cell[0, 0, 3] == 255)
+                if cur and (len(cur) == SHEET or cur_kind != kind_):
+                    groups.append(cur)
+                    cur = []
+                cur_kind = kind_
+                cur.append(key)
+            groups.append(cur)
+            got = {}
             for gi, grp in enumerate(groups):
-                cells, ref, seen = [], {}, {}
-                for i in grp:
-                    for c in range(2):
-                        cell = frames[i][r * TH:(r + 1) * TH, c * TW:(c + 1) * TW]
-                        key = cell.tobytes()
-                        if key not in seen:
-                            seen[key] = len(cells)
-                            cells.append(cell)
-                        ref[(i, c)] = seen[key]
-                got = _sheet(reg, 'cine_%d_%d_%02d' % (tier, r, gi), cells, 'menu', OY + r * TH, TW, TH)
-                for (i, c), k in ref.items():
-                    tiles[i][r * 2 + c] = got[k]
+                cells = [seen[k] for k in grp]
+                ch, cw = cells[0].shape[:2]
+                for k, g in zip(grp, _sheet(reg, 'cine_%d_%d_%02d' % (tier, t, gi), cells, 'menu', SY + y, cw, ch, h)):
+                    got[k] = g
+            for i in range(n):
+                tiles[i][t] = got[order[i]]
         for i in range(n):
-            _entry(reg, 'cine_%d_%03d' % (tier, i), [((t % 2) * TW, tiles[i][t]) for t in range(6)], W, OX)
+            _entry(reg, 'cine_%d_%03d' % (tier, i), [(spots[t][0], tiles[i][t]) for t in (4, 0, 1, 5, 2, 3)], SW, SX)
         reg.layout['cine_%d_n' % tier] = n
         reg.layout['cine_%d_len' % tier] = m['len']
         reg.layout['cine_%d_at' % tier] = at
-        reg.layout['cine_%d_card' % tier] = {'god': 66, 'glitch': 112, 'evo': 120}[kind]
+        reg.layout['cine_%d_card' % tier] = {'myth': 104, 'curse': 100, 'secret': 128, 'god': 66, 'glitch': 112, 'evo': 120}[kind]
 
 
-def labels(reg, d):
+def labels(reg, d, meta):
     """Kartenaufschrift (Symbol, Name) in doppelter Auflösung: 172x244 Pixel auf 86x122 GUI-Pixel."""
     for kind, tier in KINDS.items():
-        cy = 254 if kind == 'god' else 238
-        for c, cid in enumerate(CARD_IDS[kind]):
-            for v in range({'god': 1, 'glitch': 2, 'evo': 3}[kind]):
+        cy = {'god': 254, 'secret': 234}.get(kind, 238)
+        for c, cid in enumerate(CARD_IDS.get(kind) or meta[kind]['ids']):
+            for v in range({'glitch': 2, 'evo': 3}.get(kind, 1)):
                 img = load(d, 'label_%s_%d_%d' % (kind, c, v)).astype(float) / 255
                 name = 'cine_card_%s_%d' % (cid, v)
                 reg.bitmap(name, img, 'menu', OY + (cy - 122) // 2, height=122, x=OX + 197,
@@ -144,27 +159,36 @@ def labels(reg, d):
 
 def evo_sprites(reg, d, meta):
     """Ei, Jungtier und Verwandlung je Evolutionskarte (liegen über der neutralen Szene)."""
-    n = len(meta['evo']['at'])
-    x0, x1 = 132, 348
+    m = meta['evo']
     for c, cid in enumerate(CARD_IDS['evo']):
-        idx = [i for i in range(n) if os.path.exists(os.path.join(d, 'evocard_%d_%03d.png' % (c, i)))]
-        img = {i: load(d, 'evocard_%d_%03d' % (c, i)) for i in idx}
-        idx = [i for i in idx if img[i][..., 3].max() > 0]
-        # gemeinsamer Ausschnitt je Block hält die Texturen klein
-        for gi in range(0, len(idx), 12):
-            grp = idx[gi:gi + 12]
-            a = np.max([img[i][:, x0:x1, 3] for i in grp], axis=0)
-            ys = np.nonzero(a.max(axis=1))[0]
-            y0, y1 = int(ys[0]), int(ys[-1]) + 1
-            y1 = min(y1, y0 + 250)
-            cells = []
-            for i in grp:
-                cell = img[i][y0:y1, x0:x1].copy()
-                cell[..., 3] = np.where(cell[..., 3] >= 110, 255, 0)
-                cells.append(cell)
-            got = _sheet(reg, 'cine_evo_%d_%02d' % (c, gi // 12), cells, 'menu', OY + y0, x1 - x0, y1 - y0)
-            for i, g in zip(grp, got):
-                _entry(reg, 'cine_evo_%s_%03d' % (cid, i), [(0, g)], x1 - x0, OX + x0)
+        img = {}
+        for i in range(len(m['at'])):
+            if os.path.exists(os.path.join(d, 'evocard_%d_%03d.png' % (c, i))):
+                a = load(d, 'evocard_%d_%03d' % (c, i)).copy()
+                a[..., 3] = np.where(a[..., 3] >= 110, 255, 0)
+                if a[..., 3].max():
+                    img[i] = a
+        idx, parts = list(img), {i: [] for i in img}
+        for gi in range(0, len(idx), 3):      # gemeinsamer Ausschnitt je Block hält die Texturen klein
+            grp = idx[gi:gi + 3]
+            z = m['z'][grp[0]]
+            assert all(m['z'][i] == z for i in grp)
+            al = np.max([img[i][..., 3] for i in grp], axis=0)
+            ys, xs = np.nonzero(al.max(axis=1))[0], np.nonzero(al.max(axis=0))[0]
+            x0, y0 = int(xs[0] / z) // 2 * 2, int(ys[0] / z) // 2 * 2
+            x1, y1 = int(xs[-1] / z) // 2 * 2 + 2, int(ys[-1] / z) // 2 * 2 + 2
+            for ty, y in enumerate(range(y0, y1, T)):
+                for tx, x in enumerate(range(x0, x1, T)):
+                    w, h = min(T, x1 - x), min(T, y1 - y)
+                    use = [i for i in grp if img[i][int(y * z):int((y + h) * z), int(x * z):int((x + w) * z), 3].max()]
+                    if not use:
+                        continue
+                    cells = [img[i][int(y * z):int((y + h) * z), int(x * z):int((x + w) * z)] for i in use]
+                    got = _sheet(reg, 'cine_evo_%d_%02d_%d%d' % (c, gi // 3, ty, tx), cells, 'menu', SY + y, int(w * z), int(h * z), h)
+                    for i, g in zip(use, got):
+                        parts[i].append((x, g))
+        for i in idx:
+            _entry(reg, 'cine_evo_%s_%03d' % (cid, i), parts[i], SW, SX)
 
 
 def _scaled(img, k):
@@ -241,7 +265,7 @@ def build(reg, font, d):
     with open(os.path.join(d, 'meta.json'), encoding='utf-8') as f:
         meta = json.load(f)
     scenes(reg, d, meta)
-    labels(reg, d)
+    labels(reg, d, meta)
     evo_sprites(reg, d, meta)
     evolve(reg, d)
     bluescreen(reg, font)

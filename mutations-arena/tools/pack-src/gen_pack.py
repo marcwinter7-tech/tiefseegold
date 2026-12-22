@@ -58,9 +58,9 @@ def build(assets, pack, out_json, cine):
         for k, s in enumerate('abcd'):
             reg.bitmap('card_frame_%d_%s' % (t, s), D.card_front(font, t, k), 'menu', card_top, x=-D.PAD)
     reg.bitmap('card_back', D.card_back(None), 'menu', card_top, x=-D.PAD)
-    for t in (3, 4, 5, 6, 7):
+    for t in (3, 4):
         reg.bitmap('card_back_charge_%d' % t, D.card_back(t), 'menu', card_top, x=-D.PAD)
-    for t in (8, 9, 10):   # Rückseite verrät noch nichts: die Szene beginnt mit einer gewöhnlichen Karte
+    for t in (5, 6, 7, 8, 9, 10):   # Rückseite verrät noch nichts: die Szene beginnt mit einer gewöhnlichen Karte
         reg.alias('card_back_charge_%d' % t, 'card_back')
     cx_rel, cy = D.CARD_W // 2, D.CARD_Y + D.CARD_H // 2
     for t in (2, 3, 4, 5, 6, 7, 8, 9, 10):
@@ -87,25 +87,8 @@ def build(assets, pack, out_json, cine):
                 names.append((qx, nm))
             reg.composite('rays_%d_%s' % (t, s), names, 512, x=cx_rel - 256)
         reg.alias('rays_%d' % t, 'rays_%d_a' % t)
-    reg.bitmap('myth_flash', D.myth_flash(), 'menu', D.BG_Y, x=D.BG_X)
-    # Verflucht: kriechende Adern + tropfendes Banner
-    for k, s in enumerate('abcd'):
-        reg.bitmap('curse_flash_%s' % s, D.curse_flash(k), 'menu', D.BG_Y, x=D.BG_X)
-    cb = D.curse_banner(font)
-    reg.bitmap('curse_banner', cb, 'menu', 70 - cb.shape[0] // 2, x=88 - cb.shape[1] // 2)
-    # Secret: Abdunkeln, Prisma-Blitz, Regenbogen-Banner mit Glanz, Funkenregen
-    reg.bitmap('secret_black', D.secret_black(), 'menu', D.BG_Y, x=D.BG_X)
-    for k in (0, 1):
-        reg.bitmap('secret_flash_%d' % k, D.secret_flash(k), 'menu', D.BG_Y, x=D.BG_X)
-    for k, s in enumerate('abcd'):
-        sb = D.secret_banner(font, k)
-        reg.bitmap('secret_banner_%s' % s, sb, 'menu', 66 - sb.shape[0] // 2, x=88 - sb.shape[1] // 2)
-        reg.bitmap('secret_sparks_%s' % s, D.secret_sparks(k), 'menu', D.BG_Y, x=D.BG_X)
-    mb = D.myth_banner(font)
-    reg.bitmap('myth_banner', mb, 'menu', 70 - mb.shape[0] // 2, x=88 - mb.shape[1] // 2)
-    # große Animationen (Secret 10 s, Mythisch 7 s, Verflucht 7 s)
-    AN.build(reg, font, cb, mb)
-    # Göttlich, Glitch, Evolution: durchgehende Vollbild-Szenen
+    AN.build(reg)
+    # Mythisch, Verflucht, Secret, Göttlich, Glitch, Evolution: durchgehende Vollbild-Szenen
     CI.build(reg, font, cine)
     for k in range(21):
         reg.bitmap('timer_%d' % k, D.timer(k), 'menu', D.TIMER[1], x=D.TIMER[0])
@@ -120,7 +103,6 @@ def build(assets, pack, out_json, cine):
         'timer_x': D.TIMER[0], 'timer_text_right': D.TIMER[0] - 3, 'timer_steps': 20, 'timer_red_at': 4,
         'reroll_x': D.REROLL[0], 'reroll_slots': [45, 46, 47, 48],
         'draft_status_x': 84, 'draft_status_right': 170,
-        'myth_banner_x': 88 - mb.shape[1] // 2,
     })
 
     # ================= Shop =================

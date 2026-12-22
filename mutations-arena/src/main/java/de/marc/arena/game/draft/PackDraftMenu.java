@@ -49,13 +49,10 @@ public final class PackDraftMenu extends Menu implements DraftView {
     private final int[] burstUntil = new int[3];
     private final int[] chargeFrom = new int[3];
     private List<String> shownIds = List.of();
-    private boolean quake, mythIntro, ready;
-    /** Verflucht: Adern-Vignette + Banner. Secret: Abdunkeln, Blitz (0/1), Banner mit Funkenregen, starkes Beben. */
-    private boolean curseIntro, secretBlack, secretIntro, quakeStrong;
-    private int secretFlash = -1;
-    /** große Animation: Art (5 Mythisch, 6 Verflucht, 7 Secret), Karte, Start-Tick, Ereignis-Takte (Herzschlag/Trommel/Glitch). */
-    private int fxKind, fxPos, fxStart, fxEvIdx, fxLastEv = -999;
-    private int[] fxEvents = new int[0];
+    private boolean quake, ready;
+    /** Vollbild-Szene: Seltenheit (5 Mythisch … 10 Evolution, 0 = keine), Karte, Start-Tick. */
+    private static final int[] PRISM = {0xFF6BD5, 0xFFE14D, 0x7CFF8A, 0x4DFFF3, 0x8B7BFF};
+    private int fxKind, fxPos, fxStart;
     private boolean fxAfter;
     private String lastFx = "";
     private int lastFxSent;
@@ -103,9 +100,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         steps.clear();
         age = 0;
         picked = -1;
-        quake = mythIntro = false;
-        curseIntro = secretBlack = secretIntro = quakeStrong = false;
-        secretFlash = -1;
+        quake = false;
         List<Mutation> cards = cards();
         shownIds = ids(cards);
         DraftOffer offer = ap.draft();
@@ -132,9 +127,8 @@ public final class PackDraftMenu extends Menu implements DraftView {
                     if (tier < 5) sfx("draft.charge." + tier, 1f);
                 });
                 if (tier >= 5) {
-                    // große Animation (Secret 10 s, Göttlich/Glitch/Evolution 8 s, Mythisch/Verflucht 7 s) – Karte öffnet beim Höhepunkt
-                    final int ft = t;
-                    at(t, () -> startFx(pos, tier, ft));
+                    // Vollbild-Szene (Secret 8 s, die anderen rund 7 s) – danach liegt die Karte offen
+                    at(t, () -> startFx(pos, tier));
                     t += fxLength(tier);
                 } else {
                     t += tier == 4 ? 22 : 14;
@@ -162,225 +156,54 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
     // ------------------------------------------------------------------ große Animationen
 
-    /** Ticks bis zum Aufdecken (Höhepunkt): Secret 10 s, Mythisch und Verflucht 7 s. */
-    private int fxLength(int tier) { return tier >= 8 ? g.layoutInt("cine_" + tier + "_len", 40) : tier == 7 ? 200 : 140; }
+    /** Ticks bis zum Aufdecken (Ende der Szene). */
+    private int fxLength(int tier) { return g.layoutInt("cine_" + tier + "_len", 40); }
 
     /** Ticks bis zum Ende der Nachwirkung (Strahlen, Flammen, Federn …) nach dem Start. */
-    private int fxEnd(int tier) { return tier >= 8 ? fxLength(tier) + 130 : tier == 7 ? 340 : 270; }
+    private int fxEnd(int tier) { return fxLength(tier) + 130; }
 
-    private void startFx(int pos, int tier, int t) {
+    /** Alle Sonder-Seltenheiten: durchgehende Vollbild-Szene mit einem durchkomponierten Klang. */
+    private void startFx(int pos, int tier) {
         fxKind = tier;
         fxAfter = false;
         fxPos = pos;
         fxStart = age;
-        fxEvIdx = 0;
-        fxLastEv = -999;
-        if (tier >= 8) {
-            // Göttlich, Glitch, Evolution: durchgehende Vollbild-Szene mit einem durchkomponierten Klang
-            fxEvents = new int[0];
-            sfx("draft.scene." + tier, 1f);
-            viewer.sendTitlePart(net.kyori.adventure.title.TitlePart.SUBTITLE, Component.empty());
-            lastFx = "";
-            return;
-        }
-        fxEvents = switch (tier) {
-            case 7 -> schedule(26, 180, 8, 1.2, 0, false);     // Herzschlag wird langsamer
-            case 5 -> schedule(26, 106, 13, 0.8, 2, false);    // Trommeln werden schneller
-            default -> schedule(26, 112, 16, 0.82, 2, true);   // Glitches, unregelmäßig, immer dichter
-        };
-        sfx("draft.charge." + tier, 1f);
+        sfx("draft.scene." + tier, 1f);
         viewer.sendTitlePart(net.kyori.adventure.title.TitlePart.SUBTITLE, Component.empty());
         lastFx = "";
     }
 
-    private static int[] schedule(int start, int end, double first, double ratio, double min, boolean jitter) {
-        List<Double> iv = new ArrayList<>();
-        double x = first, sum = 0;
-        java.util.Random r = new java.util.Random(42);
-        while (sum < end - start && iv.size() < 60) {
-            double v = Math.max(min, x) * (jitter ? 0.75 + r.nextDouble() * 0.5 : 1);
-            iv.add(v);
-            sum += v;
-            x *= ratio;
-        }
-        double sc = (end - start) / sum;
-        int[] out = new int[iv.size()];
-        double at = start;
-        for (int i = 0; i < out.length; i++) { out[i] = (int) Math.round(at); at += iv.get(i) * sc; }
-        return out;
-    }
-
-    private float fxProgress() { return fxEvents.length == 0 ? 0 : Math.min(1f, fxEvIdx / (float) fxEvents.length); }
-
     private void fxTick() {
         int e = age - fxStart;
         int D = fxLength(fxKind);
-        float p = fxProgress();
-        // Ereignisse (Herzschlag / Trommel / Glitch)
-        while (fxEvIdx < fxEvents.length && fxEvents[fxEvIdx] <= e) {
-            fxEvIdx++;
-            fxLastEv = e;
-            float q = fxProgress();
-            switch (fxKind) {
-                case 7 -> PackService.sound(viewer, "draft.secret.heart", 0.7f + 0.5f * q, 1.05f - 0.15f * q);
-                case 5 -> PackService.sound(viewer, "draft.myth.drum", 0.8f + 0.3f * q, 0.9f + 0.3f * q);
-                default -> {
-                    PackService.sound(viewer, "draft.curse.glitch", 0.6f + 0.4f * q, 0.9f + (float) Math.random() * 0.3f);
-                    if (fxEvIdx % 3 == 0) sfx("draft.curse.chain", 0.7f);
-                }
-            }
-        }
-        if (fxKind >= 8) {
-            // ab hier gehört der Bildschirm der Szene: Symbole aus Menü und Inventar würden darüber liegen
-            if ((e == 6 && fxLength(fxKind) > 40) || e == D) render();
-        } else switch (fxKind) {   // feste Klänge
-            case 7 -> {
-                if (e == 20) sfx("draft.secret.drone", 0.9f);
-                if (e == 180) sfx("draft.secret.suck", 1f);
-                if (e == D) sfx("draft.secret.boom", 1f);
-                if (e == D + 7) sfx("draft.secret.choir", 1f);
-            }
-            case 5 -> {
-                if (e == 20) sfx("draft.myth.rumble", 0.9f);
-                if (e == 106) sfx("draft.myth.eclipse", 1f);
-                if (e == 119) sfx("draft.myth.whistle", 1f);
-                if (e == D) sfx("draft.myth.impact", 1f);
-            }
-            default -> {
-                if (e == 20) sfx("draft.curse.drone", 0.9f);
-                if (e == 112) sfx("draft.curse.void", 1f);
-                if (e == D) sfx("draft.curse.burst", 1f);
-            }
-        }
-        fxParticles(e, D, p);
-        pushFx(fxLayers(e, D, p));
+        // ab hier gehört der Bildschirm der Szene: Symbole aus Menü und Inventar würden darüber liegen
+        if ((e == 6 && D > 40) || e == D) render();
+        fxParticles(e, D);
+        pushFx(fxLayers(e, D));
         if (e >= fxEnd(fxKind)) {
-            // Nachwirkung vorbei: Vollbild aus, Flügel/Heiligenschein bleiben bis zur Wahl
+            // Nachwirkung vorbei: Vollbild aus, der Heiligenschein bleibt bis zur Wahl
             fxAfter = true;
             clearFxTitle();
         }
     }
 
     /** Vollbild-Ebenen hinter dem Menü (Title), von hinten nach vorn. */
-    private List<String> fxLayers(int e, int D, float p) {
+    private List<String> fxLayers(int e, int D) {
         List<String> l = new ArrayList<>();
-        int since = e - fxLastEv;
-        String anim = ANIM[(e / 3) % 4];
-        switch (fxKind) {
-            case 8, 9, 10 -> {
-                if (e >= 4 && e < D + 6) l.add("fx_cine_black");
-                else if (e >= D + 6) {
-                    l.add("title_rays_" + fxKind + anim);
-                    if (fxKind == 8) l.add("fx_feathers_" + ((e / 3) % 8));
-                }
-            }
-            case 7 -> {
-                if (e >= 20 && e < 180) {
-                    l.add("fx_sdark_" + Math.min(4, (int) (p * 5)));
-                    if (since < 8) l.add("fx_sbeat_" + since / 2);
-                } else if (e >= 180 && e < D) {
-                    l.add("fs_black");
-                } else if (e >= D) {
-                    l.add("title_rays_7" + anim);
-                    if (e >= D + 6) l.add("fx_feathers_" + ((e / 3) % 8));
-                    if (e < D + 12) l.add("fx_swave_" + Math.min(5, (e - D) / 2));
-                    if (e < D + 8) l.add("fx_swhite_" + Math.min(3, (e - D) / 2));
-                }
-            }
-            case 5 -> {
-                if (e >= 20 && e < 106) {
-                    l.add("fx_mheat_" + Math.min(4, (int) (p * 5)));
-                    l.add("fx_mflame_" + Math.min(3, (int) (p * 4)) + "_" + (e % 12));
-                    if (since < 6) l.add("fx_mpulse_" + since / 2);
-                } else if (e >= 106 && e < D) {
-                    l.add("fx_meclipse");
-                    l.add("fx_mflame_0_" + (e % 12));
-                } else if (e >= D) {
-                    l.add("title_rays_5" + anim);
-                    l.add("fx_mflame_" + (e < D + 35 ? 3 : 1) + "_" + (e % 12));
-                    if (e < D + 10) l.add("fx_mfwave_" + Math.min(4, (e - D) / 2));
-                    if (e < D + 6) l.add("fx_mgold_" + Math.min(2, (e - D) / 2));
-                }
-            }
-            default -> {
-                if (e >= 20 && e < 112) {
-                    l.add("fx_cfog_" + Math.min(4, (int) (p * 5)));
-                    if (p > 0.1f) l.add("fx_chands_" + Math.min(3, (int) (p * 4)) + "_" + ((e / 6) % 2));
-                    l.add("fx_cscan_" + ((e / 2) % 3));
-                    if (since < 6) l.add("fx_cglitch_" + ((fxEvIdx * 6 + since) % 12));
-                } else if (e >= 112 && e < D) {
-                    l.add(e < 131 ? "fx_cvoid" : "fs_black");
-                    l.add("fx_cscan_" + ((e / 2) % 3));
-                } else if (e >= D) {
-                    if (e >= D + 6) l.add("title_rays_6" + anim);
-                    if (e < D + 18) l.add("fx_csouls_" + Math.min(5, (e - D) / 3));
-                    if (e < D + 14) l.add("fx_cglitch_" + (e % 12));
-                    if (e < D + 20) l.add("fx_cscan_" + ((e / 2) % 3));
-                    if (e < D + 6) l.add("fx_cflash_" + Math.min(2, (e - D) / 2));
-                }
-            }
+        if (e >= 4 && e < D + 6) l.add("fx_cine_black");
+        else if (e >= D + 6) {
+            if (fxKind == 6) l.add("fx_cfog_1");
+            l.add("title_rays_" + fxKind + ANIM[(e / 3) % 4]);
+            if (fxKind == 5) l.add("fx_mflame_1_" + (e % 12));
+            if (fxKind == 8) l.add("fx_feathers_" + ((e / 3) % 8));
         }
         return l;
-    }
-
-    /** Effekte vor den Karten (Menütitel). */
-    private void fxMenuFront(GlyphString t, int e, int qx) {
-        if (fxKind == 0 || e < 0) return;
-        int D = fxLength(fxKind);
-        int since = e - fxLastEv;
-        float p = fxProgress();
-        switch (fxKind) {
-            case 8, 9, 10 -> {
-                if (fxKind == 8 && e >= D + 6 && picked < 0) menuGlyph(t, "sx_halo_" + ((e / 6) % 4), qx);
-            }
-            case 7 -> {
-                if (e >= 20 && e < 180 && since < 8) menuGlyph(t, "sx_ring_" + since / 2, qx);
-                if (e >= 180 && e < D) menuGlyph(t, "sx_suck_" + ((e / 2) % 4), qx);
-                if (e >= D + 4 && picked < 0) menuGlyph(t, "sx_halo_" + ((e / 6) % 4), qx);
-                if (e >= D + 4 && e < D + 60) {
-                    t.glyph(anim("secret_sparks", 2), g.pos("secret_sparks_a", "secret_sparks_x", -10));
-                    t.glyphCentered(anim("secret_banner", 3), 88 + qx);
-                }
-            }
-            case 5 -> {
-                if (e >= 120 && e < 136) menuGlyph(t, "mx_meteor_" + Math.min(7, (e - 120) / 2), 0);
-                if (e >= D + 2 && e < D + 56 && picked < 0) menuGlyph(t, "mx_banner_" + Math.min(3, (e - D - 2) / 4), qx);
-            }
-            default -> {
-                if (e >= 20 && e < D) {
-                    boolean bright = p >= 0.5f || e >= 112;
-                    menuGlyph(t, (bright ? "cx_runes_" : "cx_runesd_") + ((e / 2) % 4), qx);
-                    if (p > 0.15f || e >= 112) menuGlyph(t, "cx_chains_" + ((e / 3) % 2), qx);
-                }
-                if (e >= 112 && e < D) menuGlyph(t, "cx_vortex_" + Math.min(4, (e - 112) / 5), qx);
-                if (e >= D && e < D + 12) menuGlyph(t, "cx_shatter_" + Math.min(3, (e - D) / 3), qx);
-                if (e >= D + 4 && e < D + 60 && picked < 0) {
-                    int gq = (e / 3) % 14;
-                    menuGlyph(t, "cx_banner_" + (gq == 0 ? 1 : gq == 1 ? 2 : 0), qx);
-                }
-            }
-        }
     }
 
     private void menuGlyph(GlyphString t, String name, int dx) {
         Glyphs.Glyph gl = g.glyph(name);
         if (gl == null) return;
         t.glyph(name, (gl.hasX() ? gl.x() : 0) + dx);
-    }
-
-    /** Menü zuckt bei Herzschlag/Trommel/Glitch und bebt beim Höhepunkt. */
-    private int fxShake() {
-        if (fxKind == 0) return 0;
-        int e = age - fxStart;
-        int D = fxLength(fxKind);
-        if (fxKind >= 8) return 0;
-        if (e >= D && e < D + 22) return QUAKE[age % QUAKE.length] * 2;
-        int since = e - fxLastEv;
-        if (since >= 0 && since < 4) {
-            int[] thump = fxKind == 6 ? new int[]{-5, 4, -2, 1} : new int[]{2, -2, 1, 0};
-            return thump[since];
-        }
-        return 0;
     }
 
     private void pushFx(List<String> names) {
@@ -408,7 +231,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
     }
 
     /** Partikel im Blickfeld hinter dem Menü (nur für den Spieler sichtbar). */
-    private void fxParticles(int e, int D, float p) {
+    private void fxParticles(int e, int D) {
         java.util.concurrent.ThreadLocalRandom r = java.util.concurrent.ThreadLocalRandom.current();
         switch (fxKind) {
             case 8 -> { if (e > D && e % 5 == 0) view(org.bukkit.Particle.END_ROD, r.nextDouble(-3.5, 3.5), 2.2, 1, 0.01); }
@@ -419,38 +242,11 @@ public final class PackDraftMenu extends Menu implements DraftView {
                 if (e > D && e % 4 == 0) view(org.bukkit.Particle.CHERRY_LEAVES, r.nextDouble(-3.5, 3.5), 2.2, 1, 0.01);
             }
             case 7 -> {
-                if (e >= 20 && e < 180 && e % 4 == 0) view(org.bukkit.Particle.END_ROD, r.nextDouble(-3, 3), r.nextDouble(-1.5, 1.5), 1, 0.02);
-                if (e == D) {
-                    int[] cols = {0xFF6BD5, 0xFFE14D, 0x7CFF8A, 0x4DFFF3, 0x8B7BFF};
-                    for (int i = 0; i < 60; i++) viewDust(cols[i % 5], r.nextDouble(-3.5, 3.5), r.nextDouble(-2, 2), 2f);
-                    for (int i = 0; i < 6; i++) view(org.bukkit.Particle.FIREWORK, r.nextDouble(-3, 3), r.nextDouble(-1.5, 1.5), 12, 0.15);
-                }
-                if (e > D && e < D + 120 && e % 5 == 0) view(org.bukkit.Particle.END_ROD, r.nextDouble(-3.5, 3.5), 2.2, 1, 0.01);
+                if (e > D && e % 3 == 0) viewDust(PRISM[r.nextInt(PRISM.length)], r.nextDouble(-3.5, 3.5), r.nextDouble(-2, 2), 1.4f);
+                if (e > D && e % 6 == 0) view(org.bukkit.Particle.END_ROD, r.nextDouble(-3.5, 3.5), r.nextDouble(-1.8, 1.8), 1, 0.01);
             }
-            case 5 -> {
-                if (e >= 20 && e < 106 && e % 3 == 0) {
-                    for (int i = 0; i < 1 + (int) (p * 4); i++) view(org.bukkit.Particle.FLAME, r.nextDouble(-3.5, 3.5), -2.2, 1, 0.04);
-                    if (r.nextFloat() < p * 0.5f) view(org.bukkit.Particle.LAVA, r.nextDouble(-3, 3), -2, 1, 0);
-                }
-                if (e == D) {
-                    view(org.bukkit.Particle.EXPLOSION, 0, 0, 3, 0.3);
-                    for (int i = 0; i < 30; i++) view(org.bukkit.Particle.LAVA, r.nextDouble(-3, 3), r.nextDouble(-2, 1), 1, 0);
-                    for (int i = 0; i < 40; i++) view(org.bukkit.Particle.FLAME, r.nextDouble(-3.5, 3.5), r.nextDouble(-2, 2), 2, 0.12);
-                }
-                if (e > D && e < D + 120 && e % 3 == 0) view(org.bukkit.Particle.SMALL_FLAME, r.nextDouble(-3.5, 3.5), -2.2, 2, 0.04);
-            }
-            default -> {
-                if (e >= 20 && e < 112 && e % 4 == 0) {
-                    view(org.bukkit.Particle.SOUL, r.nextDouble(-3.5, 3.5), r.nextDouble(-2, 0), 1, 0.02);
-                    if (r.nextFloat() < p) view(org.bukkit.Particle.SCULK_SOUL, r.nextDouble(-3.5, 3.5), r.nextDouble(-2, 1), 1, 0.02);
-                }
-                if (e == D) {
-                    for (int i = 0; i < 40; i++) view(org.bukkit.Particle.SOUL, r.nextDouble(-3, 3), r.nextDouble(-2, 2), 1, 0.08);
-                    for (int i = 0; i < 25; i++) view(org.bukkit.Particle.SCULK_SOUL, r.nextDouble(-3, 3), r.nextDouble(-2, 2), 1, 0.06);
-                    view(org.bukkit.Particle.SQUID_INK, 0, 0, 40, 0.2);
-                }
-                if (e > D && e < D + 120 && e % 6 == 0) view(org.bukkit.Particle.SOUL, r.nextDouble(-3.5, 3.5), -1.8, 1, 0.03);
-            }
+            case 5 -> { if (e > D && e % 3 == 0) view(org.bukkit.Particle.SMALL_FLAME, r.nextDouble(-3.5, 3.5), -2.2, 2, 0.04); }
+            default -> { if (e > D && e % 6 == 0) view(org.bukkit.Particle.SOUL, r.nextDouble(-3.5, 3.5), -1.8, 1, 0.03); }
         }
     }
 
@@ -494,7 +290,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
             }
         }
         if (fxKind != 0 && !fxAfter) fxTick();
-        boolean animating = quake || mythIntro || curseIntro || secretBlack || secretIntro || secretFlash >= 0 || fxKind != 0 || fxAfter || !steps.isEmpty();
+        boolean animating = quake || fxKind != 0 || fxAfter || !steps.isEmpty();
         if (animating || age % 2 == 0) pushTitle();
     }
 
@@ -506,7 +302,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
     public void onClose() {
         cancel();
         unstashItems();
-        if (fxKind >= 8 && age - fxStart < fxLength(fxKind))
+        if (fxKind != 0 && age - fxStart < fxLength(fxKind))
             viewer.stopSound(net.kyori.adventure.sound.SoundStop.named(net.kyori.adventure.key.Key.key("mutationsarena", "draft.scene." + fxKind)));
         if (fxKind != 0 && picked < 0) clearFxTitle();
         fxKind = 0;
@@ -539,11 +335,11 @@ public final class PackDraftMenu extends Menu implements DraftView {
         else t.glyphCentered(name, cardCx(k) + dx);
     }
 
-    // ------------------------------------------------------------------ Vollbild-Szenen (Göttlich, Glitch, Evolution)
+    // ------------------------------------------------------------------ Vollbild-Szenen (Mythisch bis Evolution)
 
     /** Nummer des Szenenbilds zum Zeitpunkt e (Ticks seit Start) oder -1. */
     private int cineFrame(int e) {
-        if (fxKind < 8 || e < 0) return -1;
+        if (fxKind == 0 || e < 0) return -1;
         int n = g.layoutInt("cine_" + fxKind + "_n", 0), at = -1;
         if (n == 0 || e >= g.layoutListInt("cine_" + fxKind + "_at", n, 0)) return -1;   // letzter Eintrag = Ende
         for (int i = 0; i < n && g.layoutListInt("cine_" + fxKind + "_at", i, 0) <= e; i++) at = i;
@@ -586,37 +382,19 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
     private String buildTitle() {
         GlyphString t = GlyphString.menuTitle(g);
-        int ce = fxKind >= 8 ? age - fxStart : -1;
+        int ce = fxKind != 0 ? age - fxStart : -1;
         if (ce >= 6 && ce < fxLength(fxKind) && cineFrame(ce) >= 0) {   // Szene deckt das ganze Menü ab
             cinePaint(t, ce);
             return t.build();
         }
-        int qx = quake ? QUAKE[age % QUAKE.length] * (quakeStrong ? 2 : 1) : 0;
-        qx += fxShake();
+        int qx = quake ? QUAKE[age % QUAKE.length] : 0;
         List<Mutation> cards = cards();
         DraftOffer offer = ap.draft();
 
-        int fe = fxKind != 0 ? age - fxStart : -1;
-        // hinter dem Menü: Engelsflügel (Secret), Sonne (Mythisch)
-        if (fxKind == 7 && fe >= fxLength(7) + 2 && picked < 0) {
-            int w = fe - fxLength(7) - 2;
-            String f = w < 10 ? "e" + w : "f" + ((w - 10) % 16);
-            menuGlyph(t, "sx_wing_l_" + f, qx);
-            menuGlyph(t, "sx_wing_r_" + f, qx);
-        }
-        if (fxKind == 5 && fe >= 106 && fe < fxLength(5) + 4) {
-            int se = fe - 106;
-            menuGlyph(t, se < 4 ? "mx_sunin_0" : se < 8 ? "mx_sunin_1" : "mx_sun_" + ((se / 3) % 4), 0);
-        }
         t.glyph("draft_bg", g.pos("draft_bg", "draft_bg_x", -10) + qx);
-        if (fxKind == 7 && fe >= fxLength(7) + 4 && picked < 0) menuGlyph(t, "sx_holy", qx);
-
         // Lichtstrahlen hinter allen Karten (Legendär/Mythisch offen)
         int rk = raysCard(cards);
         if (rk >= 0) cardGlyph(t, anim("rays_" + cards.get(rk).rarity().ordinal(), cards.get(rk).rarity().ordinal() == 6 ? 5 : 3), rk, qx);
-        // Secret: alles außer den Karten versinkt im Dunkel
-        if (secretBlack) t.glyph("secret_black", g.pos("secret_black", "secret_black_x", -10));
-
         // Kopfzeile + Restzeit (Vanilla-Zeile des Menütitels)
         if (offer != null && g.line("title") != null) {
             t.color("§7");
@@ -642,8 +420,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
                 if (phase[k] == CHARGE) {
                     back = g.first("card_back_charge_" + tier, "card_back");
                     jitter = ((age - chargeFrom[k]) % 2 == 0) ? 1 : -1;
-                    if (tier >= 5) jitter *= 2;
-                    if (fxKind == 7 && fxPos == k && age - fxStart >= 180) jitter *= 2;
+                    if (tier >= 5) jitter = 0;   // die Szene beginnt mit einer ruhigen, gewöhnlichen Karte
                 }
                 cardGlyph(t, back, k, qx + jitter);
                 continue;
@@ -671,26 +448,8 @@ public final class PackDraftMenu extends Menu implements DraftView {
             t.white();
         }
 
-        fxMenuFront(t, fe, qx);
+        if (fxKind == 8 && ce >= fxLength(8) + 6 && picked < 0) menuGlyph(t, "sx_halo_" + ((ce / 6) % 4), qx);
         if (ce >= 0) cinePaint(t, ce);
-        // Verflucht: Adern kriechen (4 Stufen), Banner
-        if (curseIntro) {
-            t.glyph(anim("curse_flash", 4), g.pos("curse_flash_a", "curse_flash_x", -10));
-            t.glyphCentered("curse_banner", 88 + qx / 2);
-        }
-        // Secret: Funkenregen + Prisma-Banner, darüber der Blitz
-        if (secretIntro) {
-            t.glyph(anim("secret_sparks", 2), g.pos("secret_sparks_a", "secret_sparks_x", -10));
-            t.glyphCentered(anim("secret_banner", 3), 88 + qx);
-        }
-        if (secretFlash >= 0) t.glyph("secret_flash_" + secretFlash, g.pos("secret_flash_0", "secret_flash_x", -10));
-        // Mythisch: Vignette flackert, Banner knallt
-        if (mythIntro) {
-            if ((age / 2) % 2 == 0) t.glyph("myth_flash", g.pos("myth_flash", "myth_flash_x", -10));
-            int bx = g.pos("myth_banner", "myth_banner_x", Integer.MIN_VALUE);
-            if (bx != Integer.MIN_VALUE) t.glyph("myth_banner", bx + qx);
-            else t.glyphCentered("myth_banner", 88 + qx);
-        }
         return t.build();
     }
 
@@ -972,9 +731,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         steps.clear();
         fxKind = 0;
         fxAfter = false;
-        quake = mythIntro = false;
-        curseIntro = secretBlack = secretIntro = quakeStrong = false;
-        secretFlash = -1;
+        quake = false;
         for (int k = 0; k < 3; k++) phase[k] = OPEN;
         ready = true;
         List<Mutation> cards = cards();

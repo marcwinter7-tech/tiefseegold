@@ -884,6 +884,10 @@ public final class Match {
             makeSpectator(ap, p, null);
             if (resting != null && ap.side() == resting) watchDuel(ap, p);
         }
+        List<String> plan = new ArrayList<>();
+        for (Bout b : bouts) plan.add(String.join(" gegen ", b.sides().stream().map(Side::plainName).toList()));
+        plugin.getLogger().info("Runde " + round + ": " + String.join(" | ", plan) + (resting == null ? "" : " · setzt aus: " + resting.plainName())
+                + " · Leben " + String.join(", ", sides.stream().map(s -> s.plainName() + " " + s.lives()).toList()));
         String name = arena == null ? "Arena" : arena.displayName();
         String desc = arena == null ? "" : arena.description();
         cinema.startRound(phaseTotal);

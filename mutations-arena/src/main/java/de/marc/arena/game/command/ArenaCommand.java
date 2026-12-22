@@ -22,7 +22,7 @@ import java.util.Locale;
 /** /arena &lt;start|stop|teams|skip|lobby|build|tp|list|give|mutations|verlassen&gt; */
 public final class ArenaCommand implements TabExecutor {
 
-    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen", "naechste", "draft", "karten", "neonstadt", "drachenzitadelle", "lobbywechsel");
+    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "item", "event", "goldhaufen", "naechste", "draft", "karten", "neonstadt", "drachenzitadelle", "lobbywechsel");
     private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen", "pack");
 
     private final GameManager manager;
@@ -124,6 +124,18 @@ public final class ArenaCommand implements TabExecutor {
             }
             case "tp" -> tp(sender, args);
             case "list" -> list(sender);
+            case "item" -> {   // Admin/Test: Shop-Gegenstand ohne Gold geben (/arena item <Spieler> <id> [Stufe])
+                Player t = args.length > 2 ? Bukkit.getPlayerExact(args[1]) : null;
+                var m = manager.match();
+                var ap = t == null || m == null ? null : m.player(t);
+                var it = ap == null ? null : m.shop().catalog().get(args[2]);
+                if (it == null) { sender.sendMessage(Text.msg("<red>/arena item <Spieler im Match> <Shop-ID> [Stufe/Anzahl]")); return true; }
+                int n = args.length > 3 ? Integer.parseInt(args[3]) : 1;
+                if (it.kind() == de.marc.arena.game.shop.ShopItem.Kind.TRACK) ap.loadout().setLevel(it.id(), Math.min(n, it.maxLevel()));
+                else ap.loadout().setConsumable(it.id(), Math.min(n, it.maxCount()));
+                if (m.isFighting(t)) m.loadouts().equip(ap, t);
+                sender.sendMessage(Text.msg("<green>" + it.name() + " → " + t.getName()));
+            }
             case "give" -> {
                 if (args.length < 3) { sender.sendMessage(Text.msg("<red>/arena give <spieler> <mutation-id>")); return true; }
                 Player target = Bukkit.getPlayerExact(args[1]);
