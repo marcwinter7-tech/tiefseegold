@@ -1,3 +1,15 @@
+# MutationsArena – Patch Notes 1.0.5
+
+**Drachenzitadelle repariert**
+- **Siegerehrung:** Felsen, Hügel und Lava, die in den Thronsaal ragten, sind weg.
+- **Ketten** (Kronleuchter, Drachenherz, Brücke) sind jetzt echte Ketten statt grauer Blöcke.
+- **Feuertor:** hat jetzt den Portal-Wirbel, ist offen und macht dich beim Durchlaufen bereit. Die Kettenbrücke dorthin ist ohne Springen begehbar.
+- **Museum:** Die Treppe ist frei, das Gewölbe hell, alle Mutationen sind da.
+- **Parkour „Drachenspirale“:** komplett neu gebaut mit 60 kurzen Sprüngen, Ruheplattformen und 2 Kontrollpunkten – von einem Bot komplett durchgesprungen. Eigene Bestzeiten auf der Tafel der Zitadelle. Aufhören: beim Fallen schleichen.
+- **Beide Lobbys sind immer komplett** (Museum, Trophäen, Rangliste, Parkour, Portal), egal welche gerade aktiv ist.
+
+---
+
 # MutationsArena – Patch Notes 1.0.4
 
 - **Drachenzitadelle komplett:** jetzt auch mit

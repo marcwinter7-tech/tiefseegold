@@ -689,7 +689,7 @@ public final class Match {
             double dx = l.getX() - g.getX(), dy = l.getY() - g.getY(), dz = l.getZ() - g.getZ();
             if (Math.abs(dx) < 5.0 && dy > -6 && dy < 5 && dz > -0.5 && dz < 1.6) {
                 toggleReady(ap, p);
-                p.showTitle(net.kyori.adventure.title.Title.title(Text.mm(""), Text.mm("<green><bold>Bereit!</bold> <gray>– durchs Sternentor"),
+                p.showTitle(net.kyori.adventure.title.Title.title(Text.mm(""), Text.mm("<green><bold>Bereit!</bold> <gray>– durchs Tor"),
                         net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(100), java.time.Duration.ofMillis(1200), java.time.Duration.ofMillis(300))));
             }
         }

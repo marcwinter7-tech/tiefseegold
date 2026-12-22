@@ -48,7 +48,8 @@ public final class Museum {
     public Museum(GameManager manager) { this.manager = manager; }
 
     public void spawn() {
-        List<Location> slots = manager.arenas().lobbyMarkers("museum_slot");
+        var am = ((de.marc.arena.arena.ArenaManager) manager.arenas());
+        List<Location> slots = am.lobbyMarkers(0, "museum_slot");
         if (slots.isEmpty()) return;
         var world = slots.get(0).getWorld();
         for (Entity e : world.getEntities())
@@ -66,9 +67,11 @@ public final class Museum {
         normal.sort(Comparator.comparingInt((Mutation m) -> -m.rarity().ordinal()).thenComparing(byName));
         cursed.sort(byName);
         secret.sort(byName);
-        place(normal, slots);
-        place(cursed, manager.arenas().lobbyMarkers("museum_cursed"));
-        place(secret, manager.arenas().lobbyMarkers("museum_secret"));
+        for (int li = 0; li < 2; li++) {
+            place(normal, am.lobbyMarkers(li, "museum_slot"));
+            place(cursed, am.lobbyMarkers(li, "museum_cursed"));
+            place(secret, am.lobbyMarkers(li, "museum_secret"));
+        }
         if (normal.size() > slots.size())
             manager.plugin().getLogger().warning("Museum: " + (normal.size() - slots.size()) + " Mutationen ohne Platz.");
         if (!rotating) {

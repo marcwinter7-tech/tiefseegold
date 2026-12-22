@@ -49,7 +49,7 @@ public final class DragonCitadel extends ArenaDesign {
         trophies(c);
         museum(c);
         parkour(c);
-        c.mark("leaderboard", -24, 5, -12);
+        c.mark("leaderboard", -21, 5, -12);
         c.mark("spawn", 0, 0, 20);
     }
 
@@ -277,7 +277,7 @@ public final class DragonCitadel extends ArenaDesign {
             // Kette schräg zum Ei
             for (double t = 0.1; t < 0.9; t += 0.04) {
                 int cx = (int) Math.round(x * (1 - t)), cz = (int) Math.round(z * (1 - t)), cy = (int) Math.round(12 - t * 2 + Math.sin(t * Math.PI) * -1.5);
-                c.set(cx, cy, cz, "chain[axis=y]");
+                c.set(cx, cy, cz, "iron_chain[axis=y]");
             }
         }
         // das schwebende Drachen-Ei (y 6..17)
@@ -424,32 +424,38 @@ public final class DragonCitadel extends ArenaDesign {
         c.set(4, 12, z0 + 3, "red_wall_banner[facing=south]");
         c.mark("sign_gate", 0, 21, z0 + 3);
         // Kettenbrücke über den Abgrund zum Feuertor-Felsen
-        int z1 = z0 + 3, z2 = 92;
+        int z1 = 50, z2 = 98;
         for (int z = z1; z <= z2; z++) {
             double t = (z - z1) / (double) (z2 - z1);
-            int sag = (int) Math.round(Math.sin(t * Math.PI) * 3);
-            int y = -1 - sag;
-            for (int x = -2; x <= 2; x++) c.set(x, y, z, Math.abs(x) == 2 ? "dark_oak_log[axis=z]" : (z % 2 == 0 ? "dark_oak_planks" : "spruce_planks"));
-            c.set(-3, y + 1, z, "chain[axis=z]");
-            c.set(3, y + 1, z, "chain[axis=z]");
+            int half = (int) Math.round(Math.sin(t * Math.PI) * 5);      // Durchhang in halben Blöcken
+            boolean slab = half % 2 == 1;
+            int y = -1 - (half + 1) / 2;
+            for (int x = -3; x <= 3; x++) for (int yy = y + 1; yy <= 6; yy++) c.clear(x, yy, z);
+            for (int x = -2; x <= 2; x++) {
+                c.set(x, y, z, Math.abs(x) == 2 ? "dark_oak_log[axis=z]" : (z % 2 == 0 ? "dark_oak_planks" : "spruce_planks"));
+                if (slab) c.set(x, y + 1, z, z % 2 == 0 ? "dark_oak_slab[type=bottom]" : "spruce_slab[type=bottom]");
+            }
+            int rail = slab ? y + 2 : y + 1;
+            c.set(-3, rail, z, "iron_chain[axis=z]");
+            c.set(3, rail, z, "iron_chain[axis=z]");
             if (z % 8 == 0) {
                 for (int yy = y; yy <= y + 4; yy++) { c.set(-3, yy, z, "dark_oak_fence"); c.set(3, yy, z, "dark_oak_fence"); }
                 c.set(-3, y + 5, z, "lantern[hanging=false]");
                 c.set(3, y + 5, z, "lantern[hanging=false]");
-                for (int yy = y - 1; yy > y - 6; yy--) c.set(0, yy, z, "chain[axis=y]");
+                if (z > 60) for (int yy = y - 1; yy > y - 6; yy--) c.set(0, yy, z, "iron_chain[axis=y]");
             }
         }
         // Feuertor-Felsen
-        Kit.floatingIsland(c, 0, -2, 104, 13, 22, Pal.of("blackstone", 3, "basalt[axis=y]", 1), Pal.of("blackstone", 1), Pal.of("blackstone", 3, "magma_block", 1), seed() + 3);
+        Kit.floatingIsland(c, 0, -1, 104, 13, 22, Pal.of("blackstone", 3, "basalt[axis=y]", 1), Pal.of("blackstone", 1), Pal.of("blackstone", 3, "magma_block", 1), seed() + 3);
         for (double a = 0; a < Math.PI * 2; a += 0.03) {
-            int x = (int) Math.round(Math.cos(a) * 6), y = (int) Math.round(Math.sin(a) * 6.5) + 6;
+            int x = (int) Math.round(Math.cos(a) * 6), y = (int) Math.round(Math.sin(a) * 6.5) + 5;
             if (y < -1) continue;
             c.set(x, y, 104, Math.abs(Math.sin(a * 6)) < 0.3 ? "magma_block" : "obsidian");
             c.set(x, y, 105, "obsidian");
         }
-        for (int x = -5; x <= 5; x++) for (int y = 0; y <= 12; y++) if (x * x + (y - 6) * (y - 6) * 0.85 < 26) c.set(x, y, 104, "orange_stained_glass_pane[east=true,west=true]");
-        c.mark("gate", 0, 6, 104);
-        c.mark("sky_vortex", 0, 6, 104);
+        for (int x = -5; x <= 5; x++) for (int z = 99; z <= 109; z++) c.set(x, -1, z, z == 104 || z == 105 ? "crying_obsidian" : "polished_blackstone_bricks");
+        c.mark("gate", 0, 5, 104);
+        c.mark("sky_vortex", 0, 5, 104);
         c.mark("text_arena", 0, 15, 104);
         c.mark("sign_portal", 0, 14, 104);
     }
@@ -465,6 +471,7 @@ public final class DragonCitadel extends ArenaDesign {
                     if (!wallX && !wallZ) {
                         if (y == 0) c.set(x, -1, z, (x + z) % 2 == 0 ? "red_nether_bricks" : "polished_blackstone_bricks");
                         if (y == h) c.set(x, y, z, ROOF);
+                        else c.clear(x, y, z);   // Gelände, Felsen und Lavarisse des Bergs raus
                         continue;
                     }
                     String b = wall().pick(rnd);
@@ -506,7 +513,7 @@ public final class DragonCitadel extends ArenaDesign {
         c.set(0, 1, z1 + 3, "polished_blackstone_brick_stairs[facing=south]");
         c.set(0, 2, z1 + 2, TRIM);
         c.set(0, 3, z1 + 2, "dragon_head[rotation=8]");
-        for (int z = z1 + 5; z < z2; z++) c.set(0, -1, z, "red_carpet");
+        for (int z = z1 + 5; z < z2; z++) for (int x = -1; x <= 1; x++) c.set(x, 0, z, "red_carpet");
         for (int z = z1 + 4; z < z2; z += 4) for (int x : new int[]{-8, 8}) { for (int y = 0; y <= 14; y++) c.set(x, y, z, y % 6 == 5 ? TRIM : "polished_blackstone_bricks"); c.set(x, 15, z, "shroomlight"); }
         c.mark("ruhm", 0, 0, -40);
         // Siegerpodest vor dem Thron (Blick nach Süden zum Eingang): 2 rechts, 1 Mitte, 3 links
@@ -526,7 +533,7 @@ public final class DragonCitadel extends ArenaDesign {
         for (int z = z1 + 2; z < z2 - 1; z++) { c.set(-11, -1, z, "lava"); c.set(11, -1, z, "lava"); c.set(-11, -2, z, "magma_block"); c.set(11, -2, z, "magma_block"); }
         for (int z = z1 + 6; z < z2 - 2; z += 8)
             for (int x : new int[]{-4, 4}) {
-                for (int y = h - 1; y > 18; y--) c.set(x, y, z, "chain[axis=y]");
+                for (int y = h - 1; y > 18; y--) c.set(x, y, z, "iron_chain[axis=y]");
                 c.set(x, 18, z, "shroomlight");
                 for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) c.set(x + d[0], 18, z + d[1], "lantern[hanging=true]");
             }
@@ -630,11 +637,11 @@ public final class DragonCitadel extends ArenaDesign {
     private void trophies(Canvas c) {
         for (int side : new int[]{-1, 1}) {
             int x = side * 13;
-            for (int z = -52; z <= -25; z++) {
+            for (int z = -48; z <= -28; z++) {
                 c.set(x, 0, z, "polished_blackstone_brick_slab[type=bottom]");
                 c.set(x, 2, z, "polished_blackstone_brick_slab[type=top]");
             }
-            for (int z = -52; z <= -25; z += 2) {
+            for (int z = -48; z <= -28; z += 2) {
                 c.set(x, 0, z, "polished_blackstone_bricks");
                 c.set(x + side, 1, z, "shroomlight");
                 c.set(x + side, 3, z, "shroomlight");
@@ -655,15 +662,15 @@ public final class DragonCitadel extends ArenaDesign {
             for (int z = -14; z <= 14; z++)
                 for (int y = fl - 1; y <= ce; y++) {
                     boolean wall = Math.abs(x) == 16 || Math.abs(z) == 14;
-                    if (y == fl - 1) c.set(x, y, z, (x + z) % 2 == 0 ? "polished_blackstone_bricks" : "polished_deepslate");
-                    else if (y == ce) c.set(x, y, z, (x % 4 == 0 && z % 4 == 0) ? "shroomlight" : "deepslate_tiles");
+                    if (y == fl - 1) c.set(x, y, z, (x + z) % 2 == 0 ? "calcite" : "polished_andesite");
+                    else if (y == ce) c.set(x, y, z, (x % 3 == 0 && z % 3 == 0) ? "shroomlight" : "deepslate_tiles");
                     else if (wall) c.set(x, y, z, y % 3 == 0 ? TRIM : wall().pick(rnd));
                     else c.clear(x, y, z);
                 }
         for (int x = -14; x <= 14; x += 2)
             for (int z = -11; z <= 11; z += 2) {
-                if (x >= -11 && x <= -7 && z >= 3) continue;   // Treppe
-                c.set(x, fl, z, "polished_blackstone_bricks");
+                if (x <= -10 && z >= 3) continue;   // Treppe
+                c.set(x, fl, z, "ochre_froglight");
                 c.mark("museum_slot", x, fl + 1, z);
             }
         // Sonderkarten an der Nordwand
@@ -675,46 +682,67 @@ public final class DragonCitadel extends ArenaDesign {
         // Treppe vom Burghof hinab (Westseite des Südwegs)
         for (int i = 0; i <= 9; i++) {
             int z = 4 + i, y = -1 - i;
-            for (int x = -10; x <= -8; x++) {
+            for (int x = -13; x <= -11; x++) {
                 for (int yy = y + 1; yy <= y + 4; yy++) c.clear(x, yy, z);
                 c.set(x, y, z, "polished_blackstone_brick_stairs[facing=north]");
                 c.set(x, y - 1, z, "polished_blackstone_bricks");
             }
-            c.set(-11, y + 1, z, "polished_blackstone_brick_wall");
-            c.set(-7, y + 1, z, "polished_blackstone_brick_wall");
+            if (i > 6) continue;   // unten offen, damit man ins Gewölbe kommt
+            c.set(-14, y + 1, z, "polished_blackstone_brick_wall");
+            c.set(-10, y + 1, z, "polished_blackstone_brick_wall");
         }
-        c.set(-11, 2, 4, "lantern[hanging=false]");
-        c.set(-7, 2, 4, "lantern[hanging=false]");
-        c.mark("text_museum", -9, 3, 3);
+        c.set(-14, 1, 4, "lantern[hanging=false]");
+        c.set(-10, 1, 4, "lantern[hanging=false]");
+        for (int x = -13; x <= -11; x++) for (int y = 0; y <= 4; y++) c.clear(x, y, 3);   // kein Bordstein/Pfosten vor der Treppe
+        c.mark("text_museum", -12, 3, 3);
     }
 
     // ------------------------------------------------------------------ Parkour: Spirale um das Drachenherz
 
     private void parkour(Canvas c) {
-        c.set(-6, 0, 17, "heavy_weighted_pressure_plate");
-        c.mark("parkour_start", -6, 0, 17);
-        c.mark("text_parkour", -6, 3, 17);
-        double a = Math.atan2(17, -6), rr = 18;
-        int px = -6, pz = 17, py = -1, steps = 64;
+        int sx = -4, sz = 13;
+        c.set(sx, 0, sz, "heavy_weighted_pressure_plate");
+        c.mark("parkour_start", sx, 0, sz);
+        c.mark("text_parkour", sx, 3, sz);
+        c.mark("pk_node", sx, -1, sz);
+        int px = sx, pz = sz, py = -1, steps = 60;
+        java.util.List<int[]> nodes = new java.util.ArrayList<>();
         for (int k = 1; k <= steps; k++) {
-            double r = 18 - 7 * k / (double) steps;
-            a -= 2.7 / r;
-            int x = (int) Math.round(Math.cos(a) * r), z = (int) Math.round(Math.sin(a) * r);
-            int y = k / 2;
-            if (x == px && z == pz) continue;
+            // nächster Stein: 2–2,3 Blöcke entfernt, möglichst genau auf der Spirale, immer im selben Drehsinn
+            double r = 13.4 - 1.6 * k / (double) steps, bestErr = 1e9;
+            int x = px, z = pz;
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dz = -2; dz <= 2; dz++) {
+                    double d = Math.hypot(dx, dz);
+                    if (d < 2 || d > 2.3) continue;
+                    if (px * dz - pz * dx >= 0) continue;      // nur vorwärts
+                    double err = Math.abs(dist(px + dx, pz + dz) - r);
+                    if (err < bestErr) { bestErr = err; x = px + dx; z = pz + dz; }
+                }
+            int y = py + (k % 2 == 1 ? 1 : 0);   // nur jeder zweite Sprung geht eine Stufe hoch
             String m = k % 8 == 0 ? "magma_block" : k % 2 == 0 ? "polished_blackstone_bricks" : "chiseled_polished_blackstone";
             c.set(x, y, z, m);
             for (int yy = y + 1; yy <= y + 4; yy++) c.clear(x, yy, z);
-            if (k % 3 == 0) c.set(x, y - 1, z, "chain[axis=y]");
-            if (k == 22 || k == 44) { c.set(x, y + 1, z, "light_weighted_pressure_plate"); c.mark("parkour_cp", x, y + 1, z); c.mark("text_parkour_cp", x, y + 3, z); c.set(x, y, z, TRIM); }
+            nodes.add(new int[]{px, py, pz, x, y, z});
+            c.mark("pk_node", x, y, z);
+            if (k % 10 == 0) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) c.setIfEmpty(x + dx, y, z + dz, "polished_blackstone_bricks");   // Ruheplattform
+            if (k == 20 || k == 40) { c.set(x, y + 1, z, "light_weighted_pressure_plate"); c.mark("parkour_cp", x, y + 1, z); c.mark("text_parkour_cp", x, y + 3, z); c.set(x, y, z, TRIM); }
             if (k == steps) {
-                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) c.set(x + dx, y, z + dz, TRIM);
+                c.set(x, y, z, TRIM);
                 c.set(x, y + 1, z, "heavy_weighted_pressure_plate");
                 c.mark("parkour_end", x, y + 1, z);
                 c.mark("text_parkour_end", x, y + 3, z);
             }
             px = x; pz = z; py = y;
         }
+        java.util.Set<Long> stones = new java.util.HashSet<>();
+        for (int[] n : nodes) stones.add(Canvas.key(n[3], n[4], n[5]));
+        for (int[] n : nodes)
+            for (double t = 0; t <= 1.0001; t += 0.1) {
+                int fx = (int) Math.round(n[0] + (n[3] - n[0]) * t), fz = (int) Math.round(n[2] + (n[5] - n[2]) * t);
+                int top = Math.max(n[1], n[4]);
+                for (int yy = top + 1; yy <= top + 3; yy++) if (!stones.contains(Canvas.key(fx, yy, fz))) c.clear(fx, yy, fz);
+            }
     }
 
     // ------------------------------------------------------------------ Schwebende Felsbrocken mit Ruinen

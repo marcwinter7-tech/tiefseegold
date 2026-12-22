@@ -136,8 +136,9 @@ public final class LobbyCosmos {
     }
 
     private void gate() {
-        Location v = marker("sky_vortex");
-        if (v != null) {
+        List<Location> vs = new ArrayList<>(((de.marc.arena.arena.ArenaManager) manager.arenas()).lobbyMarkers(0, "sky_vortex"));
+        vs.addAll(((de.marc.arena.arena.ArenaManager) manager.arenas()).lobbyMarkers(1, "sky_vortex"));
+        for (Location v : vs) {
             Location at = v.clone().add(0, 0.5, 0.5);
             spin(item(at, "lob_vortex_a", 3.7f, null), new Quaternionf(), new Vector3f(0, 0, 1), 1.5, 0, 20);
             spin(item(at, "lob_vortex_b", 3.1f, null), new Quaternionf(), new Vector3f(0, 0, 1), -2.1, 1, 20);
@@ -273,7 +274,7 @@ public final class LobbyCosmos {
     // ------------------------------------------------------------------ Hilfen
 
     private Location marker(String name) {
-        List<Location> l = manager.arenas().lobbyMarkers(name);
+        List<Location> l = ((de.marc.arena.arena.ArenaManager) manager.arenas()).lobbyMarkers(0, name);
         return l.isEmpty() ? null : l.get(0);
     }
 

@@ -73,6 +73,7 @@ public final class TrophyService {
     private final List<Entity> extra = new ArrayList<>();
     private BukkitTask task;
     private float angle;
+    private final List<Location> centers = new ArrayList<>();
 
     private record Group(List<BlockDisplay> parts, float scale, Location base) {}
 
@@ -127,8 +128,12 @@ public final class TrophyService {
 
     public void spawn() {
         clear();
-        List<Location> slots = manager.arenas().lobbyMarkers("trophy");
-        List<Location> center = manager.arenas().lobbyMarkers("trophy_center");
+        var am = ((de.marc.arena.arena.ArenaManager) manager.arenas());
+        for (int li = 0; li < 2; li++) spawnIn(am.lobbyMarkers(li, "trophy"), am.lobbyMarkers(li, "trophy_center"), am.lobbyMarkers(li, "text_trophies"));
+        if (task == null) task = Bukkit.getScheduler().runTaskTimer(manager.plugin(), this::tick, 20L, 10L);
+    }
+
+    private void spawnIn(List<Location> slots, List<Location> center, List<Location> texts) {
         if (slots.isEmpty() || center.isEmpty()) return;
         Location mid = center.get(0);
         SimpleDateFormat df = new SimpleDateFormat("dd.MM.");
@@ -157,8 +162,8 @@ public final class TrophyService {
             else sb.append("\n<dark_gray>").append(i + 1).append(". –");
         }
         sb.append("\n<dark_gray>").append(trophies.size()).append(" Pokale insgesamt");
-        for (Location l : manager.arenas().lobbyMarkers("text_trophies")) extra.add(label(l, sb.toString(), 1.0f, 110));
-        if (task == null) task = Bukkit.getScheduler().runTaskTimer(manager.plugin(), this::tick, 20L, 10L);
+        for (Location l : texts) extra.add(label(l, sb.toString(), 1.0f, 110));
+        centers.add(mid);
     }
 
     public void clear() {
@@ -166,6 +171,7 @@ public final class TrophyService {
         for (Entity e : extra) if (e.isValid()) e.remove();
         groups.clear();
         extra.clear();
+        centers.clear();
         World w = manager.world();
         if (w != null) for (Entity e : w.getEntities()) if (e.getScoreboardTags().contains(TAG)) e.remove();
     }
@@ -223,7 +229,7 @@ public final class TrophyService {
         if (groups.isEmpty()) return;
         Location c = groups.get(groups.size() - 1).base();
         boolean near = false;
-        for (Player p : c.getWorld().getPlayers()) if (p.getLocation().distanceSquared(c) < 40 * 40) { near = true; break; }
+        for (Player p : c.getWorld().getPlayers()) for (Location cc : centers) if (p.getLocation().distanceSquared(cc) < 45 * 45) { near = true; break; }
         if (!near) return;
         angle += (float) Math.toRadians(18);
         for (Group g : groups) {

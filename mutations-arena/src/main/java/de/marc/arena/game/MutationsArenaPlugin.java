@@ -35,17 +35,6 @@ public final class MutationsArenaPlugin extends JavaPlugin {
     /** Haustiere & Lobby-Musik. */
     public static de.marc.arena.game.ui.LobbyExtras extras() { return extras; }
 
-    private static MutationsArenaPlugin self;
-
-    /** Nach einem Lobby-Wechsel: Trophäen, Tafel, Museum und Parkour in der neuen Lobby aufbauen. */
-    public static void refreshLobbyServices() {
-        if (self == null) return;
-        try { if (self.trophies != null) self.trophies.spawn(); } catch (Throwable t) { self.getLogger().warning("Trophäen: " + t); }
-        try { if (board != null) board.start(); } catch (Throwable t) { self.getLogger().warning("Tafel: " + t); }
-        try { if (self.manager.museum() != null) self.manager.museum().spawn(); } catch (Throwable t) { self.getLogger().warning("Museum: " + t); }
-        try { if (self.parkour != null) self.parkour.start(); } catch (Throwable t) { self.getLogger().warning("Parkour: " + t); }
-    }
-
     /** Ranglistentafel (nach Matchende neu zeichnen). */
     public static de.marc.arena.game.ui.LeaderboardBoard board() { return board; }
 
@@ -72,7 +61,6 @@ public final class MutationsArenaPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        self = this;
         saveDefaultConfig();
         migrateConfig();
         Keys.init(this);

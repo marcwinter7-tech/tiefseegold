@@ -195,7 +195,6 @@ public final class GameManager {
         int every = Math.max(1, plugin.getConfig().getInt("lobby.wechsel-alle-matches", 3));
         {
             am.switchLobby();
-            de.marc.arena.game.MutationsArenaPlugin.refreshLobbyServices();
             Location spawn = am.lobbySpawn();
             boolean citadel = am.activeLobby() == 1;
             for (Player p : Bukkit.getOnlinePlayers()) {

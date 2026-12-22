@@ -38,8 +38,9 @@ public final class LeaderboardBoard implements Listener {
 
     private final GameManager manager;
     private final ParkourService parkour;
-    private TextDisplay display;
-    private Interaction hitbox;
+    /** Je Lobby eine Tafel (0 Sternwarte, 1 Drachenzitadelle). */
+    private final TextDisplay[] displays = new TextDisplay[2];
+    private final Interaction[] hitboxes = new Interaction[2];
     private BukkitTask task;
     private int cat, ticks;
 
@@ -50,12 +51,20 @@ public final class LeaderboardBoard implements Listener {
 
     public void start() {
         stop();
-        List<Location> m = manager.arenas().lobbyMarkers("leaderboard");
+        for (int li = 0; li < 2; li++) spawnBoard(li);
+        render();
+        task = Bukkit.getScheduler().runTaskTimer(manager.plugin(), () -> {
+            if (++ticks >= 8) { ticks = 0; cat = (cat + 1) % CATS.length; render(); }
+        }, 20L, 20L);
+    }
+
+    private void spawnBoard(int li) {
+        List<Location> m = ((de.marc.arena.arena.ArenaManager) manager.arenas()).lobbyMarkers(li, "leaderboard");
         if (m.isEmpty()) return;
         Location at = m.get(0).clone();
         at.setYaw(-90f);   // Blick nach Osten (zur Halle)
         at.setPitch(0f);
-        display = at.getWorld().spawn(at, TextDisplay.class, d -> {
+        displays[li] = at.getWorld().spawn(at, TextDisplay.class, d -> {
             d.setBillboard(Display.Billboard.FIXED);
             d.setShadowed(true);
             d.setDefaultBackground(false);
@@ -67,30 +76,24 @@ public final class LeaderboardBoard implements Listener {
             d.addScoreboardTag(TAG);
             d.setTransformation(new Transformation(new Vector3f(0, 0.2f, 0), new Quaternionf(), new Vector3f(1.9f, 1.9f, 1.9f), new Quaternionf()));
         });
-        hitbox = at.getWorld().spawn(at.clone().add(0.6, 0.4, 0), Interaction.class, i -> {
+        hitboxes[li] = at.getWorld().spawn(at.clone().add(0.6, 0.4, 0), Interaction.class, i -> {
             i.setInteractionWidth(5.5f);
             i.setInteractionHeight(6f);
             i.setPersistent(false);
             i.addScoreboardTag(TAG);
         });
-        render();
-        task = Bukkit.getScheduler().runTaskTimer(manager.plugin(), () -> {
-            if (++ticks >= 8) { ticks = 0; cat = (cat + 1) % CATS.length; render(); }
-        }, 20L, 20L);
     }
 
     public void stop() {
         if (task != null) task.cancel();
         task = null;
-        if (display != null && display.isValid()) display.remove();
-        if (hitbox != null && hitbox.isValid()) hitbox.remove();
         var w = manager.world();
         if (w != null) for (Entity e : w.getEntities()) if (e.getScoreboardTags().contains(TAG)) e.remove();
     }
 
     @EventHandler
     public void onClick(PlayerInteractEntityEvent e) {
-        if (hitbox == null || !e.getRightClicked().equals(hitbox)) return;
+        if (!e.getRightClicked().equals(hitboxes[0]) && !e.getRightClicked().equals(hitboxes[1])) return;
         e.setCancelled(true);
         ticks = 0;
         cat = (cat + 1) % CATS.length;
@@ -99,14 +102,17 @@ public final class LeaderboardBoard implements Listener {
     }
 
     /** Neu zeichnen (z. B. nach einem Matchende). */
-    public void render() {
+    public void render() { for (int li = 0; li < 2; li++) render(li); }
+
+    private void render(int li) {
+        TextDisplay display = displays[li];
         if (display == null || !display.isValid()) return;
         StringBuilder sb = new StringBuilder();
         sb.append("<gradient:#FFE14D:#FF9E2C><bold>♛ RUHMESHALLE ♛</bold></gradient>\n");
-        sb.append("<#4DFFF3><bold>‹ ").append(CATS[cat]).append(" ›</bold></#4DFFF3>\n");
+        sb.append("<#4DFFF3><bold>‹ ").append(li == 1 && CATS[cat].equals("Sternenpfad") ? "Drachenspirale" : CATS[cat]).append(" ›</bold></#4DFFF3>\n");
         for (int i = 0; i < CATS.length; i++) sb.append(i == cat ? "<#4DFFF3>●</#4DFFF3>" : "<#3A3150>●</#3A3150>").append(i < CATS.length - 1 ? " " : "");
         sb.append("\n<#3A3150>━━━━━━━━━━━━━━━━━━</#3A3150>\n");
-        List<Row> rows = rows(CATS[cat]);
+        List<Row> rows = rows(CATS[cat], li);
         String[] medal = {"<#FFD700>", "<#D9E4EF>", "<#E39A5B>"};
         for (int i = 0; i < 10; i++) {
             if (i < rows.size()) {
@@ -123,7 +129,7 @@ public final class LeaderboardBoard implements Listener {
         display.text(Text.mm(sb.toString()));
     }
 
-    private List<Row> rows(String category) {
+    private List<Row> rows(String category, int li) {
         List<Row> out = new ArrayList<>();
         HallOfFame hof = manager.hallOfFame();
         List<HallOfFame.Entry> all = hof.all();
@@ -145,7 +151,7 @@ public final class LeaderboardBoard implements Listener {
             }
             out.sort(Comparator.comparingDouble(Row::sort).reversed());
         } else if (parkour != null) {
-            for (Map.Entry<UUID, Long> e : parkour.bestTimes().entrySet()) {
+            for (Map.Entry<UUID, Long> e : parkour.bestTimes(li).entrySet()) {
                 OfflinePlayer op = Bukkit.getOfflinePlayer(e.getKey());
                 String name = op.getName() != null ? op.getName() : nameFromStats(e.getKey());
                 out.add(new Row(name, e.getValue(), time(e.getValue())));

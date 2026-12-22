@@ -103,7 +103,7 @@ public final class NeonCity extends ArenaDesign {
             double a = rnd.nextDouble() * Math.PI * 2, r = 8 + rnd.nextDouble() * (R_PLATFORM - 12);
             int x = (int) (Math.cos(a) * r), z = (int) (Math.sin(a) * r);
             int len = 2 + rnd.nextInt(6);
-            for (int y = -3; y > -3 - len; y--) c.set(x, y, z, "chain");
+            for (int y = -3; y > -3 - len; y--) c.set(x, y, z, "iron_chain");
             c.set(x, -3 - len, z, rnd.nextBoolean() ? "sea_lantern" : "pearlescent_froglight");
         }
     }
@@ -388,7 +388,7 @@ public final class NeonCity extends ArenaDesign {
         }
         // Lichterketten über dem Markt
         for (int z = -12; z <= 12; z += 6)
-            for (int x = 28; x <= 44; x++) c.set(x, 6, z, x % 3 == 0 ? "pearlescent_froglight" : "chain[axis=x]");
+            for (int x = 28; x <= 44; x++) c.set(x, 6, z, x % 3 == 0 ? "pearlescent_froglight" : "iron_chain[axis=x]");
         for (int z = -12; z <= 12; z += 6) for (int y = 0; y <= 6; y++) { c.set(27, y, z, "polished_blackstone_wall"); c.set(45, y, z, "polished_blackstone_wall"); }
         c.mark("shop", 33, 0, -4);
         c.mark("sign_market", 36, 9, 0);
