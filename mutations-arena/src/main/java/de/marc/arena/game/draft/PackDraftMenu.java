@@ -46,7 +46,6 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
     private final List<Step> steps = new ArrayList<>();
     private final int[] phase = new int[3];
-    private final int[] burstUntil = new int[3];
     private final int[] chargeFrom = new int[3];
     private List<String> shownIds = List.of();
     private boolean quake, ready;
@@ -104,7 +103,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         List<Mutation> cards = cards();
         shownIds = ids(cards);
         DraftOffer offer = ap.draft();
-        for (int k = 0; k < 3; k++) { phase[k] = BACK; burstUntil[k] = -1; }
+        for (int k = 0; k < 3; k++) { phase[k] = BACK; }
         if (offer != null && offer.revealed()) {
             for (int k = 0; k < 3; k++) phase[k] = OPEN;
             ready = true;
@@ -137,7 +136,6 @@ public final class PackDraftMenu extends Menu implements DraftView {
             final int ot = t;
             at(t, () -> {
                 phase[pos] = OPEN;
-                if (tier >= 2) burstUntil[pos] = ot + 19;
                 sfx("draft.flip", 1f);
                 if (tier < 5) sfx("draft.reveal." + tier, 1f);
                 render();
@@ -431,7 +429,6 @@ public final class PackDraftMenu extends Menu implements DraftView {
             cardGlyph(t, m.kind() == MutationKind.ACTIVE ? "badge_active" : "badge_passive", k, qx);
             cardGlyph(t, "pips_" + m.rarity().tier(), k, qx);
             cardName(t, m, cardCx(k) + qx);
-            if (burstUntil[k] >= age && tier >= 2) cardGlyph(t, "card_burst_" + tier, k, qx);
             if (picked >= 0) cardGlyph(t, picked == k ? "card_selected" : "card_dim", k, qx);
         }
 

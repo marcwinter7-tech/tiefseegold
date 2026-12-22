@@ -357,20 +357,6 @@ public final class DraftService {
         }
     }
 
-    /** Drehende Strahlen der Vollbild-Einblendung: Title-Bild alle 3 Ticks auf die nächste Drehstufe (_a … _d). */
-    private void animateRays(Player p, int tier) {
-        var g = PackService.glyphs();
-        String[] frames = {"_a", "_b", "_c", "_d"};
-        if (!g.has("title_rays_" + tier + "_b")) return;
-        final int[] step = {0};
-        match.plugin().getServer().getScheduler().runTaskTimer(match.plugin(), task -> {
-            step[0]++;
-            if (!p.isOnline() || step[0] > 20 || match.phase() != de.marc.arena.game.match.Phase.PREPARATION) { task.cancel(); return; }
-            var gl = g.glyph("title_rays_" + tier + frames[step[0] % 4]);
-            if (gl != null) p.sendTitlePart(net.kyori.adventure.title.TitlePart.TITLE, de.marc.arena.game.pack.PackItems.glyphs(gl.chars()));
-        }, 3L, 3L);
-    }
-
     /** Secret: Blitzschlag (nur Effekt), Prisma-Säule aus Partikeln, Regenbogen-Feuerwerk – für alle sichtbar. */
     private void secretSpectacle(Player player) {
         Location base = player.getLocation();
@@ -411,58 +397,18 @@ public final class DraftService {
     }
 
     /**
-     * Sonderkarten für alle sichtbar machen: oben als Leiste (bleibt auch über offenen Menüs sichtbar)
-     * und als Chat-Zeile, deren Beschreibung beim Darüberfahren erscheint – auch wenn Match-Chat aus ist.
+     * Gute Karten (ab Legendär) stehen für alle im Chat – auch wenn der Match-Chat sonst aus ist. Nichts davon
+     * erscheint auf dem Bildschirm. Die anderen erfahren nur die Seltenheit, der Zieher sieht seinen Kartennamen.
      */
-    private void announceSpecial(ArenaPlayer ap, Mutation m, String label) {
+    private void announce(ArenaPlayer ap, Mutation m, String label) {
         Rarity r = m.rarity();
         String c = Text.color(r);
-        String word = "eine " + Text.kind(r, "Karte");
-        // Die anderen sehen nur DASS – welche Karte es ist, bleibt geheim. Der Zieher sieht seinen Kartennamen.
-        net.kyori.adventure.text.Component lineOthers = Text.msg(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat " + c + word + " <gray>gezogen!");
-        net.kyori.adventure.text.Component lineSelf = Text.msg(label + " <gray>Du hast " + c + "<bold>" + m.name() + "</bold> <gray>gezogen.");
-        net.kyori.adventure.bossbar.BossBar.Color col = switch (r) {
-            case SECRET -> net.kyori.adventure.bossbar.BossBar.Color.BLUE;
-            case CURSED, EVOLUTION -> net.kyori.adventure.bossbar.BossBar.Color.GREEN;
-            case DIVINE -> net.kyori.adventure.bossbar.BossBar.Color.YELLOW;
-            case GLITCH -> net.kyori.adventure.bossbar.BossBar.Color.PINK;
-            default -> net.kyori.adventure.bossbar.BossBar.Color.RED;
-        };
-        net.kyori.adventure.bossbar.BossBar bar = net.kyori.adventure.bossbar.BossBar.bossBar(
-                Text.mm(label + " <white>" + ap.name() + " <gray>hat " + c + word + " <gray>gezogen!"), 1f, col,
-                net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS);
-        net.kyori.adventure.bossbar.BossBar barSelf = net.kyori.adventure.bossbar.BossBar.bossBar(
-                Text.mm(label + " <gray>Du hast " + c + "<bold>" + m.name() + "</bold> <gray>gezogen"), 1f, col,
-                net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS);
-        List<Player> shown = new ArrayList<>();
-        Player self = ap.player();
+        var others = Text.msg(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat " + c + "eine " + Text.kind(r, "Karte") + " <gray>gezogen!");
+        var self = Text.msg(label + " <gray>Du hast " + c + "<bold>" + m.name() + "</bold> <gray>gezogen.");
         for (ArenaPlayer other : match.players()) {
             Player p = other.player();
-            if (p == null) continue;
-            p.sendMessage(other == ap ? lineSelf : lineOthers);
-            p.showBossBar(other == ap ? barSelf : bar);
-            shown.add(p);
+            if (p != null) p.sendMessage(other == ap ? self : others);
         }
-        org.bukkit.plugin.Plugin plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(DraftService.class);
-        int total = r == Rarity.SECRET ? 200 : 160;
-        int[] t = {0};
-        org.bukkit.Bukkit.getScheduler().runTaskTimer(plugin, task -> {
-            t[0] += 5;
-            bar.progress(Math.max(0f, 1f - t[0] / (float) total));
-            barSelf.progress(bar.progress());
-            if (t[0] >= total) {
-                for (Player p : shown) { p.hideBossBar(bar); p.hideBossBar(barSelf); }
-                task.cancel();
-            }
-        }, 5L, 5L);
-    }
-
-    /** Erster Satz der Beschreibung, gekürzt für die Leiste. */
-    private static String shortDesc(Mutation m) {
-        String d = m.description().replaceAll("<[^>]+>", "");
-        int dot = d.indexOf(". ");
-        if (dot > 0) d = d.substring(0, dot + 1);
-        return d.length() > 70 ? d.substring(0, 67).trim() + " …" : d;
     }
 
     private void celebrate(ArenaPlayer ap, Player player, Mutation m) {
@@ -487,34 +433,7 @@ public final class DraftService {
             boolean cursed = r == Rarity.CURSED;
             boolean secret = r == Rarity.SECRET;
             boolean divine = r == Rarity.DIVINE;
-            boolean big = secret || divine;
-            String label = Text.styled(r, "<bold>" + Text.badge(r) + "</bold>");
-            String nameStyled = Text.styled(r, "<bold>" + m.name() + "</bold>");
-            String rarityWord = Text.kind(r, "Mutation");
-            boolean hidden = r.ordinal() >= Rarity.MYTHIC.ordinal();   // Sonderkarten: andere erfahren nur die Seltenheit
-            if (!hidden) match.broadcast(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat eine " + rarityWord + " gezogen: " + c + "<bold>" + m.name() + "</bold><gray>!");
-            if (hidden) announceSpecial(ap, m, label);
-            String rays = PackService.glyphs().has("title_rays_" + r.ordinal()) ? PackService.glyphs().glyph("title_rays_" + r.ordinal()).chars() : null;
-            boolean inPrep = match.phase() == de.marc.arena.game.match.Phase.PREPARATION;
-            for (ArenaPlayer other : match.players()) {
-                Player p = other.player();
-                if (p == null || !inPrep) continue;   // nicht mitten in den Runden-Start einblenden
-                String sub = other == ap ? "deine " + rarityWord + "!" : ap.name() + " hat eine " + rarityWord + " gezogen!";
-                if (PackService.active(p) && rays != null) {
-                    // Vollbild-Einblendung: Strahlen als Title-Glyph, Name groß in Seltenheitsfarbe
-                    p.showTitle(Title.title(de.marc.arena.game.pack.PackItems.glyphs(rays),
-                            Text.mm((other == ap || !hidden ? nameStyled + " <gray>· " : "") + sub),
-                            Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(big ? 4200 : 2800), Duration.ofMillis(big ? 900 : 450))));
-                    if (other != ap) PackService.sound(p, "draft.reveal." + r.ordinal(), 0.9f, 1f);
-                    animateRays(p, r.ordinal());
-                } else {
-                    if (other == ap) p.showTitle(Title.title(Text.mm(label), Text.mm(c + m.name()),
-                            Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2500), Duration.ofMillis(600))));
-                    p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, mythic || secret ? 0.7f : 1f);
-                    if (mythic || secret) p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.6f, 1.2f);
-                    if (cursed) p.playSound(p.getLocation(), Sound.ENTITY_WITHER_AMBIENT, 0.7f, 0.7f);
-                }
-            }
+            announce(ap, m, Text.styled(r, "<bold>" + Text.badge(r) + "</bold>"));
             if (secret) secretSpectacle(player);
             if (divine) {
                 player.getWorld().strikeLightningEffect(player.getLocation());
