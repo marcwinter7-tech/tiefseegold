@@ -42,7 +42,7 @@ public final class MythicCards {
 
     public static void register(MutationRegistry r) {
         r.register(() -> new StatMutation("riese", "Riese", MYTHIC, Material.IRON_GOLEM_SPAWN_EGG,
-                "<gray>Du wirst <gold>doppelt so groß</gold>: +16 Max. Leben, +40 % Nahkampfschaden, kein Rückstoß. <red>Nachteil:</red> −15 % Tempo, kein Ausweichen, riesige Trefferfläche.", "kampf", "verteidigung", "chaos")
+                "<gray>Für andere bist du <gold>doppelt so groß</gold>: +16 Max. Leben, +40 % Nahkampfschaden, kein Rückstoß. <red>Nachteil:</red> −15 % Tempo, kein Ausweichen, riesige Trefferfläche.", "kampf", "verteidigung", "chaos")
                 .with(StatType.SIZE, 1.0).with(StatType.MAX_HEALTH, 16).with(StatType.MELEE_DAMAGE, 0.40)
                 .with(StatType.KNOCKBACK_RESIST, 1.0).with(StatType.MOVE_SPEED, -0.15).with(StatType.DODGE_CHANCE, -1.0));
         r.register(() -> new StatMutation("alles-oder-nichts", "Alles oder Nichts", MYTHIC, Material.END_CRYSTAL,
@@ -373,7 +373,7 @@ public final class MythicCards {
                 }
                 case 4 -> {
                     bar("<white>⚄ 5 – Eiserne Freunde!");
-                    for (int i = 0; i < 2; i++) Summons.spawn(ctx, owner, Targeting.blinkTarget(owner, 2), IronGolem.class, "Chaosgolem", 30, 5, 200, x -> x.setPlayerCreated(true));
+                    for (int i = 0; i < 2; i++) Summons.spawn(ctx, owner, Targeting.blinkTarget(owner, 2), IronGolem.class, "Chaosgolem", 30, 5, 200, null);
                 }
                 default -> {
                     bar("<red>⚄ 6 – Pech gehabt!");

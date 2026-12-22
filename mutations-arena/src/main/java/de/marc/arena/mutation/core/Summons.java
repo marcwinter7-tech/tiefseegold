@@ -46,6 +46,11 @@ public final class Summons {
             m.setHealth(Math.min(health, maxOf(m)));
             if (damage > 0) setAttr(m, Attribute.ATTACK_DAMAGE, damage);
             setAttr(m, Attribute.FOLLOW_RANGE, 32);
+            // „von Spielern gebaute“ Golems greifen grundsätzlich keine Spieler an
+            if (m instanceof org.bukkit.entity.IronGolem g) {
+                g.setPlayerCreated(false);
+                setAttr(g, Attribute.MOVEMENT_SPEED, 0.33); // Standard 0.25 holt niemanden ein
+            }
             if (setup != null) setup.accept(m);
         });
         ctx.registerSummon(mob, owner);

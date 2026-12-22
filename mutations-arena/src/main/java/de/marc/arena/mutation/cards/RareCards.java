@@ -515,7 +515,7 @@ public final class RareCards {
         }
         @Override protected boolean activate() {
             Location at = Targeting.blinkTarget(owner, 2);
-            IronGolem g = Summons.spawn(ctx, owner, at, IronGolem.class, "Eisenwächter", 40, 5, 300, x -> x.setPlayerCreated(true));
+            IronGolem g = Summons.spawn(ctx, owner, at, IronGolem.class, "Eisenwächter", 40, 5, 300, null);
             Fx.blockDust(g.getLocation().add(0, 1, 0), Material.IRON_BLOCK, 40, 0.6);
             Fx.sound(at, Sound.ENTITY_IRON_GOLEM_REPAIR, 1f, 0.8f);
             return true;

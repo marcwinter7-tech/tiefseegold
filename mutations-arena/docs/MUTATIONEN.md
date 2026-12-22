@@ -254,7 +254,7 @@ Tags: `beschwoerung` 12 · `bewegung` 39 · `chaos` 15 · `fernkampf` 34 · `flu
 | **Stachelpanzer** | `stachelpanzer` | Passiv | 30 % Dornen, +10 % Schadensreduktion und +2 Max. Leben. | verteidigung |
 | **Sturmherz** | `sturmherz` | Passiv | Alle 8 s wird dein nächster Treffer zum Blitzschlag: +4 wahrer Schaden. | kampf |
 | **Schattenflucht** | `schattenflucht` | Passiv | Fällst du einmal pro Runde unter 30 %: 3 s unsichtbar mit Tempo II, und ein Schattenklon kämpft 6 s für dich. | beschwoerung, verteidigung |
-| **Vampirfürst** | `vampirfuerst` | Passiv | Nahkampftreffer heilen 20 % des Schadens. Heilung über volles Leben hinaus wird zu Absorption (max. 6). | heilung, kampf |
+| **Vampirfürst** | `vampirfuerst` | Passiv | Nahkampftreffer heilen 10 % des Schadens. Heilung über volles Leben hinaus wird zu Absorption (max. 4). | heilung, kampf |
 | **Aufwärtshaken** | `aufwaertshaken` | Passiv | Jeder 4. Nahkampftreffer schleudert das Ziel ca. 4 Blöcke in die Luft und verursacht +2 Schaden. | kampf, kontrolle |
 | **Midas' Berührung** | `midas-beruehrung` | Passiv | +25 % Goldbonus. Jeder Treffer gegen Spieler bringt 3 Gold, jeder Kill 50 Gold. | gold |
 | **Akrobat** | `akrobat` | Passiv | Schleiche in der Luft für bis zu 2 Zusatzsprünge. Kein Fallschaden, +10 % Tempo. | bewegung |
@@ -300,7 +300,7 @@ Tags: `beschwoerung` 12 · `bewegung` 39 · `chaos` 15 · `fernkampf` 34 · `flu
 
 | Name | ID | Art | Beschreibung | Tags |
 |---|---|---|---|---|
-| **Riese** | `riese` | Passiv | Du wirst doppelt so groß: +16 Max. Leben, +40 % Nahkampfschaden, kein Rückstoß. Nachteil: −15 % Tempo, kein Ausweichen, riesige Trefferfläche. | chaos, kampf, verteidigung |
+| **Riese** | `riese` | Passiv | Für andere bist du doppelt so groß: +16 Max. Leben, +40 % Nahkampfschaden, kein Rückstoß. Nachteil: −15 % Tempo, kein Ausweichen, riesige Trefferfläche. | chaos, kampf, verteidigung |
 | **Alles oder Nichts** | `alles-oder-nichts` | Passiv | Du verursachst doppelten Schaden. Nachteil: −10 Max. Leben. | kampf |
 | **Mondgravitation** | `mondgravitation` | Passiv | In deinen Kämpfen haben alle Spieler 60 % weniger Schwerkraft. Du erhältst +60 % Rückstoß und keinen Fallschaden. Nachteil: Du schwebst genauso. | bewegung, chaos, kontrolle |
 | **Blutmond** | `blutmond` | Passiv | +40 % Lebensraub und +15 % Schaden. Nachteil: Im Kampf verlierst du 0,5 Leben pro Sekunde (nie unter 1). | heilung, kampf |

@@ -252,18 +252,18 @@ public final class EpicCards {
     static final class Vampirfuerst extends ArenaMutation {
         Vampirfuerst() {
             super("vampirfuerst", "Vampirfürst", EPIC, Material.REDSTONE_BLOCK,
-                    "<gray>Nahkampftreffer heilen <green>20 %</green> des Schadens. Heilung über volles Leben hinaus wird zu Absorption (max. 6).", "heilung", "kampf");
+                    "<gray>Nahkampftreffer heilen <green>10 %</green> des Schadens. Heilung über volles Leben hinaus wird zu Absorption (max. 4).", "heilung", "kampf");
         }
         @Override public void onRoundStart() {
-            tempAttribute(owner, Attribute.MAX_ABSORPTION, 6, AttributeModifier.Operation.ADD_NUMBER, 0);
+            tempAttribute(owner, Attribute.MAX_ABSORPTION, 4, AttributeModifier.Operation.ADD_NUMBER, 0);
         }
         @Override public void onAttack(DamageInfo info) {
             if (!info.isMelee()) return;
-            double amount = info.damage() * 0.2;
+            double amount = info.damage() * 0.1;
             double missing = maxHealth() - owner.getHealth();
             heal(amount);
             double excess = amount - Math.max(0, missing);
-            if (excess > 0) owner.setAbsorptionAmount(Math.min(6, owner.getAbsorptionAmount() + excess));
+            if (excess > 0) owner.setAbsorptionAmount(Math.min(Math.max(4, owner.getAbsorptionAmount()), owner.getAbsorptionAmount() + excess));
             Fx.line(Fx.center(info.victim()), Fx.center(owner), 0.5, l -> Fx.dust(l, Color.fromRGB(0x8B0000), 0.7f, 1, 0));
         }
     }

@@ -597,6 +597,7 @@ public final class Match {
             chosen = f != null ? f : arenas.nextInRotation();
             lastSpecial = chosen.special();
             if (chosen.special()) usedSpecials.add(chosen.id());
+            if (chosen.special()) plugin.getLogger().info("Special-Arena in Runde " + round + ": " + chosen.displayName() + (matchball() ? " (Matchball)" : ""));
         } catch (Exception e) {
             plugin.getLogger().log(Level.SEVERE, "Keine Arena verfügbar", e);
             stop("Keine Arena verfügbar – Match abgebrochen.");
@@ -608,11 +609,27 @@ public final class Match {
     private final Set<String> usedSpecials = new HashSet<>();
     private boolean lastSpecial;
 
-    /** Selten und zufällig: Special-Arena statt Wahl/Rotation. Nie zwei hintereinander, jede höchstens einmal pro Match. */
+    /** Kann in dieser Runde eine kämpfende Seite ausscheiden? */
+    private boolean matchball() {
+        int loss = lossIn(round);
+        for (Side s : sides) if (!s.eliminated() && s != resting && s.lives() <= loss) return true;
+        return false;
+    }
+
+    /**
+     * Special-Arena statt Wahl/Rotation: bei Matchball immer, sonst selten und zufällig (dann nie zwei hintereinander).
+     * Eine Arena kommt erst wieder, wenn alle dran waren.
+     */
     private ArenaInfo rollSpecial() {
-        if (sandbox || lastSpecial || random.nextDouble() >= cfg.specialChance) return null;
+        if (sandbox) return null;
+        boolean sure = cfg.specialMatchball && matchball();
+        if (!sure && (lastSpecial || random.nextDouble() >= cfg.specialChance)) return null;
         List<ArenaInfo> l = new ArrayList<>();
         for (ArenaInfo a : arenas.specials()) if (!usedSpecials.contains(a.id())) l.add(a);
+        if (l.isEmpty() && sure) {
+            for (ArenaInfo a : arenas.specials()) if (arena == null || !a.id().equals(arena.id())) l.add(a);
+            usedSpecials.clear();
+        }
         return l.isEmpty() ? null : l.get(random.nextInt(l.size()));
     }
 

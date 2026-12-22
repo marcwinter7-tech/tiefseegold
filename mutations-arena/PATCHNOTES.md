@@ -1,3 +1,14 @@
+# MutationsArena – Patch Notes 1.4.1
+
+**Mutationen**
+- **Vampirfürst** abgeschwächt: Nahkampftreffer heilen nur noch 10 % des Schadens (vorher 20 %), Absorption höchstens 4 (vorher 6).
+- **Eisengolems greifen jetzt Gegner an** – bei *Eisenwächter*, *Ruf der Wildnis* und *Chaoswürfel*. Außerdem laufen sie schneller, damit sie auch jemanden einholen.
+- **Riese**: Für alle anderen bist du weiterhin doppelt so groß und auch am ganzen Körper treffbar. Du selbst behältst die normale Sicht und Reichweite und triffst Gegner wieder ganz normal. Das gilt für alle Karten, die dich größer machen.
+
+**Special-Arenen**
+- Bei **Matchball** (eine kämpfende Seite kann in der Runde ausscheiden) kommt jetzt immer eine Special-Arena mit Intro. In allen anderen Runden bleibt es bei 8 %.
+- Abschaltbar in der config.yml: `special-arenen.matchball: false`.
+
 # MutationsArena – Patch Notes 1.4.0
 
 **Lobby-Radio**

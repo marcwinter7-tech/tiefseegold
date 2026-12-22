@@ -121,6 +121,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
 
         extras = new de.marc.arena.game.ui.LobbyExtras(manager);
         pm.registerEvents(extras, this);
+        pm.registerEvents(new de.marc.arena.game.combat.GiantView(manager), this);
         extras.start();
         org.bukkit.command.TabExecutor extrasCmd = new org.bukkit.command.TabExecutor() {
             @Override public boolean onCommand(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {

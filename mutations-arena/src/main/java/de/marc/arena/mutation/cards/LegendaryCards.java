@@ -616,7 +616,7 @@ public final class LegendaryCards {
                 Summons.spawn(ctx, owner, at, Wolf.class, "Rudelwolf", 12, 3, 300, w -> w.setAngry(true));
             }
             Location g = Targeting.blinkTarget(owner, 2);
-            Summons.spawn(ctx, owner, g, IronGolem.class, "Waldhüter", 40, 5, 300, x -> x.setPlayerCreated(true));
+            Summons.spawn(ctx, owner, g, IronGolem.class, "Waldhüter", 40, 5, 300, null);
             Fx.particle(loc().add(0, 1, 0), Particle.HAPPY_VILLAGER, 40, 1.5, 0);
             return true;
         }

@@ -24,7 +24,11 @@ public final class StatApplier {
     public static void apply(Player player, PlayerStats stats) {
         set(player, Attribute.MAX_HEALTH, StatType.MAX_HEALTH, Math.max(-18, bonusHealth + stats.get(StatType.MAX_HEALTH)), AttributeModifier.Operation.ADD_NUMBER);
         set(player, Attribute.MOVEMENT_SPEED, StatType.MOVE_SPEED, clamp(stats.get(StatType.MOVE_SPEED), -0.9, 3), AttributeModifier.Operation.ADD_SCALAR);
-        set(player, Attribute.SCALE, StatType.SIZE, clamp(stats.get(StatType.SIZE), -0.8, 4), AttributeModifier.Operation.ADD_SCALAR);
+        // größer: nur für die anderen (eigene Sicht und Reichweite bleiben normal) · kleiner: wirklich kleiner
+        double size = clamp(stats.get(StatType.SIZE), -0.8, 4);
+        boolean view = size > 0 && GiantView.available(player);
+        set(player, Attribute.SCALE, StatType.SIZE, view ? 0 : size, AttributeModifier.Operation.ADD_SCALAR);
+        GiantView.set(player, view ? size : 0);
         set(player, Attribute.JUMP_STRENGTH, StatType.JUMP_STRENGTH, clamp(stats.get(StatType.JUMP_STRENGTH), -0.95, 3), AttributeModifier.Operation.ADD_SCALAR);
         set(player, Attribute.ATTACK_KNOCKBACK, StatType.ATTACK_KNOCKBACK, clamp(stats.get(StatType.ATTACK_KNOCKBACK), -1, 5), AttributeModifier.Operation.ADD_NUMBER);
         set(player, Attribute.KNOCKBACK_RESISTANCE, StatType.KNOCKBACK_RESIST, clamp(stats.get(StatType.KNOCKBACK_RESIST), -1, 1), AttributeModifier.Operation.ADD_NUMBER);
@@ -37,6 +41,7 @@ public final class StatApplier {
         remove(player, Attribute.MAX_HEALTH, Keys.stat(StatType.MAX_HEALTH));
         remove(player, Attribute.MOVEMENT_SPEED, Keys.stat(StatType.MOVE_SPEED));
         remove(player, Attribute.SCALE, Keys.stat(StatType.SIZE));
+        GiantView.set(player, 0);
         remove(player, Attribute.JUMP_STRENGTH, Keys.stat(StatType.JUMP_STRENGTH));
         remove(player, Attribute.ATTACK_KNOCKBACK, Keys.stat(StatType.ATTACK_KNOCKBACK));
         remove(player, Attribute.KNOCKBACK_RESISTANCE, Keys.stat(StatType.KNOCKBACK_RESIST));
@@ -46,6 +51,7 @@ public final class StatApplier {
 
     /** Entfernt ALLE Attribut-Modifikatoren des Plugin-Namespace (auch die der Mutationen) – nur bei Match-Ende/Reset. */
     public static void clearPluginModifiers(Player player) {
+        GiantView.set(player, 0);
         String ns = Keys.namespace();
         for (Attribute attribute : org.bukkit.Registry.ATTRIBUTE) {
             AttributeInstance inst = player.getAttribute(attribute);

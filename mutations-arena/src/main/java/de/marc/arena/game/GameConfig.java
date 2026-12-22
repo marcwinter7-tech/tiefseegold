@@ -31,6 +31,7 @@ public final class GameConfig {
     public final int arenaVoteSeconds;
     /** Wahrscheinlichkeit pro Runde für eine Special-Arena (mit Intro). */
     public final double specialChance;
+    public final boolean specialMatchball;
     /** Feuerring: Schrumpfen beginnt/endet nach so vielen Sekunden Kampf (nur Anzeige, die Arena steuert den Ring). */
     public final int ringStartSeconds, ringEndSeconds;
     /** Arena-Launen: ab welcher Runde, Wahrscheinlichkeit pro Runde, Zeitpunkt (s nach Kampfbeginn). */
@@ -147,6 +148,7 @@ public final class GameConfig {
         localJoinLobby = c.getBoolean("lokaltest.lobby-beim-join", false);
         arenaVote = c.getBoolean("zeiten.arena-wahl", true);
         specialChance = Math.max(0, Math.min(1, c.getDouble("special-arenen.chance", 0.08)));
+        specialMatchball = c.getBoolean("special-arenen.matchball", true);
         arenaVoteSeconds = Math.max(5, c.getInt("zeiten.arena-wahl-sekunden", 20));
         ringStartSeconds = c.getInt("hud.feuerring-start", 35);
         ringEndSeconds = c.getInt("hud.feuerring-ende", 80);
