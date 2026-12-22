@@ -36,7 +36,7 @@ PACK_FORMAT = (97, 1)  # 26.3: version.json pack_version.resource_major/minor
 LINE_CHARS = ''.join(chr(c) for c in range(33, 127)) + 'ÄÖÜäöüß·★∞→×–„“…−'
 
 
-def build(assets, pack, out_json, cine):
+def build(assets, pack, out_json, cine, spezial):
     # Generierte Teile frisch anlegen (Sounds unter assets/mutationsarena/sounds bleiben erhalten)
     for sub in ('assets/minecraft', 'assets/mutationsarena/textures', 'assets/mutationsarena/items',
                 'assets/mutationsarena/models'):
@@ -160,6 +160,9 @@ def build(assets, pack, out_json, cine):
     FL.build_flow(reg, font, assets, pack)
     LB.build(pack)
     CD.build(pack, assets)
+    # Special-Arenen: fertige Modelle und Himmel aus tools/spezial
+    for sub in ('models/item', 'items', 'textures/block/spezial'):
+        shutil.copytree(os.path.join(spezial, sub), os.path.join(pack, 'assets', 'mutationsarena', sub), dirs_exist_ok=True)
 
     # ================= Item-Symbole =================
     mats = IC.mutation_icon_materials(os.path.join(ROOT, 'src', 'main', 'java', 'de', 'marc', 'arena', 'mutation'))
@@ -418,4 +421,4 @@ def other_assets(pack, assets, font):
 
 
 if __name__ == '__main__':
-    build(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])
+    build(*sys.argv[1:6])

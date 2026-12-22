@@ -409,8 +409,10 @@ public final class Match {
     private void cleanup() {
         try { cinema.cleanup(); } catch (Exception ignored) {}
         finished = true;
+        intro = false;
         if (ticker != null) ticker.cancel();
         generation++;
+        for (Bout b : bouts) if (b.instance() != null) b.instance().cancelIntro();
         for (Bout b : bouts) stopInstance(b);
         training.clearAll();
         resources.cleanup();
@@ -590,14 +592,28 @@ public final class Match {
         try {
             String forced = manager.admin().consumeForcedArena();
             ArenaInfo f = forced == null ? null : arenas.byId(forced);
+            if (f == null) f = rollSpecial();
             if (f == null && startVote()) { pendingPrepares = 1; return; }
             chosen = f != null ? f : arenas.nextInRotation();
+            lastSpecial = chosen.special();
+            if (chosen.special()) usedSpecials.add(chosen.id());
         } catch (Exception e) {
             plugin.getLogger().log(Level.SEVERE, "Keine Arena verfügbar", e);
             stop("Keine Arena verfügbar – Match abgebrochen.");
             return;
         }
         prepareWith(gen, chosen);
+    }
+
+    private final Set<String> usedSpecials = new HashSet<>();
+    private boolean lastSpecial;
+
+    /** Selten und zufällig: Special-Arena statt Wahl/Rotation. Nie zwei hintereinander, jede höchstens einmal pro Match. */
+    private ArenaInfo rollSpecial() {
+        if (sandbox || lastSpecial || random.nextDouble() >= cfg.specialChance) return null;
+        List<ArenaInfo> l = new ArrayList<>();
+        for (ArenaInfo a : arenas.specials()) if (!usedSpecials.contains(a.id())) l.add(a);
+        return l.isEmpty() ? null : l.get(random.nextInt(l.size()));
     }
 
     private void prepareWith(int gen, ArenaInfo chosen) {
@@ -819,7 +835,7 @@ public final class Match {
             return;
         }
         if (arenasReady()) {
-            startAnnounce();
+            startIntro();
         } else {
             phase = Phase.WAITING;
             waitingTicks = 0;
@@ -831,15 +847,75 @@ public final class Match {
     private void tickWaiting() {
         waitingTicks++;
         if (prepareFailed) { stop("Die Arena konnte nicht aufgebaut werden – Match abgebrochen."); return; }
-        if (arenasReady()) startAnnounce();
+        if (arenasReady()) startIntro();
         else if (waitingTicks > 20 * 120) stop("Arena-Aufbau dauert zu lange – Match abgebrochen.");
     }
 
     // ------------------------------------------------------------------ Ankündigung
 
-    private void startAnnounce() {
+    /** Läuft gerade das Intro einer Special-Arena? (Teil der Ankündigungs-Phase; Countdown beginnt erst danach) */
+    private boolean intro;
+    private int introsLeft;
+    public boolean introRunning() { return intro; }
+
+    private void startIntro() {
+        if (arena == null || !arena.special()) { startAnnounce(false); return; }
         phase = Phase.ANNOUNCE;
-        phaseTotal = phaseTicks = cfg.announceSeconds * 20;
+        intro = true;
+        introsLeft = 0;
+        int len = 0, gen = generation;
+        for (ArenaPlayer ap : players.values()) {
+            ap.setAliveInRound(false);
+            Player p = ap.player();
+            if (p != null) hideHud(p);
+        }
+        for (Bout b : bouts) {
+            List<Player> watch = new ArrayList<>();
+            for (ArenaPlayer ap : players.values()) {
+                if (ap.player() == null) continue;
+                Bout own = null;
+                for (Bout o : bouts) if (o.sides().contains(ap.side())) own = o;
+                if (own == b || own == null && b == bouts.get(0)) watch.add(ap.player());
+            }
+            if (watch.isEmpty()) continue;
+            introsLeft++;
+            try {
+                len = Math.max(len, b.instance().playIntro(watch, () -> {
+                    if (gen != generation || finished || !intro) return;
+                    if (--introsLeft <= 0) introDone();
+                }));
+            } catch (Exception e) {
+                plugin.getLogger().log(Level.WARNING, "Intro fehlgeschlagen", e);
+                introsLeft--;
+                b.instance().cancelIntro();
+            }
+        }
+        phaseTotal = phaseTicks = Math.max(1, len);
+        if (len == 0) introDone();
+    }
+
+    private void hideHud(Player p) {
+        closeMenu(p);
+        PlayerStates.spectator(p);
+        bossbar.hide(p);
+        board.detach(p);
+        cinema.introBlack(p, 34);
+    }
+
+    private void introDone() {
+        intro = false;
+        for (ArenaPlayer ap : players.values()) {
+            Player p = ap.player();
+            if (p == null) continue;
+            board.attach(p);
+            bossbar.show(p);
+        }
+        startAnnounce(true);
+    }
+
+    private void startAnnounce(boolean afterIntro) {
+        phase = Phase.ANNOUNCE;
+        phaseTotal = phaseTicks = afterIntro ? 130 : cfg.announceSeconds * 20;
         Set<ArenaPlayer> placed = new HashSet<>();
         for (Bout bout : bouts) {
             ArenaInstance inst = bout.instance();
@@ -891,7 +967,7 @@ public final class Match {
                 + " · Leben " + String.join(", ", sides.stream().map(s -> s.plainName() + " " + s.lives()).toList()));
         String name = arena == null ? "Arena" : arena.displayName();
         String desc = arena == null ? "" : arena.description();
-        cinema.startRound(phaseTotal);
+        cinema.startRound(phaseTotal, afterIntro);
         for (ArenaPlayer ap : players.values()) {
             Player p = ap.player();
             if (p == null || de.marc.arena.game.ui.Screen.pack(p)) continue;
@@ -983,6 +1059,7 @@ public final class Match {
     }
 
     private void tickAnnounce() {
+        if (intro) { if (phaseTicks > 1) phaseTicks--; return; }
         phaseTicks--;
         try { cinema.announceTick(phaseTotal - phaseTicks); } catch (Exception e) { plugin.getLogger().log(Level.WARNING, "Runden-Start", e); }
         if (phaseTicks > 0 && phaseTicks % 20 == 0) {
@@ -1061,7 +1138,7 @@ public final class Match {
                     StatApplier.apply(p, ap.stats());
                 }
             }
-            if (combatTick == cfg.launenAtSeconds * 20 && round >= cfg.launenFromRound && !sandbox && random.nextDouble() < cfg.launenChance) {
+            if (combatTick == cfg.launenAtSeconds * 20 && (arena == null || !arena.special()) && round >= cfg.launenFromRound && !sandbox && random.nextDouble() < cfg.launenChance) {
                 List<String> launen = new ArrayList<>(List.of("goldregen", "blutmond", "meteor", "schwerelos"));
                 String aid = inst.arena() == null ? "" : inst.arena().id();
                 if (aid.contains("inseln") || aid.contains("lava")) launen.remove("schwerelos");
@@ -1475,6 +1552,7 @@ public final class Match {
                 }, 20L);
             }
             case ANNOUNCE, COMBAT, ROUND_END -> {
+                if (intro && !bouts.isEmpty()) { hideHud(p); bouts.get(0).instance().joinIntro(p); return; }
                 makeSpectator(ap, p, null);
                 p.sendMessage(Text.msg("<gray>Willkommen zurück! Du steigst in der nächsten Runde wieder ein."));
             }
@@ -1492,7 +1570,9 @@ public final class Match {
         switch (phase) {
             case PREPARATION -> { phaseTicks = 1; return "Vorbereitung übersprungen."; }
             case WAITING -> { return "Warte noch auf den Arena-Aufbau."; }
-            case ANNOUNCE -> { phaseTicks = 1; return "Countdown übersprungen."; }
+            case ANNOUNCE -> {
+                if (intro) { for (Bout b : bouts) if (b.instance() != null) b.instance().skipIntro(); return "Intro übersprungen."; }
+                phaseTicks = 1; return "Countdown übersprungen."; }
             case COMBAT -> { resolveByHealth(); return "Kampf beendet (Wertung nach Rest-Leben)."; }
             case ROUND_END -> { phaseTicks = 1; return "Rundenende übersprungen."; }
             case ENDED -> { phaseTicks = 1; return "Matchende übersprungen."; }

@@ -74,6 +74,14 @@ public abstract class ArenaEvent {
         meta("fontaene", "Blasenfontänen", "Die Fontänen schleudern nach oben!", "#7FE3FF", BossBar.Color.BLUE, false);
     }
 
+    static {
+        meta("sog", "Sog", "Das Schwarze Loch zieht – ihr springt doppelt so hoch!", "#FFAB52", BossBar.Color.YELLOW, false);
+        meta("blasloch", "Fontäne", "Der Wal bläst – das Blasloch schleudert euch hoch!", "#8FE9FF", BossBar.Color.BLUE, false);
+        meta("tunnel", "Tunnel", "Schleicht, sonst trifft euch der Balken!", "#FFC861", BossBar.Color.YELLOW, false);
+        meta("glockenschlag", "Glockenschlag", "Im Mondlicht: mehr Schaden, aber auch mehr einstecken", "#FF6A5C", BossBar.Color.RED, false);
+        meta("zorn", "Zorn des Titanen", "Sein Blick markiert den Boden – raus aus dem Kreis!", "#86ECC9", BossBar.Color.GREEN, false);
+    }
+
     /** Darstellung (Title/Chat/Sound) – vom Spielmodul gesetzt, sonst nur Actionbar. */
     public interface Host {
         void announce(SlotInstance arena, Meta meta, List<Player> viewers);
@@ -83,6 +91,10 @@ public abstract class ArenaEvent {
         void warnSecond(SlotInstance arena, Meta meta, List<Player> viewers, int secondsLeft);
         void activate(SlotInstance arena, Meta meta, List<Player> viewers);
         void end(SlotInstance arena, Meta meta, List<Player> viewers);
+        /** Farbiger Lichtblitz über dem ganzen Bild. @param strength 0..1 */
+        default void flash(Player p, int rgb, double strength) {}
+        /** Schwarzblende (Ticks). */
+        default void black(Player p, int in, int stay, int out) {}
         /** Gold gutschreiben (Goldregen). @return tatsächlich gutgeschrieben */
         default int giveGold(Player p, int amount, String reason) { return 0; }
     }

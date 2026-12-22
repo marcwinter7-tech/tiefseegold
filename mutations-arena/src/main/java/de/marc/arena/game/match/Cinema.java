@@ -52,7 +52,9 @@ final class Cinema {
             Map.entry("kirschgarten", "#FFB7D5"), Map.entry("tiefe_stadt", "#3FD8E0"),
             Map.entry("endinsel", "#D58BFF"), Map.entry("friedhof", "#9FB4A0"), Map.entry("elderwald", "#7FE08A"),
             Map.entry("pharaonengrab", "#F2C46A"), Map.entry("piratenbucht", "#5EC8FF"), Map.entry("zwergenmine", "#E0A050"),
-            Map.entry("riesengarten", "#9BE36B"), Map.entry("uhrwerk", "#E8945A"), Map.entry("einhornwiese", "#FF9AD5"), Map.entry("fallenkeller", "#B0B0A0"));
+            Map.entry("riesengarten", "#9BE36B"), Map.entry("uhrwerk", "#E8945A"), Map.entry("einhornwiese", "#FF9AD5"), Map.entry("fallenkeller", "#B0B0A0"),
+            Map.entry("ereignishorizont", "#FFAB52"), Map.entry("himmelswal", "#8FE9FF"), Map.entry("mitternachtsexpress", "#FFC24A"),
+            Map.entry("blutmond-kathedrale", "#FF3B30"), Map.entry("haende-des-titanen", "#6FE3C4"));
     private static final Map<String, String> ARENA_HINT = Map.ofEntries(
             Map.entry("saeulenhalle", "Zorn der Götter – Blitze schlagen in Funkenkreise ein"),
             Map.entry("schwebende_inseln", "Sturmfront und bröckelnde Brücken"),
@@ -74,7 +76,12 @@ final class Cinema {
             Map.entry("riesengarten", "Gießkanne, Rasenmäher und Pollenflug"),
             Map.entry("uhrwerk", "Überlastung, Kolbenfallen und Dampf"),
             Map.entry("einhornwiese", "Regenbogensegen und Sternschnuppen"),
-            Map.entry("fallenkeller", "Die Fallen schnappen zu – und dann kommt das Gas"));
+            Map.entry("fallenkeller", "Die Fallen schnappen zu – und dann kommt das Gas"),
+            Map.entry("ereignishorizont", "Sog zum Schwarzen Loch – und der Rand bricht weg"),
+            Map.entry("himmelswal", "Das Blasloch schleudert euch in die Luft"),
+            Map.entry("mitternachtsexpress", "Im Tunnel schleichen, sonst trifft euch der Balken"),
+            Map.entry("blutmond-kathedrale", "Im Mondlicht teilt ihr mehr aus und steckt mehr ein"),
+            Map.entry("haende-des-titanen", "Der Blick des Titanen brennt sich in den Boden"));
 
     private final Match m;
     private final Map<UUID, int[]> roundStart = new HashMap<>();   // kills, deaths für Rundenstatistik
@@ -104,8 +111,11 @@ final class Cinema {
     // ================================================================== Runden-Start
 
     private int startTotal;
+    /** Nach dem Intro einer Special-Arena kennt jeder die Arena schon: kein Emblem, gleich zu VS und 3-2-1. */
+    private boolean afterIntro;
 
-    void startRound(int totalTicks) {
+    void startRound(int totalTicks, boolean afterIntro) {
+        this.afterIntro = afterIntro;
         startTotal = totalTicks;
         roundStart.clear();
         roundDamage.clear();
@@ -114,11 +124,16 @@ final class Cinema {
             roundDamage.put(ap.uuid(), ap.damageDealt());
         }
         for (Player p : online()) {
-            if (!pack(p)) continue;
+            if (!pack(p) || afterIntro) continue;   // nach einem Intro steht das Schwarzbild schon
             // Einblendung aus Schwarz
             Screen.title(p, Screen.overlay("fs_black", null), Component.empty(), 0, 6, 14);
             Screen.sound(p, "start.whoosh", 1f, 1f);
         }
+    }
+
+    /** Schwarzbild, hinter dem die Kamera des Intros aufgebaut wird. */
+    void introBlack(Player p, int ticks) {
+        if (pack(p)) Screen.title(p, Screen.overlay("fs_black", null), Component.empty(), 0, ticks, 6);
     }
 
     /** @return true, wenn die Pack-Spieler versorgt sind (Vanilla-Countdown nur für die übrigen) */
@@ -127,7 +142,10 @@ final class Cinema {
         for (Player p : online()) {
             if (!pack(p)) continue;
             ArenaPlayer ap = m.player(p);
-            if (elapsed == 12) {
+            if (elapsed == 12 && afterIntro) {
+                String hint = ARENA_HINT.get(arenaId());
+                if (hint != null) de.marc.arena.game.util.Chat.send(p, Text.mm("<" + arenaColor().asHexString() + ">✦ Besonderheit: <gray>" + hint));
+            } else if (elapsed == 12) {
                 Screen.title(p, Screen.glyph("start_emblem_" + arenaId(), null), arenaSub(), 6, c3 - 12 - 6, 6);
                 Screen.sound(p, "start.title." + arenaId(), 1f, 1f);
                 String hint = ARENA_HINT.get(arenaId());

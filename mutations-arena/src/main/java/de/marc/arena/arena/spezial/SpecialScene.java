@@ -1,0 +1,869 @@
+package de.marc.arena.arena.spezial;
+
+import de.marc.arena.arena.SlotInstance;
+import de.marc.arena.arena.build.Canvas;
+import de.marc.arena.arena.event.ArenaEvent;
+import io.papermc.paper.entity.TeleportFlag;
+import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.SoundCategory;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Lightable;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Transformation;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Kulisse einer Special-Arena (Rundhimmel, bewegte Teile, Musik) und ihr Intro: eine Kamerafahrt mit Schriftzug, bei der
+ * die Spieler durch ein unsichtbares Display schauen. Alle Bewegungen schickt der Server nur als Ziele, der Client
+ * rechnet die Bilder dazwischen selbst – deshalb läuft es mit voller Bildrate.
+ *
+ * <p>Koordinaten wie im Entwurf (tools/spezial/scenes.js): Arenaboden bei y = 0, das ist ein Block unter den Füßen.
+ */
+public final class SpecialScene {
+
+    static final String TAG = "mutationsarena_spezial";
+    /** Schwarzbild vor dem Intro, in dem die Chunks beim Client ankommen. */
+    private static final int PRE = 40;
+    private static final float SIN = 0.38268343f;
+    private static final Quaternionf HALF = new Quaternionf().rotateY((float) Math.PI);
+    private static final double TAU = Math.PI * 2;
+
+    private final SlotInstance arena;
+    private final String id, key;
+    private final SceneData data;
+    private final double ox, oy, oz;
+    private final List<Part> parts = new ArrayList<>();
+    private final List<Entity> all = new ArrayList<>();
+    private final Map<UUID, Set<UUID>> shown = new HashMap<>();
+    private final Map<UUID, Integer> music = new HashMap<>();
+    private final Random rnd = new Random(7);
+    private BukkitTask task;
+    private int tick, idle;
+
+    private boolean intro, combatEvents;
+    private int introAt;
+    private final Set<UUID> watchers = new LinkedHashSet<>();
+    private Runnable done;
+    private ItemDisplay camera;
+    private TitleFx title;
+    private double stageZ, centerZ;
+    private float yaw;
+    private final List<Entity> riders = new ArrayList<>();
+    private final Map<Block, BlockData> lightsOff = new HashMap<>();
+    private List<int[]> lights = List.of();
+
+    public SpecialScene(SlotInstance arena) {
+        this.arena = arena;
+        this.id = arena.type().id();
+        this.key = switch (id) {
+            case "ereignishorizont" -> "loch"; case "himmelswal" -> "wal"; case "mitternachtsexpress" -> "zug";
+            case "blutmond-kathedrale" -> "kath"; default -> "titan";
+        };
+        this.data = SceneData.of(id);
+        Location o = arena.rel(0, -1, 0);
+        ox = o.getX(); oy = o.getY(); oz = o.getZ();
+    }
+
+    /** Statt der Feuerwand bricht der Boden am Rand weg. */
+    public boolean crumblingEdge() { return key.equals("loch"); }
+
+    private Location at(double x, double y, double z) { return new Location(arena.world(), ox + x, oy + y, oz + stageZ + z); }
+
+    // ------------------------------------------------------------------ Bausteine
+
+    private static final class Pose {
+        final Vector3f pos = new Vector3f(), scale = new Vector3f(1);
+        final Quaternionf rot = new Quaternionf();
+        int light = 15;
+        /** Ändert sich die Zahl, springt das Teil (Bewegung beginnt von vorn). */
+        long cycle;
+        Pose pos(double x, double y, double z) { pos.set((float) x, (float) y, (float) z); return this; }
+        Pose size(double s) { scale.set((float) s); return this; }
+    }
+
+    private interface Motion { void at(double t, double it, Pose p); }
+
+    private final class Part {
+        final Display d;
+        final Motion m;
+        final int every, phase, dur;
+        final Vector3f anchor;
+        final Pose p = new Pose();
+        long cycle;
+        int light = 15;
+
+        Part(Display d, Vector3f anchor, int every, int dur, int phase, Motion m) {
+            this.d = d; this.anchor = anchor; this.every = every; this.dur = dur; this.phase = phase; this.m = m;
+        }
+
+        void apply(int ahead, int dur) {
+            p.rot.identity();
+            p.scale.set(1);
+            p.light = 15;
+            p.cycle = 0;
+            m.at((tick + ahead) / 20.0, it(ahead), p);
+            Vector3f t = new Vector3f(p.pos).sub(anchor);
+            if (d instanceof BlockDisplay) t.sub(new Vector3f(p.scale).mul(.5f).rotate(p.rot));
+            d.setInterpolationDelay(0);
+            d.setInterpolationDuration(dur);
+            d.setTransformation(new Transformation(t, new Quaternionf(p.rot), new Vector3f(p.scale), d instanceof ItemDisplay ? HALF : new Quaternionf()));
+            if (p.light != light) { light = p.light; d.setBrightness(new Display.Brightness(light, 0)); }
+        }
+
+        void tick() {
+            if (every <= 0 || Math.floorMod(tick + phase, every) != 0) return;
+            long before = cycle;
+            // liegt im nächsten Abschnitt ein Neubeginn, erst springen
+            p.cycle = 0;
+            m.at(tick / 20.0, it(0), p);
+            cycle = p.cycle;
+            apply(cycle != before ? 0 : dur, cycle != before ? 0 : dur);
+        }
+    }
+
+    /** Zeit im Intro in Sekunden, danach sehr groß. */
+    private double it(int ahead) { return intro ? (tick + ahead - introAt) / 20.0 : 99; }
+
+    private Display spawnItem(Location l, String model) {
+        ItemStack st = new ItemStack(Material.PAPER);
+        st.editMeta(m -> m.setItemModel(new NamespacedKey("mutationsarena", "spz_" + model)));
+        return l.getWorld().spawn(l, ItemDisplay.class, d -> {
+            d.setItemStack(st);
+            d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            base(d);
+        });
+    }
+
+    private void base(Display d) {
+        d.setBrightness(new Display.Brightness(15, 15));
+        d.setViewRange(8);
+        d.setPersistent(false);
+        d.setVisibleByDefault(false);
+        d.addScoreboardTag(TAG);
+    }
+
+    private Part part(Display d, Vector3f anchor, int every, int dur, int phase, Motion m) {
+        Part p = new Part(d, anchor, every, dur, phase, m);
+        m.at(tick / 20.0, it(0), p.p);
+        p.cycle = p.p.cycle;
+        p.apply(0, 0);
+        parts.add(p);
+        all.add(d);
+        return p;
+    }
+
+    private Part model(String model, int every, Motion m) { return model(model, every, 0, m); }
+
+    /** Modell; der Maßstab des Modells ist schon eingerechnet (1 = Blockgröße). */
+    private Part model(String model, int every, int phase, Motion m) {
+        float s = SceneData.scale(model);
+        return part(spawnItem(at(0, 0, 0), model), new Vector3f(), every, every, phase, (t, it, p) -> { m.at(t, it, p); p.scale.mul(s); });
+    }
+
+    /** Fläche (Breite w, Höhe h), Bild zeigt zur gedrehten +z-Seite. */
+    private Part panel(String tex, int every, int phase, double w, double h, Motion m) {
+        return part(spawnItem(at(0, 0, 0), tex), new Vector3f(), every, every, phase, (t, it, p) -> {
+            m.at(t, it, p);
+            p.scale.mul((float) (w / 3), (float) (h / 3 / SIN), 1);
+            p.scale.z = 1e-4f;
+        });
+    }
+
+    private Part cube(Material mat, int every, int phase, Motion m) {
+        BlockDisplay d = arena.world().spawn(at(0, 0, 0), BlockDisplay.class, e -> { e.setBlock(mat.createBlockData()); base(e); });
+        return part(d, new Vector3f(), every, every, phase, m);
+    }
+
+    private static double clamp(double v) { return Math.max(0, Math.min(1, v)); }
+    private static double step(double a, double b, double x) { double t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+    private static double mix(double a, double b, double t) { return a + (b - a) * t; }
+    private static int light(double k) { return (int) Math.round(15 * clamp(k)); }
+
+    // ------------------------------------------------------------------ Aufbau
+
+    private double radius() { return switch (key) { case "loch" -> 140; case "kath" -> 110; case "titan" -> 128; default -> 100; }; }
+
+    /** Rundhimmel aus zwölf Wänden, Decke und Boden. Im Intro fährt er mit der Kamera mit. */
+    private void dome() {
+        double r = radius(), w = 2 * r * Math.tan(Math.PI / 12), cap = 2 * r / Math.cos(Math.PI / 12);
+        Location l = intro ? camera.getLocation() : at(0, 12, 0);
+        l.setYaw(0);
+        l.setPitch(0);
+        for (int k = 0; k < 12; k++) {
+            double a = k * Math.PI / 6;
+            sky(l, key + "_himmel_" + k, new Vector3f((float) (Math.sin(a) * r), 0, (float) (-Math.cos(a) * r)), new Quaternionf().rotateY((float) -a),
+                    new Vector3f((float) (w / 3 * 1.002), (float) (2 * r / 3 / SIN), 1e-4f));
+        }
+        // Decke und Boden näher heran (gleicher Blickwinkel): ihre fernen Ecken lägen sonst im Nebel des Clients.
+        // Dahinter eine etwas größere, damit beim Herumlaufen keine Lücke zur Wand entsteht.
+        for (int i = 0; i < (intro ? 1 : 2); i++) {
+            double f = 78 / (cap / 2), k = i == 0 ? 1 : 1.24, h = r * f + i;
+            float c = (float) (cap * f * k / 3), cz = (float) (cap * f * k / 3 / Math.cos(Math.PI / 8));
+            sky(l, key + (i == 0 ? "_himmel_o" : "_himmel_oo"), new Vector3f(0, (float) h, 0), new Quaternionf(), new Vector3f(c, 1e-4f, -cz));
+            sky(l, key + (i == 0 ? "_himmel_u" : "_himmel_uu"), new Vector3f(0, (float) -h, 0), new Quaternionf(), new Vector3f(c, 1e-4f, cz));
+        }
+    }
+
+    private void sky(Location l, String tex, Vector3f pos, Quaternionf rot, Vector3f scale) {
+        Display d = spawnItem(l, tex);
+        d.setTransformation(new Transformation(pos, rot, scale, new Quaternionf(HALF)));
+        all.add(d);
+        if (intro) riders.add(d);
+    }
+
+    /** Leuchtfläche, die wie der Himmel unendlich weit weg wirkt (Richtung dir vom Betrachter, Abstand dist). */
+    private Part far(String tex, double dirX, double dirY, double dist, double w, double h, double roll, int every, Motion m) {
+        double len = Math.sqrt(dirX * dirX + dirY * dirY + 1);
+        float x = (float) (dirX / len * dist), y = (float) (dirY / len * dist), z = (float) (-dist / len);
+        Quaternionf rot = new Quaternionf().rotateY((float) -Math.atan2(dirX, 1)).rotateX((float) Math.atan2(dirY, 1)).rotateZ((float) roll);
+        Location l = intro ? camera.getLocation() : at(0, 12, 0);
+        l.setYaw(0);
+        l.setPitch(0);
+        Part p = part(spawnItem(l, tex), new Vector3f(), every, every, 0, (t, it, o) -> {
+            m.at(t, it, o);
+            o.pos.set(x, y, z);
+            o.rot.set(rot);
+            o.scale.mul((float) (w / 3), (float) (h / 3 / SIN), 1);
+            o.scale.z = 1e-4f;
+        });
+        if (intro) riders.add(p.d);
+        return p;
+    }
+
+    private void build() {
+        dome();
+        switch (key) {
+            case "loch" -> hole();
+            case "wal" -> whale();
+            case "zug" -> train();
+            case "kath" -> cathedral();
+            default -> titan();
+        }
+    }
+
+    private boolean suction;
+    /** Während „Sog“ stürzen die Trümmer schneller ins Loch. */
+    public void suction(boolean on) { suction = on; }
+    private double dustT;
+
+    private void hole() {
+        double d = 95, w = d * 2.4;
+        int ev = intro ? 2 : 0;
+        far("loch_glanz", 0, .2, d + 2, d * 1.9, d * 1.9, 0, ev, (t, it, p) -> { double k = step(1.0, 3.4, it); p.size(mix(.02, .92, step(.4, 3.2, it))); p.light = light(k * .8); if (k <= 0) p.size(.0001); });
+        far("loch_kern", 0, .2, d, w, w * 160 / 288, -.17, ev, (t, it, p) -> { p.size(mix(.02, .92, step(.4, 3.2, it))); p.light = light(step(1.0, 3.4, it)); });
+        model("loch_ring", 10, (t, it, p) -> {
+            p.pos(.5, 4.5, 2.5).rot.rotateX(.32f).rotateY((float) (.35 + Math.sin(t * .07) * .12)).rotateZ((float) (t * .035));
+            p.light = light(mix(.25, 1, step(1.6, 4.0, it)));
+        });
+        double[][] isl = new double[7][];
+        for (int k = 0; k < 7; k++) {
+            double a = -Math.PI / 2 + (k - 3) * .62 + .2;
+            isl[k] = new double[]{Math.cos(a) * (44 + k * 4), 3 + rnd.nextDouble() * 20, Math.sin(a) * (40 + k * 5), rnd.nextDouble() * 9};
+            double[] o = isl[k];
+            int i = k;
+            model("loch_insel_" + k, 10, k, (t, it, p) -> {
+                p.pos(o[0], o[1] + Math.sin(t * .4 + o[3]) * 1.2, o[2]);
+                p.rot.rotateX((float) (Math.sin(t * .1 + i) * .15)).rotateY((float) (t * .02 * (i % 2 == 1 ? 1 : -1) + i)).rotateZ((float) (.12 * Math.sin(i * 3)));
+                p.light = light(mix(.25, 1, step(1.6, 4.0, it)));
+            });
+        }
+        // Trümmer spiralen ins Loch
+        String[] names = {"end_stone_bricks", "smooth_basalt", "quartz_bricks", "obsidian", "end_stone_bricks", "quartz_bricks", "gold_block", "smooth_basalt", "magma"};
+        double[] h = {0, 12 + .2 / Math.sqrt(1.04) * 80, -78};
+        for (int i = 0; i < 110; i++) {
+            double s0 = rnd.nextDouble(), s1 = rnd.nextDouble(), s2 = rnd.nextDouble(), s3 = rnd.nextDouble();
+            int n = i;
+            model("loch_stein_" + names[i % names.length], 6, i, (t, it, p) -> {
+                double raw = s0 + (dustT + (t - tick / 20.0) * dustSpeed(it)) * (.016 + .016 * s3), k = raw - Math.floor(raw), e = k * k, a = s1 * TAU + k * 5, r = mix(28 + s2 * 12, 2, Math.pow(k, 1.5));
+                p.cycle = (long) Math.floor(raw);
+                p.pos(mix(0, h[0], e) + Math.cos(a) * r, mix(-12 + s3 * 30, h[1], e) + Math.sin(a * 1.3) * r * .3, mix(0, h[2], e) + Math.sin(a) * r * (1 - e));
+                p.rot.rotateXYZ((float) (t * s1 + n), (float) (t * s2), n);
+                p.size((.25 + s2 * 1.3) * (1 - e * .75) * Math.min(1, k * 12) * Math.min(1, (1 - k) * 20) + .001);
+            });
+        }
+    }
+
+    private double dustSpeed(double it) { return suction ? 5 : it < 4 ? 2.2 : 1; }
+
+    /** Bewegung des Wals im Intro: aus den Wolken auftauchen, überschwingen, in die Waagerechte legen. */
+    private void whalePose(double t, double it, Pose p) {
+        if (!intro) return;
+        double up = mix(-165, 0, step(.7, 3.5, it)) + 16 * step(2.6, 3.7, it) * (1 - step(3.7, 6.2, it));
+        p.pos(0, Math.sin(t * .75) * 1.3 + up, 0);
+        p.rot.rotateX((float) (mix(.75, 0, step(2.2, 5.0, it)) + Math.sin(t * .75 + .7) * .016)).rotateZ((float) (Math.sin(t * .3) * .02 + .2 * step(1, 3, it) * (1 - step(3, 5.5, it))));
+    }
+
+    private void whale() {
+        int ev = intro ? 2 : 5;
+        if (intro) model("wal_koerper", 2, this::whalePose);
+        for (int s : new int[]{-1, 1})
+            model(s < 0 ? "wal_flosse_r" : "wal_flosse_l", ev, (t, it, p) -> {
+                whalePose(t, it, p);
+                p.pos.add(new Vector3f(s * 17, -20, -18).rotate(p.rot));
+                p.rot.rotateZ((float) (s * (-.12 + Math.sin(t * .75 - .5) * .3)));
+            });
+        model("wal_fluke", ev, (t, it, p) -> {
+            whalePose(t, it, p);
+            p.pos.add(new Vector3f(0, -7.5f, 46).rotate(p.rot));
+            p.rot.rotateX((float) (Math.sin(t * .75 - 1.1) * .22));
+        });
+        double[][] calf = {{-120, 14, -90, .3}, {135, -8, -60, .36}, {-95, -22, 80, .24}};
+        for (int i = 0; i < 3; i++) {
+            double[] c = calf[i];
+            int n = i;
+            model("wal_kalb", 20, i * 7, (t, it, p) -> {
+                double f = 86 / Math.hypot(c[0], c[2]);
+                p.pos(c[0] * f, (c[1] - 12) * f + 12 + Math.sin(t * .6 + n * 2) * 1.2, c[2] * f).size(c[3] * 2 * f);
+                p.rot.rotateY((float) (Math.sin(t * .1 + n) * .1)).rotateX((float) (Math.sin(t * .6 + n * 2 + 1.2) * .05));
+            });
+        }
+        // Wolkendecke direkt unter dem Wal (verdeckt im Intro das Auftauchen)
+        model("wal_wolken", 0, (t, it, p) -> p.pos(0, intro ? -98 : -84, -10).size(3));
+    }
+
+    /** Landschaft: acht Stücke laufen auf einer 256 Blöcke langen Schleife. */
+    private static final double SPEED = 256 / 120.0;
+
+    private void train() {
+        for (int j = 0; j < 8; j++) {
+            int off = j * 15;
+            float s = SceneData.scale("zug_land_" + j % 4);
+            part(spawnItem(at(0, 0, centerZ), "zug_land_" + j % 4), new Vector3f(0, 0, (float) centerZ), 15, 30, 0, (t, it, p) -> {
+                double tk = t * 20 + off, c = Math.floor(tk / 120);
+                p.cycle = (long) c;
+                p.pos(0, 0, centerZ - 128 + SPEED * (tk - c * 120)).size(s);
+            });
+        }
+        double[][] loco = {{-6, -66}, {6, -58}};
+        int w = 0;
+        for (double[] l : loco) for (int s : new int[]{-1, 1}) for (int z : new int[]{5, 11, 17})
+            model("zug_rad", 4, w++, (t, it, p) -> {
+                p.pos(l[0] + s * 4.6 + .5, -6.9 + .5, l[1] + z + .5).size(.4);
+                p.rot.rotateY((float) (Math.PI / 2)).rotateZ((float) (-t * 7));
+            });
+        for (double[] l : loco) { // Scheinwerfer: Lichtkegel waagerecht und senkrecht, dazu ein Schein an der Lampe
+            for (int side = -1; side <= 1; side += 2) {
+                float f = side;
+                part(spawnItem(at(0, 0, 0), "zug_kegel"), new Vector3f(), 0, 0, 0, (t, it, p) -> {
+                    p.pos(l[0] + .5, -.5, l[1] - 1 - 24);
+                    p.rot.rotateX(-.05f);
+                    p.scale.set(f * 30 / 3f, 1e-4f, (float) (-48 / 3f / Math.cos(Math.PI / 8)));
+                });
+            }
+            panel("zug_glanz", 0, 0, 9, 9, (t, it, p) -> p.pos(l[0] + .5, 3, l[1] - .6).rot.rotateY((float) Math.PI));
+        }
+        for (int i = 0; i < 84; i++) { // Dampf
+            double s0 = rnd.nextDouble(), s1 = rnd.nextDouble(), s2 = rnd.nextDouble();
+            int b = i % 2;
+            boolean ember = i % 9 == 0;
+            cube(ember ? Material.MAGMA_BLOCK : i % 3 == 0 ? Material.WHITE_WOOL : Material.LIGHT_GRAY_WOOL, 5, i, (t, it, p) -> {
+                double raw = s0 + t * .28, k = raw - Math.floor(raw), g = ember ? .16 : .4 + k * 2.6;
+                p.cycle = (long) Math.floor(raw);
+                p.pos((b == 1 ? 6 : -6) + .5 + (s1 - .5) * (1 + k * 13), 8 + k * (ember ? 9 : 26) + s2 * 2 * k, (b == 1 ? -54 : -62) + k * 150);
+                p.rot.rotateXYZ((float) (s1 * 6 + t), (float) (s2 * 6), 0);
+                p.size(Math.max(.001, k > .85 ? g * (1 - k) / .15 : g * Math.min(1, k * 14)));
+            });
+        }
+    }
+
+    private void cathedral() {
+        double d = 98, dx = .03, dy = .66;
+        int ev = intro ? 2 : 0;
+        far("kath_mond", dx, dy, d, d * 1.5, d * 1.5, 0, ev, (t, it, p) -> { double k = step(3.2, 5, it); p.light = light(k); if (k <= 0) p.size(.0001); });
+        for (int x : new int[]{-4, 0, 4}) for (int side = 0; side < 2; side++) { // Mondstrahlen durchs offene Dach
+            float turn = side * (float) Math.PI;
+            panel("kath_strahl", intro ? 2 : 20, 0, x == 0 ? 4 : 3, 62, (t, it, p) -> {
+                double k = step(3.2, 5, it);
+                p.pos(x * 1.1, 15.5, -11).rot.rotateX(1.13f).rotateY(turn);
+                p.light = light(k);
+                if (k <= 0) p.size(.0001);
+            });
+        }
+        for (int i = 0; i < 28; i++) {
+            int g = i;
+            Display dsp = spawnItem(at(0, 0, 0), "kath_fledermaus");
+            dsp.setBillboard(Display.Billboard.CENTER);
+            // Kugelfläche: Ort über das Display selbst (Billboards drehen auch die Verschiebung mit)
+            double a0 = g * 2.4, sp = .5 + g % 5 * .07, r = 16 + g % 9 * 4;
+            Part p0 = new Part(dsp, new Vector3f(), 3, 3, i, (t, it, p) -> {
+                double f = Math.abs(Math.sin(t * 9 + g));
+                p.scale.set((float) (2.4 / 3 * mix(.45, 1, f)), (float) (1.6 / 3 / SIN), 1e-4f);
+                if (it < 3) p.scale.set(.0001f);
+                p.light = 4;
+            });
+            p0.apply(0, 0);
+            parts.add(p0);
+            all.add(dsp);
+            dsp.setTeleportDuration(4);
+            bats.add(new Bat(dsp, g, a0, sp, r));
+        }
+    }
+
+    private record Bat(Display d, int g, double a0, double speed, double r) {}
+    private final List<Bat> bats = new ArrayList<>();
+
+    private void flyBats() {
+        double it = it(3);
+        if (it < 3) return;
+        for (Bat b : bats) {
+            if (Math.floorMod(tick + b.g, 3) != 0) continue;
+            double t = (tick + 3) / 20.0, fly = clamp((it - 3.4) / 4), a = b.a0 + t * b.speed, y = 34 + b.g % 7 * 3 + Math.sin(t + b.g) * 3;
+            b.d.teleport(at(mix((b.g % 7 - 3) * 1.5, Math.cos(a) * b.r, fly), mix(27 + (b.g % 5 - 2), y, fly), mix(-40 + Math.max(0, Math.min(50, (it - 3) * 40)), Math.sin(a) * b.r - 10, fly)));
+        }
+    }
+
+    // Titan: Kopf folgt dem Geschehen
+    private double lookX, lookZ, headYaw, headPitch = .3;
+    private int lookUntil;
+
+    /** Der Titan blickt für einige Ticks auf diesen Ort. */
+    public void lookAt(Location l, int ticks) { lookX = l.getX() - ox; lookZ = l.getZ() - oz; lookUntil = tick + ticks; }
+
+    /** Augenhöhe des Titanen in Weltkoordinaten. */
+    public Location eyes() { return at(0, 46, -63); }
+
+    private void head(double t, double it, Pose p) {
+        double pitch = it < 90 ? mix(-.1, .3, step(4.4, 6.6, it)) : headPitch, y = it < 90 ? Math.sin(t * .22) * .1 * step(7, 9, it) : headYaw;
+        p.pos(0, 21, -80).rot.rotateX((float) (pitch + Math.sin(t * .6 + .6) * .012)).rotateY((float) y);
+    }
+
+    private void titan() {
+        int ev = intro ? 2 : 4;
+        model("titan_kopf", ev, this::head);
+        model("titan_augen", ev, (t, it, p) -> {
+            head(t, it, p);
+            p.pos.add(new Vector3f(0, 0, .03f).rotate(p.rot));
+            p.light = light(mix(.2, 1, it < 6 ? step(5.4, 5.8, it) : 1));
+        });
+        for (int s : new int[]{-1, 1}) {
+            if (intro) model("titan_lid", 2, (t, it, p) -> {
+                head(t, it, p);
+                p.pos.add(new Vector3f(s * 8.5f, 28, 15.05f).rotate(p.rot));
+                p.scale.y = (float) Math.max(.001, 1 - step(5.35, 5.75, it));
+                if (it > 5.75) p.size(.0001);
+            });
+            panel("titan_glanz", ev, 0, 13, 9, (t, it, p) -> {
+                head(t, it, p);
+                p.pos.add(new Vector3f(s * 8.5f, 26, 17).rotate(p.rot));
+                double k = step(5.4, 5.8, it);
+                p.light = light(k);
+                if (k <= 0) p.size(.0001); else if (tick < lookUntil) p.size(1.6);
+            });
+        }
+        model("titan_wolken", intro ? 2 : 0, (t, it, p) -> p.pos(0, -62 + sink(it), -30).size(4));
+        for (int i = 0; i < 12; i++) {
+            int n = i;
+            Display d = spawnItem(at(0, 0, 0), "titan_vogel");
+            d.setBillboard(Display.Billboard.CENTER);
+            d.setTeleportDuration(4);
+            Part p0 = new Part(d, new Vector3f(), 3, 3, i, (t, it, p) -> p.scale.set(1f, (float) (2.4 / 3 / SIN * mix(-.4, 1, Math.abs(Math.sin(t * 4 + n)))), 1e-4f));
+            p0.apply(0, 0);
+            parts.add(p0);
+            all.add(d);
+            gulls.add(new Bat(d, n, n * .7, .18, 48 + n % 9 * 5));
+        }
+        if (intro) for (int i = 0; i < 46; i++) { // Steine brechen beim Aufstehen ab
+            double s0 = rnd.nextDouble(), a = rnd.nextDouble() * TAU, s2 = rnd.nextDouble(), s3 = rnd.nextDouble();
+            int n = i;
+            cube(i % 3 == 0 ? Material.MOSSY_COBBLESTONE : i % 3 == 1 ? Material.ANDESITE : Material.STONE, 2, i, (t, it, p) -> {
+                double k = it - 1.6 - s0 * 3;
+                if (k < 0 || k > 4) { p.size(.001).pos(0, -40, -40); return; }
+                p.pos(Math.cos(a) * 34, 2 - k * k * 9 - s2 * 8, Math.sin(a) * 28).size(.4 + s3 * 1.8);
+                p.rot.rotateXYZ((float) (k * 3 * s0), (float) (k * 2), n);
+            });
+        }
+    }
+
+    private final List<Bat> gulls = new ArrayList<>();
+
+    private void flyGulls() {
+        for (Bat b : gulls) {
+            if (Math.floorMod(tick + b.g, 3) != 0) continue;
+            double a = (tick + 3) / 20.0 * b.speed + b.a0;
+            b.d.teleport(at(Math.cos(a) * b.r, 34 + b.g % 6 * 5, Math.sin(a) * b.r - 40));
+        }
+    }
+
+    /** Beim Titan steigt nicht der Riese, sondern Kamera und Wolken sinken – sieht gleich aus, und die echten Blöcke bleiben stehen. */
+    private double sink(double it) { return key.equals("titan") && it < 90 ? 92 * (1 - step(1.0, 4.9, it)) : 0; }
+
+    /** Senkrechter Lichtstrahl auf einen Punkt (vier gekreuzte Flächen), bleibt ticks lang und blendet aus. */
+    public void beam(String tex, Location foot, double w, double h, int ticks) {
+        List<Part> mine = new ArrayList<>();
+        double x = foot.getX() - ox, y = foot.getY() - oy + h / 2, z = foot.getZ() - oz;
+        int from = tick;
+        for (int k = 0; k < 4; k++) {
+            float turn = (float) (Math.PI / 2 * k);
+            mine.add(panel(tex, 2, k, w, h, (t, it, p) -> {
+                double age = t * 20 - from, a = Math.min(1, age / 4) * clamp((ticks - age) / 8.0);
+                p.pos(x, y, z).rot.rotateY(turn);
+                p.scale.x = (float) Math.max(.001, a);
+                p.light = light(.4 + .6 * a);
+            }));
+        }
+        reveal();
+        Bukkit.getScheduler().runTaskLater(arena.plugin(), () -> { for (Part p : mine) { p.d.remove(); all.remove(p.d); parts.remove(p); } }, ticks);
+    }
+
+    // ------------------------------------------------------------------ Takt
+
+    private void start() {
+        if (task == null) task = Bukkit.getScheduler().runTaskTimer(arena.plugin(), this::tick, 1L, 1L);
+    }
+
+    private void clear() {
+        for (Entity e : all) e.remove();
+        all.clear();
+        parts.clear();
+        bats.clear();
+        gulls.clear();
+        riders.clear();
+        shown.clear();
+    }
+
+    /** Kulisse für den Kampf aufstellen. */
+    private void stage() {
+        clear();
+        stageZ = 0;
+        centerZ = 0;
+        rnd.setSeed(7);
+        build();
+        combatEvents = true;
+        idle = 0;
+        start();
+        reveal();
+    }
+
+    private void tick() {
+        tick++;
+        try {
+            dustT += dustSpeed(it(0)) / 20;
+            if (intro) introTick();
+            if (task == null) return;
+            if (key.equals("titan") && !intro) {
+                boolean look = tick < lookUntil;
+                double y = look ? Math.atan2(lookX, lookZ + 65) * .8 : Math.sin(tick / 20.0 * .22) * .1, pi = look ? .42 : .3;
+                headYaw += (y - headYaw) * .12;
+                headPitch += (pi - headPitch) * .12;
+            }
+            for (Part p : List.copyOf(parts)) p.tick();
+            flyBats();
+            flyGulls();
+            if (key.equals("zug")) snow();
+            if (tick % 10 == 0) reveal();
+            if (!intro) music();
+        } catch (Throwable t) {
+            arena.plugin().getLogger().log(java.util.logging.Level.WARNING, "Fehler in der Kulisse von " + id, t);
+            if (intro) endIntro(true);
+        }
+    }
+
+    private void snow() {
+        for (UUID u : shown.keySet()) {
+            Player p = Bukkit.getPlayer(u);
+            if (p == null) continue;
+            Location l = p.getLocation();
+            for (int i = 0; i < 4; i++)
+                p.spawnParticle(Particle.SNOWFLAKE, l.getX() + (rnd.nextDouble() - .5) * 40, l.getY() + rnd.nextDouble() * 14 - 3, l.getZ() - 6 - rnd.nextDouble() * 26, 0, 0, -.08, 1.9, 1);
+        }
+    }
+
+    private boolean inside(Player p) {
+        Location l = p.getLocation();
+        return l.getWorld().equals(arena.world()) && Math.abs(l.getX() - ox) < 180 && Math.abs(l.getZ() - oz - stageZ) < 220;
+    }
+
+    /** Teile allen Spielern mit Resource Pack zeigen, die gerade hier sind. */
+    private void reveal() {
+        boolean any = false;
+        for (Player p : arena.world().getPlayers()) {
+            if (!inside(p)) { if (shown.remove(p.getUniqueId()) != null) quiet(p); continue; }
+            any = true;
+            if (!ArenaEvent.packActive.test(p)) continue;
+            Set<UUID> s = shown.computeIfAbsent(p.getUniqueId(), k -> new HashSet<>());
+            for (Entity e : all) if (s.add(e.getUniqueId())) p.showEntity(arena.plugin(), e);
+        }
+        // niemand mehr da: nach 30 s abbauen
+        idle = any || intro ? 0 : idle + 10;
+        if (idle > 600) { clear(); stop(); }
+    }
+
+    private String sound(String what) { return "mutationsarena:spezial." + id.replace('-', '_') + "." + what; }
+
+    /** Hintergrundklang: 24-s-Schleife, die Ränder überblenden sich. */
+    private void music() {
+        for (UUID u : shown.keySet()) {
+            Player p = Bukkit.getPlayer(u);
+            if (p == null || !arena.contains(p.getLocation()) || music.getOrDefault(u, 0) > tick) continue;
+            p.playSound(p, sound("loop"), SoundCategory.MASTER, .55f, 1f);
+            music.put(u, tick + 480);
+        }
+    }
+
+    private void quiet(Player p) {
+        if (music.remove(p.getUniqueId()) != null) p.stopSound(sound("loop"));
+        p.stopSound(sound("intro"));
+    }
+
+    private void stop() {
+        if (task != null) task.cancel();
+        task = null;
+    }
+
+    public void dispose() {
+        endIntro(false);
+        for (UUID u : new ArrayList<>(shown.keySet())) { Player p = Bukkit.getPlayer(u); if (p != null) quiet(p); }
+        music.clear();
+        clear();
+        stop();
+        lightsOn();
+    }
+
+    // ------------------------------------------------------------------ Intro
+
+    public boolean introRunning() { return intro; }
+
+    /** Spieler, die gerade ein Intro sehen (dürfen die Kamera nicht verlassen). */
+    private static final Set<UUID> WATCHING = new HashSet<>();
+    public static boolean watching(Player p) { return WATCHING.contains(p.getUniqueId()); }
+
+    public int playIntro(Collection<Player> players, Runnable done) {
+        clear();
+        this.done = done;
+        intro = true;
+        introAt = tick + PRE;
+        stageZ = key.equals("wal") ? de.marc.arena.arena.ArenaManager.STAGE_Z : 0;
+        centerZ = key.equals("zug") ? -60 : 0;
+        rnd.setSeed(7);
+        dustT = 0;
+        watchers.clear();
+        title = new TitleFx(data);
+        Location c = camera(0);
+        yaw = c.getYaw();
+        camera = arena.world().spawn(c, ItemDisplay.class, d -> { base(d); d.setTeleportDuration(3); });
+        all.add(camera);
+        for (Player p : players) join(p);
+        lightsOut();
+        build();
+        TextDisplay veil = title.veil(flat(c), key.equals("titan") ? 0xA9C2B4 : 0, 1);
+        riders.add(veil);
+        all.add(veil);
+        for (Entity e : riders) camera.addPassenger(e);
+        start();
+        reveal();
+        showCamera();
+        return PRE + (int) Math.round(data.dur * 20);
+    }
+
+    private static Location flat(Location l) { Location f = l.clone(); f.setYaw(0); f.setPitch(0); return f; }
+
+    /** Setzt einen Spieler in die Kamera. */
+    public void join(Player p) {
+        if (!intro) return;
+        watchers.add(p.getUniqueId());
+        WATCHING.add(p.getUniqueId());
+        p.closeInventory();
+        p.setGameMode(GameMode.SPECTATOR);
+        p.teleport(camera.getLocation());
+        arena.applyAmbience(p);
+        p.showEntity(arena.plugin(), camera);
+        // alle Zuschauer sitzen in derselben Kamera: niemand soll den Kopf des anderen sehen
+        for (Player o : watching()) if (o != p) { o.hidePlayer(arena.plugin(), p); p.hidePlayer(arena.plugin(), o); }
+    }
+
+    private void showCamera() {
+        for (Player p : watching()) {
+            p.showEntity(arena.plugin(), camera);
+            for (Entity e : all) if (e instanceof TextDisplay) p.showEntity(arena.plugin(), e);
+        }
+    }
+
+    private List<Player> watching() {
+        List<Player> out = new ArrayList<>();
+        for (UUID u : watchers) { Player p = Bukkit.getPlayer(u); if (p != null && p.isOnline()) out.add(p); }
+        return out;
+    }
+
+    private Location camera(double it) {
+        double[] v = data.path(Math.max(0, it));
+        double sh = 0;
+        for (double[] f : data.flash) if (it > f[0]) sh = Math.max(sh, Math.exp(-(it - f[0]) * 2.2));
+        if (data.mode.equals("slam") && it > 1.4 && it < 4.8) sh = Math.max(sh, .22);
+        if (data.mode.equals("rush")) sh = Math.max(sh, .5 * Math.exp(-Math.pow((it - 2.7) / .5, 2)));
+        double y = v[1] + Math.sin(it * 23) * sh * .4 + sink(it), x = v[0] + Math.sin(it * 17) * sh * .3;
+        Location l = at(x, y, v[2]);
+        double dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2];
+        l.setYaw((float) Math.toDegrees(Math.atan2(-dx, dz)));
+        l.setPitch((float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+        return l;
+    }
+
+    private void introTick() {
+        int n = tick - introAt;
+        double it = n / 20.0;
+        if (watching().isEmpty()) { endIntro(true); return; }
+        if (n >= -PRE + 4) for (Player p : watching()) {
+            if (p.getGameMode() != GameMode.SPECTATOR) p.setGameMode(GameMode.SPECTATOR);
+            if (!camera.equals(p.getSpectatorTarget()) && tick % 4 == 0) p.setSpectatorTarget(camera);
+        }
+        if (n < 0) return;
+        if (n == 0) for (Player p : watching()) if (ArenaEvent.packActive.test(p)) p.playSound(p, sound("intro"), SoundCategory.MASTER, 1f, 1f);
+        if (n == 1) title.veil(key.equals("titan") ? 0xA9C2B4 : 0, 0, key.equals("titan") ? 70 : 18);
+        for (double[] f : data.flash) {
+            int rgb = (int) (f[2] * 255) << 16 | (int) (f[3] * 255) << 8 | (int) (f[4] * 255);
+            if (n == (int) Math.round(f[0] * 20)) for (Player p : watching()) ArenaEvent.host.flash(p, rgb, f[1]);
+        }
+        // eine Bildfolge voraus: der Client gleitet in drei Ticks zum neuen Ort
+        Location c = camera(it + .1);
+        float dy = c.getYaw() - yaw;
+        yaw += dy - 360 * Math.round(dy / 360);
+        c.setYaw(yaw);
+        camera.teleport(c, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        if (tick % 10 == 0) for (Entity e : riders) if (e.isValid() && e.getVehicle() == null) camera.addPassenger(e);
+        introLights(it);
+        if (key.equals("wal") && it > 2.2 && it < 4.4 && tick % 2 == 0)
+            for (Player p : watching()) p.spawnParticle(Particle.CLOUD, at(0, -58, -10), 40, 22, 5, 34, .12, null, true);
+        int ta = (int) Math.round(data.titleAt * 20);
+        if (n == ta - 6) {
+            for (TextDisplay d : title.spawn(flat(camera.getLocation()))) { all.add(d); riders.add(d); camera.addPassenger(d); }
+            showCamera();
+        }
+        if (n == ta - 4) showCamera();
+        if (n >= ta) title.tick(n - ta);
+        int end = (int) Math.round(data.dur * 20);
+        // Schwarz bleibt stehen, bis der Client am neuen Ort alles geladen hat
+        if (n == end - 10) for (Player p : watching()) ArenaEvent.host.black(p, 9, 21, 10);
+        if (n >= end) endIntro(true);
+    }
+
+    /** @param finish done aufrufen (normales Ende oder übersprungen) */
+    public void endIntro(boolean finish) {
+        if (!intro) return;
+        boolean early = tick - introAt < data.dur * 20 - 1;
+        intro = false;
+        Runnable r = done;
+        done = null;
+        List<Player> w = watching();
+        for (UUID u : watchers) WATCHING.remove(u);
+        watchers.clear();
+        for (Player p : w) {
+            if (early) p.stopSound(sound("intro"));
+            for (Player o : w) if (o != p) p.showPlayer(arena.plugin(), o);
+            if (p.getGameMode() == GameMode.SPECTATOR) p.setSpectatorTarget(null);
+        }
+        title = null;
+        clear();
+        lightsOn();
+        if (!finish) { stop(); return; }
+        stage();
+        for (Player p : w) music.put(p.getUniqueId(), tick + (early ? 10 : 30));
+        if (r != null) r.run();
+    }
+
+    // ------------------------------------------------------------------ Lichter
+
+    private void lightsOut() {
+        if (!key.equals("kath") && !key.equals("loch")) return;
+        lights = new ArrayList<>(arena.built().marker("licht"));
+        // Kathedrale: Reihe für Reihe nach hinten; Ereignishorizont: von der Mitte nach außen
+        if (key.equals("kath")) lights.sort(Comparator.comparingInt(m -> -m[2]));
+        else lights.sort(Comparator.comparingInt(m -> m[0] * m[0] + m[2] * m[2]));
+        for (int[] m : lights) {
+            Block b = arena.relBlock(m[0], m[1], m[2]);
+            BlockData d = b.getBlockData();
+            lightsOff.put(b, d.clone());
+            if (d instanceof Lightable li) { li.setLit(false); b.setBlockData(li, false); }
+            else b.setBlockData(Material.AIR.createBlockData(), false);
+        }
+    }
+
+    private void introLights(double it) {
+        if (lightsOff.isEmpty()) return;
+        while (!lights.isEmpty()) {
+            int[] m = lights.get(0);
+            boolean on = key.equals("kath") ? it >= 3.4 || -m[2] < mix(-50, 32, clamp(it / 3)) : it >= 2.4 + Math.hypot(m[0], m[2]) / 30 * 2;
+            if (!on) return;
+            lights.remove(0);
+            Block b = arena.relBlock(m[0], m[1], m[2]);
+            BlockData d = lightsOff.remove(b);
+            if (d != null) b.setBlockData(d, false);
+        }
+    }
+
+    private void lightsOn() {
+        for (Map.Entry<Block, BlockData> e : lightsOff.entrySet()) e.getKey().setBlockData(e.getValue(), false);
+        lightsOff.clear();
+        lights = List.of();
+    }
+
+    // ------------------------------------------------------------------ Bröckelnder Rand (Ereignishorizont)
+
+    private List<int[]> edge;
+    private int edgeAt;
+
+    /** Säulen außerhalb des Radius r brechen weg und fliegen Richtung Loch. */
+    public void crumble(double r, int age) {
+        if (edge == null || age < 20) {
+            edge = new ArrayList<>();
+            for (long k : arena.built().keys) edge.add(new int[]{Canvas.kx(k), Canvas.ky(k), Canvas.kz(k)});
+            edge.sort(Comparator.comparingDouble(c -> -rim(c)));
+            edgeAt = 0;
+        }
+        if (age < 700) return;
+        int flying = 0;
+        while (edgeAt < edge.size() && rim(edge.get(edgeAt)) > r + 1.2) {
+            int[] c = edge.get(edgeAt++);
+            Block b = arena.relBlock(c[0], c[1], c[2]);
+            if (b.getType().isAir()) continue;
+            BlockData d = b.getBlockData();
+            arena.setTemp(b, Material.AIR.createBlockData());
+            if (flying < 3 && b.getType().isOccluding() && arena.random.nextInt(9) == 0) { flying++; fling(b, d); }
+        }
+    }
+
+    private static double rim(int[] c) {
+        double h = Math.sin(c[0] * 12.9898 + c[2] * 78.233) * 43758.5453;
+        return Math.hypot(c[0], c[2]) + (h - Math.floor(h)) * 2;
+    }
+
+    private void fling(Block b, BlockData d) {
+        Location l = b.getLocation();
+        BlockDisplay e = arena.world().spawn(l, BlockDisplay.class, x -> { x.setBlock(d); x.setPersistent(false); x.setViewRange(4); x.addScoreboardTag(TAG); });
+        arena.trackEntity(e);
+        if (arena.random.nextInt(3) == 0) for (Player p : arena.viewers()) p.playSound(l, org.bukkit.Sound.BLOCK_DEEPSLATE_BREAK, .7f, .6f);
+        float sx = arena.random.nextFloat() * 6 - 3;
+        Bukkit.getScheduler().runTaskLater(arena.plugin(), () -> {
+            e.setInterpolationDelay(0);
+            e.setInterpolationDuration(50);
+            e.setTransformation(new Transformation(new Vector3f(sx, 14, -46), new Quaternionf().rotateXYZ(2.6f, sx / 2, 1.4f), new Vector3f(.1f), new Quaternionf()));
+        }, 2L);
+        Bukkit.getScheduler().runTaskLater(arena.plugin(), e::remove, 53L);
+    }
+}

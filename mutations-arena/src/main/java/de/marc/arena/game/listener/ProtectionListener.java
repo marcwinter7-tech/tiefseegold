@@ -157,4 +157,18 @@ public final class ProtectionListener implements Listener {
     public void onRecipe(org.bukkit.event.player.PlayerRecipeDiscoverEvent e) {
         if (manager.inArenaWorld(e.getPlayer())) e.setCancelled(true);
     }
+
+    /** Magma gehört in den Special-Arenen zur Kulisse und tut nicht weh. */
+    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+    public void onMagma(org.bukkit.event.entity.EntityDamageEvent e) {
+        if (e.getCause() != org.bukkit.event.entity.EntityDamageEvent.DamageCause.HOT_FLOOR || !manager.worldReady()) return;
+        var inst = manager.arenas().instanceAt(e.getEntity().getLocation());
+        if (inst != null && inst.arena() != null && inst.arena().special()) e.setCancelled(true);
+    }
+
+    /** Während eines Intros bleibt die Kamera fest. */
+    @org.bukkit.event.EventHandler
+    public void onLeaveCamera(com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent e) {
+        if (de.marc.arena.arena.spezial.SpecialScene.watching(e.getPlayer())) e.setCancelled(true);
+    }
 }

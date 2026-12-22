@@ -98,4 +98,14 @@ public final class EventScreens implements ArenaEvent.Host {
         int g = match.context().giveGold(ap, amount, reason, false);
         return g;
     }
+
+    @Override public void flash(Player p, int rgb, double strength) {
+        if (!Screen.pack(p)) return;
+        String g = strength < .38 ? "fs_white35" : strength < .45 ? "fs_white40" : "fs_white50";
+        Screen.title(p, Screen.overlay(g, net.kyori.adventure.text.format.TextColor.color(rgb)), net.kyori.adventure.text.Component.empty(), 0, 1, 18);
+    }
+
+    @Override public void black(Player p, int in, int stay, int out) {
+        if (Screen.pack(p)) Screen.title(p, Screen.overlay("fs_black", null), net.kyori.adventure.text.Component.empty(), in, stay, out);
+    }
 }

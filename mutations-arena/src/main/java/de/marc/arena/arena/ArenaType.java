@@ -38,6 +38,7 @@ public final class ArenaType implements ArenaInfo {
     @Override public String displayName() { return design.displayName(); }
     @Override public String description() { return design.description(); }
     @Override public Material icon() { return icon; }
+    @Override public boolean special() { return design.special(); }
 
     @Override public String toString() { return id(); }
 }

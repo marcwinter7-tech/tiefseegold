@@ -1,0 +1,173 @@
+'use strict';
+/* Kleine Voxel-Engine: Blöcke setzen, Licht einbacken (Fackellicht in Farbe, Himmelslicht, Sonnenschatten, Kantenschatten), Netz bauen. */
+const LAYER = Object.fromEntries(TEX.map((n, i) => [n, i]));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mixn = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(x, y, z) { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1103515245); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+function noise(x, y, z, per = 0) {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), f = t => t * t * (3 - 2 * t), u = f(x - X), v = f(y - Y), w = f(z - Z);
+  const m = per ? c => ((c % per) + per) % per : c => c, h = (a, b, c) => hash(m(X + a), Y + b, m(Z + c));
+  return mixn(mixn(mixn(h(0, 0, 0), h(1, 0, 0), u), mixn(h(0, 1, 0), h(1, 1, 0), u), v), mixn(mixn(h(0, 0, 1), h(1, 0, 1), u), mixn(h(0, 1, 1), h(1, 1, 1), u), v), w);
+}
+/* Mischpalette: 'stein:3,moos:1' */
+const PAL = {};
+function pick(p, r) { let q = PAL[p]; if (!q) { let s = 0; q = p.split(',').map(e => { const [n, w] = e.split(':'); s += +(w || 1); return [n, s]; }); q.s = s; PAL[p] = q; } r *= q.s; for (const e of q) if (r < e[1]) return e[0]; return q[0][0]; }
+
+const TOPS = { grass: ['grass_block_top', 'grass_block_side', 'dirt'], quartz_block: ['quartz_block_top', 'quartz_block_side', 'quartz_block_top'], quartz_pillar: ['quartz_pillar_top', 'quartz_pillar', 'quartz_pillar_top'], purpur_pillar: ['purpur_pillar_top', 'purpur_pillar', 'purpur_pillar_top'], dark_oak_log: ['dark_oak_log_top', 'dark_oak_log', 'dark_oak_log_top'], spruce_log: ['spruce_log_top', 'spruce_log', 'spruce_log_top'], barrel: ['barrel_top', 'barrel_side', 'barrel_top'], hay: ['hay_block_top', 'hay_block_side', 'hay_block_top'], bone: ['bone_block_top', 'bone_block_side', 'bone_block_top'], water: ['water_still', 'water_still', 'water_still'], froglight: ['pearlescent_froglight_side'], verdant: ['verdant_froglight_side'], ochre: ['ochre_froglight_side'], lodestone: ['lodestone_top', 'lodestone_side', 'lodestone_side'] };
+/* Lichtquellen: [r,g,b 0..15, Eigenleuchten 0..1] */
+const GLOW = { sea_lantern: [7, 13, 15, 1], shroomlight: [15, 8, 3, 1], glowstone: [15, 11, 5, 1], magma: [13, 5, 1, .8], lantern: [15, 10, 4, 1], candle: [14, 8, 3, 1], red_candle: [14, 7, 3, .9], crying_obsidian: [6, 2, 10, .5], redstone_lamp_on: [15, 9, 4, 1], froglight: [14, 9, 14, 1], verdant: [6, 15, 9, 1], ochre: [15, 11, 4, 1], red_stained_glass: [13, 1, 1, 1], orange_stained_glass: [14, 6, 1, 1], magenta_stained_glass: [11, 1, 8, 1], purple_stained_glass: [6, 1, 12, 1], yellow_stained_glass: [15, 11, 3, 1], redstone_block: [12, 1, 1, .9], copper_bulb_lit: [15, 10, 5, 1], oxidized_copper_bulb_lit: [10, 13, 11, 1], jack_o_lantern: [15, 9, 3, 1], light_blue_stained_glass: [4, 11, 15, 1], glow_lichen: [3, 7, 6, .5] };
+const PLANT = /^(dandelion|poppy|blue_orchid|allium|short_grass|fern|chain|glow_lichen)$/, CUT = /leaves|iron_bars|spruce_trapdoor|copper_grate|stained_glass|vine/;
+/* Formen in Sechzehnteln: x0,y0,z0,x1,y1,z1 */
+const SHAPE = {
+  slab: [[0, 0, 0, 16, 8, 16]], top: [[0, 8, 0, 16, 16, 16]], carpet: [[0, 0, 0, 16, 1, 16]], post: [[6, 0, 6, 10, 16, 10]], wall: [[4, 0, 4, 12, 16, 12]], thin: [[2, 0, 2, 14, 16, 14]],
+  lamp: [[5, 0, 5, 11, 8, 11]], hang: [[5, 3, 5, 11, 11, 11], [7, 11, 7, 9, 16, 9]], candle: [[7, 0, 7, 9, 7, 9], [3, 0, 10, 5, 5, 12], [11, 0, 4, 13, 4, 6]], railx: [[0, 0, 6, 16, 3, 10]], railz: [[6, 0, 0, 10, 3, 16]],
+  panex: [[0, 0, 7, 16, 16, 9]], panez: [[7, 0, 0, 9, 16, 16]], beamx: [[0, 6, 6, 16, 10, 10]], beamz: [[6, 6, 0, 10, 10, 16]],
+  sn: [[0, 0, 0, 16, 8, 16], [0, 8, 0, 16, 16, 8]], ss: [[0, 0, 0, 16, 8, 16], [0, 8, 8, 16, 16, 16]], sw: [[0, 0, 0, 16, 8, 16], [0, 8, 0, 8, 16, 16]], se: [[0, 0, 0, 16, 8, 16], [8, 8, 0, 16, 16, 16]],
+  un: [[0, 8, 0, 16, 16, 16], [0, 0, 0, 16, 8, 8]], us: [[0, 8, 0, 16, 16, 16], [0, 0, 8, 16, 8, 16]], uw: [[0, 8, 0, 16, 16, 16], [0, 0, 0, 8, 8, 16]], ue: [[0, 8, 0, 16, 16, 16], [8, 0, 0, 16, 8, 16]]
+};
+const DEFS = [null], IDS = {};
+function blockId(s) {
+  let id = IDS[s]; if (id) return id;
+  const [n, sh] = s.split('|'), t = TOPS[n] || [n, n, n], g = GLOW[n];
+  const l = i => { const v = LAYER[t[i] || t[0]]; if (v === undefined) { console.error('Textur fehlt', n); return 0; } return v; };
+  const plant = PLANT.test(n) || sh === 'cross';
+  if (sh && sh !== 'cross' && !SHAPE[sh]) console.error('Form fehlt', s);
+  DEFS.push({ l: [l(0), l(1), l(2)], g, boxes: SHAPE[sh] || null, plant, cut: CUT.test(n), full: !sh && !plant, solid: !sh && !plant && !CUT.test(n) && !(g && g[3] < 0), n });
+  return IDS[s] = DEFS.length - 1;
+}
+/* Seiten: Normale, vier Ecken (gegen den Uhrzeigersinn), Achsen für Nachbarn */
+const F = [[[0, 1, 0], [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]]], [[0, -1, 0], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]], [[0, 0, 1], [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]], [[0, 0, -1], [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]]], [[1, 0, 0], [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]]], [[-1, 0, 0], [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]]]];
+
+class Vox {
+  constructor(x0, y0, z0, x1, y1, z1) { this.o = [x0, y0, z0]; this.w = x1 - x0 + 1; this.h = y1 - y0 + 1; this.d = z1 - z0 + 1; this.a = new Uint16Array(this.w * this.h * this.d); }
+  i(x, y, z) { x -= this.o[0]; y -= this.o[1]; z -= this.o[2]; return x < 0 || y < 0 || z < 0 || x >= this.w || y >= this.h || z >= this.d ? -1 : (y * this.d + z) * this.w + x; }
+  set(x, y, z, b) { const i = this.i(Math.round(x), Math.round(y), Math.round(z)); if (i >= 0) this.a[i] = b ? blockId(b) : 0; }
+  get(x, y, z) { const i = this.i(x, y, z); return i < 0 ? 0 : this.a[i]; }
+  solid(x, y, z) { const b = this.get(x, y, z); return b > 0 && DEFS[b].solid; }
+  mix(x, y, z, p, sc = 0) { x = Math.round(x); y = Math.round(y); z = Math.round(z); this.set(x, y, z, pick(p, sc ? clamp((noise(x / sc, y / sc, z / sc) - .5) * 1.7 + .5 + (hash(x, y, z) - .5) * .25, 0, .999) : hash(x, y, z))); }
+  box(x0, y0, z0, x1, y1, z1, p) { for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) p ? this.mix(x, y, z, p) : this.set(x, y, z, 0); }
+  ell(cx, cy, cz, rx, ry, rz, p, sc, cond) { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let z = Math.floor(cz - rz); z <= cz + rz; z++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rz) ** 2; if (d <= 1 && (!cond || cond(x, y, z, d))) p ? this.mix(x, y, z, p, sc) : this.set(x, y, z, 0); } }
+  tube(a, b, r0, r1, p, sc) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / Math.max(1, Math.min(r0, r1) * .4)); for (let i = 0; i <= n; i++) { const t = i / n, r = mixn(r0, r1, t); if (r < .7) this.mix(mixn(a[0], b[0], t), mixn(a[1], b[1], t), mixn(a[2], b[2], t), p, sc); else this.ell(mixn(a[0], b[0], t), mixn(a[1], b[1], t), mixn(a[2], b[2], t), r, r, r, p, sc); } }
+  bake(sun) {
+    const { w, h, d, a } = this, N = a.length, st = [1, -1, w, -w, w * d, -w * d], L = [0, 1, 2, 3].map(() => new Uint8Array(N)), op = new Uint8Array(N);
+    for (let i = 0; i < N; i++) op[i] = a[i] && DEFS[a[i]].solid ? 1 : 0;
+    const flood = (l, q) => { for (let k = 0; k < q.length; k++) { const i = q[k], v = l[i]; if (v < 2) continue; const x = i % w, z = (i / w | 0) % d, y = i / (w * d) | 0; for (let s = 0; s < 6; s++) { if (s === 0 && x === w - 1 || s === 1 && !x || s === 2 && z === d - 1 || s === 3 && !z || s === 4 && y === h - 1 || s === 5 && !y) continue; const j = i + st[s]; if (!op[j] && l[j] < v - 1) { l[j] = v - 1; q.push(j); } } } };
+    const em = []; for (let i = 0; i < N; i++) if (a[i] && DEFS[a[i]].g) em.push(i);
+    for (let c = 0; c < 3; c++) { const q = em.filter(i => DEFS[a[i]].g[c]).sort((i, j) => DEFS[a[j]].g[c] - DEFS[a[i]].g[c]); for (const i of q) L[c][i] = DEFS[a[i]].g[c]; flood(L[c], q); }
+    const sky = L[3], q = [], top = new Int16Array(w * d);
+    for (let k = 0; k < w * d; k++) { let y = h - 1; while (y >= 0 && !op[y * w * d + k]) { sky[y * w * d + k] = 15; y--; } top[k] = y; }
+    for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) { const k = z * w + x; let m = top[k]; if (x) m = Math.max(m, top[k - 1]); if (x < w - 1) m = Math.max(m, top[k + 1]); if (z) m = Math.max(m, top[k - w]); if (z < d - 1) m = Math.max(m, top[k + w]); for (let y = top[k] + 1; y <= m; y++) q.push(y * w * d + k); }
+    flood(sky, q);
+    const shc = new Uint8Array(N), len = Math.hypot(...sun), dx = sun[0] / len, dy = sun[1] / len, dz = sun[2] / len;
+    const lit = (x, y, z) => { const i = (y * d + z) * w + x; if (shc[i]) return shc[i] - 1; let px = x + .5, py = y + .5, pz = z + .5, r = 1; for (let k = 0; k < 150; k++) { px += dx; py += dy; pz += dz; const X = px | 0, Y = py | 0, Z = pz | 0; if (px < 0 || py < 0 || pz < 0 || X >= w || Y >= h || Z >= d) break; if (op[(Y * d + Z) * w + X]) { r = 0; break; } } shc[i] = r + 1; return r; };
+    return { L, op, lit };
+  }
+  mesh(sun = [.5, 1, .3]) {
+    const { w, h, d, a, o } = this, { L, op, lit } = this.bake(sun);
+    let cap = 1 << 15, n = 0, P = new Float32Array(cap * 3), A = new Uint8Array(cap * 4), B = new Uint8Array(cap * 4), T = new Float32Array(cap * 3);
+    const grow = () => { cap *= 2; const g = (o, k) => { const v = new o.constructor(cap * k); v.set(o); return v; }; P = g(P, 3); A = g(A, 4); B = g(B, 4); T = g(T, 3); };
+    const inr = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < w && y < h && z < d, ix = (x, y, z) => (y * d + z) * w + x;
+    const vert = (x, y, z, u, v, l, f, ao, s, r, g, b, k, e) => { if (n >= cap) grow(); P[n * 3] = x + o[0]; P[n * 3 + 1] = y + o[1]; P[n * 3 + 2] = z + o[2]; T[n * 3] = u; T[n * 3 + 1] = v; T[n * 3 + 2] = l; A[n * 4] = f; A[n * 4 + 1] = ao; A[n * 4 + 2] = s; A[n * 4 + 3] = e; B[n * 4] = r; B[n * 4 + 1] = g; B[n * 4 + 2] = b; B[n * 4 + 3] = k; n++; };
+    const idx = [], quad = flip => { const b = n - 4; flip ? idx.push(b + 1, b + 2, b + 3, b + 1, b + 3, b) : idx.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+    for (let y = 0; y < h; y++) for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) {
+      const id = a[ix(x, y, z)]; if (!id) continue; const D = DEFS[id], e = D.g ? Math.round(D.g[3] * 255) : 0;
+      if (D.full) {
+        for (let f = 0; f < 6; f++) {
+          const [nn, cs] = F[f], X = x + nn[0], Y = y + nn[1], Z = z + nn[2];
+          if (Y < 0) continue;
+          if (inr(X, Y, Z)) { const j = ix(X, Y, Z); if (op[j] || a[j] === id && D.cut) continue; }
+          const l = D.l[f === 0 ? 0 : f === 1 ? 2 : 1], ao = [];
+          for (let c = 0; c < 4; c++) {
+            const C = cs[c], ax = f < 2 ? [0, 2] : f < 4 ? [0, 1] : [2, 1], p1 = [X, Y, Z], p2 = [X, Y, Z], p3 = [X, Y, Z], s1 = C[ax[0]] ? 1 : -1, s2 = C[ax[1]] ? 1 : -1;
+            p1[ax[0]] += s1; p2[ax[1]] += s2; p3[ax[0]] += s1; p3[ax[1]] += s2;
+            const o1 = inr(...p1) && op[ix(...p1)], o2 = inr(...p2) && op[ix(...p2)], o3 = inr(...p3) && op[ix(...p3)], q = o1 && o2 ? 0 : 3 - (o1 ? 1 : 0) - (o2 ? 1 : 0) - (o3 ? 1 : 0); ao.push(q);
+            let r = 0, g = 0, b = 0, k = 0, s = 0, m = 0;
+            for (const p of [[X, Y, Z], p1, p2, o1 && o2 ? null : p3]) { if (!p) continue; if (!inr(...p)) { k += 15; s++; m++; continue; } const j = ix(...p); if (op[j]) continue; r += L[0][j]; g += L[1][j]; b += L[2][j]; k += L[3][j]; s += lit(...p); m++; }
+            if (!m) m = 1;
+            const u = f < 2 ? C[0] : f < 4 ? (f === 2 ? C[0] : 1 - C[0]) : (f === 4 ? 1 - C[2] : C[2]), v = f < 2 ? C[2] : 1 - C[1];
+            vert(x + C[0], y + C[1], z + C[2], u, v, l, f, q * 85, s / m * 255, r / m * 17, g / m * 17, b / m * 17, k / m * 17, e);
+          }
+          quad(ao[0] + ao[2] < ao[1] + ao[3]);
+        }
+      } else {
+        const j = ix(x, y, z), r = L[0][j] * 17, g = L[1][j] * 17, b = L[2][j] * 17, k = L[3][j] * 17, s = lit(x, y, z) * 255;
+        if (D.plant) { const l = D.l[1]; for (const [x0, z0, x1, z1] of [[.1, .1, .9, .9], [.9, .1, .1, .9]]) for (const f of [0, 1]) { const [ax, az, bx, bz] = f ? [x1, z1, x0, z0] : [x0, z0, x1, z1]; vert(x + ax, y, z + az, 0, 1, l, 0, 255, s, r, g, b, k, e); vert(x + bx, y, z + bz, 1, 1, l, 0, 255, s, r, g, b, k, e); vert(x + bx, y + 1, z + bz, 1, 0, l, 0, 255, s, r, g, b, k, e); vert(x + ax, y + 1, z + az, 0, 0, l, 0, 255, s, r, g, b, k, e); quad(false); } }
+        else for (const bx of D.boxes) for (let f = 0; f < 6; f++) {
+          const [nn, cs] = F[f], l = D.l[f === 0 ? 0 : f === 1 ? 2 : 1];
+          const edge = f === 0 ? bx[4] === 16 : f === 1 ? bx[1] === 0 : f === 2 ? bx[5] === 16 : f === 3 ? bx[2] === 0 : f === 4 ? bx[3] === 16 : bx[0] === 0;
+          if (edge && inr(x + nn[0], y + nn[1], z + nn[2]) && op[ix(x + nn[0], y + nn[1], z + nn[2])]) continue;
+          for (const C of cs) { const q = [bx[C[0] ? 3 : 0] / 16, bx[C[1] ? 4 : 1] / 16, bx[C[2] ? 5 : 2] / 16], u = f < 2 ? q[0] : f < 4 ? (f === 2 ? q[0] : 1 - q[0]) : (f === 4 ? 1 - q[2] : q[2]), v = f < 2 ? q[2] : 1 - q[1]; vert(x + q[0], y + q[1], z + q[2], u, v, l, f, 235, s, r, g, b, k, e); }
+          quad(false);
+        }
+      }
+    }
+    const G = new THREE.BufferGeometry(), at = (nm, arr, k, nrm) => G.setAttribute(nm, new THREE.BufferAttribute(arr.slice(0, n * k), k, nrm));
+    at('position', P, 3); at('aT', T, 3); at('aA', A, 4, true); at('aL', B, 4, true); G.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1)); G.computeBoundingSphere(); this.a = null;
+    return G;
+  }
+}
+
+/* ---------- Schattierer ---------- */
+const GLSL_COMMON = `precision highp float;precision highp sampler2DArray;
+uniform vec3 uSunCol,uSkyCol,uFogA,uFogB,uSunDir;uniform vec4 uFog;uniform float uTime,uBlock;
+vec3 fogc(vec3 c,vec3 wp,vec3 cam){vec3 v=wp-cam;float d=length(v);v/=d;float f=1.-exp(-pow(d*uFog.x,1.6));float hb=clamp((uFog.y-wp.y)*uFog.z,0.,1.);f=max(f,hb*hb*uFog.w);
+vec3 fc=mix(uFogA,uFogB,pow(max(dot(v,normalize(uSunDir)),0.),3.));return mix(c,fc,clamp(f,0.,1.));}`;
+const U = { uSunCol: { value: new THREE.Vector3() }, uSkyCol: { value: new THREE.Vector3() }, uFogA: { value: new THREE.Vector3() }, uFogB: { value: new THREE.Vector3() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uFog: { value: new THREE.Vector4() }, uTime: { value: 0 }, uBlock: { value: 1 }, uTex: { value: null }, uRes: { value: new THREE.Vector2() } };
+const VERT = inst => `${GLSL_COMMON}
+${inst ? 'in vec4 iL;' : 'in vec3 aT;in vec4 aA;in vec4 aL;'}
+out vec3 vT;out vec4 vL;out vec3 vS;out vec3 vW;out vec3 vP;
+void main(){${inst ? 'mat4 M=modelMatrix*instanceMatrix;vec3 n=normalize(mat3(M)*normal);vT=vec3(uv.x,1.-uv.y,iL.x);vL=vec4(0.,0.,0.,1.);float sun=1.,ao=1.;vS.z=iL.y;vP=vec3(0.);' :
+  'mat4 M=modelMatrix;int f=int(aA.x*255.+.5);vec3 n=f==0?vec3(0,1,0):f==1?vec3(0,-1,0):f==2?vec3(0,0,1):f==3?vec3(0,0,-1):f==4?vec3(1,0,0):vec3(-1,0,0);n=normalize(mat3(M)*n);vT=aT;vL=aL;float sun=aA.z,ao=aA.y;vS.z=aA.w;vP=position;'}
+ vec4 w=M*vec4(position,1.);vW=w.xyz;vS.x=sun*max(dot(n,normalize(uSunDir)),0.);vS.y=(.45+.55*ao)*(.72+.28*n.y+.1*abs(n.z));gl_Position=projectionMatrix*viewMatrix*w;}`;
+const FRAG = `${GLSL_COMMON}
+uniform sampler2DArray uTex;uniform float uEmit;uniform vec4 uRev;in vec3 vT;in vec4 vL;in vec3 vS;in vec3 vW;in vec3 vP;out vec4 o;
+void main(){vec4 t=texture(uTex,vec3(vT.xy,floor(vT.z+.5)));if(t.a<.45)discard;vec3 c=pow(t.rgb,vec3(2.2));
+float rv=uRev.w>1e4?1.:smoothstep(0.,14.,uRev.w-dot(vP,uRev.xyz));
+vec3 bl=pow(vL.rgb,vec3(2.))*uBlock*rv;float sk=pow(vL.a,1.6);
+vec3 l=uSkyCol*sk*vS.y+uSunCol*vS.x+bl*(.35+.65*vS.y);
+vec3 e=c*vS.z*uEmit*rv;o=vec4(fogc(c*l+e*2.6,vW,cameraPosition),1.);}`;
+const allMats = [];
+function blockMat(inst) { const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT(inst), fragmentShader: FRAG, uniforms: { ...U, uEmit: { value: 1 }, uRev: { value: new THREE.Vector4(0, 0, 0, 1e5) } }, side: THREE.FrontSide }); m.raw = 1; return m; }
+function vmesh(v, sun) { const m = new THREE.Mesh(v instanceof Vox ? v.mesh(sun) : v, blockMat(false)); m.u = m.material.uniforms; return m; }
+/* Fliegende Einzelblöcke: names je Stück, fn(i,t,dummy) setzt Lage */
+function cubes(names, emit, fn) {
+  const g = new THREE.BoxGeometry(1, 1, 1), m = new THREE.InstancedMesh(g, blockMat(true), names.length), l = new Float32Array(names.length * 4), dm = new THREE.Object3D();
+  names.forEach((n, i) => { const D = DEFS[blockId(n)]; l[i * 4] = D.l[1]; l[i * 4 + 1] = typeof emit === 'function' ? emit(i) : emit; });
+  g.setAttribute('iL', new THREE.InstancedBufferAttribute(l, 4)); m.frustumCulled = false; m.u = m.material.uniforms;
+  m.tick = t => { for (let i = 0; i < names.length; i++) { dm.position.set(0, 0, 0); dm.rotation.set(0, 0, 0); dm.scale.setScalar(1); fn(i, t, dm); dm.updateMatrix(); m.setMatrixAt(i, dm.matrix); } m.instanceMatrix.needsUpdate = true; };
+  return m;
+}
+/* Leuchtflächen (additiv): Lichtkegel, Strahlen */
+function beam(geo, col, frag) { const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, side: THREE.DoubleSide, uniforms: { ...U, uK: { value: 1 }, uC: { value: new THREE.Vector3(...col) } }, vertexShader: 'out vec2 vU;out vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `precision highp float;uniform float uTime,uK;uniform vec3 uC;in vec2 vU;in vec3 vW;out vec4 o;void main(){float a=0.;${frag}o=vec4(uC*a*uK,0.);}` })); m.u = m.material.uniforms; m.renderOrder = 5; return m; }
+const SKYLIB = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n2(p);p=p*2.03+7.1;a*=.5;}return s;}
+float stars(vec3 d,float k){vec3 a=abs(d);vec2 p=a.y>a.x&&a.y>a.z?d.xz/a.y+3.:a.x>a.z?d.yz/a.x+9.:d.xy/a.z+17.;p*=k;vec2 c=floor(p);float r=h2(c);vec2 q=abs(fract(p)-.5-.3*vec2(h2(c+3.)-.5,h2(c+9.)-.5));return step(.93,r)*step(max(q.x,q.y),.05+.06*h2(c+5.))*(.4+1.6*h2(c+1.));}`;
+function skyMesh(body) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthWrite: false, depthTest: false, uniforms: { ...U, uInv: { value: new THREE.Matrix4() }, uS: { value: new THREE.Vector4(1, 1, 0, 0) } }, vertexShader: 'uniform mat4 uInv;out vec3 vD;void main(){vec4 a=uInv*vec4(position.xy,1.,1.);vD=a.xyz/a.w-cameraPosition;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: `${GLSL_COMMON}${SKYLIB}uniform vec4 uS;in vec3 vD;out vec4 o;void main(){vec3 d=normalize(vD);vec3 c=vec3(0.);${body}o=vec4(c,1.);}` }));
+  m.frustumCulled = false; m.renderOrder = -10; m.u = m.material.uniforms; return m;
+}
+function loadTex(img) { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0); const n = TEX.length, b = new Uint8Array(n * 1024); for (let i = 0; i < n; i++) b.set(x.getImageData(i % 16 * 16, (i / 16 | 0) * 16, 16, 16).data, i * 1024); const t = new THREE.DataTexture2DArray(b, 16, 16, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; U.uTex.value = t; }
+
+/* Nachbearbeitung: Leuchten, Tonwerte, Vignette */
+class Post {
+  constructor(r) {
+    this.r = r; const ok = r.getContext().getExtension('EXT_color_buffer_float') || r.getContext().getExtension('EXT_color_buffer_half_float');
+    const o = { type: ok ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+    this.main = new THREE.WebGLMultisampleRenderTarget(4, 4, o); this.main.samples = 4;
+    this.b = [0, 1, 2, 3].map(() => new THREE.WebGLRenderTarget(4, 4, { ...o, depthBuffer: false }));
+    const q = (f, u) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: u, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'precision highp float;varying vec2 v;' + f });
+    this.blur = q('uniform sampler2D t;uniform vec2 s;uniform float k;void main(){vec3 c=vec3(0.);float w=0.;for(int i=-6;i<=6;i++){float g=exp(-float(i*i)/14.);vec3 a=texture2D(t,v+s*float(i)).rgb;if(k>0.){float l=max(a.r,max(a.g,a.b));a*=smoothstep(k,k*2.2,l);a=min(a,vec3(6.));}c+=a*g;w+=g;}gl_FragColor=vec4(c/w,1.);}', { t: { value: null }, s: { value: new THREE.Vector2() }, k: { value: 0 } });
+    this.fin = q('uniform sampler2D t,b1,b2;uniform float dim,exp0,flash,bl;uniform vec3 fcol;vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c=texture2D(t,v).rgb+(texture2D(b1,v).rgb*.55+texture2D(b2,v).rgb*.7)*bl;c=aces(c*exp0);float g=dot(c,vec3(.3,.59,.11));c=max(vec3(0.),mix(vec3(g),c,1.14));vec2 q=v-.5;c*=1.-dot(q,q)*.75;c+=fcol*fcol*flash*(.35+c);c=min(c,1.);c*=dim;gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}', { t: { value: null }, b1: { value: null }, b2: { value: null }, dim: { value: 1 }, bl: { value: 1 }, exp0: { value: 1 }, flash: { value: 0 }, fcol: { value: new THREE.Vector3(1, 1, 1) } });
+    this.s = new THREE.Scene(); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.blur); this.q.frustumCulled = false; this.s.add(this.q); this.c = new THREE.Camera();
+  }
+  size(w, h) { this.w = w; this.h = h; this.main.setSize(w, h); const a = Math.max(2, w >> 2), b = Math.max(2, h >> 2); this.b[0].setSize(a, b); this.b[1].setSize(a, b); this.b[2].setSize(Math.max(1, a >> 2), Math.max(1, b >> 2)); this.b[3].setSize(Math.max(1, a >> 2), Math.max(1, b >> 2)); }
+  pass(src, dst, x, y, k) { const u = this.blur.uniforms; u.t.value = src.texture; u.s.value.set(x / src.width, y / src.height); u.k.value = k; this.q.material = this.blur; this.r.setRenderTarget(dst); this.r.render(this.s, this.c); }
+  render(scene, cam) {
+    const r = this.r, b = this.b; r.setRenderTarget(this.main); r.clear(); r.render(scene, cam);
+    this.pass(this.main, b[0], 2, 0, .75); this.pass(b[0], b[1], 0, 1, 0); this.pass(b[1], b[0], 1, 0, 0);
+    this.pass(b[0], b[2], 2, 0, 0); this.pass(b[2], b[3], 0, 1, 0); this.pass(b[3], b[2], 1, 0, 0); 
+    const u = this.fin.uniforms; u.t.value = this.main.texture; u.b1.value = b[0].texture; u.b2.value = b[2].texture; this.q.material = this.fin; r.setRenderTarget(null); r.render(this.s, this.c);
+  }
+}

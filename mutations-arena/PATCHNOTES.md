@@ -1,3 +1,17 @@
+# MutationsArena – Patch Notes 1.3.0
+
+**Fünf Special-Arenen**
+- **Ereignishorizont** – Sternen-Ruine vor einem Schwarzen Loch. Event *Sog*: zieht zum Loch, hohe Sprünge. Statt Feuerring bricht der Rand weg.
+- **Himmelswal** – Kampf auf dem Rücken eines fliegenden Wals. Event *Blasloch*: Fontäne schleudert dich hoch.
+- **Mitternachtsexpress** – zwei Züge rasen nebeneinander durch die Winternacht. Event *Tunnel*: schleichen, sonst trifft dich der Balken.
+- **Blutmond-Kathedrale** – Event *Glockenschlag*: Wer im Mondlicht steht, macht mehr Schaden.
+- **Hände des Titanen** – Event *Zorn des Titanen*: raus aus den Kreisen.
+- Jede hat ein eigenes Intro mit Kamerafahrt, Titel, Himmel, Hintergrund und Sounds. VS und Countdown starten erst danach.
+- 8 % Chance pro Runde, rein zufällig, nie zwei hintereinander und jede höchstens einmal pro Match. Verlierer können sie nicht auswählen. Einstellbar in der config.yml unter `special-arenen.chance`.
+
+**Admin-Tool**
+- Alle Arenen lassen sich als nächste Arena auswählen. Bei den Special-Arenen: Linksklick = nächste Arena, Rechtsklick = Intro sofort ansehen (auch `/arena intro <name>`).
+
 # MutationsArena – Patch Notes 1.2.2
 
 **Namensschilder**

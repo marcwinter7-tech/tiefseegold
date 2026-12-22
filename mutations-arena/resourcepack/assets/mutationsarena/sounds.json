@@ -990,5 +990,85 @@
         "stream": false
       }
     ]
+  },
+  "spezial.ereignishorizont.intro": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/ereignishorizont_intro",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.ereignishorizont.loop": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/ereignishorizont_loop",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.himmelswal.intro": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/himmelswal_intro",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.himmelswal.loop": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/himmelswal_loop",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.mitternachtsexpress.intro": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/mitternachtsexpress_intro",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.mitternachtsexpress.loop": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/mitternachtsexpress_loop",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.blutmond_kathedrale.intro": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/blutmond_kathedrale_intro",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.blutmond_kathedrale.loop": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/blutmond_kathedrale_loop",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.haende_des_titanen.intro": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/haende_des_titanen_intro",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.haende_des_titanen.loop": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/haende_des_titanen_loop",
+        "stream": true
+      }
+    ]
   }
 }

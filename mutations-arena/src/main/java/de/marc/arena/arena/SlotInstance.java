@@ -44,7 +44,6 @@ public final class SlotInstance implements ArenaInstance {
     static final int RING_FULL_TICKS = 35 * 20;
     /** Ab hier ist der Ring auf dem Minimalradius (Ticks). */
     static final int RING_END_TICKS = 80 * 20;
-    static final double RING_MIN = 4.0;
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final Particle.DustOptions EMBER = new Particle.DustOptions(Color.fromRGB(255, 110, 20), 1.6f);
@@ -66,6 +65,8 @@ public final class SlotInstance implements ArenaInstance {
     private final List<Entity> tempEntities = new ArrayList<>();
     private final List<ArenaEvent> running = new ArrayList<>();
     private BukkitTask task;
+    /** Kulisse und Intro der Special-Arenen, sonst null. */
+    private final de.marc.arena.arena.spezial.SpecialScene scene;
     private boolean roundActive;
     private int age;
     private int nextEventAt;
@@ -81,6 +82,7 @@ public final class SlotInstance implements ArenaInstance {
         this.world = world;
         this.ox = ox; this.oy = oy; this.oz = oz;
         this.center = new Location(world, ox + 0.5, oy, oz + 0.5);
+        this.scene = type.special() ? new de.marc.arena.arena.spezial.SpecialScene(this) : null;
     }
 
     // ------------------------------------------------------------------ ArenaInstance
@@ -108,16 +110,18 @@ public final class SlotInstance implements ArenaInstance {
     public boolean contains(Location l) {
         if (l == null || l.getWorld() == null || !l.getWorld().equals(world)) return false;
         double dx = l.getX() - center.getX(), dz = l.getZ() - center.getZ();
-        return dx * dx + dz * dz <= 41 * 41 && l.getY() >= 55 && l.getY() <= 175;
+        int r = type.special() ? 60 : 41;
+        return dx * dx + dz * dz <= r * r && l.getY() >= oy - 45 && l.getY() <= oy + 75;
     }
 
     @Override
     public double ringRadius() {
         double full = type.design().playRadius();
         if (!roundActive || age <= RING_FULL_TICKS) return full;
-        if (age >= RING_END_TICKS) return RING_MIN;
+        double min = type.design().ringMin();
+        if (age >= RING_END_TICKS) return min;
         double t = (age - RING_FULL_TICKS) / (double) (RING_END_TICKS - RING_FULL_TICKS);
-        return full + (RING_MIN - full) * t;
+        return full + (min - full) * t;
     }
 
     @Override
@@ -150,6 +154,22 @@ public final class SlotInstance implements ArenaInstance {
 
     public Block relBlock(int x, int y, int z) { return world.getBlockAt(ox + x, oy + y, oz + z); }
 
+    // ------------------------------------------------------------------ Special-Arenen
+
+    public de.marc.arena.arena.spezial.SpecialScene scene() { return scene; }
+
+    @Override public int playIntro(Collection<Player> players, Runnable done) { return scene == null ? 0 : scene.playIntro(players, done); }
+    @Override public double ringMin() { return type.design().ringMin(); }
+    @Override public void skipIntro() { if (scene != null) scene.endIntro(true); }
+    @Override public void cancelIntro() { if (scene != null) scene.endIntro(false); }
+    @Override public void joinIntro(Player p) { if (scene != null) scene.join(p); }
+
+    /** Slot wird frei: Runde beenden und Kulisse abbauen. */
+    void dispose() {
+        stopRound();
+        if (scene != null) scene.dispose();
+    }
+
     // ------------------------------------------------------------------ Runde
 
     @Override
@@ -173,7 +193,9 @@ public final class SlotInstance implements ArenaInstance {
             wb.setWarningTimeTicks(0);
             wb.setDamageAmount(0);
             wb.setDamageBuffer(1000);
-            p.setWorldBorder(wb);
+            if (scene != null && scene.crumblingEdge()) continue;   // hier bricht der Boden weg, keine Feuerwand
+            // Special-Arenen: Ring-Wand erst zeigen, wenn sie gleich zugeht, damit der Himmel frei bleibt
+            if (scene == null) p.setWorldBorder(wb);
             borders.put(p.getUniqueId(), wb);
         }
         ArenaEffects.onRoundStart(this);
@@ -312,24 +334,28 @@ public final class SlotInstance implements ArenaInstance {
     private void ringTick() {
         double r = ringRadius();
         if (age == RING_FULL_TICKS) {
-            announce("<gradient:#ff8a00:#ff2a00><bold>Der Feuerring zieht sich zusammen!</bold></gradient>",
+            announce(edge() ? "<gradient:#ffd08a:#ff7a1a><bold>Der Rand bricht weg!</bold></gradient>" : "<gradient:#ff8a00:#ff2a00><bold>Der Feuerring zieht sich zusammen!</bold></gradient>",
                     Sound.ENTITY_BLAZE_SHOOT, 0.6f);
             for (Player p : fighters()) p.playSound(p.getLocation(), Sound.BLOCK_FIRE_AMBIENT, 1f, 0.7f);
             int seconds = (RING_END_TICKS - RING_FULL_TICKS) / 20;
             for (WorldBorder wb : borders.values())
-                wb.changeSize(RING_MIN * 2, (long) (seconds) * 20L);
+                wb.changeSize(type.design().ringMin() * 2, (long) (seconds) * 20L);
         } else if (age == RING_END_TICKS) {
             // weiter minimal schrumpfen, damit die Wand rot bleibt
             for (WorldBorder wb : borders.values()) {
-                wb.setSize(RING_MIN * 2 + 0.5);
-                wb.changeSize(RING_MIN * 2, (long) (600) * 20L);
+                wb.setSize(type.design().ringMin() * 2 + 0.5);
+                wb.changeSize(type.design().ringMin() * 2, (long) (600) * 20L);
             }
         } else if (age == RING_FULL_TICKS - 100) {
-            announce("<#ffb347>Der Feuerring schließt sich in <bold>5</bold> Sekunden …", Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f);
+            if (scene != null) for (Map.Entry<UUID, WorldBorder> e : borders.entrySet()) { Player p = Bukkit.getPlayer(e.getKey()); if (p != null && fighters().contains(p)) p.setWorldBorder(e.getValue()); }
+            announce(edge() ? "<#ffb347>Der Rand bricht in <bold>5</bold> Sekunden weg …" : "<#ffb347>Der Feuerring schließt sich in <bold>5</bold> Sekunden …", Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f);
         }
-        if (age % 4 == 0) flameWall(r);
+        if (edge()) scene.crumble(r, age);
+        else if (age % 4 == 0) flameWall(r);
         if (age % 20 == 0) burnOutside(r);
     }
+
+    private boolean edge() { return scene != null && scene.crumblingEdge(); }
 
     /** Flammenwand am Ringrand – nur an Spieler in Sichtweite, Abstand der Säulen je nach Umfang. */
     private void flameWall(double r) {
@@ -366,7 +392,7 @@ public final class SlotInstance implements ArenaInstance {
                 double dmg = s <= 3 ? 1.0 : s <= 6 ? 2.0 : 4.0;
                 p.setVisualFire(TriState.TRUE);
                 p.damage(dmg);
-                p.sendActionBar(MM.deserialize("<red><bold>🔥 Du stehst im Feuerring!</bold> <gray>Zurück in die Mitte!"));
+                p.sendActionBar(MM.deserialize(edge() ? "<red><bold>Hier bricht alles weg!</bold> <gray>Zurück in die Mitte!" : "<red><bold>🔥 Du stehst im Feuerring!</bold> <gray>Zurück in die Mitte!"));
                 p.playSound(l, Sound.ENTITY_PLAYER_HURT_ON_FIRE, 0.8f, 1f);
             } else if (outsideSeconds.remove(p.getUniqueId()) != null) {
                 p.setVisualFire(TriState.NOT_SET);

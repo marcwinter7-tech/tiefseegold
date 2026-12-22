@@ -11,4 +11,6 @@ public interface ArenaInfo {
     /** Ein Satz, was diese Arena besonders macht. */
     String description();
     Material icon();
+    /** Seltene Special-Arena mit eigenem Intro. */
+    default boolean special() { return false; }
 }

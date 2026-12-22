@@ -50,8 +50,19 @@ if [ ! -f "$CINE/meta.json" ]; then
   NODE_PATH="${NODE_PATH:-$(npm root -g 2>/dev/null)}:/opt/node-tools/node_modules" node tools/pack-src/cine/render.js "$CINE"
 fi
 
+# 3b) Special-Arenen: Blöcke, Modelle, Himmel aus dem Entwurf (nur neu, wenn sich dort etwas geändert hat)
+SPZ="$CACHE/spezial-$(cat tools/spezial/*.js tools/spezial/tex.png | sha1sum | cut -c1-12)"
+if [ ! -f "$SPZ/fertig" ]; then
+  export NODE_PATH="${NODE_PATH:-$(npm root -g 2>/dev/null)}:/opt/node-tools/node_modules"
+  mkdir -p "$SPZ"
+  SPZ_OUT="$SPZ" node tools/spezial/bake.js
+  P=(); for a in ereignishorizont himmelswal mitternachtsexpress blutmond-kathedrale haende-des-titanen; do SPZ_OUT="$SPZ" node tools/spezial/sky.js $a & P+=($!); done
+  for p in "${P[@]}"; do wait "$p"; done
+  touch "$SPZ/fertig"
+fi
+
 # 3) Grafiken, Schrift, Tooltips, Modelle, Glyphen-Tabelle
-python3 -I tools/pack-src/gen_pack.py "$ASSETS" resourcepack src/main/resources/pack-glyphs.json "$CINE"
+python3 -I tools/pack-src/gen_pack.py "$ASSETS" resourcepack src/main/resources/pack-glyphs.json "$CINE" "$SPZ"
 
 # 4) Prüfen
 python3 -I tools/pack-src/validate.py "$ASSETS" resourcepack src/main/resources/pack-glyphs.json

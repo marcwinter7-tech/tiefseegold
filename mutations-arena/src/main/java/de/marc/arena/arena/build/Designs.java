@@ -13,6 +13,9 @@ public final class Designs {
                 new Pharaonengrab(), new Piratenbucht(), new Zwergenmine(), new Riesengarten(), new UhrwerkFabrik(), new Einhornwiese(), new Fallenkeller());
     }
 
+    /** Seltene Special-Arenen mit eigenem Intro (nicht in Rotation und Arena-Wahl). */
+    public static List<ArenaDesign> specials() { return SpecialDesign.all(); }
+
     public static ArenaDesign lobby() {
         return new Lobby();
     }

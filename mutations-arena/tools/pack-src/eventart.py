@@ -79,6 +79,16 @@ EVENTS = [
      'Fallen schnappen zu – raus aus den Kreisen!'),
     ('giftgas', 'Das Spiel beginnt', 'arena', 'Fallenkeller', '#7FFF3A', 'item/spider_eye.png', 'green',
      'Giftgas strömt ein – rettet euch in die Mitte!'),
+    ('sog', 'Sog', 'arena', 'Ereignishorizont', '#FFAB52', 'item/ender_eye.png', 'yellow',
+     'Das Schwarze Loch zieht – ihr springt doppelt so hoch!'),
+    ('blasloch', 'Fontäne', 'arena', 'Himmelswal', '#8FE9FF', 'item/heart_of_the_sea.png', 'blue',
+     'Der Wal bläst – das Blasloch schleudert euch hoch!'),
+    ('tunnel', 'Tunnel', 'arena', 'Mitternachtsexpress', '#FFC861', 'item/minecart.png', 'yellow',
+     'Schleicht, sonst trifft euch der Balken!'),
+    ('glockenschlag', 'Glockenschlag', 'arena', 'Blutmond-Kathedrale', '#FF6A5C', 'item/bell.png', 'red',
+     'Im Mondlicht: mehr Schaden, aber auch mehr einstecken'),
+    ('zorn', 'Zorn des Titanen', 'arena', 'Hände des Titanen', '#86ECC9', 'item/prismarine_crystals.png', 'green',
+     'Sein Blick markiert den Boden – raus aus dem Kreis!'),
 ]
 
 
@@ -102,6 +112,9 @@ SHORT = {
     'kolben': 'Platten schleudern dich hoch!', 'dampf': 'Dampf stößt dich weg!',
     'regenbogen': 'Schneller und höher springen!', 'sternschnuppen': 'Fang sie: Gold und Heilung!',
     'baerenfalle': 'Raus aus den Kreisen!', 'giftgas': 'Rettet euch in die Mitte!',
+    'sog': 'Zieht zum Loch, hohe Sprünge!', 'blasloch': 'Übers Blasloch: hoch hinaus!',
+    'tunnel': 'Schleichen! Der Balken kommt!', 'glockenschlag': 'Im Licht: mehr Schaden!',
+    'zorn': 'Raus aus dem Kreis!',
 }
 PANEL_H = {True: 26, False: 15}   # groß (Ankündigung) / klein (läuft)
 

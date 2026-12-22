@@ -42,6 +42,9 @@ goldhaufen:
 chat:
   match-nachrichten: false  # false = während eines Matches keine Spiel-Nachrichten im Chat (alles steht in Titel/Leisten)
 
+special-arenen:
+  chance: 0.08              # Wahrscheinlichkeit pro Runde für eine Special-Arena mit Intro (0 = aus); nie zwei hintereinander
+
 ereignisse:
   launen-ab-runde: 4        # Arena-Launen (Goldregen, Blutmond, Meteoritenschauer, Schwerelosigkeit) ab dieser Runde
   launen-chance: 0.3        # Wahrscheinlichkeit pro Runde

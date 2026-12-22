@@ -58,6 +58,7 @@ final class ArenaEffects {
             case "blutmond" -> new BloodMoonEvent(s);
             case "meteor" -> new MeteorEvent(s);
             case "schwerelos" -> new ZeroGravityEvent(s);
+            case "sog", "blasloch", "tunnel", "glockenschlag", "zorn" -> new de.marc.arena.arena.event.SpecialEvent(s, id);
             case "sandsturm", "fluch", "kanonen", "flut", "goldader", "grubengas", "giesskanne", "rasenmaeher", "pollen", "ueberlastung", "kolben", "dampf", "regenbogen", "sternschnuppen", "baerenfalle", "giftgas" -> new de.marc.arena.arena.event.HazardEvent(s, id);
             default -> null;
         };
@@ -154,6 +155,26 @@ final class ArenaEffects {
             case "tiefe_stadt" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.SCULK_SOUL, 1, 14, 0.01), new ArenaType.Ambient(Particle.ASH, 4, 12, 0));
                 ev = List.of(NightEvent::new, s -> new FallingSpikesEvent(s, false));
+            }
+            case "ereignishorizont" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.WAX_ON, 2, 16, 0), new ArenaType.Ambient(Particle.WHITE_ASH, 3, 16, 0));
+                ev = List.of(s -> new de.marc.arena.arena.event.SpecialEvent(s, "sog"));
+            }
+            case "himmelswal" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.CHERRY_LEAVES, 4, 16, 0), new ArenaType.Ambient(Particle.CLOUD, 1, 18, 0.01));
+                ev = List.of(s -> new de.marc.arena.arena.event.SpecialEvent(s, "blasloch"));
+            }
+            case "mitternachtsexpress" -> {
+                amb = List.of();
+                ev = List.of(s -> new de.marc.arena.arena.event.SpecialEvent(s, "tunnel"));
+            }
+            case "blutmond-kathedrale" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.CRIMSON_SPORE, 5, 16, 0), new ArenaType.Ambient(Particle.ASH, 5, 16, 0));
+                ev = List.of(s -> new de.marc.arena.arena.event.SpecialEvent(s, "glockenschlag"));
+            }
+            case "haende-des-titanen" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.FIREFLY, 4, 16, 0), new ArenaType.Ambient(Particle.SPORE_BLOSSOM_AIR, 3, 16, 0));
+                ev = List.of(s -> new de.marc.arena.arena.event.SpecialEvent(s, "zorn"));
             }
             default -> {
                 amb = List.of();

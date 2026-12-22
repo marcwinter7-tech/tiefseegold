@@ -63,6 +63,10 @@ public class ArenaManager implements ArenaService {
     private final JavaPlugin plugin;
     private final BlockPlacer placer;
     private final Map<String, ArenaType> types = new LinkedHashMap<>();
+    private final Map<String, ArenaType> specials = new LinkedHashMap<>();
+    /** Höhe, auf der der Slot zuletzt bebaut wurde (Special-Arenen liegen tiefer). */
+    private final int[] slotY = {ARENA_Y, ARENA_Y, ARENA_Y, ARENA_Y};
+    private final boolean[] wide = new boolean[4];
     private final Map<String, CompletableFuture<BuiltArena>> builds = new ConcurrentHashMap<>();
     private final SlotInstance[] instances = new SlotInstance[4];
     private final long[][] slotKeys = new long[4][];
@@ -77,6 +81,7 @@ public class ArenaManager implements ArenaService {
         this.plugin = plugin;
         this.placer = new BlockPlacer(plugin);
         for (ArenaDesign d : Designs.arenas()) types.put(d.id(), ArenaEffects.typeFor(d));
+        for (ArenaDesign d : Designs.specials()) specials.put(d.id(), ArenaEffects.typeFor(d));
     }
 
     // ------------------------------------------------------------------ Start
@@ -91,6 +96,7 @@ public class ArenaManager implements ArenaService {
         setupRules(world);
         // Alle Baupläne im Hintergrund vorberechnen (reine Java-Rechnung, ohne Welt-Zugriff)
         for (ArenaType t : types.values()) built(t);
+        for (ArenaType t : specials.values()) built(t);
         CompletableFuture<BuiltArena> lobbyFuture = CompletableFuture.supplyAsync(lobbyDesign::create);
         lobbyFuture.whenComplete((b, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
             if (err != null) {
@@ -103,9 +109,10 @@ public class ArenaManager implements ArenaService {
             // Reste früherer Läufe entfernen (gespeicherte Positionen je Slot)
             for (int i = 0; i < 4; i++) {
                 long[] old = loadKeys("slot" + i);
+                slotY[i] = loadSlotY(i);
                 if (old != null && old.length > 0) {
                     int s = i;
-                    placer.submit(new BlockPlacer.Job(world, slotX(i), ARENA_Y, 0, old, null, () -> saveKeys("slot" + s, new long[0])));
+                    placer.submit(new BlockPlacer.Job(world, slotX(i), slotY[i], 0, old, null, () -> saveKeys("slot" + s, new long[0])));
                 }
             }
             long[] oldLobby = loadKeys("lobby");
@@ -292,6 +299,7 @@ public class ArenaManager implements ArenaService {
      * so bleiben Event-Zeiten (Blutmond) innerhalb einer Arena unangetastet.
      */
     private void syncZone(Player p, Location l) {
+        if (de.marc.arena.arena.spezial.SpecialScene.watching(p)) return;   // Intro setzt die Tageszeit selbst
         String zone = "";
         SlotInstance inst = null;
         int li = lobbyAt(l);
@@ -385,7 +393,9 @@ public class ArenaManager implements ArenaService {
 
     @Override public List<ArenaInfo> arenas() { return List.copyOf(types.values()); }
 
-    @Override public @Nullable ArenaInfo byId(String id) { return id == null ? null : types.get(id.toLowerCase()); }
+    @Override public @Nullable ArenaInfo byId(String id) { if (id == null) return null; ArenaType t = types.get(id.toLowerCase()); return t != null ? t : specials.get(id.toLowerCase()); }
+
+    @Override public List<ArenaInfo> specials() { return List.copyOf(specials.values()); }
 
     @Override
     public ArenaInfo nextInRotation() {
@@ -412,10 +422,10 @@ public class ArenaManager implements ArenaService {
     @Override
     public void prepare(int slot, ArenaInfo arena, Consumer<ArenaInstance> onReady) {
         if (slot < 0 || slot > 3) throw new IllegalArgumentException("Slot 0..3: " + slot);
-        ArenaType type = arena instanceof ArenaType at ? at : types.get(arena.id());
+        ArenaType type = arena instanceof ArenaType at ? at : (ArenaType) byId(arena.id());
         if (type == null) throw new IllegalArgumentException("Unbekannte Arena: " + arena.id());
         SlotInstance old = instances[slot];
-        if (old != null) old.stopRound();
+        if (old != null) old.dispose();
         instances[slot] = null;
         built(type).whenComplete((b, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
             if (err != null) {
@@ -424,16 +434,27 @@ public class ArenaManager implements ArenaService {
             }
             int ox = slotX(slot);
             // Entities (Items, Pfeile, Deko, Beschwörungen) im Slot entfernen
-            for (Entity e : world.getNearbyEntities(new Location(world, ox, ARENA_Y, 0), 58, 80, 58))
+            int oy = type.design().baseY(), reach = Math.max(58, Math.max(type.design().reach(), wide[slot] ? 112 : 0));
+            for (Entity e : world.getNearbyEntities(new Location(world, ox, (slotY[slot] + oy) / 2.0, 0), reach, 80 + Math.abs(slotY[slot] - oy) / 2.0, reach))
                 if (!(e instanceof Player)) e.remove();
-            long[] previous = slotKeys[slot] != null ? slotKeys[slot] : loadKeys("slot" + slot);
-            placer.submit(new BlockPlacer.Job(world, ox, ARENA_Y, 0, previous, b, () -> {
+            Runnable place = () -> {
+                long[] previous = slotKeys[slot] != null ? slotKeys[slot] : loadKeys("slot" + slot);
+            if (slotY[slot] != oy) {   // andere Höhe: alte Arena dort komplett abräumen
+                if (previous != null && previous.length > 0) placer.submit(new BlockPlacer.Job(world, ox, slotY[slot], 0, previous, null, () -> {}));
+                previous = null;
+            }
+            placer.submit(new BlockPlacer.Job(world, ox, oy, 0, previous, b, () -> {
                 slotKeys[slot] = b.keys;
+                slotY[slot] = oy;
                 saveKeys("slot" + slot, b.keys);
-                SlotInstance inst = new SlotInstance(plugin, type, b, slot, world, ox, ARENA_Y, 0);
+                saveSlotY(slot);
+                if (wide[slot] && !type.special()) releaseWide(slot);
+                SlotInstance inst = new SlotInstance(plugin, type, b, slot, world, ox, oy, 0);
                 instances[slot] = inst;
                 onReady.accept(inst);
             }));
+            };
+            if (type.special()) loadWide(slot, type.design().reach(), type.id().equals("himmelswal"), place); else place.run();
         }));
     }
 
@@ -447,7 +468,7 @@ public class ArenaManager implements ArenaService {
 
     @Override
     public void shutdown() {
-        for (SlotInstance s : instances) if (s != null) s.stopRound();
+        for (SlotInstance s : instances) if (s != null) s.dispose();
         if (lobbyTask != null) lobbyTask.cancel();
         placer.stop();
         if (world != null) {
@@ -469,6 +490,37 @@ public class ArenaManager implements ArenaService {
         if (!f.isFile()) return OLD_LOBBY_Y;
         try { return Integer.parseInt(java.nio.file.Files.readString(f.toPath()).trim()); }
         catch (Exception e) { return OLD_LOBBY_Y; }
+    }
+
+    private int loadSlotY(int slot) {
+        try { return Integer.parseInt(java.nio.file.Files.readString(keyFile("slot" + slot + "-hoehe").toPath()).trim()); }
+        catch (Exception e) { return ARENA_Y; }
+    }
+
+    private void saveSlotY(int slot) {
+        try { java.nio.file.Files.writeString(keyFile("slot" + slot + "-hoehe").toPath(), String.valueOf(slotY[slot])); }
+        catch (IOException e) { plugin.getLogger().warning("Slot-Höhe nicht speicherbar: " + e); }
+    }
+
+    /** Der Wal taucht im Intro auf einer eigenen leeren Bühne auf. */
+    public static final int STAGE_Z = 320;
+
+    /** Größeren Bereich für eine Special-Arena laden (im Hintergrund), danach bauen. */
+    private void loadWide(int slot, int r, boolean stage, Runnable then) {
+        wide[slot] = true;
+        List<CompletableFuture<?>> all = new ArrayList<>();
+        int cx = slotX(slot);
+        for (int x = (cx - r) >> 4; x <= (cx + r) >> 4; x++)
+            for (int z = -r >> 4; z <= (stage ? STAGE_Z + r : r) >> 4; z++) all.add(world.getChunkAtAsync(x, z).thenAccept(c -> c.addPluginChunkTicket(plugin)));
+        CompletableFuture.allOf(all.toArray(new CompletableFuture[0])).whenComplete((v, e) -> Bukkit.getScheduler().runTask(plugin, then));
+    }
+
+    private void releaseWide(int slot) {
+        wide[slot] = false;
+        int cx = slotX(slot);
+        for (int x = (cx - 112) >> 4; x <= (cx + 112) >> 4; x++)
+            for (int z = -112 >> 4; z <= (STAGE_Z + 112) >> 4; z++)
+                if (x < (cx - 58) >> 4 || x > (cx + 58) >> 4 || z < -58 >> 4 || z > 58 >> 4) world.removePluginChunkTicket(x, z, plugin);
     }
 
     private void saveLobbyY() {

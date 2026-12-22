@@ -297,6 +297,8 @@ def build_flow(reg, font, assets, pack):
     # ---------------- gemeinsam
     reg.bitmap('fs_black', fs_rect((0, 0, 0, 1)), 'title', -48, height=96)
     reg.bitmap('fs_white', fs_rect((1, 1, 1, 1)), 'title', -48, height=96)
+    for n in (35, 40, 50):   # Lichtblitze der Special-Arenen (blenden aus)
+        reg.bitmap('fs_white%d' % n, fs_rect((1, 1, 1, n / 100)), 'title', -48, height=96)
     reg.bitmap('title_band', band(), 'title', -21, height=30)
     reg.bitmap('title_glow', soft_glow(), 'title', -15, height=18)
     # ---------------- Runden-Start

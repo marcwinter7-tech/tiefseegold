@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/loch_himmel_5","particle":"mutationsarena:block/spezial/loch_himmel_5"},"elements":[{"from":[-16,8,-16],"to":[32,8,32],"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5},"faces":{"up":{"texture":"#t","uv":[0,0,16,16]}}}]}

@@ -26,6 +26,15 @@ public abstract class ArenaDesign {
     /** Bevorzugte Höhe der Startpunkte. */
     public int spawnY() { return 0; }
 
+    /** Kleinster Radius des Feuerrings. */
+    public double ringMin() { return 4.0; }
+    /** Special-Arena: selten, mit eigenem Intro, nie in der Rotation oder Arena-Wahl. */
+    public boolean special() { return false; }
+    /** Welthöhe von y = 0. Special-Arenen liegen tiefer, damit ihr Himmel unter der Wolkenschicht bleibt. */
+    public int baseY() { return 100; }
+    /** So weit reicht der Bau von der Mitte (für geladene Chunks, Biom, Aufräumen). */
+    public int reach() { return 58; }
+
     /** Spielerzeit (Ticks, 0..24000). */
     public long time() { return 6000; }
     /** "clear" oder "downfall". */

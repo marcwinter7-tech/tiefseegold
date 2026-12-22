@@ -32,6 +32,9 @@ public interface ArenaService {
 
     List<ArenaInfo> arenas();
 
+    /** Special-Arenen (selten, mit Intro; nicht in Rotation und Arena-Wahl). {@link #byId} findet sie auch. */
+    default List<ArenaInfo> specials() { return List.of(); }
+
     @Nullable ArenaInfo byId(String id);
 
     /** Nächste Arena der zufälligen Rotation: alle Arenen kommen einmal dran, bevor sich eine wiederholt; nie zweimal hintereinander. */

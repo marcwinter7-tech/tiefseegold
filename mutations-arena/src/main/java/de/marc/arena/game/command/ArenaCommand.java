@@ -22,7 +22,7 @@ import java.util.Locale;
 /** /arena &lt;start|stop|teams|skip|lobby|build|tp|list|give|mutations|verlassen&gt; */
 public final class ArenaCommand implements TabExecutor {
 
-    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "item", "effekt", "event", "goldhaufen", "naechste", "draft", "karten", "neonstadt", "drachenzitadelle", "lobbywechsel");
+    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "item", "effekt", "event", "intro", "goldhaufen", "naechste", "draft", "karten", "neonstadt", "drachenzitadelle", "lobbywechsel");
     private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen", "pack");
 
     private final GameManager manager;
@@ -62,7 +62,8 @@ public final class ArenaCommand implements TabExecutor {
                 new de.marc.arena.game.ui.AdminMenu(p, manager).open();
             }
             case "event" -> {
-                if (!(sender instanceof Player p)) return playerOnly(sender);
+                Player p = sender instanceof Player q ? q : args.length > 2 ? Bukkit.getPlayerExact(args[2]) : null;
+                if (p == null) return playerOnly(sender);
                 if (args.length < 2) { sender.sendMessage(Text.msg("<red>/arena event <" + String.join("|", de.marc.arena.arena.event.ArenaEvent.META.keySet()) + ">")); return true; }
                 var match = manager.match();
                 sender.sendMessage(Text.msg(match == null ? "<red>Es läuft kein Match." : match.adminEvent(p, args[1].toLowerCase(Locale.ROOT))));
@@ -107,11 +108,18 @@ public final class ArenaCommand implements TabExecutor {
             case "karten" -> { if (sender instanceof Player p) CatalogMenu.openDraw(p, manager); }
             case "naechste", "next" -> {
                 if (args.length < 2) { sender.sendMessage(Text.msg("<red>/arena naechste <id>")); return true; }
-                boolean ok = manager.arenas().forceNext(args[1]);
+                boolean ok = manager.arenas().byId(args[1]) != null;
+                if (ok) manager.admin().setForcedArena(manager.arenas().byId(args[1]).id());
                 sender.sendMessage(Text.msg(ok ? "<green>Nächste Arena: <white>" + manager.arenas().byId(args[1]).displayName()
                         : "<red>Unbekannte Arena. <gray>/arena list"));
             }
             case "build" -> build(sender, args);
+            case "intro" -> {   // Intro einer Special-Arena ansehen (/arena intro <id> [Spieler])
+                Player t = args.length > 2 ? Bukkit.getPlayerExact(args[2]) : sender instanceof Player p ? p : null;
+                ArenaInfo a = args.length < 2 || !manager.worldReady() ? null : manager.arenas().byId(args[1]);
+                if (t == null || a == null || !a.special()) { sender.sendMessage(Text.msg("<red>/arena intro <Special-Arena>")); return true; }
+                de.marc.arena.game.ui.IntroPreview.play(manager, t, a);
+            }
             case "drachenzitadelle", "zitadelle" -> {
                 if (!(sender instanceof Player p)) return true;
                 if (de.marc.arena.game.ui.CitadelPreview.get() != null) de.marc.arena.game.ui.CitadelPreview.get().open(p);
@@ -330,8 +338,11 @@ public final class ArenaCommand implements TabExecutor {
                 switch (sub) {
                     case "start" -> options.addAll(List.of("2v2", "ffa"));
                     case "solo" -> options.addAll(List.of("2v2", "ffa", "team"));
-                    case "build", "tp", "naechste" -> {
-                        if (manager.worldReady()) for (ArenaInfo a : manager.arenas().arenas()) options.add(a.id());
+                    case "build", "tp", "naechste", "intro" -> {
+                        if (manager.worldReady()) {
+                            for (ArenaInfo a : manager.arenas().arenas()) options.add(a.id());
+                            for (ArenaInfo a : manager.arenas().specials()) options.add(a.id());
+                        }
                         if (sub.equals("tp")) options.add("lobby");
                     }
                     case "pack" -> options.add("status");

@@ -22,7 +22,9 @@ import org.bukkit.event.inventory.ClickType;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Admin-Werkzeuge für Tests (im Match, im Solo-Training und im Testmodus). */
 public final class AdminMenu extends Menu {
@@ -145,20 +147,29 @@ public final class AdminMenu extends Menu {
         }
     }
 
+    /** 21 normale Arenen in drei Reihen, darunter die fünf Special-Arenen. */
+    private Map<Integer, ArenaInfo> arenaSlots() {
+        Map<Integer, ArenaInfo> out = new LinkedHashMap<>();
+        int i = 0;
+        for (ArenaInfo a : manager.arenas().arenas()) { if (i >= 27) break; out.put(9 + i++, a); }
+        i = 38;
+        for (ArenaInfo a : manager.arenas().specials()) { if (i > 42) break; out.put(i++, a); }
+        return out;
+    }
+
     private void renderArenas() {
         inventory.setItem(4, Items.of(Material.FILLED_MAP).name("<green>Nächste Arena").lore("<gray>Gilt einmal für die nächste Vorbereitung").hideAll().build());
         if (!manager.worldReady()) return;
-        List<ArenaInfo> list = manager.arenas().arenas();
         String forced = manager.admin().forcedArena();
-        int[] slots = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
-        for (int i = 0; i < list.size() && i < slots.length; i++) {
-            ArenaInfo a = list.get(i);
+        for (var e : arenaSlots().entrySet()) {
+            ArenaInfo a = e.getValue();
             boolean sel = a.id().equals(forced);
-            inventory.setItem(slots[i], Items.of(a.icon() == null ? Material.GRASS_BLOCK : a.icon())
-                    .name((sel ? "<green><bold>» " : "<white>") + a.displayName()).lore("<gray>" + a.description()).lore("<dark_gray>" + a.id())
-                    .glow(sel).hideAll().build());
+            var it = Items.of(a.icon() == null ? Material.GRASS_BLOCK : a.icon())
+                    .name((sel ? "<green><bold>» " : a.special() ? "<gradient:#FFE07A:#FF9E2C><bold>★ " : "<white>") + a.displayName()).lore("<gray>" + a.description());
+            if (a.special()) it.lore("<gold>Special-Arena <gray>mit eigenem Intro").lore("<white>Linksklick <gray>– als nächste Arena spielen").lore("<white>Rechtsklick <gray>– Intro jetzt ansehen");
+            inventory.setItem(e.getKey(), it.lore("<dark_gray>" + a.id()).glow(sel || a.special()).hideAll().build());
         }
-        inventory.setItem(40, Items.of(Material.HOPPER).name("<yellow>Keine Festlegung (Rotation)").glow(forced == null).build());
+        inventory.setItem(53, Items.of(Material.HOPPER).name("<yellow>Keine Festlegung (Zufall)").glow(forced == null).build());
     }
 
     // ------------------------------------------------------------------ Klicks
@@ -176,7 +187,7 @@ public final class AdminMenu extends Menu {
                 else if (slot == 40) forceDraft(null, type.isShiftClick());
             }
             case SIDES -> clickSides(slot, type);
-            case ARENAS -> clickArenas(slot);
+            case ARENAS -> clickArenas(slot, type);
         }
         if (viewer.isOnline() && isOpen()) render();
     }
@@ -240,18 +251,18 @@ public final class AdminMenu extends Menu {
         ok(s.displayName() + " <gray>hat jetzt <white>" + s.lives() + "<red>❤" + (s.eliminated() ? " <dark_gray>(ausgeschieden ab Rundenende)" : ""));
     }
 
-    private void clickArenas(int slot) {
+    private void clickArenas(int slot, ClickType type) {
         if (!manager.worldReady()) return;
-        if (slot == 40) { manager.admin().setForcedArena(null); ok("Nächste Arena: wieder Rotation."); return; }
-        int[] slots = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
-        List<ArenaInfo> list = manager.arenas().arenas();
-        for (int i = 0; i < slots.length && i < list.size(); i++) {
-            if (slots[i] == slot) {
-                manager.admin().setForcedArena(list.get(i).id());
-                ok("Nächste Arena: <white>" + list.get(i).displayName());
-                return;
-            }
+        if (slot == 53) { manager.admin().setForcedArena(null); ok("Nächste Arena: wieder Zufall."); return; }
+        ArenaInfo a = arenaSlots().get(slot);
+        if (a == null) return;
+        if (a.special() && type.isRightClick()) {
+            viewer.closeInventory();
+            IntroPreview.play(manager, viewer, a);
+            return;
         }
+        manager.admin().setForcedArena(a.id());
+        ok("Nächste Arena: <white>" + a.displayName());
     }
 
     // ------------------------------------------------------------------ Aktionen
