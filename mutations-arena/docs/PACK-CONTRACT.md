@@ -44,14 +44,13 @@ Fehlt ein Name, muss das Plugin ohne Absturz weiterlaufen (Element weglassen).
 
 ### Pflicht-Glyphen (Namen exakt so)
 Draft (6-Reihen-Kiste, 54 Slots; Karte i belegt Spalten 3i..3i+2 in Reihen 0..4, Reihe 5 = Leiste):
-- `draft_bg` – Hintergrund (dunkles Pixel-Panel, Kopfzeilen-Bereich, Leiste unten).
+- `draft_bg` – Kartenfenster und breites Textfeld (304 px) in einem Bild; `draft_bar_0..2` – Farbstreifen am Kartentext (weiß, wird eingefärbt).
 - `card_back`, `card_back_charge_3`, `card_back_charge_4`, `card_back_charge_5` (Rückseite, aufgeladen je Farbe).
 - `card_frame_0` … `card_frame_5` (Vorderseite je Seltenheit, inkl. Bildfeld, Seltenheitsband, Name-Feld).
 - `card_frame_4_a`…`card_frame_4_d`, `card_frame_5_a`…`card_frame_5_d` – 4 Bilder des umlaufenden Randes (Animation).
-- `card_burst_2` … `card_burst_5` (Lichtring beim Aufdecken), `card_selected` (heller Auswahlrand), `card_dim` (Abdunkeln).
-- `badge_active`, `badge_passive` (AKTIV mit Blitz / PASSIV gestrichelt mit ∞), `pips_1` … `pips_6` (Sterne/Punkte).
-- `rays_4`, `rays_5` (große Lichtstrahlen hinter allen Karten, weich auslaufend; `_a`…`_d` = 4 Drehstufen).
-- `timer_0` … `timer_20` (Timer-Leiste in 21 Füllstufen, ab Stufe ≤4 rot), `reroll_on`, `reroll_off`.
+- `card_glow_4` … `card_glow_10` (sanftes Leuchten hinter der besten Karte), `card_selected` (heller Auswahlrand), `card_dim` (Abdunkeln).
+- `pips_1` … `pips_11` (Sterne/Zeichen je Seltenheit). Zeilen `card_name(_2)`, `card_name_mid`, `card_kind`, `draft_head`, `draft_n0..2` (Name), `draft_t0..2_0/1` (Beschreibung).
+- `timer_0` … `timer_34` (Zeitleiste über die ganze Breite, letztes Fünftel rot), `reroll_on`, `reroll_off`.
 Shop (6-Reihen-Kiste): Reihe 0 Spalten 0–6 = 7 Kategorien, Spalte 8 = Gold; Reihen 1–4 Spalten 0–5 = Waren
 (24 Felder); Spalten 6–8 Reihen 1–3 = Detailfeld (Spalte 7 Reihe 1 = großes Item), Reihe 4 Spalten 6–7 = Kaufen,
 Spalte 8 = Verkaufen; Reihe 5 = Ausrüstung (0 Waffe, 1 Fernkampf, 2–5 Rüstung, 6–8 Talismane).

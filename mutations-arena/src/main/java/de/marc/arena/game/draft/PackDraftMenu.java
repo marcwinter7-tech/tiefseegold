@@ -14,7 +14,6 @@ import de.marc.arena.game.ui.Menu;
 import de.marc.arena.game.util.Items;
 import de.marc.arena.game.util.Text;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -27,9 +26,10 @@ import java.util.List;
 
 /**
  * Draft in der Pack-Optik (Variante A „Kartentisch“, docs/design/DRAFT-DESIGN.md):
- * Hintergrund, Karten, Strahlen und Timer sind Bild-Glyphen im Menütitel, animiert über
- * {@code InventoryView#setTitle(String)} ohne Neuöffnen. Klickflächen sind unsichtbare Items mit Tooltip.
- * Karte k belegt die Spalten 3k..3k+2 in den Reihen 0..4, Reihe 5 ist die Leiste.
+ * Hintergrund, Karten, Texte und Timer sind Bild-Glyphen im Menütitel, animiert über
+ * {@code InventoryView#setTitle(String)} ohne Neuöffnen. Klickflächen sind unsichtbare Items ohne Tooltip.
+ * Karte k belegt die Spalten 3k..3k+2 in den Reihen 0..4, Reihe 5 ist die Leiste. Darunter steht im breiten Feld
+ * zu jeder Karte ihr Text. Er ist bewusst nicht anklickbar: die Slots des Spielerinventars liegen versetzt zu den Zeilen.
  */
 public final class PackDraftMenu extends Menu implements DraftView {
 
@@ -272,6 +272,8 @@ public final class PackDraftMenu extends Menu implements DraftView {
     private void tick() {
         if (!isOpen()) { cancel(); return; }
         age++;
+        // Nach der Wahl vergibt das Match das Inventar neu: bis zum Schließen weglegen, sonst liegt es über den Texten
+        if (picked >= 0 && !viewer.getInventory().isEmpty()) { stash = null; stashItems(); }
         for (Step s : new ArrayList<>(steps)) {
             if (s.at() <= age) {
                 steps.remove(s);
@@ -392,21 +394,22 @@ public final class PackDraftMenu extends Menu implements DraftView {
         DraftOffer offer = ap.draft();
 
         t.glyph("draft_bg", g.pos("draft_bg", "draft_bg_x", -10) + qx);
-        // Lichtstrahlen hinter allen Karten (Legendär/Mythisch offen)
-        int rk = raysCard(cards);
-        if (rk >= 0) cardGlyph(t, anim("rays_" + cards.get(rk).rarity().ordinal(), cards.get(rk).rarity().ordinal() == 6 ? 5 : 3), rk, qx);
-        // Kopfzeile + Restzeit (Vanilla-Zeile des Menütitels)
-        if (offer != null && g.line("title") != null) {
-            t.color("§7");
-            t.text("title", "Draft " + offer.number() + "/" + match.config().draftRounds.size(), 8 + qx);
+        // sanftes Leuchten hinter der besten offenen Karte (ab Legendär)
+        int best = bestCard(cards);
+        if (best >= 0) cardGlyph(t, "card_glow_" + cards.get(best).rarity().ordinal(), best, qx);
+        // Kopfzeile + Restzeit
+        if (offer != null) {
+            t.color("§f");
+            t.text("draft_head", "Draft " + offer.number() + "/" + match.config().draftRounds.size(), 5 + qx);
+            int right = g.layoutInt("timer_text_right", 171) + 1 + qx;   // letzter Buchstabenabstand zählt nicht mit
             if (match.waitingForReady()) {
                 int[] rc = match.readyCount();
                 t.color("§a");
-                t.textRight("title", "Bereit " + rc[0] + "/" + rc[1], g.layoutInt("timer_text_right", 117) + qx);
+                t.textRight("draft_head", "Bereit " + rc[0] + "/" + rc[1], right);
             } else if (match.phase() == Phase.PREPARATION) {
                 int secs = match.phaseSecondsLeft();
                 t.color(secs <= 10 ? "§c" : "§6");
-                t.textRight("title", secs + " s", g.layoutInt("timer_text_right", 117) + qx);
+                t.textRight("draft_head", secs + " s", right);
             }
             t.white();
         }
@@ -426,21 +429,25 @@ public final class PackDraftMenu extends Menu implements DraftView {
                 continue;
             }
             cardGlyph(t, tier >= 4 ? anim("card_frame_" + tier, 3) : "card_frame_" + tier, k, qx);
-            cardGlyph(t, m.kind() == MutationKind.ACTIVE ? "badge_active" : "badge_passive", k, qx);
             cardGlyph(t, "pips_" + m.rarity().tier(), k, qx);
             cardName(t, m, cardCx(k) + qx);
+            t.color(hex(COLORS[tier]));
+            t.textCentered("card_kind", kind(m), cardCx(k) + qx);
+            t.white();
             if (picked >= 0) cardGlyph(t, picked == k ? "card_selected" : "card_dim", k, qx);
         }
 
+        for (int k = 0; k < 3 && k < cards.size(); k++) if (phase[k] == OPEN) cardText(t, cards.get(k), k, qx);
+
         // Leiste: Timer + Reroll + Status
         String timer = "timer_" + timerStage();
-        t.glyph(timer, g.pos(timer, "timer_x", 120) + qx);
+        t.glyph(timer, g.pos(timer, "timer_x", 3) + qx);
         String reroll = canReroll() ? "reroll_on" : "reroll_off";
         t.glyph(reroll, g.pos(reroll, "reroll_x", 7) + qx);
         Glyphs.Line st = g.line("draft_status");
         if (st != null) {
-            String status = picked >= 0 ? "Gewählt!" : !ready ? "Aufdecken …" : "Karte wählen!";
-            int sx = g.layoutInt("draft_status_x", 84);
+            String status = picked >= 0 ? "Gewählt!" : !ready ? "Aufdecken …" : "Karte anklicken";
+            int sx = g.layoutInt("draft_status_x", 86);
             status = fit(st, status, g.layoutInt("draft_status_right", 170) - sx);
             t.color(picked >= 0 ? "§a" : "§7");
             t.text("draft_status", status, sx + qx);
@@ -452,20 +459,113 @@ public final class PackDraftMenu extends Menu implements DraftView {
         return t.build();
     }
 
+    /** Seltenheitsfarben wie im Pack (style.RAR_COL). */
+    private static final int[] COLORS = {0xC9CED6, 0x5BD16B, 0x4F8DFF, 0xB067FF, 0xFFB13B, 0xFF3B6B, 0x8BFF3A, 0x4DFFF3,
+            0xFFE9A8, 0xFF62D4, 0x4FE0AE};
+    private static final int TEXT = 0xC4BED6, NUMBER = 0xFFFFFF, MUTED = 0x8E86A6, OFF = 0x4A4458;
+
+    /** Legacy-Farbcode für eine beliebige Farbe (§x§r§r§g§g§b§b). */
+    private static String hex(int rgb) {
+        StringBuilder sb = new StringBuilder("§x");
+        for (char c : String.format("%06x", rgb).toCharArray()) sb.append('§').append(c);
+        return sb.toString();
+    }
+
+    private static String kind(Mutation m) {
+        return m.kind() == MutationKind.ACTIVE ? "Aktiv · " + m.cooldownSeconds() + " s" : "Passiv";
+    }
+
+    /** Zeile im breiten Feld: Name, Seltenheit und Art, darunter die Beschreibung (Zahlen weiß). */
+    private void cardText(GlyphString t, Mutation m, int k, int dx) {
+        boolean off = picked >= 0 && picked != k;
+        String color = hex(off ? OFF : COLORS[m.rarity().ordinal()]);
+        int x = g.layoutInt("draft_text_x", -52) + dx, w = g.layoutInt("draft_text_w", 282);
+        t.color(color);
+        menuGlyph(t, "draft_bar_" + k, dx);
+        t.text("draft_n" + k, m.name(), x);
+        t.color(hex(off ? OFF : MUTED));
+        t.textRight("draft_n" + k, (m.requiresAlly() ? "Team · " : "") + m.rarity().displayName() + " · " + kind(m), x + w);
+        List<String> lines = wrap(TEXTS.getOrDefault(m.name(), m.description().replaceAll("<[^>]*>", "")), g.line("draft_t" + k + "_0"), w);
+        for (int i = 0; i < lines.size() && i < 2; i++) {
+            String line = "draft_t" + k + "_" + i;
+            int cx = x;
+            for (String[] part : numbers(lines.get(i))) {
+                t.color(hex(off ? OFF : part[1] == null ? TEXT : NUMBER));
+                cx += t.text(line, part[0].replace('\u00a0', ' '), cx);
+            }
+        }
+        t.white();
+    }
+
+    /** Umbruch an Leerzeichen (gleiche Regel wie tools/pack-src/draft_texts.py, das die Länge prüft). */
+    private static List<String> wrap(String text, Glyphs.Line line, int max) {
+        List<String> out = new ArrayList<>();
+        String cur = "";
+        // Zahl und Einheit („20 %“, „3 s“) bleiben zusammen
+        for (String word : text.replaceAll("(?<=\\d) (?=(%|s)(\\W|$))", "\u00a0").split(" ")) {
+            String next = cur.isEmpty() ? word : cur + " " + word;
+            if (!cur.isEmpty() && line != null && line.width(next.replace('\u00a0', ' ')) > max) {
+                out.add(cur);
+                cur = word;
+            } else cur = next;
+        }
+        out.add(cur);
+        return out;
+    }
+
+    /** Zerlegt eine Zeile in Stücke {Text, Marke}; Marke ist null, außer das Stück ist ein Wort mit Zahl. */
+    private static List<String[]> numbers(String line) {
+        List<String[]> out = new ArrayList<>();
+        StringBuilder plain = new StringBuilder();
+        for (String word : line.split("(?<= )")) {
+            if (word.chars().noneMatch(Character::isDigit)) { plain.append(word); continue; }
+            if (!plain.isEmpty()) { out.add(new String[]{plain.toString(), null}); plain.setLength(0); }
+            out.add(new String[]{word, "zahl"});
+        }
+        if (!plain.isEmpty()) out.add(new String[]{plain.toString(), null});
+        return out;
+    }
+
+    /** Name → Kurzfassung für die langen Beschreibungen (draft-texts.txt). */
+    private static final java.util.Map<String, String> TEXTS = loadTexts();
+
+    private static java.util.Map<String, String> loadTexts() {
+        java.util.Map<String, String> map = new java.util.HashMap<>();
+        for (String line : resource("draft-texts.txt")) {
+            int i = line.indexOf('|');
+            if (i > 0 && line.charAt(0) != '#') map.put(line.substring(0, i), line.substring(i + 1).trim());
+        }
+        return map;
+    }
+
+    private static String[] resource(String name) {
+        try (java.io.InputStream in = PackDraftMenu.class.getClassLoader().getResourceAsStream(name)) {
+            return in == null ? new String[0] : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\R");
+        } catch (java.io.IOException e) {
+            return new String[0];
+        }
+    }
+
     /** Name auf der Karte: eine Zeile, sonst zwei Zeilen, sonst klein (ein/zwei Zeilen), sonst gekürzt. */
     private void cardName(GlyphString t, Mutation m, int cx) {
         String name = m.name();
-        int max = Math.max(g.layoutInt("card_name_max_width", g.layoutInt("card_name_max", cardW() - 8)), cardW() - 6);
-        String color = PackItems.legacy(m.rarity());
-        t.color(color);
+        int max = g.layoutInt("card_name_max_width", cardW() - 4) + 1;   // letzter Buchstabenabstand zählt nicht mit
+        t.color("§f");
         try {
             // 1) normale Größe, eine Zeile
-            if (fits("card_name", name, max)) { t.textCentered("card_name", name, cx); return; }
+            if (fits("card_name", name, max)) { t.textCentered("card_name_mid", name, cx); return; }
             // 2) festgelegte Trennstelle (Wortfuge, card-name-breaks.txt): normal, sonst klein
             String[] fixed = BREAKS.get(name);
             if (fixed != null) {
                 if (g.line("card_name_2") != null && fits("card_name", fixed[0], max) && fits("card_name_2", fixed[1], max)) {
                     t.textCentered("card_name", fixed[0], cx);
+                    t.textCentered("card_name_2", fixed[1], cx);
+                    return;
+                }
+                // passt nur der Trennstrich nicht mehr, entfällt er (der ganze Name steht unten im Text)
+                String bare = fixed[0].endsWith("-") ? fixed[0].substring(0, fixed[0].length() - 1) : fixed[0];
+                if (fits("card_name", bare, max) && fits("card_name_2", fixed[1], max)) {
+                    t.textCentered("card_name", bare, cx);
                     t.textCentered("card_name_2", fixed[1], cx);
                     return;
                 }
@@ -538,16 +638,12 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
     private static java.util.Map<String, String[]> loadBreaks() {
         java.util.Map<String, String[]> map = new java.util.HashMap<>();
-        try (java.io.InputStream in = PackDraftMenu.class.getClassLoader().getResourceAsStream("card-name-breaks.txt")) {
-            if (in == null) return map;
-            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
-                if (line.isBlank() || line.startsWith("#")) continue;
-                String[] p = line.split("\\|");
-                if (p.length != 3) continue;
-                boolean atSpace = p[0].length() > p[1].length() && p[0].charAt(p[1].length()) == ' ';
-                map.put(p[0], new String[]{atSpace ? p[1] : p[1] + "-", p[2]});
-            }
-        } catch (java.io.IOException ignored) {
+        for (String line : resource("card-name-breaks.txt")) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] p = line.split("\\|");
+            if (p.length != 3) continue;
+            boolean atSpace = p[0].length() > p[1].length() && p[0].charAt(p[1].length()) == ' ';
+            map.put(p[0], new String[]{atSpace ? p[1] : p[1] + "-", p[2]});
         }
         return map;
     }
@@ -557,18 +653,6 @@ public final class PackDraftMenu extends Menu implements DraftView {
         return l != null && l.width(text) <= max;
     }
 
-    /** Teilt am Leerzeichen (oder Bindestrich) nahe der Mitte. */
-    private static String[] split(String name) {
-        int best = -1;
-        for (int i = 0; i < name.length(); i++) {
-            char c = name.charAt(i);
-            if ((c == ' ' || c == '-') && (best < 0 || Math.abs(i - name.length() / 2) < Math.abs(best - name.length() / 2))) best = i;
-        }
-        if (best <= 0) return null;
-        boolean dash = name.charAt(best) == '-';
-        return new String[]{name.substring(0, dash ? best + 1 : best).trim(), name.substring(best + 1).trim()};
-    }
-
     private static String fit(Glyphs.Line line, String text, int max) {
         if (line.width(text) <= max) return text;
         String s = text;
@@ -576,7 +660,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         return s.trim() + ".";
     }
 
-    private int raysCard(List<Mutation> cards) {
+    private int bestCard(List<Mutation> cards) {
         int best = -1;
         for (int k = 0; k < 3 && k < cards.size(); k++) {
             int tier = cards.get(k).rarity().ordinal();
@@ -588,8 +672,9 @@ public final class PackDraftMenu extends Menu implements DraftView {
     }
 
     private int timerStage() {
-        if (match.phase() != Phase.PREPARATION) return 20;
-        return Math.max(0, Math.min(20, Math.round(match.phaseProgress() * 20f)));
+        int n = g.layoutInt("timer_steps", 34);
+        if (match.phase() != Phase.PREPARATION) return n;
+        return Math.max(0, Math.min(n, Math.round(match.phaseProgress() * n)));
     }
 
     private boolean canReroll() {
@@ -618,41 +703,19 @@ public final class PackDraftMenu extends Menu implements DraftView {
             int col = k * 3;
             if (k >= cards.size()) continue;
             Mutation m = cards.get(k);
-            ItemStack face;
-            if (phase[k] != OPEN) {
-                face = PackItems.leer(Text.name("<gray>Karte wird aufgedeckt …"), List.of(), null);
-            } else {
-                face = PackItems.leer(Text.name(CardRenderer.title(m)), lore(m, k), PackItems.rarityStyle(m.rarity()));
-            }
+            ItemStack face = quiet(PackItems.leer(Component.empty(), List.of(), null));   // der Text steht unten im Fenster
             for (int row = 0; row < 5; row++) for (int c = 0; c < 3; c++) inventory.setItem(row * 9 + col + c, face);
             if (phase[k] == OPEN) {
-                ItemStack icon = Items.of(m.icon()).name(CardRenderer.title(m)).lore(lore(m, k))
-                        .glow(m.rarity().ordinal() >= Rarity.EPIC.ordinal()).hideAll().build();
-                inventory.setItem(9 + col + 1, PackItems.styled(icon, PackItems.rarityStyle(m.rarity())));
+                inventory.setItem(9 + col + 1, quiet(Items.of(m.icon())
+                        .glow(m.rarity().ordinal() >= Rarity.EPIC.ordinal()).hideAll().build()));
             }
         }
         renderBar();
     }
 
-    private List<Component> lore(Mutation m, int k) {
-        List<Component> l = new ArrayList<>();
-        Rarity r = m.rarity();
-        l.add(Text.lore(Text.stars(r) + "  " + Text.color(r) + "<bold>" + r.displayName().toUpperCase(java.util.Locale.GERMANY)));
-        if (m.kind() == MutationKind.ACTIVE) {
-            l.add(Text.lore("<#F4F1FA><bold>⚡ AKTIV</bold> <dark_gray>· <gray>⌚ Abklingzeit <white><bold>" + m.cooldownSeconds() + " s"));
-        } else {
-            l.add(Text.lore("<#C9C2DC>∞ PASSIV <dark_gray>· <gray>wirkt immer"));
-        }
-        l.add(Component.empty());
-        l.addAll(Text.wrap(PackItems.highlightNumbers(m.description()), 34, NamedTextColor.GRAY));
-        if (m.requiresAlly()) l.add(Text.lore("<light_purple>Team-Mutation"));
-        if (m.kind() == MutationKind.ACTIVE) l.add(Text.lore("<dark_gray>Fähigkeits-Item in der Hotbar (Rechtsklick)"));
-        l.add(Component.empty());
-        if (picked == k) l.add(Text.lore("<green><bold>✔ GEWÄHLT"));
-        else if (picked >= 0) l.add(Text.lore("<dark_gray>Nicht gewählt"));
-        else if (!ready) l.add(Text.lore("<gray>Karten werden aufgedeckt …"));
-        else l.add(Text.lore(Text.color(r) + "<bold>» WÄHLEN «</bold> <gray>(Klick)"));
-        return l;
+    private static ItemStack quiet(ItemStack item) {
+        item.editMeta(meta -> meta.setHideTooltip(true));
+        return item;
     }
 
     private void renderBar() {
@@ -672,9 +735,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         tl.add(Text.lore("<gray>Wer nicht wählt, bekommt eine zufällige Karte."));
         ItemStack timer = PackItems.leer(Text.name("<#FFB13B>Draft " + offer.number() + "/" + match.config().draftRounds.size()), tl, null);
         // Mitte der Leiste ohne Tooltip: dort steht der Mauszeiger beim Öffnen und würde die Karten verdecken
-        ItemStack quiet = timer.clone();
-        quiet.editMeta(meta -> meta.setHideTooltip(true));
-        inventory.setItem(49, quiet);
+        inventory.setItem(49, quiet(timer.clone()));
         inventory.setItem(50, timer);
         // Status + eigene Mutationen (Spalten 6–7)
         List<Component> sl = new ArrayList<>();

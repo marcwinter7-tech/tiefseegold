@@ -10,13 +10,10 @@ import de.marc.arena.game.pack.PackService;
 import de.marc.arena.game.util.Text;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Color;
-import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.meta.FireworkMeta;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -357,10 +354,8 @@ public final class DraftService {
         }
     }
 
-    /** Secret: Blitzschlag (nur Effekt), Prisma-Säule aus Partikeln, Regenbogen-Feuerwerk – für alle sichtbar. */
+    /** Secret: Prisma-Säule aus Partikeln – wie der Klang nur für den Zieher selbst. */
     private void secretSpectacle(Player player) {
-        Location base = player.getLocation();
-        player.getWorld().strikeLightningEffect(base);
         int[] cols = {0xFF6BD5, 0xFFE14D, 0x7CFF8A, 0x4DFFF3, 0x8B7BFF};
         final int[] step = {0};
         match.plugin().getServer().getScheduler().runTaskTimer(match.plugin(), task -> {
@@ -370,30 +365,15 @@ public final class DraftService {
             for (int i = 0; i < 5; i++) {
                 double a = step[0] * 0.35 + i * Math.PI * 2 / 5;
                 for (int h = 0; h < 6; h++)
-                    player.getWorld().spawnParticle(Particle.DUST, l.clone().add(Math.cos(a + h * 0.3) * 1.2, 0.3 + h * 0.6 + (step[0] % 10) * 0.05, Math.sin(a + h * 0.3) * 1.2),
+                    player.spawnParticle(Particle.DUST, l.clone().add(Math.cos(a + h * 0.3) * 1.2, 0.3 + h * 0.6 + (step[0] % 10) * 0.05, Math.sin(a + h * 0.3) * 1.2),
                             1, 0, 0, 0, 0, new Particle.DustOptions(Color.fromRGB(cols[i]), 1.6f));
             }
             if (step[0] % 8 == 0) {
-                player.getWorld().spawnParticle(Particle.END_ROD, l.clone().add(0, 1, 0), 30, 0.3, 3, 0.3, 0.05);
-                try {
-                    Firework fw = player.getWorld().spawn(l.clone().add(0, 2.5, 0), Firework.class, f -> {
-                        FireworkMeta meta = f.getFireworkMeta();
-                        meta.addEffect(FireworkEffect.builder().with(FireworkEffect.Type.STAR)
-                                .withColor(Color.fromRGB(cols[step[0] / 8 % 5]), Color.fromRGB(cols[(step[0] / 8 + 2) % 5]))
-                                .withFade(Color.WHITE).flicker(true).trail(true).build());
-                        meta.setPower(0);
-                        f.setFireworkMeta(meta);
-                    });
-                    fw.detonate();
-                } catch (Exception ignored) {}
+                player.spawnParticle(Particle.END_ROD, l.clone().add(0, 1, 0), 30, 0.3, 3, 0.3, 0.05);
             }
         }, 1L, 2L);
-        for (ArenaPlayer other : match.players()) {
-            Player p = other.player();
-            if (p == null) continue;
-            if (PackService.active(p)) PackService.sound(p, "draft.secret.boom", 0.8f, 1f);
-            else p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.6f);
-        }
+        if (PackService.active(player)) PackService.sound(player, "draft.secret.boom", 0.8f, 1f);
+        else player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.6f);
     }
 
     /**
@@ -423,9 +403,9 @@ public final class DraftService {
         }
         if (!pack) player.playSound(loc, Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f + r.ordinal() * 0.08f);
         else if (!(player.getOpenInventory().getTopInventory().getHolder() instanceof PackDraftMenu)) PackService.sound(player, r.ordinal() >= 4 ? "draft.pick." + r.ordinal() : "draft.pick", 1f, 1f);
-        player.getWorld().spawnParticle(Particle.ENCHANT, loc, 40 + r.ordinal() * 20, 0.6, 0.8, 0.6, 1);
+        player.spawnParticle(Particle.ENCHANT, loc, 40 + r.ordinal() * 20, 0.6, 0.8, 0.6, 1);
         if (r == Rarity.EPIC) {
-            player.getWorld().spawnParticle(Particle.WITCH, loc, 40, 0.5, 0.8, 0.5, 0.05);
+            player.spawnParticle(Particle.WITCH, loc, 40, 0.5, 0.8, 0.5, 0.05);
             if (!pack) player.playSound(loc, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 0.7f);
         }
         if (r.ordinal() >= Rarity.LEGENDARY.ordinal()) {
@@ -436,42 +416,30 @@ public final class DraftService {
             announce(ap, m, Text.styled(r, "<bold>" + Text.badge(r) + "</bold>"));
             if (secret) secretSpectacle(player);
             if (divine) {
-                player.getWorld().strikeLightningEffect(player.getLocation());
-                for (int h = 0; h < 30; h++) player.getWorld().spawnParticle(Particle.END_ROD, loc.clone().add(0, h * 0.4, 0), 3, 0.25, 0.1, 0.25, 0.01);
+                for (int h = 0; h < 30; h++) player.spawnParticle(Particle.END_ROD, loc.clone().add(0, h * 0.4, 0), 3, 0.25, 0.1, 0.25, 0.01);
             }
             if (r == Rarity.GLITCH) {
-                player.getWorld().spawnParticle(Particle.DUST, loc, 70, 0.9, 1.1, 0.9, 0, new Particle.DustOptions(Color.fromRGB(0x35F2FF), 1.5f));
-                player.getWorld().spawnParticle(Particle.DUST, loc, 70, 0.9, 1.1, 0.9, 0, new Particle.DustOptions(Color.fromRGB(0xFF3EC8), 1.5f));
-                player.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, loc, 40, 0.8, 1, 0.8, 0.2);
+                player.spawnParticle(Particle.DUST, loc, 70, 0.9, 1.1, 0.9, 0, new Particle.DustOptions(Color.fromRGB(0x35F2FF), 1.5f));
+                player.spawnParticle(Particle.DUST, loc, 70, 0.9, 1.1, 0.9, 0, new Particle.DustOptions(Color.fromRGB(0xFF3EC8), 1.5f));
+                player.spawnParticle(Particle.ELECTRIC_SPARK, loc, 40, 0.8, 1, 0.8, 0.2);
                 return;
             }
             if (r == Rarity.EVOLUTION) {
-                player.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, loc, 60, 0.9, 1.1, 0.9, 0);
-                player.getWorld().spawnParticle(Particle.CHERRY_LEAVES, loc.clone().add(0, 1.4, 0), 40, 1, 0.4, 1, 0);
+                player.spawnParticle(Particle.HAPPY_VILLAGER, loc, 60, 0.9, 1.1, 0.9, 0);
+                player.spawnParticle(Particle.CHERRY_LEAVES, loc.clone().add(0, 1.4, 0), 40, 1, 0.4, 1, 0);
                 return;
             }
             if (cursed) {
-                player.getWorld().spawnParticle(Particle.SOUL, loc, 60, 0.6, 1.0, 0.6, 0.04);
-                player.getWorld().spawnParticle(Particle.DUST, loc, 120, 0.8, 1.2, 0.8, 0, new Particle.DustOptions(Color.fromRGB(0x8BFF3A), 1.4f));
-                player.getWorld().spawnParticle(Particle.SQUID_INK, loc, 40, 0.5, 0.8, 0.5, 0.02);
+                player.spawnParticle(Particle.SOUL, loc, 60, 0.6, 1.0, 0.6, 0.04);
+                player.spawnParticle(Particle.DUST, loc, 120, 0.8, 1.2, 0.8, 0, new Particle.DustOptions(Color.fromRGB(0x8BFF3A), 1.4f));
+                player.spawnParticle(Particle.SQUID_INK, loc, 40, 0.5, 0.8, 0.5, 0.02);
                 return;
             }
-            player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, loc, 120, 0.6, 1, 0.6, 0.5);
+            player.spawnParticle(Particle.TOTEM_OF_UNDYING, loc, 120, 0.6, 1, 0.6, 0.5);
             if (mythic) {
-                player.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, loc, 80, 0.8, 1.2, 0.8, 0.05);
-                player.getWorld().spawnParticle(Particle.END_ROD, loc, 60, 0.4, 1.5, 0.4, 0.15);
+                player.spawnParticle(Particle.SOUL_FIRE_FLAME, loc, 80, 0.8, 1.2, 0.8, 0.05);
+                player.spawnParticle(Particle.END_ROD, loc, 60, 0.4, 1.5, 0.4, 0.15);
             }
-            try {
-                Firework fw = player.getWorld().spawn(player.getLocation().add(0, 1.5, 0), Firework.class, f -> {
-                    FireworkMeta meta = f.getFireworkMeta();
-                    meta.addEffect(FireworkEffect.builder().with(mythic ? FireworkEffect.Type.STAR : FireworkEffect.Type.BALL_LARGE)
-                            .withColor(mythic ? Color.fromRGB(0xFF2D55) : Color.ORANGE, mythic ? Color.PURPLE : Color.YELLOW)
-                            .withFade(Color.WHITE).flicker(true).trail(true).build());
-                    meta.setPower(0);
-                    f.setFireworkMeta(meta);
-                });
-                fw.detonate();
-            } catch (Exception ignored) {}
         }
     }
 }

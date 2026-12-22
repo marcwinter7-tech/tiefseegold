@@ -1,0 +1,57 @@
+# Kurzfassungen für das Draft-Fenster (Name|Text). Nur für Mutationen, deren volle Beschreibung nicht in zwei Zeilen
+# normaler Schrift passt; Museum, Hotbar und Statistik zeigen weiter den ganzen Text. Zahlen müssen zur Beschreibung
+# passen – tools/pack-src/draft_texts.py prüft Länge und Zahlen bei jedem Pack-Bau.
+Gezeitenbrecher|Dreizack +20 % Schaden. Geworfen löst er eine Flutwelle aus: 2 Schaden in 2,5 Blöcken.
+Giftwolke|5 s Giftwolke (Radius 4): Gegner darin erleiden 1 Schaden pro Sekunde und sind langsamer.
+Geteiltes Leid|Partner in 12 Blöcken: 12 % weniger Schaden, und harte Treffer gegen dich heilen ihn um 1.
+Statische Ladung|Jeder 5. Treffer: 3 wahrer Schaden und ein Funke auf einen weiteren Gegner (6 Blöcke, 2 Schaden).
+Partnertausch|Tausche den Platz mit dem Partner (30 Blöcke). Beide nehmen 2 s lang 25 % weniger Schaden.
+Funkenschlag|+8 % Krit-Chance. Krits machen 2 Schaden extra, auch an einem zweiten Gegner in 6 Blöcken.
+Kristallpanzer|Alle 12 s: Der nächste Treffer macht 60 % weniger und trifft Gegner in 3 Blöcken mit 2 Schaden.
+Eiserner Wille|Unter 40 % Leben: schlechte Effekte weg und 4 s lang 30 % weniger Schaden (alle 25 s).
+Säureregen|4 s Säure am Zielort (Radius 4): 1,2 Schaden pro halber Sekunde, keine Heilung darin.
+Kugelblitz|Schwebt 5 s auf den nächsten Gegner zu: 1,5 Schaden pro halber Sekunde in 3 Blöcken.
+Hexenkessel|Zufälliger Trank: 6 Leben, 25 % Schaden, 35 % Tempo, 30 % Schutz (je 6 s) oder 3 s unsichtbar.
+Kettenblitz|Krits lösen einen Kettenblitz aus: 3 wahrer Schaden an jedem Gegner in 8 Blöcken (alle 2 s).
+Nekromant|Alle 20 s ein Zombie (12 Leben, 3 Schaden, max. 2). Getötete Gegner werden starke Diener.
+Zeitblase|4 s Zeitblase (Radius 7): Gegner sind stark verlangsamt, ihre Projektile kriechen.
+Feuerball|Explosion mit bis zu 6 Schaden (Radius 3), Rückstoß und 3 s Brand. Keine Blockschäden.
+Schattensprung|Springe hinter einen Gegner (15 Blöcke). Dein nächster Treffer in 3 s macht +50 % Schaden.
+Sonnenlanze|Lade 1 s auf (verlangsamt), dann ein Strahl (25 Blöcke): 7 Schaden an allen auf der Linie.
+Bastion|5 s lang 60 % weniger Schaden, 50 % langsamer. Danach 50 % des Abgefangenen (mind. 2) in 5 Blöcken.
+Seelenband|6 s lang: du und dein Partner nehmt 30 % weniger Schaden und heilt 1 pro Sekunde (max. 12 Blöcke).
+Phönixasche|1× pro Runde: Statt zu sterben explodierst du (5 Schaden, Radius 5) und lebst mit 50 % weiter.
+Letztes Gefecht|1× pro Runde: Statt zu sterben 4 s unverwundbar, +50 % Schaden. Nur ein Kill rettet dich (8 Leben).
+Seelenernte|Kills setzen Abklingzeiten zurück, dauerhaft +5 % Schaden (max. 25 %). Assists: 5 s kürzer.
+Drachenblut|+8 Max. Leben, immun gegen Feuer und Lava (nicht Feuerring). Treffer setzen 2 s in Brand.
+Zeitschleife|1× pro Runde: Statt zu sterben springst du 4 s zurück, mit dem Leben von damals (mind. 6).
+Meteor|Schlägt nach 1,5 s ein (40 Blöcke): bis zu 10 Schaden, Radius 4, schleudert hoch und brennt.
+Seelentausch|Tausche deinen Lebens-Anteil mit einem Gegner (20 Blöcke). Nur, wenn er mehr Leben hat.
+Sternenschritt|3 Teleports (je 10 Blöcke) in 6 s. Jeder macht eine Explosion: 3 Schaden (Radius 2,5).
+Todesurteil|Markiere einen Gegner (20 Blöcke) für 5 s. Danach trifft ihn 50 % deines Schadens erneut (wahr).
+Riese|Doppelt so groß: +16 Max. Leben, +40 % Nahkampf, kein Rückstoß. Nachteil: −15 % Tempo, kein Ausweichen.
+Mondgravitation|60 % weniger Schwerkraft für alle, auch dich. Du: +60 % Rückstoß, kein Fallschaden.
+Blutmond|+40 % Lebensraub, +15 % Schaden. Nachteil: Im Kampf −0,5 Leben pro Sekunde (nie unter 1).
+Seuchenträger|Treffer infizieren: −1 Leben pro Sekunde, keine Heilung, steckt an (3 Blöcke). Nachteil: −4 Max. Leben.
+Doppelgänger|Jede Runde kämpft ein Klon mit dir (20 Leben, 5 Schaden). Nachteil: −4 Max. Leben.
+Zeitherrscher|+60 % kürzere Abklingzeiten, zum Start alles bereit. Nachteil: −20 % Waffenschaden.
+Märtyrer|Dein Tod: 10 Schaden (Radius 6), dein Partner wird voll geheilt. Nachteil: −4 Max. Leben.
+Käfigkampf|8 s Steinmauer um dich (Radius 7, 4 hoch), darin +20 % Schaden. Braucht Gegner in 7 Blöcken.
+Zeitstillstand|Alle Gegner in 12 Blöcken frieren 3 s ein und machen keinen Schaden. Braucht Gegner in Reichweite.
+Apokalypse|6 s lang jede Sekunde ein Meteor auf jeden Gegner in 25 Blöcken: je 4 Schaden, Radius 2,5.
+Chaoswürfel|Zufall: Gegner fliegen 12 hoch · volle Heilung · Gegner blind · +250 Gold · 2 Golems · Pech: −30 % Schaden
+Schwarzes Loch|4 s Sog am Zielort (Radius 10), auch für dich! Im Kern 2 wahrer Schaden pro 0,5 s, am Ende 6 (Radius 4).
+Drachenschwingen|8 s fliegen und jede Sekunde Feuer auf den nächsten Gegner (20 Blöcke): 3 Schaden + Brand.
+Blutpakt|+60 % Schaden, +25 % Krit-Chance. Fluch: Du kannst dich überhaupt nicht mehr heilen.
+Midasfluch|4 Gold pro Treffer, +150 pro Kill, +50 % Goldbonus. Fluch: +35 % erlittener Schaden, −15 % Tempo.
+Besessenheit|+45 % Tempo, +30 % Sprungkraft, +20 % Schaden. Fluch: 1,5 s stillstehen kostet 1 Leben pro Sekunde.
+Untot|1× pro Runde: Du stehst mit 40 % Leben wieder auf. Fluch: −6 Max. Leben, keine Regeneration.
+Seelenhandel|Opfere die Hälfte deines Lebens: 6 s doppelter Schaden, +30 % Tempo. Tötet dich nicht (mind. 1 Leben).
+Phönixherz|1× pro Runde: Wiedergeburt mit vollem Leben, 6 Schaden in 6 Blöcken. Immer +6 Max. Leben.
+Seelenschnitter|Jeder Kill/Assist: dauerhaft +8 % Schaden, +2 Max. Leben, +3 % Tempo (endlos). Heilt 6 Leben.
+Weltenbrecher|Nach 1 s: Alle Gegner in 30 Blöcken verlieren 35 % Leben (mind. 4), fliegen hoch, 3 s langsamer.
+Zeitumkehr|Zurück zu Ort und Leben von vor 5 s (nie weniger Leben). Alle Abklingzeiten weg, 4 s Tempo II.
+Aegis|Alle 8 s: Ein goldener Schild fängt den nächsten Treffer ab und wirft ihn zurück.
+Jüngster Tag|1× pro Runde, 6 s: Gegner leuchten durch Wände und können nicht heilen, du bist 20 % schneller.
+Lag|30 % des Schadens gegen dich kommen 3 s später. Ein Kill vorher löscht diesen Schaden.
+Kokon|8 % weniger Schaden, 5 % langsamer. Nach 4 Runden: 10 % schneller. Nach 8 Runden: Doppelsprung.

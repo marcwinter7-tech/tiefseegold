@@ -125,7 +125,7 @@ def title_backdrop():
 
 
 def title_rays(tier, frame):
-    """256x256 Bild, im Spiel 512x512 GUI-Pixel (Title x4, Höhe 128): Strahlen + Lichtring + Glühen."""
+    """256x256 Bild, im Spiel 512x512 GUI-Pixel (Title x4, Höhe 128): Strahlen + Glühen."""
     col = S.RAR_COL[tier]
     N = 256
     ys, xs = np.mgrid[0:N, 0:N]
@@ -137,13 +137,11 @@ def title_rays(tier, frame):
     fade = (fade * fade * (3 - 2 * fade)) ** 1.4
     a_spoke = px.quant(spoke * fade * 0.42, 24)
     tint = px.quant(np.clip(1 - r / 105, 0, 1) ** 1.6 * 0.38, 16)
-    ring = (np.abs(r - 44) < 1.0).astype(float) * 0.75
-    ringglow = px.quant(np.clip(1 - np.abs(r - 44) / 8, 0, 1) ** 2 * 0.35, 6)
-    a = np.maximum.reduce([a_spoke, tint, ringglow, ring])
+    a = np.maximum(a_spoke, tint)
     c = np.zeros((N, N, 4))
     hi = px.mix(col, S.WHITE, 0.1)
     for i in range(3):
-        c[..., i] = np.where(ring > 0, px.mix(col, S.WHITE, 0.35)[i], np.where(a_spoke >= tint, hi[i], col[i]))
+        c[..., i] = np.where(a_spoke >= tint, hi[i], col[i])
     c[..., 3] = a
     # aufsteigende Funken (feste Positionen, pro Bild versetzt)
     rnd = np.random.RandomState(11 + tier)
@@ -151,17 +149,6 @@ def title_rays(tier, frame):
         x = int(rnd.rand() * 220) + 18
         y = int((rnd.rand() * 200 + 40 - frame * 12) % 220) + 20
         px.fill(c, x, y, 2, 2, px.mix(col, S.WHITE, 0.4))
-    return c
-
-
-def title_rarity(font, tier):
-    stars = '★' * (tier + 1) if tier < 6 else '★★★'
-    text = stars + ' ' + S.RAR_NAME[tier] + ' ' + stars
-    col = S.RAR_COL[tier]
-    w = font.text_width(text) * 2 + 8
-    w += (-w) % 4
-    c = px.canvas(w, 20)
-    font.draw(c, 4, 4, text, col, scale=2, shadow=(0, 0, 0, 1))
     return c
 
 

@@ -233,11 +233,11 @@ def draft(table, fs, res, assets, out, variant):
     tb = TitleBuilder(table)
     tb.glyph('draft_bg')
     cards = variant['cards']
-    # Strahlen hinter den Karten (seltenste offene Karte)
+    # Leuchten hinter der Karte (seltenste offene Karte)
     opened = [i for i in range(3) if variant.get('state', ['open'] * 3)[i] == 'open']
     best = max(opened, key=lambda i: cards[i][1]) if opened else 0
     if opened and cards[best][1] >= 4 and variant.get('rays', True):
-        tb.glyph('rays_%d_%s' % (cards[best][1], variant.get('frame', 'a')), L['card_center_x'][best])
+        tb.glyph('card_glow_%d' % cards[best][1], L['card_x'][best])
     for i, (name, tier, active, mat) in enumerate(cards):
         x = L['card_x'][i]
         st = variant.get('state', ['open'] * 3)[i]
@@ -252,7 +252,6 @@ def draft(table, fs, res, assets, out, variant):
             fr += '_' + variant.get('frame', 'a')
         tb.glyph(fr, x)
         tb.glyph('pips_%d' % (tier + 1), x)
-        tb.glyph('badge_active' if active else 'badge_passive', x)
         # Name: eine Zeile normal, sonst zwei Zeilen normal, sonst klein (mit Trennung)
         cx = L['card_center_x'][i]
         maxw = L['card_name_max_width']
@@ -274,23 +273,21 @@ def draft(table, fs, res, assets, out, variant):
                 tb.text('card_name_small', a, cx, 'center', col)
                 if b:
                     tb.text('card_name_small_2', b, cx, 'center', col)
-        if variant.get('burst') == i:
-            tb.glyph('card_burst_%d' % tier, x)
     if variant.get('picked') is not None:
         for i in range(3):
             tb.glyph('card_selected' if i == variant['picked'] else 'card_dim', L['card_x'][i])
-    k = variant.get('timer', 14)
+    k = variant.get('timer', 24)
     tb.glyph('timer_%d' % k)
-    secs = round(k * 45 / 20)
-    tb.text('title', '%d s' % secs, L['timer_text_right'], 'right', '§c' if k <= 4 else '§6')
+    secs = round(k * 45 / 34)
+    tb.text('draft_head', '%d s' % secs, L['timer_text_right'], 'right', '§c' if k <= 4 else '§6')
     tb.glyph('reroll_on')
     tb.text('draft_status', variant.get('status', 'Klick auf eine Karte'), L['draft_status_x'], color='§7')
     if variant.get('myth'):
         tb.glyph('myth_flash')
         tb.glyph('myth_banner')
     # Kopfzeile als normaler Text am Titel-Ursprung
+    tb.text('draft_head', 'Draft 4/6', 5)
     tb.to(0)
-    tb.s += '§fDRAFT 4 / 6'
     fs.draw(scr, tb.s, left + 8, top + 6)
     # echte Items
     for i, (name, tier, active, mat) in enumerate(cards):

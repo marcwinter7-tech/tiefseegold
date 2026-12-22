@@ -288,7 +288,7 @@ def build(reg):
     """Jumpscare und die Nachwirkungen hinter dem Menü, wenn eine Szene (gen_cine.py) vorbei ist."""
     _fs2(reg, 'fx_jumpscare', jumpscare())
     for k in range(4):
-        _menu(reg, 'sx_halo_%d' % k, halo(k), CARD_M[0] - 42, -12)
+        _menu(reg, 'sx_halo_%d' % k, halo(k), CARD_M[0] - 42, -14)
     for k in range(8):
         _fs2(reg, 'fx_feathers_%d' % k, sfeathers(k))
     for k in range(FLAME_N):

@@ -232,3 +232,10 @@ Siegeslaune|Sieges|laune
 Assistent|Assis|tent
 Abroller|Ab|roller
 Letzte Reserve|Letzte|Reserve
+Midasfluch|Midas|fluch
+Besessenheit|Besessen|heit
+Seelenhandel|Seelen|handel
+Phönixherz|Phönix|herz
+Seelenschnitter|Seelen|schnitter
+Weltenbrecher|Welten|brecher
+Zeitumkehr|Zeit|umkehr

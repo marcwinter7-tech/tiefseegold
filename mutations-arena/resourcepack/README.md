@@ -53,11 +53,11 @@ eingebacken: Oberkante = Zeilenoberkante + 7 − ascent.
 
 Jeder Eintrag in `glyphs` hat zusätzlich (nur ergänzt, Vertragsformat bleibt):
 - `x` – linke Kante relativ zum **Anker**: bei `draft_bg`, `shop_bg`, Timer, Knöpfen, Detail-Glyphen = absolute
-  GUI-x (Kiste, nach dem −8-Versatz); bei Karten-Glyphen (`card_*`, `pips_*`, `badge_*`, `rays_*`) relativ zu
+  GUI-x (Kiste, nach dem −8-Versatz); bei Karten-Glyphen (`card_*`, `pips_*`, `card_glow_*`) relativ zu
   `layout.card_x[i]`; bei `shop_tab_*` relativ zu `layout.shop_tab_x[i]`; bei `shop_select_*`/`shop_mark_*`
   relativ zu `layout.shop_grid_x[c]`; HUD relativ zur Karten-x (`hud_mut_x0 + i*hud_mut_step`).
 - `top` (Oberkante im Bezugssystem `ctx`), `ctx` (`menu` | `actionbar` | `title` | `bossbar`), `width`.
-- `char` kann **mehrere Zeichen** enthalten (Glyph + Leerzeichen + Glyph …) – z. B. `rays_*` (4 Viertel à 256 px)
+- `char` kann **mehrere Zeichen** enthalten (Glyph + Leerzeichen + Glyph …) – z. B. `draft_bg`
   und `title_rays_*`; einfach komplett anhängen, `advance` ist der Netto-Vorschub.
 
 Bezugssysteme: `menu` = 6-Reihen-Kiste, Titel-Ursprung (8, 6), Grundlinie 13. `actionbar` = Zeilenoberkante
@@ -74,21 +74,21 @@ Referenz-Implementierung: `TitleBuilder` in `tools/pack-src/preview.py` (`glyph(
   Kopie. Menütitel haben keinen Schatten.
 - **Items liegen über dem Titel**: `card_dim` dunkelt nur die Karte, nicht das echte Item im Slot – bei nicht
   gewählten Karten das Item entfernen oder durch `leer` ersetzen.
-- Zeilen mit Oberkante < 5 im Menü sind unmöglich (ascent > height) – deshalb Goldzahl bei y 5.
+- Zeilen mit Oberkante < 5 im Menü brauchen höhere Zellen (ascent ≤ height), siehe `draft_head`.
 
 ## Glyphen und Lage
 
-**Draft** (Karte i: `card_x` = 9 / 63 / 117, 50×94 ab y 14; Klick-Slots Spalten 3i..3i+2, Reihen 0..4 liegen
+**Draft** (Karte i: `card_x` = 9 / 63 / 117, 50×94 ab y 12; Klick-Slots Spalten 3i..3i+2, Reihen 0..4 liegen
 darauf; echtes Item: Slot 10 / 13 / 16 = Reihe 1, mittlere Spalte, im Bildfeld):
-`draft_bg` (196×238 ab −10/−8, inkl. dunklem Spielerinventar), `card_back`, `card_back_charge_3/4/5`,
-`card_frame_0..5`, `card_frame_4_a..d`, `card_frame_5_a..d` (Ring dreht + Schimmer wandert; 4 Bilder = 1 Periode),
-`card_burst_2..5` (Ring 100×100 um die Kartenmitte), `card_selected` (inkl. Knopf „GEWÄHLT“), `card_dim`,
-`badge_active`/`badge_passive` (y 82), `pips_1..6` (Sterne im Seltenheitsband, y 19), `rays_4/5` + `_a..d`
-(512×512 um die Kartenmitte, weich auslaufend, füllt den Bildschirm, hinter die Karten setzen), `myth_flash`,
-`myth_banner`, `timer_0..20` (x 120, ab Stufe ≤ 4 rot; Sekunden rechtsbündig bis x 117 mit Zeile `title`),
-`reroll_on/off` (x 7, Reihe 5, Slots 45–48).
-Zeilen: `card_name`/`card_name_2` (normal, y 63/72), `card_name_small`/`card_name_small_2` (halbe Größe,
-y 64/70), `draft_status` (y 113, ab x 84), `title` (Vanilla-Breiten zum Messen).
+`draft_bg` (304×238 ab −64/−12: Kartenfenster 196 breit, darunter das breite Textfeld), `draft_bar_0..2` (weiß,
+in der Seltenheitsfarbe einfärben), `card_back`, `card_back_charge_3/4`, `card_frame_0..10`, ab Stufe 4 mit
+`_a..d` (4 Bilder = 1 Periode), `card_glow_4..10` (hinter die Karten setzen), `card_selected` (inkl. Knopf
+„GEWÄHLT“), `card_dim`, `pips_1..11` (y 17), `timer_0..34` (Leiste ab x 3, y 7), `reroll_on/off` (x 7, Reihe 5,
+Slots 45–48).
+Zeilen: `draft_head` (y −4, nur die Zeichen von „Draft 1/6“, „Bereit 1/3“, „24 s“), `card_name`/`card_name_2`,
+`card_name_mid` (einzeilig), `card_name_small(_2)`, `card_kind` (halbe Größe), `draft_status` (y 111),
+`draft_n0..2` (Name) und `draft_t0..2_0/1` (zwei Zeilen Beschreibung), `title` (zum Messen). Zu lange
+Beschreibungen haben eine Kurzfassung in `draft-texts.txt`; `draft_texts.py` prüft das beim Pack-Bau.
 
 **Shop**: `shop_bg`, `shop_tab_0..6` (Hervorhebung + Pfeil), `shop_glow_0..6` (Kategorie-Leuchten hinter dem
 großen Item, Slot 16), `shop_select_0..3` (eine Variante je Warenreihe, da y nicht verschiebbar; `shop_select`
@@ -102,8 +102,8 @@ y 5), `shop_title` / `shop_title_small` (Name im Detailfeld, y 56), `shop_sub`, 
 16×20): `mut_frame_0..5`, `mut_frame_4/5_a..d`, `mut_cd_0..8` (Abdunkelung von unten), `mut_ready`,
 `mut_key_8/9`, Zeile `hud_cd` (Sekunden), `icons.<MATERIAL>` (147 Materialien = alle `icon()`-Materialien in
 `src/main/java/de/marc/arena/mutation/`, per Skript ermittelt; 10 px hoch, x = Karte + 3). `boss_flame` für den
-Bossbar-Namen. Title: `title_backdrop` (abdunkeln), `title_rays_4/5` + `_a..d` (Abdunkeln + Strahlen + Lichtring +
-Funken + „★★★★★ LEGENDÄR ★★★★★“), `title_kill` (Totenkopf-Band „AUSGESCHALTET“; Name als Untertitel).
+Bossbar-Namen. Title: `title_backdrop` (abdunkeln), `title_rays_4/5` + `_a..d` (Abdunkeln + Strahlen +
+Funken), `title_kill` (Totenkopf-Band „AUSGESCHALTET“; Name als Untertitel).
 
 **Item-Symbole**: 97 Vanilla-Itemtexturen direkt referenziert (`minecraft:item/…png`, keine Kopie); 50 aus
 Vanilla-Texturen abgeleitet (eingefärbte Ebenen, animierte Texturen → erstes Bild, Block-Items als

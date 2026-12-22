@@ -1,3 +1,15 @@
+# MutationsArena – Patch Notes 1.2.1
+
+**Draft-Fenster neu**
+- Alle drei Kartentexte stehen jetzt gleichzeitig in einem breiten Feld unter den Karten, in normaler Schriftgröße und mit hervorgehobenen Zahlen. Über die Karten fahren muss man dafür nicht mehr.
+- Man wählt wie gewohnt mit einem Klick auf die Karte.
+- Größere Kartenbilder, weiße Namen und eine schmale Zeitleiste über die ganze Breite.
+- Die beste Karte (ab Legendär) leuchtet sanft. Der Kreis beim Aufdecken und die Strahlen quer durchs Fenster sind weg.
+- Lange Texte sind im Draft kürzer formuliert. An den Karten selbst hat sich nichts geändert, der volle Text steht weiter im Museum und am Fähigkeits-Item.
+
+**Gute Karten nur noch im Chat**
+- Zieht jemand eine Karte ab Legendär, steht das für alle im Chat. Auf dem Bildschirm der anderen erscheint nichts mehr, auch kein Feuerwerk und kein Blitz.
+
 # MutationsArena – Patch Notes 1.2.0
 
 **Karten-Animationen**

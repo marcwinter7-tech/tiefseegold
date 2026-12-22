@@ -33,7 +33,7 @@ from px import hexc  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(HERE))
 PACK_FORMAT = (97, 1)  # 26.3: version.json pack_version.resource_major/minor
 
-LINE_CHARS = ''.join(chr(c) for c in range(33, 127)) + 'ÄÖÜäöüß·★∞→×–„“…'
+LINE_CHARS = ''.join(chr(c) for c in range(33, 127)) + 'ÄÖÜäöüß·★∞→×–„“…−'
 
 
 def build(assets, pack, out_json, cine):
@@ -46,7 +46,9 @@ def build(assets, pack, out_json, cine):
     L = reg.layout
 
     # ================= Draft =================
-    reg.bitmap('draft_bg', D.draft_bg(font), 'menu', D.BG_Y, x=D.BG_X)
+    reg.bitmap_wide('draft_bg', D.draft_bg(), 'menu', D.BG_Y, x=D.TX_X)
+    for i, y in enumerate(D.ROW_Y):
+        reg.bitmap('draft_bar_%d' % i, D.row_bar(), 'menu', y, x=D.TX_X + 6, file='draft_bar')
     card_top = D.CARD_Y - D.PAD
     for t in range(8):
         reg.bitmap('card_frame_%d' % t, D.card_front(font, t, 0), 'menu', card_top, x=-D.PAD)
@@ -62,35 +64,21 @@ def build(assets, pack, out_json, cine):
         reg.bitmap('card_back_charge_%d' % t, D.card_back(t), 'menu', card_top, x=-D.PAD)
     for t in (5, 6, 7, 8, 9, 10):   # Rückseite verrät noch nichts: die Szene beginnt mit einer gewöhnlichen Karte
         reg.alias('card_back_charge_%d' % t, 'card_back')
-    cx_rel, cy = D.CARD_W // 2, D.CARD_Y + D.CARD_H // 2
-    for t in (2, 3, 4, 5, 6, 7, 8, 9, 10):
-        reg.bitmap('card_burst_%d' % t, D.card_burst(t), 'menu', cy - 50, x=cx_rel - 50)
+    cy = D.CARD_Y + D.CARD_H // 2
+    for t in range(4, 11):
+        reg.bitmap('card_glow_%d' % t, D.card_glow(t), 'menu', D.CARD_Y - D.GLOW, x=-D.GLOW)
     reg.bitmap('card_selected', D.card_selected(font), 'menu', card_top, x=-D.PAD)
     reg.bitmap('card_dim', D.card_dim(), 'menu', card_top, x=-D.PAD)
-    a = D.badge_active()
-    reg.bitmap('badge_active', a, 'menu', D.CARD_Y + D.BADGE_Y, x=(D.CARD_W - a.shape[1] + 1) // 2)
-    p = D.badge_passive()
-    reg.bitmap('badge_passive', p, 'menu', D.CARD_Y + D.BADGE_Y, x=(D.CARD_W - p.shape[1]) // 2)
     for n in range(1, 7):
         c = D.pips(n, S.RAR_COL[n - 1])
         reg.bitmap('pips_%d' % n, c, 'menu', D.CARD_Y + D.BAND_Y, x=(D.CARD_W - c.shape[1]) // 2)
     for t in (6, 7, 8, 9, 10):
         c = D.pips_special(t)
         reg.bitmap('pips_%d' % (t + 1), c, 'menu', D.CARD_Y + D.BAND_Y, x=(D.CARD_W - c.shape[1]) // 2)
-    for t in (4, 5, 6, 7, 8, 9, 10):
-        for k, s in enumerate('abcd'):
-            q = D.rays_quadrants(t, k)
-            names = []
-            for qi, (qx, qy) in enumerate(((0, 0), (256, 0), (0, 256), (256, 256))):
-                nm = '_rays_%d_%s_q%d' % (t, s, qi)
-                reg.bitmap(nm, q[qi], 'menu', cy - 256 + qy, file='rays_%d_%s_%d' % (t, s, qi))
-                names.append((qx, nm))
-            reg.composite('rays_%d_%s' % (t, s), names, 512, x=cx_rel - 256)
-        reg.alias('rays_%d' % t, 'rays_%d_a' % t)
     AN.build(reg)
     # Mythisch, Verflucht, Secret, Göttlich, Glitch, Evolution: durchgehende Vollbild-Szenen
     CI.build(reg, font, cine)
-    for k in range(21):
+    for k in range(D.TIMER_STEPS + 1):
         reg.bitmap('timer_%d' % k, D.timer(k), 'menu', D.TIMER[1], x=D.TIMER[0])
     reg.bitmap('reroll_on', D.reroll(font, True), 'menu', D.REROLL[1], x=D.REROLL[0])
     reg.bitmap('reroll_off', D.reroll(font, False), 'menu', D.REROLL[1], x=D.REROLL[0])
@@ -99,10 +87,11 @@ def build(assets, pack, out_json, cine):
         'card_glyph_dx': -D.PAD,
         'card_center_x': [x + D.CARD_W // 2 for x in D.CARD_X], 'card_center_y': cy,
         'card_item_slot_row': 1, 'card_item_slot': [1 + 9 * 1 + 3 * i for i in range(3)],
-        'card_name_max_width': D.CARD_W - 10,
-        'timer_x': D.TIMER[0], 'timer_text_right': D.TIMER[0] - 3, 'timer_steps': 20, 'timer_red_at': 4,
+        'card_name_max_width': D.CARD_W - 2 * D.BW,
+        'timer_x': D.TIMER[0], 'timer_text_right': 171, 'timer_steps': D.TIMER_STEPS,
+        'draft_text_x': D.TEXT_X, 'draft_text_w': D.TEXT_W,
         'reroll_x': D.REROLL[0], 'reroll_slots': [45, 46, 47, 48],
-        'draft_status_x': 84, 'draft_status_right': 170,
+        'draft_status_x': 86, 'draft_status_right': 170,
     })
 
     # ================= Shop =================
@@ -148,17 +137,14 @@ def build(assets, pack, out_json, cine):
     for d in ('8', '9'):
         reg.bitmap('mut_key_%s' % d, H.mut_key(d), 'actionbar', H.MUT_TOP - 2, x=H.MUT_W - 5)
     reg.bitmap('boss_flame', H.boss_flame(), 'bossbar', 1)
-    # Title (x4): Hintergrund 240x240 Einheiten, Strahlen 128x128 Einheiten (256er-Bild), Seltenheitszeile
+    # Title (x4): Hintergrund 240x240 Einheiten, Strahlen 128x128 Einheiten (256er-Bild)
     reg.bitmap('_title_backdrop', H.title_backdrop(), 'title', -120, height=240, file='title_backdrop')
     bd_char = reg.glyphs.pop('_title_backdrop')
     reg.glyphs['title_backdrop'] = bd_char
     for t in (4, 5, 6, 7, 8, 9, 10):
-        rr = H.title_rarity(font, t)
-        rh = rr.shape[0] // 4
         for k, s in enumerate('abcd'):
             reg.bitmap('_tr_%d_%s' % (t, s), H.title_rays(t, k), 'title', -64, height=128, file='title_rays_%d_%s' % (t, s))
-            reg.bitmap_wide('_trr_%d_%s' % (t, s), rr, 'title', -rh - 1, height=rh, file='title_rarity_%d' % t)
-            parts = [(0, '_bd_%d_%s' % (t, s)), (56, '_tr_%d_%s' % (t, s)), (120 - (rr.shape[1] // 4) // 2, '_trr_%d_%s' % (t, s))]
+            parts = [(0, '_bd_%d_%s' % (t, s)), (56, '_tr_%d_%s' % (t, s))]
             reg.glyphs['_bd_%d_%s' % (t, s)] = dict(bd_char)
             reg.composite('title_rays_%d_%s' % (t, s), parts, 240)
         reg.alias('title_rays_%d' % t, 'title_rays_%d_a' % t)
@@ -223,7 +209,9 @@ def build(assets, pack, out_json, cine):
         ('card_name_2', 'menu', D.CARD_Y + D.NAME_Y[1], 'normal'),
         ('card_name_small', 'menu', D.CARD_Y + D.NAME_SMALL_Y[0], 'small'),
         ('card_name_small_2', 'menu', D.CARD_Y + D.NAME_SMALL_Y[1], 'small'),
-        ('draft_status', 'menu', 113, 'normal'),
+        ('card_name_mid', 'menu', D.CARD_Y + D.NAME_MID_Y, 'normal'),
+        ('card_kind', 'menu', D.CARD_Y + D.KIND_Y, 'small'),
+        ('draft_status', 'menu', D.STATUS_Y, 'normal'),
         ('hud_cd', 'actionbar', H.CD_TOP, 'normal'),
         ('shop_gold', 'menu', SH.GOLD_TEXT_TOP, 'normal'),
         ('shop_title', 'menu', SH.TITLE_Y[0], 'normal'),
@@ -234,6 +222,9 @@ def build(assets, pack, out_json, cine):
         ('ev_name', 'subtitle', 4, 'normal'),  # Event-Name (kompakt, Untertitelgröße)
         ('ev_sub', 'subtitle', 14, 'small'),   # Event-Beschreibung darunter, halbe Größe
     ]
+    for i, y in enumerate(D.ROW_Y):   # Kartentexte: Name + Art, zwei Zeilen Beschreibung
+        lines += [('draft_n%d' % i, 'menu', y + 2, 'normal'), ('draft_t%d_0' % i, 'menu', y + 12, 'normal'),
+                  ('draft_t%d_1' % i, 'menu', y + 21, 'normal')]
     sp4 = reg.extra_space(4)
     sp2 = reg.extra_space(2)
     umlaut_img = None
@@ -277,6 +268,16 @@ def build(assets, pack, out_json, cine):
                     wd[c] = int(0.5 + font.actual_width(c) * 0.5) + 1
         reg.lines[name] = {'map': mp, 'width': wd, 'default_width': 6 if size == 'normal' else 3,
                            'top': top, 'ctx': ctx, 'size': size}
+    # Kopfzeile des Drafts: liegt über der Titelzeile (ascent > 8), braucht darum höhere Zellen mit Rand unten
+    head = 'BDaefirst/0123456789'
+    img = Image.new('RGBA', (8 * len(head), 20))
+    mp, wd = {' ': sp4}, {' ': 4}
+    for i, c in enumerate(head):
+        img.alpha_composite(Image.fromarray(font.cell(c)), (i * 8, 0))
+        mp[c], wd[c] = reg._alloc('line'), font.advance(c)
+    img.save(os.path.join(reg.tex_dir, 'draft_head.png'), optimize=True)
+    reg.ref_bitmap('mutationsarena:font/draft_head.png', 20, ascent_for('menu', D.HEAD_Y), [''.join(mp[c] for c in head)])
+    reg.lines['draft_head'] = {'map': mp, 'width': wd, 'default_width': 6, 'top': D.HEAD_Y, 'ctx': 'menu', 'size': 'normal'}
     # Vanilla-Zeile (Menütitel-Zeile, unverändert) zum Messen
     reg.lines['title'] = {'map': {c: c for c in LINE_CHARS + ' ' if font.has(c)},
                           'width': {c: font.advance(c) for c in LINE_CHARS + ' ' if font.has(c)},

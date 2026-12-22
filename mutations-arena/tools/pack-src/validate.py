@@ -10,17 +10,16 @@ REQUIRED_GLYPHS = (
     ['draft_bg', 'card_back', 'card_back_charge_3', 'card_back_charge_4', 'card_back_charge_5']
     + ['card_frame_%d' % i for i in range(6)]
     + ['card_frame_%d_%s' % (t, s) for t in (4, 5) for s in 'abcd']
-    + ['card_burst_%d' % i for i in range(2, 6)] + ['card_selected', 'card_dim', 'badge_active', 'badge_passive']
+    + ['card_glow_%d' % i for i in range(4, 11)] + ['card_selected', 'card_dim', 'draft_bar_0', 'draft_bar_1', 'draft_bar_2']
     + ['pips_%d' % i for i in range(1, 7)]
-    + ['rays_4', 'rays_5'] + ['rays_%d_%s' % (t, s) for t in (4, 5) for s in 'abcd']
-    + ['timer_%d' % i for i in range(21)] + ['reroll_on', 'reroll_off']
+    + ['timer_%d' % i for i in range(35)] + ['reroll_on', 'reroll_off']
     + ['shop_bg'] + ['shop_tab_%d' % i for i in range(7)] + ['shop_select', 'shop_buy', 'shop_buy_upgrade',
        'shop_buy_locked', 'shop_buy_poor', 'shop_buy_max', 'shop_sell_on', 'shop_sell_off', 'shop_flash_buy', 'shop_flash_error']
     + ['mut_frame_%d' % i for i in range(6)] + ['mut_frame_%d_%s' % (t, s) for t in (4, 5) for s in 'abcd']
     + ['mut_cd_%d' % i for i in range(9)] + ['mut_ready', 'mut_key_8', 'mut_key_9']
     + ['title_rays_4', 'title_rays_5', 'title_kill']
 )
-REQUIRED_LINES = ['card_name', 'hud_cd', 'shop_gold']
+REQUIRED_LINES = ['card_name', 'card_kind', 'draft_head', 'draft_n0', 'draft_t0_0', 'draft_t2_1', 'hud_cd', 'shop_gold']
 REQUIRED_SOUNDS = (['draft.flip'] + ['draft.reveal.%d' % i for i in range(6)] + ['draft.charge.3', 'draft.charge.4', 'draft.charge.5',
                    'draft.thunder', 'draft.pick', 'draft.tick', 'shop.coin', 'shop.upgrade', 'shop.max', 'shop.error',
                    'shop.sell', 'shop.talisman', 'shop.tab', 'shop.select', 'hud.gold', 'hud.ring_alarm'])

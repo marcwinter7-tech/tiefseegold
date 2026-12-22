@@ -8,23 +8,34 @@ import style as S
 from px import hexc
 
 # ---- Geometrie (GUI-Pixel, Ursprung = linke obere Ecke der 6-Reihen-Kiste 176x222) ----
-BG_X, BG_Y, BG_W, BG_H = -10, -8, 196, 238
+BG_X, BG_Y, BG_W, BG_H = -10, -12, 196, 142   # Fenster mit den Karten
+TX_X, TX_Y, TX_W, TX_H = -64, 123, 304, 103   # breites Textfeld darunter (passt in 320 GUI-Pixel)
 CARD_X = [9, 63, 117]          # Karte i über Spalten 3i..3i+2 (Slots x 7+54i .. 61+54i)
-CARD_Y, CARD_W, CARD_H = 14, 50, 94
-PAD = 3                        # Glyph-Rand um die Karte (Leuchten), alle Karten-Glyphen 56x100 ab card_x-3, y 11
-ART = (5, 13, 40, 34)          # Bildfeld (lokal), echtes Item im Slot Reihe 1 / mittlere Spalte -> lokal x 17..33, y 22..38
-NAME_Y = (49, 58)              # Oberkanten der zwei Namenszeilen (lokal)
-NAME_SMALL_Y = (50, 56)        # zwei Zeilen in halber Größe
-BADGE_Y = 68
+CARD_Y, CARD_W, CARD_H = 12, 50, 94
+PAD = 3                        # Glyph-Rand um die Karte (Leuchten), alle Karten-Glyphen 56x100 ab card_x-3
+BW = 2                         # Rahmenbreite
+ART = (2, 2, 46, 51)           # Bildfeld (lokal), echtes Item im Slot Reihe 1 / mittlere Spalte -> lokal x 17..33, y 24..40
+NAME_Y = (56, 65)              # Oberkanten der zwei Namenszeilen (lokal)
+NAME_MID_Y = 61                # Name in einer Zeile
+NAME_SMALL_Y = (58, 65)        # zwei Zeilen in halber Größe
+KIND_Y = 80                    # „Aktiv · 35 s“ in halber Größe
 BTN = (4, 78, 42, 12)
 BAND_Y = 5
-TIMER = (120, 7, 48, 7)
-REROLL = (7, 109, 72, 15)
+HEAD_Y = -4                    # Kopfzeile
+TIMER = (3, 7, 170, 2)         # schmale Zeitleiste über die ganze Breite
+TIMER_STEPS = 34
+REROLL = (7, 108, 72, 14)
+STATUS_Y = 111
+ROW_Y = [128, 159, 190]        # Textzeilen je Karte
+ROW_H = 30
+TEXT_X = TX_X + 12
+TEXT_W = TX_W - 22
+GLOW = 14
 
 
 def _border(c, tier, frame, x, y, w, h):
     f = S.FRAME[tier]
-    bw = f['bw']
+    bw = BW
     if 'ring' in f:
         px.rect(c, x, y, w, h, hexc(f['base']))
         ring = px.conic(w, h, S.ring_stops(f['ring'], 2), rot=frame * 0.125)
@@ -49,23 +60,14 @@ def card_front(font, tier, frame=0):
         px.over(c, px.glow_around(W, H, (PAD, PAD, CARD_W, CARD_H), col, PAD + 0.5, 0.35 + 0.1 * tier, 3))
     bw = _border(c, tier, frame, PAD, PAD, CARD_W, CARD_H)
     ix, iy, iw, ih = PAD + bw, PAD + bw, CARD_W - 2 * bw, CARD_H - 2 * bw
-    px.rect(c, ix, iy, iw, ih, hexc(f['line']))
-    px.rect(c, ix + 1, iy + 1, iw - 2, ih - 2, hexc(f['inner']))
-    # Seltenheits-Band: zwei Linien, Mitte frei für pips_N
-    n = tier + 1
-    gap = (6 * n - 1) + 6 if tier < 6 else PIPW[tier] + 6
-    lx0, lx1 = PAD + bw + 3, PAD + CARD_W // 2 - gap // 2
-    rx0, rx1 = PAD + CARD_W - (CARD_W // 2 - gap // 2) + (CARD_W % 2), PAD + CARD_W - bw - 3
-    lc = (col[0], col[1], col[2], 0.55)
-    px.rect(c, lx0, PAD + BAND_Y + 2, lx1 - lx0, 1, lc)
-    px.rect(c, rx0, PAD + BAND_Y + 2, rx1 - rx0, 1, lc)
-    # Bildfeld mit radialem Leuchten
+    px.rect(c, ix, iy, iw, ih, hexc(f['inner']))
+    # Bildfeld mit radialem Leuchten über die ganze Breite, darunter eine Trennlinie
     ax, ay, aw, ah = ART
-    px.rect(c, PAD + ax, PAD + ay, aw, ah, hexc(f['line']))
+    px.rect(c, PAD + ax, PAD + ay + ah - 1, aw, 1, hexc(f['line']))
     c1, c2 = hexc(f['art'][0]), hexc(f['art'][1])
-    r = math.hypot(aw / 2, ah * 0.55) * 0.7
-    art = px.radial(aw - 2, ah - 2, (aw - 2) / 2, (ah - 2) * 0.55, r, c1, c2, steps=7)
-    px.over(c, art, PAD + ax + 1, PAD + ay + 1)
+    r = math.hypot(aw / 2, ah * 0.55) * 0.8
+    art = px.radial(aw, ah - 1, aw / 2, 30.0, r, c1, c2, steps=9)
+    px.over(c, art, PAD + ax, PAD + ay)
     if tier >= 4:
         # Lichtschimmer (105°), wandert über die 4 Animationsbilder
         pos = [0.2, 0.45, 0.7, 0.95][frame % 4]
@@ -73,17 +75,14 @@ def card_front(font, tier, frame=0):
         sw[..., :3] = 1.0
         X, Y = np.mgrid[0:ah - 2, 0:aw - 2][1] + 0.5, np.mgrid[0:ah - 2, 0:aw - 2][0] + 0.5
         d = (X - Y * math.tan(math.radians(15))) / (aw - 2) - pos + 0.25
-        sw[..., 3] = px.quant(np.clip(1 - np.abs(d) / 0.09, 0, 1), 3) * 0.32
+        sw[..., 3] = px.quant(np.clip(1 - np.abs(d) / 0.09, 0, 1), 3) * 0.13
         px.over(c, sw, PAD + ax + 1, PAD + ay + 1)
     if tier == 3:
-        px.outline(c, PAD + ax + 1, PAD + ay + 1, aw - 2, ah - 2, (col[0], col[1], col[2], 0.35))
+        px.outline(c, PAD + ax, PAD + ay, aw, ah - 1, (col[0], col[1], col[2], 0.3))
     if tier == 6:
         _cursed_deco(c, frame)
     if tier == 7:
         _secret_deco(c, frame)
-    # Knopf "WÄHLEN"
-    bx, by, bwid, bh = BTN
-    _button(c, font, PAD + bx, PAD + by, bwid, bh, col, 'WÄHLEN', S.INK)
     return c
 
 
@@ -104,7 +103,8 @@ def _cursed_deco(c, frame):
     ax, ay, aw, ah = ART
     pulse = [0.45, 0.65, 0.85, 0.65][frame % 4]
     for (x0, y0, x1, y1) in ((6, 4, 18, 16), (18, 16, 14, 26), (18, 16, 30, 22), (30, 22, 36, 30), (26, 6, 30, 12)):
-        n = max(abs(x1 - x0), abs(y1 - y0)) + 1
+        x0, x1, y0, y1 = x0 * 1.1, x1 * 1.1, y0 * 1.4, y1 * 1.4
+        n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
         for k in range(n):
             t = k / max(1, n - 1)
             px.put(c, PAD + ax + int(x0 + (x1 - x0) * t), PAD + ay + int(y0 + (y1 - y0) * t), (g[0], g[1], g[2], pulse))
@@ -173,14 +173,11 @@ def card_back(tier=None):
     return c
 
 
-def card_burst(tier):
-    col = S.RAR_COL[tier]
-    c = px.canvas(100, 100)
-    d = px.field(100, 100, lambda X, Y: np.sqrt((X - 50) ** 2 + (Y - 50) ** 2))
-    ring = np.clip(1 - np.abs(d - 38) / 1.6, 0, 1) > 0
-    glow = px.quant(np.clip(1 - np.abs(d - 38) / 9, 0, 1) ** 1.5, 5) * 0.75
-    px.over(c, px.tint_mask(glow, col))
-    px.over(c, px.tint_mask(ring.astype(float), px.mix(col, S.WHITE, 0.35)))
+def card_glow(tier):
+    """Sanftes Leuchten hinter der besten offenen Karte (ab Legendär)."""
+    W, H = CARD_W + 2 * GLOW, CARD_H + 2 * GLOW
+    c = px.glow_around(W, H, (GLOW, GLOW, CARD_W, CARD_H), S.RAR_COL[tier], GLOW, 0.55, 8)
+    px.clear(c, GLOW + 1, GLOW + 1, CARD_W - 2, CARD_H - 2)
     return c
 
 
@@ -252,73 +249,32 @@ def pips(n, col):
     return c
 
 
-BOLT = ['..##', '.##.', '####', '.##.', '##..']
-INF = ['.#.#.', '#.#.#', '.#.#.']
-
-
-def badge_active():
-    tw = px.tiny_width('AKTIV')
-    w = 2 + 4 + 2 + tw + 3
-    c = px.canvas(w + 1, 10)
-    px.rect(c, 1, 1, w, 9, S.BLACK)
-    px.rect(c, 0, 0, w, 9, S.WHITE)
-    px.sprite(c, 2, 2, BOLT, {'#': S.INK})
-    px.tiny_text(c, 8, 2, 'AKTIV', S.INK)
+def draft_bg():
+    """Kartenfenster und breites Textfeld in einem Bild ab (TX_X, BG_Y)."""
+    c = px.canvas(TX_W, TX_Y + TX_H - BG_Y)
+    S.panel(c, BG_X - TX_X, 0, BG_W, BG_H)
+    S.panel(c, 0, TX_Y - BG_Y, TX_W, TX_H)
+    # Übergang: das Kartenfenster geht ohne Kante in das Textfeld über
+    px.rect(c, BG_X - TX_X + 3, TX_Y - BG_Y - 1, BG_W - 6, 5, S.BG)
+    for y in ROW_Y:
+        px.rect(c, 6, y - BG_Y, TX_W - 12, ROW_H, hexc('#14111B'))
     return c
 
 
-def badge_passive():
-    tw = px.tiny_width('PASSIV')
-    w = 3 + 5 + 2 + tw + 3
-    c = px.canvas(w, 9)
-    dc = hexc('#8E86A6')
-    for x in range(w):
-        if x % 3 != 2:
-            px.put(c, x, 0, dc)
-            px.put(c, x, 8, dc)
-    for y in range(9):
-        if y % 3 != 2:
-            px.put(c, 0, y, dc)
-            px.put(c, w - 1, y, dc)
-    tc = hexc('#C9C2DC')
-    px.sprite(c, 3, 3, INF, {'#': tc})
-    px.tiny_text(c, 10, 2, 'PASSIV', tc)
-    return c
-
-
-def draft_bg(font):
-    c = px.canvas(BG_W, BG_H)
-    S.panel(c, 0, 0, BG_W, BG_H)
-    ox, oy = -BG_X, -BG_Y
-    # Kopfzeile: dezente Trennlinie
-    px.rect(c, ox - 4, oy + 12, 184, 1, hexc('#2C2738'))
-    # Kartentisch (leicht abgesenkt)
-    px.rect(c, ox + 4, oy + 13, 168, 96, hexc('#1D1A25'))
-    px.outline(c, ox + 4, oy + 13, 168, 96, hexc('#191620'))
-    # Leiste unten (Reihe 5)
-    px.rect(c, ox + 4, oy + 109, 168, 16, hexc('#1A1721'))
-    px.rect(c, ox + 4, oy + 108, 168, 1, S.BEVEL_LO)
-    # unten bewusst glatt (kein Inventar-Raster): sanfter Verlauf mit Bedienhinweis
-    top, bot = hexc('#1D1A25'), hexc('#15121C')
-    for y in range(oy + 128, BG_H - 7):
-        px.rect(c, ox + 4, y, 168, 1, px.mix(top, bot, (y - oy - 128) / max(1, BG_H - 7 - oy - 128)))
-    for i, line in enumerate(('Fahre über eine Karte,', 'um sie zu lesen.', 'Ein Klick wählt sie.')):
-        tw = font.text_width(line)
-        font.draw(c, ox + 4 + (168 - tw) // 2, oy + 158 + i * 11, line, hexc('#6E6880'), shadow=None)
+def row_bar():
+    """Farbstreifen links am Text (weiß, wird im Titel in der Seltenheitsfarbe eingefärbt)."""
+    c = px.canvas(2, ROW_H)
+    px.rect(c, 0, 0, 2, ROW_H, S.WHITE)
     return c
 
 
 def timer(k):
     x, y, w, h = TIMER
-    c = px.canvas(w, h)
-    px.rect(c, 0, 0, w, h, S.BEVEL_HI)
-    px.rect(c, 1, 1, w - 2, h - 2, S.BLACK)
-    fw = round((w - 2) * k / 20)
-    col = hexc('#FF3B6B') if k <= 4 else hexc('#FFB13B')
+    c = px.canvas(w, h + 6)      # Rand unten: Minecraft verlangt ascent <= Höhe
+    px.rect(c, 0, 0, w, h, S.BLACK)
+    fw = round(w * k / TIMER_STEPS)
     if fw > 0:
-        px.rect(c, 1, 1, fw, h - 2, col)
-        px.rect(c, 1, 1, fw, 1, px.mix(col, S.WHITE, 0.35))
-        px.rect(c, 1, h - 2, fw, 1, px.mix(col, (0, 0, 0, 1), 0.25))
+        px.rect(c, 0, 0, fw, h, hexc('#FF3B6B') if k <= TIMER_STEPS // 5 else hexc('#FFB13B'))
     return c
 
 
@@ -326,53 +282,10 @@ def reroll(font, on):
     x, y, w, h = REROLL
     c = px.canvas(w, h)
     fillc = hexc('#3B354A') if on else hexc('#2A2634')
-    txt = S.TEXT if on else hexc('#6E6880')
     px.rect(c, 0, 0, w, h, S.BLACK)
     px.rect(c, 1, 1, w - 2, h - 2, fillc)
-    px.rect(c, 1, 1, w - 2, 1, px.mix(fillc, S.WHITE, 0.12))
-    px.rect(c, 1, h - 2, w - 2, 1, px.mix(fillc, (0, 0, 0, 1), 0.3))
-    # Würfel-Symbol
-    dice = ['#####', '#.#.#', '#####', '#.#.#', '#####']
-    dc = hexc('#FFE14D') if on else hexc('#6E6880')
-    px.rect(c, 3, 4, 7, 7, dc)
-    px.rect(c, 4, 5, 5, 5, px.mix(dc, (0, 0, 0, 1), 0.15))
-    for (a, b) in ((4, 5), (8, 5), (6, 7), (4, 9), (8, 9)):
-        px.put(c, a, b, S.INK)
+    px.rect(c, 1, 1, w - 2, 1, px.mix(fillc, S.WHITE, 0.15 if on else 0.05))
     label = 'Neu würfeln'
-    tw = font.text_width(label)
-    font.draw(c, 12 + (w - 14 - tw) // 2, 4, label, txt, shadow=(0, 0, 0, 0.6) if on else None)
+    font.draw(c, (w - font.text_width(label) + 1) // 2, 3, label, hexc('#FFE14D') if on else hexc('#6E6880'),
+              shadow=(0, 0, 0, 0.6) if on else None)
     return c
-
-
-def rays_quadrants(tier, frame):
-    """512x512 Lichtstrahlen um die Mitte (256, 256): 18 Speichen (7° von 20°), weich auslaufend, Farbglühen."""
-    col = S.RAR_COL[tier]
-    N = 512
-    ys, xs = np.mgrid[0:N, 0:N]
-    X, Y = xs + 0.5 - N / 2, ys + 0.5 - N / 2
-    r = np.sqrt(X ** 2 + Y ** 2)
-    ang = (np.degrees(np.arctan2(X, -Y)) - frame * 5.0) % 20.0
-    spoke = (ang < 7.0).astype(float)
-    fade = np.clip((245 - r) / (245 - 30), 0, 1)
-    fade = (fade * fade * (3 - 2 * fade)) ** 1.6
-    a_spoke = px.quant(spoke * fade * 0.30, 24)
-    tint = px.quant(np.clip(1 - r / 170, 0, 1) ** 1.8 * 0.24, 16)
-    a = np.maximum(a_spoke, tint)
-    # Farbe: Speichen leicht heller als das Glühen
-    c = np.zeros((N, N, 4))
-    hi = px.mix(col, S.WHITE, 0.12)
-    for i in range(3):
-        c[..., i] = np.where(a_spoke >= tint, hi[i], col[i])
-    if tier == 7:
-        # jede Speiche in einer Prisma-Farbe
-        idx = (((np.degrees(np.arctan2(X, -Y)) - frame * 5.0) % 360.0) // 20.0).astype(int) % len(S.PRISM)
-        for i in range(3):
-            pal = np.array([p[i] for p in S.PRISM])
-            c[..., i] = np.where(a_spoke >= tint, pal[idx], col[i])
-    c[..., 3] = a
-    return [c[0:256, 0:256], c[0:256, 256:512], c[256:512, 0:256], c[256:512, 256:512]]
-
-
-# ---------------------------------------------------------------- Verflucht / Secret: Einblendungen
-
-

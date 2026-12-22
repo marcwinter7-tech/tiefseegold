@@ -253,11 +253,11 @@ def black(reg):
 
 
 def frames(reg_dir_loader, D, font, tier, k):
-    """Kartenrahmen im Menü (56x100) aus der Szene, Knopf in der Menüschrift."""
+    """Kartenrahmen im Menü (56x100) aus der Szene, ohne den Knopf."""
     kind = {v: n for n, v in KINDS.items()}[tier]
     c = load(reg_dir_loader, 'frame_%s_%d' % (kind, k)).astype(float) / 255
     bx, by, bw, bh = D.BTN
-    D._button(c, font, D.PAD + bx, D.PAD + by, bw, bh, S.RAR_COL[tier], 'WÄHLEN', S.INK)
+    px.rect(c, D.PAD + bx, D.PAD + by, bw, bh + 1, tuple(c[80, 8]))
     return c
 
 

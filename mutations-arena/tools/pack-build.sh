@@ -55,6 +55,7 @@ python3 -I tools/pack-src/gen_pack.py "$ASSETS" resourcepack src/main/resources/
 
 # 4) Prüfen
 python3 -I tools/pack-src/validate.py "$ASSETS" resourcepack src/main/resources/pack-glyphs.json
+python3 -I tools/pack-src/draft_texts.py docs/MUTATIONEN.md src/main/resources/draft-texts.txt src/main/resources/pack-glyphs.json
 
 # 5) Deterministisch zippen
 python3 -I tools/pack-src/zip_pack.py resourcepack src/main/resources/resourcepack.zip
