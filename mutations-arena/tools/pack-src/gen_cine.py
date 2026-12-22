@@ -209,7 +209,7 @@ def bluescreen(reg, font):
             px.rect(c, int(rnd.rand() * 240) - w // 2, int(rnd.rand() * 136), w, h, cols[rnd.randint(5)])
         if f % 2 == 0:
             for k, (txt, sc) in enumerate(((':(', 4), ('SYSTEMFEHLER', 1), ('Bitte warten ...', 1))):
-                x, y = 30, (24, 66, 78)[k]
+                x, y = 120 - font.text_width(txt) * sc // 2, (34, 66, 78)[k]   # mittig: seitlich schneidet der Schirm ab
                 px.rect(c, x - 4, y - 3, font.text_width(txt) * sc + 8, 8 * sc + 5, hexc('#8A0F73'))
                 pen = x
                 for ch in txt:

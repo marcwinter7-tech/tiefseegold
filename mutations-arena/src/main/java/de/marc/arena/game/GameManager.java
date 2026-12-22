@@ -166,6 +166,9 @@ public final class GameManager {
     public void stopMatch(CommandSender sender) {
         if (match == null) { sender.sendMessage(Text.msg("<gray>Es läuft kein Match.")); return; }
         match.stop("Das Match wurde von " + sender.getName() + " abgebrochen.");
+        // offene Draft-/Shop-Fenster würden sonst ohne Match stehen bleiben
+        for (Player p : Bukkit.getOnlinePlayers())
+            if (p.getOpenInventory().getTopInventory().getHolder() instanceof de.marc.arena.game.ui.Menu) p.closeInventory();
     }
 
     /** Vom Match aufgerufen, wenn es vorbei/abgebrochen ist. */
