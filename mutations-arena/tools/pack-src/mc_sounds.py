@@ -3,7 +3,7 @@ Minecraft-Klängen (Notenblöcke, Glocke, Leuchtfeuer, Fanfare, Ziegenhorn …) 
 nach Synthesizer. Vanilla-Sounds selbst werden nicht ersetzt; es entstehen nur eigene Dateien unter
 assets/mutationsarena/sounds.
 
-Aufruf: python3 -I tools/pack-src/mc_sounds.py <version.json des Clients> <cache-ordner> <resourcepack-ordner>
+Aufruf: python3 -I tools/pack-src/mc_sounds.py <version.json des Clients> <cache-ordner> <resourcepack-ordner> [nur diese Namen …]
 """
 import io
 import json
@@ -127,7 +127,99 @@ RECIPES.update({
                      ('note/pling', 0.1, 0.7, st(12)), ('note/pling', 0.25, 0.7, st(16)), ('note/pling', 0.4, 0.7, st(19)),
                      ('note/pling', 0.55, 0.8, st(24)), ('ui/toast/challenge_complete', 0.2, 0.9, 1.2)],
 })
-MAXLEN = {'lobby.jumpscare': 2.2, 'draft.charge.6': 1.6, 'draft.curse': 3.0, 'draft.reveal.6': 3.0, 'draft.pick.6': 3.0, 'draft.charge.7': 2.2,
+
+def at(t, *parts):
+    """Klänge zur Szenenzeit t (Sekunden wie in cine/scene.js; die Szene beginnt bei 1,1 s)."""
+    return [(rel, round(t - 1.1 + (p[0] if len(p) > 2 else 0), 3), p[-2], p[-1]) for rel, *p in parts]
+
+
+# Göttlich, Glitch, Evolution: je EIN durchkomponierter Klang zur Szene, nur aus echten Minecraft-Aufnahmen
+RECIPES.update({
+    'draft.scene.8': (
+        # Wolken ziehen auf, Wind, fernes Grollen
+        at(1.1, ('item/elytra/elytra_loop', 0, 0.22, 0.55), ('ambient/weather/thunder1', 0.15, 0.55, 0.6), ('ambient/weather/thunder3', 1.0, 0.45, 0.7))
+        # Himmel reißt auf: tiefer Glockenton, Ziegenhorn setzt an
+        + at(1.5, ('block/bell/resonate', 0, 0.55, 0.5), ('block/conduit/activate', 0.1, 0.5, 0.7), ('mob/breeze/inhale1', 0.9, 0.8, 0.6))
+        # Lichtsäule schlägt ein
+        + at(3.0, ('item/trident/thunder1', 0, 1.0, 1.0), ('ambient/weather/thunder2', 0, 0.8, 0.9), ('random/explode2', 0, 0.55, 0.6),
+             ('block/end_portal/endportal', 0.02, 0.75, 1.0), ('block/bell/bell_use01', 0.03, 0.7, 0.75))
+        # Karte dreht sich: Luftzüge werden langsamer
+        + at(3.2, ('mob/phantom/flap1', 0, 0.35, 1.5), ('mob/phantom/flap3', 0.14, 0.35, 1.35), ('mob/phantom/flap2', 0.32, 0.35, 1.2),
+             ('mob/phantom/flap4', 0.56, 0.35, 1.05))
+        # Flügel
+        + at(3.75, ('mob/enderdragon/wings2', 0, 0.55, 0.9), ('mob/enderdragon/wings5', 0.35, 0.45, 1.0), ('item/goat_horn/call1', 0, 0.6, 1.0))
+        # Heiligenschein und Schrift
+        + at(4.35, ('block/amethyst/shimmer', 0, 0.55, 1.0), ('block/amethyst/resonate2', 0.1, 0.45, 1.2))
+        + at(4.9, ('ui/toast/challenge_complete', 0, 0.7, 1.0), ('block/bell/bell_use02', 0, 0.5, 0.9), ('mob/allay/item_given2', 0.5, 0.3, 0.8))
+        + at(6.4, ('block/amethyst/shimmer', 0, 0.4, 1.2), ('block/bell/resonate', 0.1, 0.25, 1.0))),
+    'draft.scene.9': (
+        at(1.1, ('mob/endermen/stare', 0, 0.35, 0.8), ('block/respawn_anchor/ambient1', 0.1, 0.6, 1.2))
+        # Aussetzer: kurze, abgehackte Technik-Geräusche
+        + [p for i in range(9) for p in at(1.4 + i * 0.19 - i * i * 0.004,
+            (('block/copper_bulb/toggle', 0.9, 0.7 + (i * 7 % 5) * 0.28), ('random/click', 0.6, 0.6 + (i * 3 % 7) * 0.22),
+             ('block/sculk_sensor/sculk_clicking%d' % (1 + i % 6), 0.7, 1.5))[i % 3])]
+        + at(1.7, ('mob/endermen/idle3', 0, 0.35, 1.7), ('mob/endermen/idle1', 0.7, 0.35, 1.9))
+        # Fehlerfenster gehen auf
+        + [p for i in range(9) for p in at(2.0 + i * 0.13, ('note/bit', 0.55, st((0, 0, -5, 0, 0, -5, 0, -5, -8)[i])), ('block/crafter/fail', 0.45, 1.0 + 0.05 * i))]
+        # falsche Seltenheiten rattern durch
+        + [p for i, d in enumerate((0, .05, .11, .18, .27, .4, .6)) for p in at(3.15 + d, ('block/copper_bulb/toggle', 0.9, 1.5 - i * 0.06), ('note/snare', 0.35, 1.4 - i * 0.05))]
+        + at(3.95, ('ui/toast/challenge_complete', 0, 0.75, 1.15), ('block/amethyst/shimmer', 0, 0.5, 1.4))
+        # Absturz: alles bricht weg, Strom aus
+        + at(4.35, ('block/beacon/deactivate', 0, 1.0, 0.6), ('random/anvil_land', 0, 0.45, 0.55), ('random/glass2', 0, 0.55, 0.6),
+             ('mob/endermen/scream2', 0, 0.4, 0.5), ('note/bit', 0.02, 0.6, st(-12)), ('note/bit', 0.22, 0.6, st(-12)))
+        + [p for i in range(11) for p in at(4.75 + i * 0.075, ('random/click', 0.4, 1.7 + (i % 3) * 0.12))]
+        # Neuaufbau
+        + [p for i in range(10) for p in at(5.7 + i * 0.09, ('block/copper_bulb/place%d' % (1 + i % 4), 0.55, 0.8 + i * 0.09), ('block/sculk/break%d' % (1 + i), 0.45, 1.6))]
+        + at(5.65, ('block/respawn_anchor/charge1', 0, 0.8, 0.9), ('block/beacon/activate', 0.2, 0.7, 1.3))
+        + at(6.65, ('mob/warden/sonic_boom2', 0, 0.8, 1.1), ('random/explode1', 0, 0.4, 0.7), ('block/end_portal/eyeplace2', 0, 0.8, 0.8),
+             ('item/trident/riptide2', 0.05, 0.5, 1.2))
+        + at(6.8, ('note/bit', 0, 0.5, st(0)), ('note/bit', 0.1, 0.5, st(3)), ('note/bit', 0.2, 0.5, st(7)), ('note/bit', 0.3, 0.55, st(12)),
+             ('note/bit', 0.62, 0.3, st(12)), ('note/bit', 0.94, 0.17, st(12)))
+        + at(7.6, ('mob/endermen/idle4', 0, 0.3, 1.6), ('block/copper_bulb/toggle', 0.4, 0.5, 1.8), ('block/copper_bulb/toggle', 0.48, 0.4, 1.2))),
+    'draft.scene.10': (
+        # Ranken wachsen
+        [p for i in range(11) for p in at(1.2 + i * 0.13, ('block/azalea_leaves/break%d' % (1 + i % 7), 0.55, 0.7 + i * 0.03),
+                                              ('block/cherry_wood/break%d' % (1 + i % 3), 0.28, 0.6 + i * 0.03))]
+        + at(1.3, ('block/bell/resonate', 0.1, 0.3, 0.6))
+        # Ei landet und bekommt Risse
+        + at(2.45, ('mob/turtle/egg/drop_egg1', 0, 0.9, 0.7), ('note/bd', 0, 0.5, 0.7))
+        + at(2.95, ('mob/turtle/egg/egg_crack1', 0, 1.0, 0.8), ('mob/turtle/egg/jump_egg2', 0.05, 0.5, 0.8))
+        + at(3.35, ('mob/turtle/egg/egg_crack3', 0, 1.0, 0.8), ('mob/turtle/egg/egg_crack2', 0.09, 0.8, 0.9), ('mob/turtle/egg/jump_egg3', 0.06, 0.6, 0.75))
+        + at(3.7, ('mob/turtle/egg/egg_crack5', 0, 1.0, 0.75), ('mob/turtle/egg/egg_crack4', 0.07, 1.0, 0.85), ('mob/turtle/egg/jump_egg4', 0.05, 0.7, 0.7),
+             ('mob/breeze/inhale2', 0, 0.4, 0.9))
+        # schlüpft
+        + at(4.0, ('mob/turtle/egg/egg_break1', 0, 1.0, 0.75), ('mob/turtle/egg/egg_break2', 0.03, 0.9, 0.9), ('random/levelup', 0.05, 0.5, 1.2),
+             ('fireworks/twinkle1', 0.1, 0.4, 1.1))
+        + at(4.35, ('mob/turtle/baby/egg_hatched1', 0, 0.8, 1.0), ('mob/fox/idle1', 0.28, 0.5, 1.6))
+        # Verwandlung lädt sich auf
+        + at(4.95, ('block/beacon/power2', 0, 0.9, 1.0), ('mob/warden/sonic_charge2', 0, 0.45, 1.5), ('item/trident/riptide1', 0.15, 0.4, 0.9))
+        # Endform
+        + at(5.7, ('mob/enderdragon/growl2', 0.05, 0.75, 1.15), ('random/explode3', 0, 0.75, 0.7), ('item/totem/use_totem', 0, 0.6, 1.0),
+             ('block/azalea/break2', 0, 0.8, 0.6), ('note/bd', 0, 0.7, 0.5))
+        + at(6.05, ('mob/enderdragon/wings1', 0, 0.5, 1.0), ('mob/enderdragon/wings4', 0.45, 0.5, 1.0), ('mob/breeze/whirl', 0, 0.4, 0.8))
+        # in die Karte
+        + at(6.8, ('mob/breeze/inhale1', 0, 0.5, 1.4))
+        + at(7.05, ('item/shield/block3', 0, 0.6, 0.8), ('block/end_portal/eyeplace1', 0, 0.8, 0.9))
+        + at(7.3, ('item/goat_horn/call3', 0, 0.45, 1.0), ('ui/toast/challenge_complete', 0, 0.6, 0.9), ('block/cherry_leaves/break2', 0.1, 0.5, 0.8),
+             ('mob/allay/idle_with_item2', 0.9, 0.3, 1.0))),
+    'draft.pick.8': [('item/trident/thunder2', 0, 0.6, 1.2), ('block/bell/bell_use01', 0, 0.8, 0.75), ('block/bell/resonate', 0.05, 0.6, 1.0),
+                     ('item/goat_horn/call1', 0.1, 0.45, 1.1), ('ui/toast/challenge_complete', 0.1, 0.7, 1.0)],
+    'draft.pick.9': [('note/bit', 0, 0.6, st(0)), ('note/bit', 0.09, 0.6, st(7)), ('note/bit', 0.18, 0.7, st(12)), ('block/copper_bulb/toggle', 0.3, 0.8, 1.6),
+                     ('block/respawn_anchor/charge1', 0, 0.6, 1.3), ('mob/warden/sonic_boom3', 0.2, 0.45, 1.3)],
+    'draft.pick.10': [('block/azalea_leaves/break2', 0, 0.8, 0.8), ('random/levelup', 0.05, 0.7, 0.9), ('mob/enderdragon/growl3', 0.1, 0.35, 1.5),
+                      ('block/amethyst/shimmer', 0.1, 0.5, 1.2), ('ui/toast/challenge_complete', 0.15, 0.6, 1.0)],
+    # Karte entwickelt sich mitten im Match / Bluescreen beim Getroffenen
+    'mut.evolve': [('mob/turtle/egg/egg_crack2', 0, 0.8, 0.8), ('block/beacon/power2', 0.05, 0.7, 1.2), ('mob/turtle/egg/egg_crack5', 0.55, 0.9, 0.8),
+                   ('item/totem/use_totem', 1.55, 0.6, 1.1), ('random/levelup', 1.6, 0.7, 1.0), ('block/azalea/break1', 1.55, 0.7, 0.7)],
+    'mut.bluescreen': [('block/beacon/deactivate', 0, 0.9, 0.6), ('note/bit', 0, 0.7, st(-12)), ('note/bit', 0.2, 0.7, st(-12)), ('random/glass2', 0, 0.4, 0.6),
+                       ('mob/endermen/idle3', 0.5, 0.4, 1.8), ('block/copper_bulb/toggle', 0.9, 0.7, 1.5), ('block/copper_bulb/toggle', 1.1, 0.7, 0.9),
+                       ('block/beacon/activate', 1.7, 0.6, 1.6)],
+})
+# Raumklang (leichter Hall) für die Szenen: verbindet die Einzelklänge
+WET = {'draft.scene.8': 0.16, 'draft.scene.9': 0.07, 'draft.scene.10': 0.12, 'draft.pick.8': 0.14}
+
+MAXLEN = {'draft.scene.8': 9.6, 'draft.scene.9': 8.8, 'draft.scene.10': 9.8, 'draft.pick.8': 4.5, 'draft.pick.9': 2.4, 'draft.pick.10': 3.8,
+          'mut.evolve': 3.4, 'mut.bluescreen': 2.6, 'lobby.jumpscare': 2.2, 'draft.charge.6': 1.6, 'draft.curse': 3.0, 'draft.reveal.6': 3.0, 'draft.pick.6': 3.0, 'draft.charge.7': 2.2,
           'draft.secret.rise': 1.8, 'draft.secret.dark': 1.6, 'draft.secret.boom': 5.0, 'draft.reveal.7': 4.0, 'draft.pick.7': 4.5,
           'draft.secret.drone': 8.6, 'draft.myth.rumble': 4.4, 'draft.curse.drone': 4.6, 'draft.secret.choir': 6.5,
           'draft.myth.impact': 4.0, 'draft.curse.burst': 4.0, 'draft.secret.heart': 1.0, 'draft.myth.drum': 0.9,
@@ -236,7 +328,10 @@ def load(objects, cache, rel, pitch):
 def main(version_json, cache, pack):
     objects = fetch(version_json, cache)
     out_dir = os.path.join(pack, 'assets', 'mutationsarena', 'sounds')
+    only = set(sys.argv[4:])
     for name, parts in RECIPES.items():
+        if only and name not in only:
+            continue
         layers = []
         for rel, delay, vol, pitch in parts:
             s = load(objects, cache, rel, pitch)
@@ -248,8 +343,13 @@ def main(version_json, cache, pack):
         for d, s in layers:
             seg = s[:max(0, n - d)]
             mix[d:d + len(seg)] += seg
+        if name in WET:
+            mix = _reverb(mix, 1.8, WET[name])[:n]
+        if name.startswith('draft.scene'):
+            # Lautstärke anheben und Spitzen weich begrenzen, damit auch leise Stellen hörbar bleiben
+            mix = np.tanh(mix / (np.percentile(np.abs(mix), 99.3) or 1) * 1.1)
         # Ausblenden am Ende, Spitze auf -2 dBFS
-        fade = min(len(mix), int(0.08 * RATE))
+        fade = min(len(mix), int((0.9 if name.startswith('draft.scene') else 0.08) * RATE))
         mix[-fade:] *= np.linspace(1, 0, fade)
         peak = np.max(np.abs(mix)) or 1
         mix = mix / peak * 0.79

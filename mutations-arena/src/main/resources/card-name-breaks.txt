@@ -137,3 +137,98 @@ Apokalypse|Apoka|lypse
 Chaoswürfel|Chaos|würfel
 Schwarzes Loch|Schwarzes|Loch
 Drachenschwingen|Drachen|schwingen
+Blutsauger|Blut|sauger
+Doppelschlag|Doppel|schlag
+Eisklinge|Eis|klinge
+Brandbeschleuniger|Brandbe|schleuniger
+Blitzableiter|Blitz|ableiter
+Kettenreaktion|Ketten|reaktion
+Magnetfeld|Magnet|feld
+Fluchtreflex|Flucht|reflex
+Revanche|Revan|che
+Störsender|Stör|sender
+Steinhaut|Stein|haut
+Wuchtpfeile|Wucht|pfeile
+Giftpfeile|Gift|pfeile
+Fesselpfeil|Fessel|pfeil
+Sperrfeuer|Sperr|feuer
+Goldrüstung|Gold|rüstung
+Schatzkarte|Schatz|karte
+Silberfischnest|Silber|fischnest
+Geteiltes Leid|Geteiltes|Leid
+Lagerfeuer|Lager|feuer
+Wutausbruch|Wut|ausbruch
+Eisbrecher|Eis|brecher
+Panzerknacker|Panzer|knacker
+Rammstoß|Ramm|stoß
+Steinwurf|Stein|wurf
+Kältewelle|Kälte|welle
+Heiltrunk|Heil|trunk
+Sprungstoß|Sprung|stoß
+Adrenalinstoß|Adrenalin|stoß
+Blendgranate|Blend|granate
+Strohpuppe|Stroh|puppe
+Drachenei|Drachen|ei
+Saatkorn|Saat|korn
+Funkenschlag|Funken|schlag
+Vampirzähne|Vampir|zähne
+Kristallpanzer|Kristall|panzer
+Rasende Klingen|Rasende|Klingen
+Perfekte Parade|Perfekte|Parade
+Flammenspur|Flammen|spur
+Eiserner Wille|Eiserner|Wille
+Jagdfieber|Jagd|fieber
+Kartensammler|Karten|sammler
+Goldzahn|Gold|zahn
+Scharfschütze|Scharf|schütze
+Splitterpfeile|Splitter|pfeile
+Doppelköcher|Doppel|köcher
+Dornenkrone|Dornen|krone
+Spiegelhaut|Spiegel|haut
+Eissturm|Eis|sturm
+Blitzwurf|Blitz|wurf
+Säureregen|Säure|regen
+Kugelblitz|Kugel|blitz
+Phasensprung|Phasen|sprung
+Blutopfer|Blut|opfer
+Herbeiruf|Herbei|ruf
+Kampfhymne|Kampf|hymne
+Hexenkessel|Hexen|kessel
+Jüngster Tag|Jüngster|Tag
+Bluescreen|Blue|screen
+Kraftpaket|Kraft|paket
+Leichtfuß|Leicht|fuß
+Standfest|Stand|fest
+Zwergenwuchs|Zwergen|wuchs
+Breitschultrig|Breit|schultrig
+Zielwasser|Ziel|wasser
+Vorschlaghammer|Vorschlag|hammer
+Sprungfeder|Sprung|feder
+Schnelle Finger|Schnelle|Finger
+Frühaufsteher|Früh|aufsteher
+Spätzünder|Spät|zünder
+Einzelgänger|Einzel|gänger
+Frühstück|Früh|stück
+Apfelkern|Apfel|kern
+Stolperdraht|Stolper|draht
+Rückendeckung|Rücken|deckung
+Frontalangriff|Frontal|angriff
+Höhenluft|Höhen|luft
+Underdog|Under|dog
+Pfeilpanzer|Pfeil|panzer
+Klingenpanzer|Klingen|panzer
+Zauberhaut|Zauber|haut
+Doppelter Boden|Doppelter|Boden
+Eisspitze|Eis|spitze
+Leuchtspur|Leucht|spur
+Kurzstrecke|Kurz|strecke
+Fernsicht|Fern|sicht
+Kettenhund|Ketten|hund
+Taschengeld|Taschen|geld
+Trostpreis|Trost|preis
+Trophäenjäger|Trophäen|jäger
+Dreiklang|Drei|klang
+Siegeslaune|Sieges|laune
+Assistent|Assis|tent
+Abroller|Ab|roller
+Letzte Reserve|Letzte|Reserve

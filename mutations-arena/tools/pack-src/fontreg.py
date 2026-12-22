@@ -25,6 +25,7 @@ class FontReg:
     SPACE_BASE = 0xF800  # Leerzeichen-Glyphen
     GLYPH_BASE = 0xE000
     LINE_BASE = 0xEC00
+    CINE_BASE = 0xF0000  # Szenenbilder (eigener Bereich, damit E000–EBFF frei bleibt)
 
     def __init__(self, pack_dir):
         self.pack = pack_dir
@@ -33,6 +34,7 @@ class FontReg:
         self.providers = []
         self.next_glyph = self.GLYPH_BASE
         self.next_line = self.LINE_BASE
+        self.next_cine = self.CINE_BASE
         self.used = set()
         self.glyphs = {}
         self.lines = {}
@@ -55,6 +57,12 @@ class FontReg:
             self.next_line += 1
             assert c < self.SPACE_BASE
         assert c not in self.used
+        self.used.add(c)
+        return chr(c)
+
+    def alloc_cine(self):
+        c = self.next_cine
+        self.next_cine += 1
         self.used.add(c)
         return chr(c)
 

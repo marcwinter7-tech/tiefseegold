@@ -342,6 +342,9 @@ public class ArenaManager implements ArenaService {
         text("text_museum", "<gradient:#C58BFF:#4DFFF3><bold>✦ Mutations-Museum</bold></gradient>\n<gray>Die Treppe hinunter in den Inselkern</gray>", mm);
         text("text_museum_hall", "<gradient:#FFE14D:#FF6BD5:#4DFFF3><bold>MUTATIONS-MUSEUM</bold></gradient>\n<gray>Deine gezogenen Mutationen · Rechtsklick für Details</gray>", mm);
         text("text_museum_secret", "<gradient:#FF6BD5:#FFE14D:#7CFF8A:#4DFFF3:#8B7BFF><bold>✦ SECRET ✦</bold></gradient>", mm);
+        text("text_museum_divine", "<gradient:#FFFFFF:#FFE9A8:#FFC94D><bold>☀ GÖTTLICH ☀</bold></gradient>", mm);
+        text("text_museum_glitch", "<gradient:#35F2FF:#FFFFFF:#FF3EC8><bold>▚ GLITCH ▞</bold></gradient>", mm);
+        text("text_museum_evolution", "<gradient:#D6FFE9:#4FE0AE:#FFE07A><bold>❀ EVOLUTION ❀</bold></gradient>", mm);
         text("text_museum_cursed", "<gradient:#D6FF9A:#8BFF3A:#2E5E12><bold>☠ VERFLUCHT ☠</bold></gradient>", mm);
         if (decoLobby == 1) text("text_parkour", "<gradient:#FFE14D:#FF6A00><bold>✦ Drachenspirale ✦</bold></gradient>\n<gray>Jump & Run um das Drachenherz · auf die Platte treten", mm);
         else text("text_parkour", "<gradient:#C58BFF:#4DFFF3><bold>✦ Sternenpfad ✦</bold></gradient>\n<gray>Jump & Run über die Inseln · auf die Platte treten", mm);

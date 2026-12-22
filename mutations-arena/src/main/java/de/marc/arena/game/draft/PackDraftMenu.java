@@ -99,6 +99,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
     /** Aufdeck-Ablauf wie im Prototyp (Zeiten in ms → Ticks): seltenste zuletzt, ab Episch Aufladen. */
     private void setupTimeline() {
+        unstashItems();
         steps.clear();
         age = 0;
         picked = -1;
@@ -131,7 +132,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
                     if (tier < 5) sfx("draft.charge." + tier, 1f);
                 });
                 if (tier >= 5) {
-                    // große Animation (Secret 10 s, Mythisch/Verflucht 7 s) – Karte öffnet beim Höhepunkt
+                    // große Animation (Secret 10 s, Göttlich/Glitch/Evolution 8 s, Mythisch/Verflucht 7 s) – Karte öffnet beim Höhepunkt
                     final int ft = t;
                     at(t, () -> startFx(pos, tier, ft));
                     t += fxLength(tier);
@@ -162,10 +163,10 @@ public final class PackDraftMenu extends Menu implements DraftView {
     // ------------------------------------------------------------------ große Animationen
 
     /** Ticks bis zum Aufdecken (Höhepunkt): Secret 10 s, Mythisch und Verflucht 7 s. */
-    private static int fxLength(int tier) { return tier == 7 ? 200 : 140; }
+    private int fxLength(int tier) { return tier >= 8 ? g.layoutInt("cine_" + tier + "_len", 40) : tier == 7 ? 200 : 140; }
 
     /** Ticks bis zum Ende der Nachwirkung (Strahlen, Flammen, Federn …) nach dem Start. */
-    private static int fxEnd(int tier) { return tier == 7 ? 340 : 270; }
+    private int fxEnd(int tier) { return tier >= 8 ? fxLength(tier) + 130 : tier == 7 ? 340 : 270; }
 
     private void startFx(int pos, int tier, int t) {
         fxKind = tier;
@@ -174,6 +175,14 @@ public final class PackDraftMenu extends Menu implements DraftView {
         fxStart = age;
         fxEvIdx = 0;
         fxLastEv = -999;
+        if (tier >= 8) {
+            // Göttlich, Glitch, Evolution: durchgehende Vollbild-Szene mit einem durchkomponierten Klang
+            fxEvents = new int[0];
+            sfx("draft.scene." + tier, 1f);
+            viewer.sendTitlePart(net.kyori.adventure.title.TitlePart.SUBTITLE, Component.empty());
+            lastFx = "";
+            return;
+        }
         fxEvents = switch (tier) {
             case 7 -> schedule(26, 180, 8, 1.2, 0, false);     // Herzschlag wird langsamer
             case 5 -> schedule(26, 106, 13, 0.8, 2, false);    // Trommeln werden schneller
@@ -221,8 +230,11 @@ public final class PackDraftMenu extends Menu implements DraftView {
                 }
             }
         }
-        // feste Klänge
-        switch (fxKind) {
+        if (fxKind >= 8) {
+            // ab hier gehört der Bildschirm der Szene: Symbole aus Menü und Inventar würden darüber liegen
+            if (e == 6 && fxLength(fxKind) > 40) { stashItems(); render(); }
+            if (e == D) { unstashItems(); render(); }
+        } else switch (fxKind) {   // feste Klänge
             case 7 -> {
                 if (e == 20) sfx("draft.secret.drone", 0.9f);
                 if (e == 180) sfx("draft.secret.suck", 1f);
@@ -256,6 +268,13 @@ public final class PackDraftMenu extends Menu implements DraftView {
         int since = e - fxLastEv;
         String anim = ANIM[(e / 3) % 4];
         switch (fxKind) {
+            case 8, 9, 10 -> {
+                if (e >= 4 && e < D + 6) l.add("fx_cine_black");
+                else if (e >= D + 6) {
+                    l.add("title_rays_" + fxKind + anim);
+                    if (fxKind == 8) l.add("fx_feathers_" + ((e / 3) % 8));
+                }
+            }
             case 7 -> {
                 if (e >= 20 && e < 180) {
                     l.add("fx_sdark_" + Math.min(4, (int) (p * 5)));
@@ -312,6 +331,9 @@ public final class PackDraftMenu extends Menu implements DraftView {
         int since = e - fxLastEv;
         float p = fxProgress();
         switch (fxKind) {
+            case 8, 9, 10 -> {
+                if (fxKind == 8 && e >= D + 6 && picked < 0) menuGlyph(t, "sx_halo_" + ((e / 6) % 4), qx);
+            }
             case 7 -> {
                 if (e >= 20 && e < 180 && since < 8) menuGlyph(t, "sx_ring_" + since / 2, qx);
                 if (e >= 180 && e < D) menuGlyph(t, "sx_suck_" + ((e / 2) % 4), qx);
@@ -352,6 +374,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         if (fxKind == 0) return 0;
         int e = age - fxStart;
         int D = fxLength(fxKind);
+        if (fxKind >= 8) return 0;
         if (e >= D && e < D + 22) return QUAKE[age % QUAKE.length] * 2;
         int since = e - fxLastEv;
         if (since >= 0 && since < 4) {
@@ -389,6 +412,13 @@ public final class PackDraftMenu extends Menu implements DraftView {
     private void fxParticles(int e, int D, float p) {
         java.util.concurrent.ThreadLocalRandom r = java.util.concurrent.ThreadLocalRandom.current();
         switch (fxKind) {
+            case 8 -> { if (e > D && e % 5 == 0) view(org.bukkit.Particle.END_ROD, r.nextDouble(-3.5, 3.5), 2.2, 1, 0.01); }
+            case 9 -> {
+                if (e > D && e % 4 == 0) viewDust(r.nextBoolean() ? 0x35F2FF : 0xFF3EC8, r.nextDouble(-3.5, 3.5), r.nextDouble(-2, 2), 1.6f);
+            }
+            case 10 -> {
+                if (e > D && e % 4 == 0) view(org.bukkit.Particle.CHERRY_LEAVES, r.nextDouble(-3.5, 3.5), 2.2, 1, 0.01);
+            }
             case 7 -> {
                 if (e >= 20 && e < 180 && e % 4 == 0) view(org.bukkit.Particle.END_ROD, r.nextDouble(-3, 3), r.nextDouble(-1.5, 1.5), 1, 0.02);
                 if (e == D) {
@@ -476,6 +506,9 @@ public final class PackDraftMenu extends Menu implements DraftView {
     @Override
     public void onClose() {
         cancel();
+        unstashItems();
+        if (fxKind >= 8 && age - fxStart < fxLength(fxKind))
+            viewer.stopSound(net.kyori.adventure.sound.SoundStop.named(net.kyori.adventure.key.Key.key("mutationsarena", "draft.scene." + fxKind)));
         if (fxKind != 0 && picked < 0) clearFxTitle();
         fxKind = 0;
     }
@@ -507,8 +540,58 @@ public final class PackDraftMenu extends Menu implements DraftView {
         else t.glyphCentered(name, cardCx(k) + dx);
     }
 
+    // ------------------------------------------------------------------ Vollbild-Szenen (Göttlich, Glitch, Evolution)
+
+    /** Nummer des Szenenbilds zum Zeitpunkt e (Ticks seit Start) oder -1. */
+    private int cineFrame(int e) {
+        if (fxKind < 8 || e < 0) return -1;
+        int n = g.layoutInt("cine_" + fxKind + "_n", 0), at = -1;
+        if (n == 0 || e >= g.layoutListInt("cine_" + fxKind + "_at", n, 0)) return -1;   // letzter Eintrag = Ende
+        for (int i = 0; i < n && g.layoutListInt("cine_" + fxKind + "_at", i, 0) <= e; i++) at = i;
+        return at;
+    }
+
+    private static String nnn(int i) { return i < 10 ? "00" + i : i < 100 ? "0" + i : "" + i; }
+
+    /** Szenenbild samt Kartenaufschrift über alles legen. */
+    private void cinePaint(GlyphString t, int e) {
+        int f = cineFrame(e);
+        List<Mutation> cards = cards();
+        if (f < 0 || fxPos >= cards.size()) return;
+        String id = cards.get(fxPos).id();
+        menuGlyph(t, "cine_" + fxKind + "_" + nnn(f), 0);
+        if (fxKind == 10) menuGlyph(t, "cine_evo_" + id + "_" + nnn(f), 0);
+        int from = g.layoutInt("cine_" + fxKind + "_card", 9999);
+        if (e >= from && e < fxLength(fxKind)) {
+            // Glitch: Aufschrift springt kurz; Evolution: Symbol zeigt nacheinander alle drei Stufen
+            int v = fxKind == 9 ? ((e / 3) % 9 == 0 ? 1 : 0) : fxKind == 10 ? ((e - from) / 14) % 3 : 0;
+            menuGlyph(t, "cine_card_" + id + "_" + v, 0);
+        }
+    }
+
+    private org.bukkit.inventory.ItemStack[] stash;
+
+    /** Hotbar während der Szene leeren (die Symbole lägen sonst über dem Bild) … */
+    private void stashItems() {
+        if (stash != null) return;
+        stash = viewer.getInventory().getContents();
+        viewer.getInventory().clear();
+    }
+
+    /** … und danach unverändert zurückgeben, außer das Match hat inzwischen ein neues Inventar vergeben. */
+    private void unstashItems() {
+        if (stash == null) return;
+        if (viewer.getInventory().isEmpty()) viewer.getInventory().setContents(stash);
+        stash = null;
+    }
+
     private String buildTitle() {
         GlyphString t = GlyphString.menuTitle(g);
+        int ce = fxKind >= 8 ? age - fxStart : -1;
+        if (ce >= 6 && ce < fxLength(fxKind) && cineFrame(ce) >= 0) {   // Szene deckt das ganze Menü ab
+            cinePaint(t, ce);
+            return t.build();
+        }
         int qx = quake ? QUAKE[age % QUAKE.length] * (quakeStrong ? 2 : 1) : 0;
         qx += fxShake();
         List<Mutation> cards = cards();
@@ -590,6 +673,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         }
 
         fxMenuFront(t, fe, qx);
+        if (ce >= 0) cinePaint(t, ce);
         // Verflucht: Adern kriechen (4 Stufen), Banner
         if (curseIntro) {
             t.glyph(anim("curse_flash", 4), g.pos("curse_flash_a", "curse_flash_x", -10));
@@ -771,6 +855,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
     @Override
     public void render() {
         inventory.clear();
+        if (stash != null) return;   // Vollbild-Szene läuft
         List<Mutation> cards = cards();
         for (int k = 0; k < 3; k++) {
             int col = k * 3;
@@ -815,7 +900,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
     private void renderBar() {
         DraftOffer offer = ap.draft();
-        if (offer == null) return;
+        if (offer == null || stash != null) return;
         // Reroll (Spalten 0–2)
         boolean free = offer.freeRerolls() > 0;
         List<Component> rl = new ArrayList<>();
@@ -886,6 +971,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         if (!isOpen()) return false;
         picked = index;
         steps.clear();
+        unstashItems();
         fxKind = 0;
         fxAfter = false;
         quake = mythIntro = false;

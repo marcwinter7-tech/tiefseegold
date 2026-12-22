@@ -902,5 +902,69 @@
         "stream": false
       }
     ]
+  },
+  "draft.scene.8": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/scene/8",
+        "stream": false
+      }
+    ]
+  },
+  "draft.scene.9": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/scene/9",
+        "stream": false
+      }
+    ]
+  },
+  "draft.scene.10": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/scene/10",
+        "stream": false
+      }
+    ]
+  },
+  "draft.pick.8": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/pick/8",
+        "stream": false
+      }
+    ]
+  },
+  "draft.pick.9": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/pick/9",
+        "stream": false
+      }
+    ]
+  },
+  "draft.pick.10": {
+    "sounds": [
+      {
+        "name": "mutationsarena:draft/pick/10",
+        "stream": false
+      }
+    ]
+  },
+  "mut.evolve": {
+    "sounds": [
+      {
+        "name": "mutationsarena:mut/evolve",
+        "stream": false
+      }
+    ]
+  },
+  "mut.bluescreen": {
+    "sounds": [
+      {
+        "name": "mutationsarena:mut/bluescreen",
+        "stream": false
+      }
+    ]
   }
 }

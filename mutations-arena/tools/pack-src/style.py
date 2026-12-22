@@ -11,8 +11,8 @@ TEXT = hexc('#ECE8F4')
 MUTED = hexc('#9C95B0')
 WHITE = hexc('#F4F1FA')
 
-RAR_COL = [hexc(h) for h in ('#C9CED6', '#5BD16B', '#4F8DFF', '#B067FF', '#FFB13B', '#FF3B6B', '#8BFF3A', '#4DFFF3')]
-RAR_NAME = ['GEWÖHNLICH', 'UNGEWÖHNLICH', 'SELTEN', 'EPISCH', 'LEGENDÄR', 'MYTHISCH', 'VERFLUCHT', 'SECRET']
+RAR_COL = [hexc(h) for h in ('#C9CED6', '#5BD16B', '#4F8DFF', '#B067FF', '#FFB13B', '#FF3B6B', '#8BFF3A', '#4DFFF3', '#FFE9A8', '#FF62D4', '#4FE0AE')]
+RAR_NAME = ['GEWÖHNLICH', 'UNGEWÖHNLICH', 'SELTEN', 'EPISCH', 'LEGENDÄR', 'MYTHISCH', 'VERFLUCHT', 'SECRET', 'GÖTTLICH', 'GLITCH', 'EVOLUTION']
 # Prisma-Farben der Secret-Stufe
 PRISM = [hexc(h) for h in ('#FF6BD5', '#FFE14D', '#7CFF8A', '#4DFFF3', '#8B7BFF')]
 
@@ -32,6 +32,15 @@ FRAME = [
     # Secret: Prisma-Ring (Regenbogen), tiefblauer Grund
     dict(bw=4, base='#0E1A2E', inner='#060B16', line='#3A6A9A', art=('#4DFFF3', '#0A0F1C'),
          ring=['#FF6BD5', '#FFE14D', '#7CFF8A', '#4DFFF3', '#8B7BFF', '#FF6BD5', '#FFFFFF', '#FF6BD5']),
+    # Göttlich: weißer Marmor mit Gold
+    dict(bw=4, base='#D9A93A', inner='#0D1A33', line='#D9A93A', art=('#7FB8F0', '#0D1A33'),
+         ring=['#F4F7FF', '#FFFFFF', '#FFD76A', '#DFE6F2', '#F4F7FF', '#B9C6DA', '#FFF3C4', '#F4F7FF']),
+    # Glitch: Cyan/Magenta-Blöcke auf Schwarz
+    dict(bw=4, base='#05040A', inner='#0A0714', line='#8A1F8F', art=('#8A1F8F', '#0A0714'),
+         ring=['#FF3EC8', '#35F2FF', '#05040A', '#FF3EC8', '#FFFFFF', '#1B1230', '#35F2FF', '#FF3EC8']),
+    # Evolution: Holz mit jungem Grün
+    dict(bw=4, base='#3A2413', inner='#07160F', line='#1F8F6C', art=('#1F8F6C', '#07160F'),
+         ring=['#7A4F2A', '#A8713F', '#4FE0AE', '#5A3819', '#7A4F2A', '#7FF0BD', '#A8713F', '#7A4F2A']),
 ]
 
 CAT = [('Waffen', '#FF6B6B'), ('Fernkampf', '#5BD16B'), ('Rüstung', '#4FD4FF'), ('Verzauberung', '#C58BFF'),

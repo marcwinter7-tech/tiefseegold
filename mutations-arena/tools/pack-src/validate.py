@@ -37,6 +37,9 @@ ALLOWED_VANILLA = {'font/default.json'} | {'textures/gui/sprites/hud/%s.png' % n
 errors = []
 
 
+ALLOWED_VANILLA |= {'lang/%s.json' % c for c in ('de_de', 'de_at', 'de_ch', 'en_us', 'en_gb')}
+ALLOWED_VANILLA |= {'textures/gui/sprites/container/slot_highlight_%s.png' % c for c in ('back', 'front')}
+
 def err(msg):
     errors.append(msg)
 
@@ -103,7 +106,7 @@ def main(assets, pack, table_path):
                     err('Zeichen doppelt: U+%04X (%s)' % (ord(c), p['file']))
                 seen[c] = i
                 defined.add(c)
-                if not (0xE000 <= ord(c) <= 0xF8FF):
+                if not (0xE000 <= ord(c) <= 0xF8FF or 0xF0000 <= ord(c) <= 0xFFFFD):
                     err('Zeichen außerhalb PUA: U+%04X' % ord(c))
     # Tabelle
     t = json.load(open(table_path, encoding='utf-8'))

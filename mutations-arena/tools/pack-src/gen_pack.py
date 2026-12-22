@@ -1,6 +1,6 @@
 """Erzeugt alle Quellen des Resource Packs unter resourcepack/ und die Glyphen-Tabelle pack-glyphs.json.
 
-Aufruf: python3 -I tools/pack-src/gen_pack.py <client-assets/minecraft> <resourcepack-dir> <pack-glyphs.json>
+Aufruf: python3 -I tools/pack-src/gen_pack.py <client-assets/minecraft> <resourcepack-dir> <pack-glyphs.json> <szenenbilder>
 (client-assets = entpackte assets/minecraft aus dem 26.3-Client, nur gelesen).
 """
 import json
@@ -22,6 +22,7 @@ import gen_cosmetic as CO  # noqa: E402
 import gen_hud as H  # noqa: E402
 import gen_flow as FL  # noqa: E402
 import gen_anim as AN  # noqa: E402
+import gen_cine as CI  # noqa: E402
 import gen_lobby as LB  # noqa: E402
 import icons as IC  # noqa: E402
 from fontreg import FontReg, ascent_for  # noqa: E402
@@ -34,7 +35,7 @@ PACK_FORMAT = (97, 1)  # 26.3: version.json pack_version.resource_major/minor
 LINE_CHARS = ''.join(chr(c) for c in range(33, 127)) + 'ÄÖÜäöüß·★∞→×–„“…'
 
 
-def build(assets, pack, out_json):
+def build(assets, pack, out_json, cine):
     # Generierte Teile frisch anlegen (Sounds unter assets/mutationsarena/sounds bleiben erhalten)
     for sub in ('assets/minecraft', 'assets/mutationsarena/textures', 'assets/mutationsarena/items',
                 'assets/mutationsarena/models'):
@@ -48,14 +49,20 @@ def build(assets, pack, out_json):
     card_top = D.CARD_Y - D.PAD
     for t in range(8):
         reg.bitmap('card_frame_%d' % t, D.card_front(font, t, 0), 'menu', card_top, x=-D.PAD)
+    for t in (8, 9, 10):
+        for k, s in enumerate('abcd'):
+            reg.bitmap('card_frame_%d_%s' % (t, s), CI.frames(cine, D, font, t, k), 'menu', card_top, x=-D.PAD)
+        reg.alias('card_frame_%d' % t, 'card_frame_%d_a' % t)
     for t in (4, 5, 6, 7):
         for k, s in enumerate('abcd'):
             reg.bitmap('card_frame_%d_%s' % (t, s), D.card_front(font, t, k), 'menu', card_top, x=-D.PAD)
     reg.bitmap('card_back', D.card_back(None), 'menu', card_top, x=-D.PAD)
     for t in (3, 4, 5, 6, 7):
         reg.bitmap('card_back_charge_%d' % t, D.card_back(t), 'menu', card_top, x=-D.PAD)
+    for t in (8, 9, 10):   # Rückseite verrät noch nichts: die Szene beginnt mit einer gewöhnlichen Karte
+        reg.alias('card_back_charge_%d' % t, 'card_back')
     cx_rel, cy = D.CARD_W // 2, D.CARD_Y + D.CARD_H // 2
-    for t in (2, 3, 4, 5, 6, 7):
+    for t in (2, 3, 4, 5, 6, 7, 8, 9, 10):
         reg.bitmap('card_burst_%d' % t, D.card_burst(t), 'menu', cy - 50, x=cx_rel - 50)
     reg.bitmap('card_selected', D.card_selected(font), 'menu', card_top, x=-D.PAD)
     reg.bitmap('card_dim', D.card_dim(), 'menu', card_top, x=-D.PAD)
@@ -66,10 +73,10 @@ def build(assets, pack, out_json):
     for n in range(1, 7):
         c = D.pips(n, S.RAR_COL[n - 1])
         reg.bitmap('pips_%d' % n, c, 'menu', D.CARD_Y + D.BAND_Y, x=(D.CARD_W - c.shape[1]) // 2)
-    for t in (6, 7):
+    for t in (6, 7, 8, 9, 10):
         c = D.pips_special(t)
         reg.bitmap('pips_%d' % (t + 1), c, 'menu', D.CARD_Y + D.BAND_Y, x=(D.CARD_W - c.shape[1]) // 2)
-    for t in (4, 5, 6, 7):
+    for t in (4, 5, 6, 7, 8, 9, 10):
         for k, s in enumerate('abcd'):
             q = D.rays_quadrants(t, k)
             names = []
@@ -97,6 +104,8 @@ def build(assets, pack, out_json):
     reg.bitmap('myth_banner', mb, 'menu', 70 - mb.shape[0] // 2, x=88 - mb.shape[1] // 2)
     # große Animationen (Secret 10 s, Mythisch 7 s, Verflucht 7 s)
     AN.build(reg, font, cb, mb)
+    # Göttlich, Glitch, Evolution: durchgehende Vollbild-Szenen
+    CI.build(reg, font, cine)
     for k in range(21):
         reg.bitmap('timer_%d' % k, D.timer(k), 'menu', D.TIMER[1], x=D.TIMER[0])
     reg.bitmap('reroll_on', D.reroll(font, True), 'menu', D.REROLL[1], x=D.REROLL[0])
@@ -145,9 +154,9 @@ def build(assets, pack, out_json):
     })
 
     # ================= HUD =================
-    for t in range(8):
+    for t in range(11):
         reg.bitmap('mut_frame_%d' % t, H.mut_frame(t, 0), 'actionbar', H.MUT_TOP, x=0)
-    for t in (4, 5, 6, 7):
+    for t in (4, 5, 6, 7, 8, 9, 10):
         for k, s in enumerate('abcd'):
             reg.bitmap('mut_frame_%d_%s' % (t, s), H.mut_frame(t, k), 'actionbar', H.MUT_TOP, x=0)
     for k in range(9):
@@ -160,7 +169,7 @@ def build(assets, pack, out_json):
     reg.bitmap('_title_backdrop', H.title_backdrop(), 'title', -120, height=240, file='title_backdrop')
     bd_char = reg.glyphs.pop('_title_backdrop')
     reg.glyphs['title_backdrop'] = bd_char
-    for t in (4, 5, 6, 7):
+    for t in (4, 5, 6, 7, 8, 9, 10):
         rr = H.title_rarity(font, t)
         rh = rr.shape[0] // 4
         for k, s in enumerate('abcd'):
@@ -376,7 +385,7 @@ def other_assets(pack, assets, font):
     # Tooltip-Stile
     tt = os.path.join(ma, 'textures', 'gui', 'sprites', 'tooltip')
     os.makedirs(tt, exist_ok=True)
-    styles = [('rarity_%d' % t, t, False) for t in range(8)] + [('shop', None, True)]
+    styles = [('rarity_%d' % t, t, False) for t in range(11)] + [('shop', None, True)]
     for name, t, shop in styles:
         bg, fr = tooltip_style(t, shop)
         px.save(bg, os.path.join(tt, name + '_background.png'))
@@ -388,6 +397,20 @@ def other_assets(pack, assets, font):
             json.dump({'gui': {'scaling': {'type': 'nine_slice', 'width': 100, 'height': 100, 'border': 10,
                                            'stretch_inner': True}}}, f, indent=2)
             f.write('\n')
+    # Beschriftung „Inventar“ in Kisten-Menüs ausblenden (läge sonst über den Vollbild-Szenen)
+    lang = os.path.join(mc, 'lang')
+    os.makedirs(lang, exist_ok=True)
+    for code in ('de_de', 'de_at', 'de_ch', 'en_us', 'en_gb'):
+        with open(os.path.join(lang, code + '.json'), 'w', encoding='utf-8') as f:
+            json.dump({'container.inventory': ''}, f)
+            f.write('\n')
+    # Maus über einem Feld: feiner Rahmen statt weißer Fläche
+    hl = os.path.join(mc, 'textures', 'gui', 'sprites', 'container')
+    os.makedirs(hl, exist_ok=True)
+    c = px.canvas(24, 24)
+    px.save(c, os.path.join(hl, 'slot_highlight_back.png'))
+    px.outline(c, 3, 3, 18, 18, (1, 1, 1, 0.45))
+    px.save(c, os.path.join(hl, 'slot_highlight_front.png'))
     # Unsichtbares Klick-Item
     items = os.path.join(ma, 'items')
     os.makedirs(items, exist_ok=True)
@@ -409,4 +432,4 @@ def other_assets(pack, assets, font):
 
 
 if __name__ == '__main__':
-    build(sys.argv[1], sys.argv[2], sys.argv[3])
+    build(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])

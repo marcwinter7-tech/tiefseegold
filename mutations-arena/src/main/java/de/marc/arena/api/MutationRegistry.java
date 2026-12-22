@@ -55,5 +55,26 @@ public final class MutationRegistry {
         return pool.isEmpty() ? null : pool.get(random.nextInt(pool.size()));
     }
 
+    /** Wie {@link #roll}, aber jede Karte zählt mit ihrem Gewicht (z. B. kürzlich gesehene fast gar nicht). */
+    public Mutation roll(Rarity rarity, ArenaMode mode, Set<String> exclude, Random random, java.util.function.ToDoubleFunction<Mutation> weight) {
+        List<Mutation> pool = new ArrayList<>();
+        List<Double> weights = new ArrayList<>();
+        double sum = 0;
+        for (Mutation m : prototypes.values()) {
+            if (m.rarity() != rarity || !m.availableIn(mode) || exclude.contains(m.id())) continue;
+            double w = Math.max(1e-6, weight.applyAsDouble(m));
+            pool.add(m);
+            weights.add(w);
+            sum += w;
+        }
+        if (pool.isEmpty()) return null;
+        double r = random.nextDouble() * sum;
+        for (int i = 0; i < pool.size(); i++) {
+            r -= weights.get(i);
+            if (r <= 0) return pool.get(i);
+        }
+        return pool.get(pool.size() - 1);
+    }
+
     public int size() { return prototypes.size(); }
 }

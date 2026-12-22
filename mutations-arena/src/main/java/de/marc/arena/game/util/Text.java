@@ -60,14 +60,55 @@ public final class Text {
 
     /** "★★★☆☆☆" in Seltenheitsfarbe. */
     public static String stars(Rarity rarity) {
-        if (rarity == Rarity.CURSED) return "<gradient:#8BFF3A:#2E5E12>☠ VERFLUCHT ☠</gradient>";
-        if (rarity == Rarity.SECRET) return "<gradient:#FF6BD5:#FFE14D:#4DFFF3:#8B7BFF>✦✦✦ SECRET ✦✦✦</gradient>";
+        if (rarity.special()) return styled(rarity, badge(rarity));
         StringBuilder sb = new StringBuilder(color(rarity));
         for (int i = 1; i <= 6; i++) {
             if (i == rarity.tier() + 1) sb.append("<dark_gray>");
             sb.append(i <= rarity.tier() ? "★" : "☆");
         }
         return sb.toString();
+    }
+
+    /** Farbverlauf einer Seltenheit, z. B. für Kartennamen und Banner. */
+    public static String gradient(Rarity r) {
+        return switch (r) {
+            case LEGENDARY -> "<gradient:#FFF3C4:#FFB13B:#C8761A>";
+            case MYTHIC -> "<gradient:#FFE2A8:#FF3B6B:#9A0F33>";
+            case CURSED -> "<gradient:#D6FF9A:#8BFF3A:#3E7A1A>";
+            case SECRET -> "<gradient:#FF6BD5:#FFE14D:#7CFF8A:#4DFFF3:#8B7BFF>";
+            case DIVINE -> "<gradient:#FFFFFF:#FFE9A8:#FFC94D>";
+            case GLITCH -> "<gradient:#35F2FF:#FFFFFF:#FF3EC8>";
+            case EVOLUTION -> "<gradient:#D6FFE9:#4FE0AE:#FFE07A>";
+            default -> "<gradient:" + r.color().asHexString() + ":" + r.color().asHexString() + ">";
+        };
+    }
+
+    public static String styled(Rarity r, String text) { return gradient(r) + text + "</gradient>"; }
+
+    /** Plakette, z. B. „✦ MYTHISCH ✦“. */
+    public static String badge(Rarity r) {
+        return switch (r) {
+            case CURSED -> "☠ VERFLUCHT ☠";
+            case SECRET -> "✦✦✦ SECRET ✦✦✦";
+            case DIVINE -> "☀ GÖTTLICH ☀";
+            case GLITCH -> "▚ GLITCH ▞";
+            case EVOLUTION -> "❀ EVOLUTION ❀";
+            default -> "✦ " + r.displayName().toUpperCase(Locale.GERMANY) + " ✦";
+        };
+    }
+
+    /** „eine göttliche Karte“ / „eine Glitch-Karte“ … (noun = Karte oder Mutation). */
+    public static String kind(Rarity r, String noun) {
+        return switch (r) {
+            case CURSED -> "verfluchte " + noun;
+            case SECRET -> "Secret-" + noun;
+            case DIVINE -> "göttliche " + noun;
+            case GLITCH -> "Glitch-" + noun;
+            case EVOLUTION -> "Evolutions-" + noun;
+            case MYTHIC -> "mythische " + noun;
+            case LEGENDARY -> "legendäre " + noun;
+            default -> noun;
+        };
     }
 
     /** Zahl mit höchstens einer Nachkommastelle, deutsches Komma. */

@@ -1180,7 +1180,9 @@ public final class Match {
                         income.computeIfAbsent(ap, k -> new ArrayList<>()).add("<green>+" + g + " Sieg");
                     }
                 } else {
-                    side.setLives(side.lives() - loss);
+                    int livesBefore = side.lives();
+                    side.setLives(livesBefore - loss);
+                    if (side.eliminated()) side.markOut(round, livesBefore);
                     side.setLossStreak(side.lossStreak() + 1);
                     if (!side.eliminated() && side.lives() > 0 && (lastLoser == null || side.lives() < lastLoser.lives())) lastLoser = side;
                     losers.add(side.displayName());
@@ -1344,7 +1346,7 @@ public final class Match {
         if (m.rarity() == Rarity.LEGENDARY || m.rarity() == Rarity.MYTHIC) {
             manager.hallOfFame().countDraw(ap.uuid(), ap.name(), m.rarity() == Rarity.MYTHIC);
         }
-        if (m.rarity().special()) manager.hallOfFame().countSpecial(ap.uuid(), ap.name(), m.rarity() == Rarity.SECRET);
+        if (m.rarity().special()) manager.hallOfFame().countSpecial(ap.uuid(), ap.name(), m.rarity());
         if (isFighting(p)) {
             if (m.kind() == MutationKind.ACTIVE) abilities.giveItems(ap, p);
             if (sandbox) {

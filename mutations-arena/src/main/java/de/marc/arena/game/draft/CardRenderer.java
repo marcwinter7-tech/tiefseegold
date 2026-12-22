@@ -65,6 +65,9 @@ public final class CardRenderer {
             case MYTHIC -> Material.NETHER_STAR;
             case CURSED -> Material.WITHER_SKELETON_SKULL;
             case SECRET -> Material.HEART_OF_THE_SEA;
+            case DIVINE -> Material.SUNFLOWER;
+            case GLITCH -> Material.REPEATING_COMMAND_BLOCK;
+            case EVOLUTION -> Material.TORCHFLOWER_SEEDS;
         };
     }
 }

@@ -80,6 +80,8 @@ public final class AdminMenu extends Menu {
         inventory.setItem(19, Items.of(Material.KNOWLEDGE_BOOK).name("<aqua>Mutations-Katalog").lore("<gray>Shift-Klick auf eine Karte gibt sie dir").build());
         inventory.setItem(20, Items.of(Material.AMETHYST_SHARD).name("<light_purple>Zufällige Mutation geben").lore("<gray>Seltenheit wählen …").build());
         inventory.setItem(21, Items.of(Material.NETHER_STAR).name("<gold>Draft jetzt erzwingen").lore("<gray>z. B. drei mythische Karten").glow(true).build());
+        inventory.setItem(17, Items.of(Material.ENDER_EYE).name("<gradient:#35F2FF:#FF3EC8:#FFE9A8><bold>Karte ziehen (mit Animation)</bold></gradient>")
+                .lore("<gray>Jede Karte einzeln auswählen und ihre Aufdeck-Animation ansehen").glow(true).build());
         inventory.setItem(22, Items.of(Material.LAVA_BUCKET).name("<red>Alle eigenen Mutationen entfernen").build());
         inventory.setItem(23, Items.of(Material.FEATHER).name("<yellow>Phase überspringen").build());
         inventory.setItem(24, Items.of(Material.COMPARATOR).name("<yellow>Runde: <white>" + (m == null ? "–" : m.round()))
@@ -108,16 +110,24 @@ public final class AdminMenu extends Menu {
         inventory.setItem(42, Items.of(Material.RED_CONCRETE).name("<red>Match / Testmodus stoppen").build());
     }
 
+    /** Sechs normale Stufen in Reihe 3, Sonderziehungen darunter. */
+    private static int raritySlot(int i) { return i < 6 ? 19 + i : 28 + i - 6; }
+
+    private static Rarity rarityAt(int slot) {
+        for (int i = 0; i < Rarity.values().length; i++) if (raritySlot(i) == slot) return Rarity.values()[i];
+        return null;
+    }
+
     private void renderRarity(String title, boolean draft) {
         inventory.setItem(4, Items.of(draft ? Material.NETHER_STAR : Material.AMETHYST_SHARD).name(title)
                 .lore(draft ? "<gray>Shift-Klick: für alle Spieler im Match" : "<gray>Eine zufällige, noch nicht besessene").build());
         Rarity[] rs = Rarity.values();
         for (int i = 0; i < rs.length; i++) {
             Rarity r = rs[i];
-            inventory.setItem(20 + i, Items.of(r.frame()).name(Text.color(r) + "<bold>" + r.displayName())
+            inventory.setItem(raritySlot(i), Items.of(r.frame()).name(Text.color(r) + "<bold>" + r.displayName())
                     .lore(Text.stars(r)).lore("<gray>" + manager.registry().byRarity(r).size() + " Mutationen").build());
         }
-        if (draft) inventory.setItem(31, Items.of(Material.BOOK).name("<white>Normaler Draft <gray>(Tabelle)").build());
+        if (draft) inventory.setItem(40, Items.of(Material.BOOK).name("<white>Normaler Draft <gray>(Tabelle)").build());
     }
 
     private void renderSides() {
@@ -159,10 +169,11 @@ public final class AdminMenu extends Menu {
         if (slot == 45 && view != View.MAIN) { view = View.MAIN; render(); return; }
         switch (view) {
             case MAIN -> clickMain(slot, type);
-            case GIVE_RARITY -> { if (slot >= 20 && slot < 20 + Rarity.values().length) giveRandom(Rarity.values()[slot - 20]); }
+            case GIVE_RARITY -> { Rarity r = rarityAt(slot); if (r != null) giveRandom(r); }
             case DRAFT_RARITY -> {
-                if (slot >= 20 && slot < 20 + Rarity.values().length) forceDraft(Rarity.values()[slot - 20], type.isShiftClick());
-                else if (slot == 31) forceDraft(null, type.isShiftClick());
+                Rarity r = rarityAt(slot);
+                if (r != null) forceDraft(r, type.isShiftClick());
+                else if (slot == 40) forceDraft(null, type.isShiftClick());
             }
             case SIDES -> clickSides(slot, type);
             case ARENAS -> clickArenas(slot);
@@ -184,6 +195,7 @@ public final class AdminMenu extends Menu {
             case 15 -> ok("Unverwundbar: " + toggle(a.toggleGod(viewer.getUniqueId())));
             case 16 -> ok("Feuerring pausiert: " + toggle(a.toggleRingPaused()) + " <dark_gray>(Ring-Schaden wird im Kern ignoriert)");
             case 19 -> new CatalogMenu(viewer, manager).open();
+            case 17 -> CatalogMenu.openDraw(viewer, manager);
             case 20 -> view = View.GIVE_RARITY;
             case 21 -> view = View.DRAFT_RARITY;
             case 22 -> removeMutations();

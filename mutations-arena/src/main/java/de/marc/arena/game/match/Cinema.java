@@ -435,15 +435,22 @@ final class Cinema {
         return ap.kills() * 300 + ap.assists() * 120 + ap.damageDealt() * 8 + ap.goldEarned() / 20.0 - ap.deaths() * 60;
     }
 
+    /** Seltenheit für „Mythen-Glück“: Göttlich und Secret oben, Glitch/Evolution/Verflucht unter Mythisch. */
+    private static double rank(Rarity r) {
+        return switch (r) { case SECRET -> 9; case DIVINE -> 8; case CURSED -> 4.4; case GLITCH -> 4.3; case EVOLUTION -> 4.2; default -> r.ordinal(); };
+    }
+
     void matchEnd(Side win, int totalTicks) {
         winner = win;
         matchTotal = totalTicks;
         podium.clear();
         awards.clear();
         removeTags();
-        // Rangliste: Sieger zuerst, dann nach Leben/Runden; innerhalb der Seite nach Punkten
+        // Rangliste: Sieger zuerst, dann wer länger überlebt hat; bei Gleichstand Leben vor dem Aus, Rundensiege, Punkte
         List<Side> order = new ArrayList<>(m.sides());
-        order.sort(Comparator.comparing((Side s) -> s != win).thenComparing(s -> -s.lives()).thenComparing(s -> -s.roundsWon()));
+        order.sort(Comparator.comparing((Side s) -> s != win).thenComparing(s -> -s.survivedRounds())
+                .thenComparing(s -> -s.finalLives()).thenComparing(s -> -s.roundsWon())
+                .thenComparing(s -> -s.members().stream().mapToDouble(Cinema::score).max().orElse(0)));
         List<ArenaPlayer> ranked = new ArrayList<>();
         for (Side s : order) {
             List<ArenaPlayer> mem = new ArrayList<>(s.members());
@@ -469,7 +476,7 @@ final class Cinema {
             podiumBase = pm.isEmpty() ? m.arenasService().lobbySpawn().clone().add(-26, 0, -10) : pm.get(0);
             List<Location> fm = m.arenasService().lobbyMarkers("podium_face");
             faceX = 1; faceZ = 0;
-            if (!fm.isEmpty() && podiumBase != null) {
+            if (!fm.isEmpty() && podiumBase != null && fm.get(0).distanceSquared(podiumBase) < 60 * 60) {
                 double fx = fm.get(0).getX() - podiumBase.getX(), fz = fm.get(0).getZ() - podiumBase.getZ();
                 if (Math.abs(fx) >= Math.abs(fz)) { faceX = (int) Math.signum(fx); faceZ = 0; } else { faceX = 0; faceZ = (int) Math.signum(fz); }
             }
@@ -494,10 +501,10 @@ final class Cinema {
             ArenaPlayer lucky = null;
             Mutation best = null;
             for (ArenaPlayer ap : all) for (Mutation mu : ap.mutations()) {
-                if (best == null || mu.rarity().ordinal() > best.rarity().ordinal()) { best = mu; lucky = ap; }
+                if (best == null || rank(mu.rarity()) > rank(best.rarity())) { best = mu; lucky = ap; }
             }
-            if (lucky != null) awards.add(new String[]{"MYTHEN-GLÜCK", lucky.name(), "zog „" + best.name() + "“ " + "★".repeat(best.rarity().ordinal() + 1),
-                    best.rarity() == Rarity.MYTHIC ? "#FF5C82" : "#FFB13B", "chat_star"});
+            if (lucky != null) awards.add(new String[]{"MYTHEN-GLÜCK", lucky.name(), "zog „" + best.name() + "“ (" + best.rarity().displayName() + ")",
+                    best.rarity().ordinal() >= Rarity.MYTHIC.ordinal() ? "#FF5C82" : "#FFB13B", "chat_star"});
         }
         for (Player p : online()) {
             if (!pack(p)) continue;
@@ -510,7 +517,11 @@ final class Cinema {
     /** Spieler auf das Podest bzw. davor stellen (nach PlayerStates.lobby). */
     private int faceX = 1, faceZ = 0;
 
+    /** Fester Platz je Spieler während der Siegerehrung (Podest, Tonne). */
+    private final Map<java.util.UUID, Location> stands = new java.util.HashMap<>();
+
     void placeForCeremony() {
+        stands.clear();
         if (podiumBase == null) return;
         int sx = -faceZ, sz = faceX;   // Seitenrichtung (bei Blick nach Osten: +z)
         float yaw = (float) Math.toDegrees(Math.atan2(-faceX, faceZ));
@@ -522,16 +533,14 @@ final class Cinema {
             Location l = spots[i].clone();
             l.setYaw(yaw);
             l.setPitch(0);
-            p.teleport(l);
-            m.freezeForCeremony(p.getUniqueId(), true);
+            stand(p, l);
         }
         if (trash != null && trashSpot != null && trash.player() != null) {
             Player p = trash.player();
             Location l = trashSpot.clone().add(0, 0.3, 0);
             l.setYaw(yaw);
             l.setPitch(0);
-            p.teleport(l);
-            m.freezeForCeremony(p.getUniqueId(), true);
+            stand(p, l);
         }
         int k = 0;
         for (ArenaPlayer ap : m.players()) {
@@ -546,8 +555,40 @@ final class Cinema {
         }
     }
 
+    /** Spieler auf seinen Platz stellen: vorher alles lösen, was einen Teleport verhindert oder ihn wieder wegzieht. */
+    private void stand(Player p, Location l) {
+        stands.put(p.getUniqueId(), l);
+        if (p.isDead()) return;   // holdStands() stellt ihn nach dem Respawn hin
+        if (p.getGameMode() == org.bukkit.GameMode.SPECTATOR) p.setSpectatorTarget(null);
+        if (p.getGameMode() != org.bukkit.GameMode.ADVENTURE) p.setGameMode(org.bukkit.GameMode.ADVENTURE);
+        p.leaveVehicle();
+        p.eject();
+        p.setFlying(false);
+        p.setAllowFlight(false);
+        p.setFallDistance(0);
+        p.teleport(l);
+        p.setVelocity(new org.bukkit.util.Vector());
+        m.freezeForCeremony(p.getUniqueId(), true);
+    }
+
+    /** Alle paar Ticks prüfen, ob jeder noch auf seinem Platz steht (Wiederverbindung, Respawn, Schubser, Kamera). */
+    private void holdStands() {
+        for (var e : stands.entrySet()) {
+            Player p = m.plugin().getServer().getPlayer(e.getKey());
+            if (p == null || p.isDead()) continue;
+            Location at = p.getLocation(), l = e.getValue();
+            if (at.getWorld() == l.getWorld() && p.getGameMode() == org.bukkit.GameMode.ADVENTURE && !p.isInsideVehicle()
+                    && Math.abs(at.getX() - l.getX()) < 0.4 && Math.abs(at.getZ() - l.getZ()) < 0.4 && Math.abs(at.getY() - l.getY()) < 0.7) continue;
+            Location back = l.clone();
+            if (at.getWorld() == l.getWorld()) { back.setYaw(at.getYaw()); back.setPitch(at.getPitch()); }
+            stand(p, back);
+            stands.put(e.getKey(), l);
+        }
+    }
+
     void matchTick(int elapsed) {
         if (elapsed == 2) placeForCeremony();
+        else if (elapsed > 2 && elapsed < matchTotal - 2 && elapsed % 5 == 0) holdStands();
         List<Player> online = online();
         TextColor wc = winner == null ? NamedTextColor.WHITE : winner.color().text;
         for (Player p : online) {
@@ -710,7 +751,8 @@ final class Cinema {
 
     void cleanup() {
         removeTags();
-        for (ArenaPlayer ap : podium) m.freezeForCeremony(ap.uuid(), false);
+        for (java.util.UUID id : stands.keySet()) m.freezeForCeremony(id, false);
+        stands.clear();
     }
 
     @SuppressWarnings("unused")

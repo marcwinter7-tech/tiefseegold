@@ -57,23 +57,21 @@ public final class Museum {
         spinners.clear();
         shown.clear();
         hidden.clear();
-        List<Mutation> normal = new ArrayList<>(), cursed = new ArrayList<>(), secret = new ArrayList<>();
+        List<Mutation> normal = new ArrayList<>();
+        Map<Rarity, List<Mutation>> special = new java.util.EnumMap<>(Rarity.class);
         for (Mutation m : manager.registry().all()) {
-            if (m.rarity() == Rarity.CURSED) cursed.add(m);
-            else if (m.rarity() == Rarity.SECRET) secret.add(m);
+            if (m.rarity().special()) special.computeIfAbsent(m.rarity(), k -> new ArrayList<>()).add(m);
             else normal.add(m);
         }
         Comparator<Mutation> byName = Comparator.comparing(Mutation::name);
         normal.sort(Comparator.comparingInt((Mutation m) -> -m.rarity().ordinal()).thenComparing(byName));
-        cursed.sort(byName);
-        secret.sort(byName);
+        for (List<Mutation> l : special.values()) l.sort(byName);
         for (int li = 0; li < 2; li++) {
             place(normal, am.lobbyMarkers(li, "museum_slot"));
-            place(cursed, am.lobbyMarkers(li, "museum_cursed"));
-            place(secret, am.lobbyMarkers(li, "museum_secret"));
+            for (var e : special.entrySet()) place(e.getValue(), am.lobbyMarkers(li, "museum_" + e.getKey().name().toLowerCase(java.util.Locale.ROOT)));
+            if (normal.size() > am.lobbyMarkers(li, "museum_slot").size())
+                manager.plugin().getLogger().warning("Museum (Lobby " + li + "): " + (normal.size() - am.lobbyMarkers(li, "museum_slot").size()) + " Mutationen ohne Platz.");
         }
-        if (normal.size() > slots.size())
-            manager.plugin().getLogger().warning("Museum: " + (normal.size() - slots.size()) + " Mutationen ohne Platz.");
         if (!rotating) {
             rotating = true;
             Bukkit.getScheduler().runTaskTimer(manager.plugin(), this::rotate, 20L, 40L);

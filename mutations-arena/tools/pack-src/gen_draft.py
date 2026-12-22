@@ -91,7 +91,7 @@ def card_front(font, tier, frame=0):
     return c
 
 
-PIPW = {6: 23, 7: 29}
+PIPW = {6: 23, 7: 29, 8: 29, 9: 29, 10: 23}
 
 
 def _cursed_deco(c, frame):
@@ -219,6 +219,24 @@ def pips_special(tier):
         c = px.canvas(PIPW[6], 5)
         for i in range(3):
             px.sprite(c, 1 + 8 * i, 0, SKULL, {'#': hexc('#8BFF3A')})
+        return c
+    if tier == 8:      # drei Strahlenkränze
+        c = px.canvas(PIPW[8], 5)
+        for i in range(3):
+            px.sprite(c, 2 + 9 * i, 0, ['#.#.#', '.ooo.', '#ooo#', '.ooo.', '#.#.#'], {'#': hexc('#FFD76A'), 'o': S.WHITE})
+        return c
+    if tier == 9:      # verrutschte Blöcke
+        c = px.canvas(PIPW[9], 5)
+        for i in range(4):
+            px.sprite(c, 7 * i + 1, i % 2, ['cc.mm', 'ccwmm', '.www.', 'mm.cc'],
+                      {'c': hexc('#35F2FF'), 'm': hexc('#FF3EC8'), 'w': S.WHITE})
+        return c
+    if tier == 10:     # drei Stufen: Keim, Blatt, Blüte
+        c = px.canvas(PIPW[10], 5)
+        g, l, y = hexc('#23A06F'), hexc('#7FF0BD'), hexc('#FFE07A')
+        px.sprite(c, 1, 0, ['.....', '.....', '..l..', '.gg..', '..g..'], {'g': g, 'l': l})
+        px.sprite(c, 9, 0, ['.....', 'll.ll', '.gll.', '..g..', '..g..'], {'g': g, 'l': l})
+        px.sprite(c, 17, 0, ['.lyl.', 'lyyyl', '.lyl.', '..g..', '.gg..'], {'g': g, 'l': l, 'y': y})
         return c
     c = px.canvas(PIPW[7], 5)
     for i in range(5):

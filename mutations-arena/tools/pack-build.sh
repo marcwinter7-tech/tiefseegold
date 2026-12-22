@@ -44,8 +44,14 @@ if [ "$SOUNDS" = 1 ]; then
   python3 -I tools/pack-src/mc_sounds.py "$CACHE/version.json" "$CACHE/sounds" resourcepack
 fi
 
+# 3a) Szenenbilder für Göttlich/Glitch/Evolution (nur neu, wenn sich die Szene geändert hat)
+CINE="$CACHE/cine-$(cat tools/pack-src/cine/scene.js tools/pack-src/cine/render.js | sha1sum | cut -c1-12)"
+if [ ! -f "$CINE/meta.json" ]; then
+  NODE_PATH="${NODE_PATH:-$(npm root -g 2>/dev/null)}:/opt/node-tools/node_modules" node tools/pack-src/cine/render.js "$CINE"
+fi
+
 # 3) Grafiken, Schrift, Tooltips, Modelle, Glyphen-Tabelle
-python3 -I tools/pack-src/gen_pack.py "$ASSETS" resourcepack src/main/resources/pack-glyphs.json
+python3 -I tools/pack-src/gen_pack.py "$ASSETS" resourcepack src/main/resources/pack-glyphs.json "$CINE"
 
 # 4) Prüfen
 python3 -I tools/pack-src/validate.py "$ASSETS" resourcepack src/main/resources/pack-glyphs.json

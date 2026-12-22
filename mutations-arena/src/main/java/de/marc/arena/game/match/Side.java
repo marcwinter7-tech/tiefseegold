@@ -34,6 +34,8 @@ public final class Side {
     private int lives;
     private int lossStreak;
     private int roundsWon;
+    /** Runde des Ausscheidens (0 = noch dabei) und Leben unmittelbar davor – für die Rangfolge am Matchende. */
+    private int outRound, livesBeforeOut;
     /** KI-Seite aus Trainingsgegnern (Solo-Training), hat keine Spieler. */
     private boolean ai;
     private String aiName;
@@ -58,6 +60,10 @@ public final class Side {
     public void setLossStreak(int lossStreak) { this.lossStreak = lossStreak; }
     public int roundsWon() { return roundsWon; }
     public void addRoundWon() { roundsWon++; }
+    public void markOut(int round, int livesBefore) { if (outRound == 0) { outRound = round; livesBeforeOut = livesBefore; } }
+    /** Wer noch lebt, steht vor allen Ausgeschiedenen; danach zählt, wer länger überlebt hat. */
+    public int survivedRounds() { return eliminated() ? (outRound == 0 ? -1 : outRound) : Integer.MAX_VALUE; }
+    public int finalLives() { return eliminated() ? livesBeforeOut : lives; }
 
     /** Reiner Name ohne Farbe, z. B. "Team Rot" oder der Spielername. */
     public String plainName() {

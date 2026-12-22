@@ -82,6 +82,7 @@ public final class MutationsArenaPlugin extends JavaPlugin {
         PluginManager pm = getServer().getPluginManager();
         pack.bind(manager);
         de.marc.arena.game.ui.EventScreens.install(manager);
+        de.marc.arena.game.ui.ShowpieceFx.install(manager);
         pm.registerEvents(pack, this);
         try {
             pack.start();

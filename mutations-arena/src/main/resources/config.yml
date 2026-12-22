@@ -64,6 +64,12 @@ draft:
   verflucht-ab-draft: 2
   secret-chance: 0.004
   secret-ab-draft: 3
+  # Göttlich: jede der vier Karten nur einmal pro Match · Glitch: ab dem 1. Draft · Evolution: nur in den ersten Drafts
+  goettlich-chance: 0.01
+  goettlich-ab-draft: 2
+  glitch-chance: 0.03
+  evolution-chance: 0.05
+  evolution-bis-draft: 3
 
 kampf:
   angriffs-tempo: 4         # 4 = normales Kampfsystem mit Schlag-Cooldown · 1024 = altes 1.8-PvP ohne Cooldown

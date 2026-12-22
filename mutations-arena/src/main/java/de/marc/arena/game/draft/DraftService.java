@@ -112,60 +112,123 @@ public final class DraftService {
         Set<String> withSeen = new HashSet<>(exclude);
         withSeen.addAll(offer.seen());
         int[] weights = cfg.draftWeights(offer.number());
-        boolean specialDrawn = false;
-        // erzwungen Mythisch/Verflucht/Secret: genau eine solche Karte, die anderen beiden normal
+        // Admin: eine bestimmte Karte in der Mitte, daneben zwei normale
+        Mutation fixed = offer.forcedCard() == null ? null : registry.prototype(offer.forcedCard());
+        boolean specialDrawn = fixed != null;
+        // erzwungen Mythisch oder Sonderziehung: genau eine solche Karte, die anderen beiden normal
         boolean forcedOne = offer.forced() != null && (offer.forced().special() || offer.forced() == Rarity.MYTHIC);
         boolean forcedUsed = false;
         for (int i = 0; i < 3; i++) {
+            if (fixed != null && i == 1) {
+                offer.cards().add(fixed);
+                withSeen.add(fixed.id());
+                exclude.add(fixed.id());
+                continue;
+            }
             Rarity rarity = offer.forced() != null ? offer.forced() : rollRarity(weights);
             if (forcedOne) {
                 rarity = forcedUsed ? rollRarity(weights) : offer.forced();
                 if (rarity == Rarity.MYTHIC && forcedUsed) rarity = Rarity.LEGENDARY;
                 forcedUsed = true;
             }
-            // erzwungene Sonder-Seltenheit: eine Sonderkarte, die anderen beiden normal
-            if (offer.forced() != null && offer.forced().special() && specialDrawn) rarity = rollRarity(weights);
-            // Sonderziehungen: höchstens eine pro Angebot, Secret nur einmal pro Match und Spieler
+            if (fixed != null && rarity == Rarity.MYTHIC) rarity = Rarity.LEGENDARY;   // nur eine große Animation
+            // Sonderziehungen: höchstens eine pro Angebot
             if (offer.forced() == null && !specialDrawn) {
-                double roll = random.nextDouble();
-                if (offer.number() >= cfg.secretFromDraft && !ap.hasSecret() && roll < cfg.secretChance) rarity = Rarity.SECRET;
-                else if (offer.number() >= cfg.cursedFromDraft && roll < cfg.secretChance + cfg.cursedChance) rarity = Rarity.CURSED;
+                Rarity special = rollSpecial(ap, offer.number());
+                if (special != null) rarity = special;
             }
             if (rarity.special()) {
-                Mutation sm = registry.roll(rarity, match.mode(), withSeen, random);
+                Set<String> not = withSeen;
+                if (rarity == Rarity.DIVINE) {
+                    not = new HashSet<>(withSeen);
+                    not.addAll(takenDivine(ap));
+                }
+                Mutation sm = registry.roll(rarity, match.mode(), not, random, weight(ap));
                 if (sm != null) {
                     specialDrawn = true;
-                    offer.cards().add(sm);
-                    exclude.add(sm.id());
-                    withSeen.add(sm.id());
-                    offer.seen().add(sm.id());
+                    take(ap, offer, sm, exclude, withSeen);
                     continue;
                 }
-                if (offer.forced() != null && !offer.forced().special()) break;
                 rarity = rollRarity(weights);
             }
-            Mutation m = rollWithFallback(rarity, withSeen);
-            if (m == null) m = rollWithFallback(rarity, exclude); // falls alles schon gesehen wurde
+            Mutation m = rollWithFallback(ap, rarity, withSeen);
+            if (m == null) m = rollWithFallback(ap, rarity, exclude); // falls alles schon gesehen wurde
             if (m == null) break;
-            offer.cards().add(m);
-            exclude.add(m.id());
-            withSeen.add(m.id());
-            offer.seen().add(m.id());
+            take(ap, offer, m, exclude, withSeen);
         }
         centerShowpiece(offer.cards());
+        memory().save();
     }
 
-    /** Rang der großen Aufdeck-Animation: Secret vor Mythisch vor Verflucht, sonst 0. */
+    private void take(ArenaPlayer ap, DraftOffer offer, Mutation m, Set<String> exclude, Set<String> withSeen) {
+        offer.cards().add(m);
+        exclude.add(m.id());
+        withSeen.add(m.id());
+        offer.seen().add(m.id());
+        if (offer.forced() == null && offer.forcedCard() == null) memory().remember(ap.uuid(), m.id());
+    }
+
+    private DraftMemory memory() { return DraftMemory.get((org.bukkit.plugin.java.JavaPlugin) match.plugin()); }
+
+    /** Eine Sonderziehung pro Karte: Secret, Göttlich, Verflucht, Glitch, Evolution (oder null = normale Tabelle). */
+    private Rarity rollSpecial(ArenaPlayer ap, int draft) {
+        double roll = random.nextDouble();
+        if (draft >= cfg.secretFromDraft && !ap.hasSecret() && (roll -= cfg.secretChance) < 0) return Rarity.SECRET;
+        if (draft >= cfg.divineFromDraft && (roll -= cfg.divineChance) < 0) return Rarity.DIVINE;
+        if (draft >= cfg.cursedFromDraft && (roll -= cfg.cursedChance) < 0) return Rarity.CURSED;
+        if ((roll -= cfg.glitchChance) < 0) return Rarity.GLITCH;
+        if (draft <= cfg.evolutionUntilDraft && roll - cfg.evolutionChance < 0) return Rarity.EVOLUTION;
+        return null;
+    }
+
+    /** Göttliche Karten, die in diesem Match schon jemand hat oder gerade angeboten bekommt. */
+    private Set<String> takenDivine(ArenaPlayer self) {
+        Set<String> taken = new HashSet<>();
+        for (ArenaPlayer o : match.players()) {
+            for (Mutation m : o.mutations()) if (m.rarity() == Rarity.DIVINE) taken.add(m.id());
+            if (o != self && o.draft() != null && !o.draft().chosen())
+                for (Mutation m : o.draft().cards()) if (m.rarity() == Rarity.DIVINE) taken.add(m.id());
+        }
+        return taken;
+    }
+
+    /** Abwechslung: kürzlich gesehene Karten und solche, die Mitspieler in diesem Match schon haben, kommen viel seltener. */
+    private java.util.function.ToDoubleFunction<Mutation> weight(ArenaPlayer ap) {
+        Set<String> others = new HashSet<>();
+        for (ArenaPlayer o : match.players()) {
+            if (o == ap) continue;
+            others.addAll(o.mutationIds());
+            if (o.draft() != null) for (Mutation m : o.draft().cards()) others.add(m.id());
+        }
+        DraftMemory mem = memory();
+        return m -> mem.weight(ap.uuid(), m.id()) * (others.contains(m.id()) ? 0.15 : 1);
+    }
+
+    /** Admin: genau diese Karte ziehen, mit ihrer Aufdeck-Animation (auch wenn der Spieler sie schon hat). */
+    public boolean forceCard(ArenaPlayer ap, Player player, String id) {
+        if (registry.prototype(id) == null) return false;
+        DraftOffer offer = new DraftOffer(Math.max(1, Math.min(6, ap.mutations().size() + 1)), 0);
+        offer.setForcedCard(id);
+        roll(ap, offer);
+        ap.setDraft(offer);
+        if (player != null) open(ap, player);
+        return true;
+    }
+
+    /** Rang der großen Aufdeck-Animation, sonst 0. */
     public static int showRank(Rarity r) {
         return switch (r) {
-            case SECRET -> 3;
+            case SECRET -> 6;
+            case DIVINE -> 5;
+            case GLITCH -> 4;
+            case EVOLUTION -> 3;
             case MYTHIC -> 2;
             case CURSED -> 1;
             default -> 0;
         };
     }
 
-    /** Mythisch, Verflucht und Secret liegen immer in der Mitte (die Mitte wird zuletzt aufgedeckt). */
+    /** Mythisch und alle Sonderkarten liegen immer in der Mitte (die Mitte wird zuletzt aufgedeckt). */
     static void centerShowpiece(List<Mutation> cards) {
         if (cards.size() < 2) return;
         int best = -1;
@@ -189,14 +252,14 @@ public final class DraftService {
     }
 
     /** Gewünschte Seltenheit, sonst die nächstgelegene (erst niedriger, dann höher). */
-    private Mutation rollWithFallback(Rarity rarity, Set<String> exclude) {
+    private Mutation rollWithFallback(ArenaPlayer ap, Rarity rarity, Set<String> exclude) {
         Rarity[] all = Rarity.STANDARD;
         int base = rarity.ordinal();
         for (int d = 0; d < all.length; d++) {
             int[] tries = d == 0 ? new int[]{base} : new int[]{base - d, base + d};
             for (int idx : tries) {
                 if (idx < 0 || idx >= all.length) continue;
-                Mutation m = registry.roll(all[idx], match.mode(), exclude, random);
+                Mutation m = registry.roll(all[idx], match.mode(), exclude, random, weight(ap));
                 if (m != null) return m;
             }
         }
@@ -231,13 +294,20 @@ public final class DraftService {
         if (offer == null || offer.chosen() || index < 0 || index >= offer.cards().size()) return;
         Mutation proto = offer.cards().get(index);
         offer.choose(proto.id());
-        Mutation m = match.acquireMutation(ap, proto.id());
-        unlock(ap, player, proto);
+        // Admin-Vorschau einer Karte, die man schon hat: nur die Animation, keine zweite Karte
+        Mutation m = ap.hasMutation(proto.id()) ? null : match.acquireMutation(ap, proto.id());
+        if (offer.forcedCard() == null) unlock(ap, player, proto);
         if (player != null) {
             if (player.getOpenInventory().getTopInventory().getHolder() instanceof DraftView view && !view.onChosen(index)) {
                 player.closeInventory();
             }
             celebrate(ap, player, m != null ? m : proto);
+            // Karten-Vorschau (Admin): danach zurück zur Kartenauswahl
+            if (offer.forcedCard() != null) match.plugin().getServer().getScheduler().runTaskLater(match.plugin(), () -> {
+                if (player.isOnline() && match.isSandbox() && !match.finished()
+                        && player.getOpenInventory().getType() == org.bukkit.event.inventory.InventoryType.CRAFTING)
+                    de.marc.arena.game.ui.CatalogMenu.openDraw(player, match.manager());
+            }, 60L);
         }
         refreshPartners(ap);
         match.onDraftChoice(ap);
@@ -347,12 +417,17 @@ public final class DraftService {
     private void announceSpecial(ArenaPlayer ap, Mutation m, String label) {
         Rarity r = m.rarity();
         String c = Text.color(r);
-        String word = r == Rarity.SECRET ? "eine Secret-Karte" : r == Rarity.CURSED ? "eine verfluchte Karte" : "eine mythische Karte";
+        String word = "eine " + Text.kind(r, "Karte");
         // Die anderen sehen nur DASS – welche Karte es ist, bleibt geheim. Der Zieher sieht seinen Kartennamen.
         net.kyori.adventure.text.Component lineOthers = Text.msg(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat " + c + word + " <gray>gezogen!");
         net.kyori.adventure.text.Component lineSelf = Text.msg(label + " <gray>Du hast " + c + "<bold>" + m.name() + "</bold> <gray>gezogen.");
-        net.kyori.adventure.bossbar.BossBar.Color col = r == Rarity.SECRET ? net.kyori.adventure.bossbar.BossBar.Color.BLUE
-                : r == Rarity.CURSED ? net.kyori.adventure.bossbar.BossBar.Color.GREEN : net.kyori.adventure.bossbar.BossBar.Color.RED;
+        net.kyori.adventure.bossbar.BossBar.Color col = switch (r) {
+            case SECRET -> net.kyori.adventure.bossbar.BossBar.Color.BLUE;
+            case CURSED, EVOLUTION -> net.kyori.adventure.bossbar.BossBar.Color.GREEN;
+            case DIVINE -> net.kyori.adventure.bossbar.BossBar.Color.YELLOW;
+            case GLITCH -> net.kyori.adventure.bossbar.BossBar.Color.PINK;
+            default -> net.kyori.adventure.bossbar.BossBar.Color.RED;
+        };
         net.kyori.adventure.bossbar.BossBar bar = net.kyori.adventure.bossbar.BossBar.bossBar(
                 Text.mm(label + " <white>" + ap.name() + " <gray>hat " + c + word + " <gray>gezogen!"), 1f, col,
                 net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS);
@@ -411,28 +486,25 @@ public final class DraftService {
             boolean mythic = r == Rarity.MYTHIC;
             boolean cursed = r == Rarity.CURSED;
             boolean secret = r == Rarity.SECRET;
-            String label = secret ? "<gradient:#FF6BD5:#FFE14D:#7CFF8A:#4DFFF3:#8B7BFF><bold>✦✦✦ SECRET ✦✦✦</bold></gradient>"
-                    : cursed ? "<gradient:#D6FF9A:#8BFF3A:#2E5E12><bold>☠ VERFLUCHT ☠</bold></gradient>"
-                    : mythic ? "<gradient:#ff2d55:#b300ff><bold>✦ MYTHISCH ✦</bold></gradient>" : "<gradient:#ffd700:#ff8c00><bold>✦ LEGENDÄR ✦</bold></gradient>";
-            String nameStyled = secret ? "<gradient:#FF6BD5:#FFE14D:#7CFF8A:#4DFFF3:#8B7BFF><bold>" + m.name() + "</bold></gradient>"
-                    : cursed ? "<gradient:#D6FF9A:#8BFF3A:#3E7A1A><bold>" + m.name() + "</bold></gradient>"
-                    : mythic ? "<gradient:#FFE2A8:#FF3B6B:#9A0F33><bold>" + m.name() + "</bold></gradient>"
-                    : "<gradient:#FFF3C4:#FFB13B:#C8761A><bold>" + m.name() + "</bold></gradient>";
-            String rarityWord = secret ? "Secret-" : cursed ? "verfluchte" : mythic ? "mythische" : "legendäre";
-            boolean hidden = secret || cursed || mythic;   // Sonderkarten: andere erfahren nur die Seltenheit
-            if (!hidden) match.broadcast(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat eine " + rarityWord + (secret ? "" : " ") + "Mutation gezogen: " + c + "<bold>" + m.name() + "</bold><gray>!");
-            if (secret || cursed || mythic) announceSpecial(ap, m, label);
+            boolean divine = r == Rarity.DIVINE;
+            boolean big = secret || divine;
+            String label = Text.styled(r, "<bold>" + Text.badge(r) + "</bold>");
+            String nameStyled = Text.styled(r, "<bold>" + m.name() + "</bold>");
+            String rarityWord = Text.kind(r, "Mutation");
+            boolean hidden = r.ordinal() >= Rarity.MYTHIC.ordinal();   // Sonderkarten: andere erfahren nur die Seltenheit
+            if (!hidden) match.broadcast(label + " " + ap.side().color().tag() + ap.name() + " <gray>hat eine " + rarityWord + " gezogen: " + c + "<bold>" + m.name() + "</bold><gray>!");
+            if (hidden) announceSpecial(ap, m, label);
             String rays = PackService.glyphs().has("title_rays_" + r.ordinal()) ? PackService.glyphs().glyph("title_rays_" + r.ordinal()).chars() : null;
             boolean inPrep = match.phase() == de.marc.arena.game.match.Phase.PREPARATION;
             for (ArenaPlayer other : match.players()) {
                 Player p = other.player();
                 if (p == null || !inPrep) continue;   // nicht mitten in den Runden-Start einblenden
-                String sub = other == ap ? "deine " + rarityWord + (secret ? "" : " ") + "Mutation!" : ap.name() + " hat eine " + rarityWord + (secret ? "" : " ") + "Mutation gezogen!";
+                String sub = other == ap ? "deine " + rarityWord + "!" : ap.name() + " hat eine " + rarityWord + " gezogen!";
                 if (PackService.active(p) && rays != null) {
                     // Vollbild-Einblendung: Strahlen als Title-Glyph, Name groß in Seltenheitsfarbe
                     p.showTitle(Title.title(de.marc.arena.game.pack.PackItems.glyphs(rays),
                             Text.mm((other == ap || !hidden ? nameStyled + " <gray>· " : "") + sub),
-                            Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(secret ? 4200 : 2800), Duration.ofMillis(secret ? 900 : 450))));
+                            Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(big ? 4200 : 2800), Duration.ofMillis(big ? 900 : 450))));
                     if (other != ap) PackService.sound(p, "draft.reveal." + r.ordinal(), 0.9f, 1f);
                     animateRays(p, r.ordinal());
                 } else {
@@ -444,6 +516,21 @@ public final class DraftService {
                 }
             }
             if (secret) secretSpectacle(player);
+            if (divine) {
+                player.getWorld().strikeLightningEffect(player.getLocation());
+                for (int h = 0; h < 30; h++) player.getWorld().spawnParticle(Particle.END_ROD, loc.clone().add(0, h * 0.4, 0), 3, 0.25, 0.1, 0.25, 0.01);
+            }
+            if (r == Rarity.GLITCH) {
+                player.getWorld().spawnParticle(Particle.DUST, loc, 70, 0.9, 1.1, 0.9, 0, new Particle.DustOptions(Color.fromRGB(0x35F2FF), 1.5f));
+                player.getWorld().spawnParticle(Particle.DUST, loc, 70, 0.9, 1.1, 0.9, 0, new Particle.DustOptions(Color.fromRGB(0xFF3EC8), 1.5f));
+                player.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, loc, 40, 0.8, 1, 0.8, 0.2);
+                return;
+            }
+            if (r == Rarity.EVOLUTION) {
+                player.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, loc, 60, 0.9, 1.1, 0.9, 0);
+                player.getWorld().spawnParticle(Particle.CHERRY_LEAVES, loc.clone().add(0, 1.4, 0), 40, 1, 0.4, 1, 0);
+                return;
+            }
             if (cursed) {
                 player.getWorld().spawnParticle(Particle.SOUL, loc, 60, 0.6, 1.0, 0.6, 0.04);
                 player.getWorld().spawnParticle(Particle.DUST, loc, 120, 0.8, 1.2, 0.8, 0, new Particle.DustOptions(Color.fromRGB(0x8BFF3A), 1.4f));

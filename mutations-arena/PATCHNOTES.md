@@ -1,3 +1,42 @@
+# MutationsArena – Patch Notes 1.1.0
+
+**3 neue Seltenheiten, je 4 Karten – mit eigener Vollbild-Animation**
+- **Göttlich** (jede Karte nur einmal pro Match):
+  - **Zorn des Himmels:** Jeder 5. volle Treffer ruft einen Blitz: 4 wahrer Schaden an allen Gegnern im Umkreis von 3 Blöcken.
+  - **Aegis:** Alle 8 s fängt ein goldener Schild den nächsten Treffer komplett ab und wirft ihn auf den Angreifer zurück.
+  - **Waage der Götter:** Hast du weniger Leben als dein Gegner, machst du 25 % mehr Schaden. Hast du mehr, nimmst du 25 % weniger.
+  - **Jüngster Tag:** Einmal pro Runde: 6 s lang wird es taghell. Alle Gegner leuchten durch Wände und können sich nicht heilen, du bist 20 % schneller.
+- **Glitch:**
+  - **Fehler 404:** Du bekommst jede Runde eine andere zufällige epische Mutation. Welche, steht erst beim Rundenstart da.
+  - **Lag:** 30 % des Schadens gegen dich kommen erst 3 s später an. Besiegst du vorher jemanden, wird dieser Schaden gelöscht.
+  - **Copy & Paste:** Zu jedem Rundenstart kopierst du eine zufällige passive Mutation deines Gegners, nur für diese Runde.
+  - **Bluescreen:** Der anvisierte Gegner sieht 2 s lang nur Bildfehler, und seine Hotbar wird 6 s durcheinandergewürfelt.
+- **Evolution** (kommt nur in den ersten Drafts und wächst in 3 Stufen mit):
+  - **Drachenei:** Ei: +2 Leben. 3 Kills: Babydrache, beißt alle 3 s für 1. 6 Kills: Feuerdrache, speit alle 4 s Feuer für 3.
+  - **Rostige Klinge:** Rostig: +3 % Schaden. 2 Rundensiege: geschärft, +10 %. 5 Rundensiege: lodernd, +18 % und setzt in Brand.
+  - **Kokon:** Kokon: 8 % weniger Schaden, 5 % langsamer. 4 Runden: Falter, 10 % schneller. 8 Runden: Königsfalter, dazu ein Doppelsprung (Schleichen in der Luft).
+  - **Saatkorn:** Heilt 1 Leben alle 8 s. 30 geheilt: Spross, alle 5 s. 90 geheilt: Weltenbaum, alle 3 s, auch deinen Partner.
+- Entwickelt sich eine Evolution-Karte mitten im Match, gibt es eine eigene Verwandlungs-Animation.
+- Neue Klänge für alle drei, nur aus echten Minecraft-Aufnahmen gemischt.
+
+**100 neue Mutationen**
+- 40 gewöhnliche, 35 ungewöhnliche und 25 seltene. Insgesamt gibt es jetzt 289 Mutationen (vollständige Liste: docs/MUTATIONEN.md).
+
+**Mehr Abwechslung beim Ziehen**
+- Karten, die du zuletzt gesehen hast, kommen deutlich seltener – auch über mehrere Matches hinweg.
+
+**Siegerehrung**
+- Platz 1, 2 und 3 stehen immer auf ihrem Podestplatz, Platz 4 immer in der Mülltonne. In der Sternwarte wurden Platz 2 und 3 bisher vor und hinter das Podest gestellt, das ist behoben. Die Reihenfolge richtet sich danach, wer am längsten überlebt hat.
+
+**Admin-Tool**
+- Neu: „Karte ziehen (mit Animation)“ (auch `/arena karten`). Jede Karte anklicken und sofort mit ihrer Animation ziehen. Danach öffnet sich im Testmodus die Liste wieder.
+
+**Sonstiges**
+- Das Mutationsmuseum ist in beiden Lobbys größer und zeigt alle Karten.
+- Das Resource Pack ist durch die Animationen größer geworden (rund 22 statt 8 MB).
+
+---
+
 # MutationsArena – Patch Notes 1.0.5
 
 **Drachenzitadelle repariert**

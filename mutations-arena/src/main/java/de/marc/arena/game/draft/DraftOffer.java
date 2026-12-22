@@ -29,6 +29,10 @@ public final class DraftOffer {
     public int number() { return number; }
     public de.marc.arena.api.Rarity forced() { return forced; }
     public void setForced(de.marc.arena.api.Rarity forced) { this.forced = forced; }
+    /** Admin: genau diese Karte in der Mitte (Animation ansehen). */
+    private String forcedCard;
+    public String forcedCard() { return forcedCard; }
+    public void setForcedCard(String id) { this.forcedCard = id; }
     /** Prototypen (nur Metadaten lesen, nie binden). */
     public List<Mutation> cards() { return cards; }
     public Set<String> seen() { return seen; }

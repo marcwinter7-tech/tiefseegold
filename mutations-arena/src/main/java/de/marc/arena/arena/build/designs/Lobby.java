@@ -714,6 +714,7 @@ public final class Lobby extends ArenaDesign {
         for (int z = -4; z <= 4; z++) c.set(x0 + 1, 0, z, Math.abs(z) <= 1 ? stairs("quartz_stairs", "west", false) : stairs("polished_blackstone_brick_stairs", "west", false));
         // Podest-Plätze bleiben frei (Siegerehrung); Statuen stehen auf den Sockeln daneben
         c.mark("podium", x0 - 1, 0, 0);
+        c.mark("podium_face", x0 + 12, 0, 0);   // Blick nach Osten – fehlt sie, gilt die der anderen Lobby
         // Platz 4: eine Mülltonne vor dem Podest (Kessel mit Deckel, Fliegen-Deko)
         c.set(x0 + 3, 0, 3, "cauldron");
         c.set(x0 + 3, -1, 3, "polished_blackstone");
@@ -1357,7 +1358,7 @@ public final class Lobby extends ArenaDesign {
 
     // ------------------------------------------------------------------ Mutations-Museum (im Inselkern)
 
-    static final int MX = 15, MZ = 11, FLOOR = -15, CEIL = -6;
+    static final int MX = 18, MZ = 11, FLOOR = -15, CEIL = -6;
     static final int SX = 13, SZ = -16;   // Wendeltreppe (Nordost)
 
     private void museum(Canvas c) {
@@ -1375,7 +1376,7 @@ public final class Lobby extends ArenaDesign {
         for (int x = -MX + 1; x < MX; x++)
             for (int z = -MZ + 1; z < MZ; z++) {
                 String f = ((x + z) & 1) == 0 ? "polished_deepslate" : "deepslate_tiles";
-                if (Math.abs(z) == 1 || Math.abs(x) == 11 && Math.abs(z) < 9) f = "polished_blackstone_bricks";
+                if (Math.abs(z) == 1 || Math.abs(x) == 11 && Math.abs(z) < 4) f = "polished_blackstone_bricks";
                 if (z == 0 && Math.abs(x) >= 7) f = "red_terracotta";
                 c.set(x, FLOOR, z, f);
             }
@@ -1408,40 +1409,56 @@ public final class Lobby extends ArenaDesign {
             c.set(x, FLOOR + 4, 2, "polished_blackstone_slab[type=bottom]");
             c.mark("museum_cursed", x, FLOOR + 3, 2);
         }
+        // Göttlich und Glitch auf den Läufern links und rechts der Bühne, Evolution in der Bühnenmitte
+        for (int i = 0; i < 4; i++) {
+            int xd = -9 - 2 * i, xg = 9 + 2 * i, xe = -3 + 2 * i;
+            c.set(xd, FLOOR + 1, 0, "gold_block");
+            c.set(xd, FLOOR + 2, 0, "quartz_pillar[axis=y]");
+            c.mark("museum_divine", xd, FLOOR + 3, 0);
+            c.set(xg, FLOOR + 1, 0, i % 2 == 0 ? "magenta_glazed_terracotta" : "cyan_glazed_terracotta");
+            c.set(xg, FLOOR + 2, 0, i % 2 == 0 ? "cyan_stained_glass" : "magenta_stained_glass");
+            c.mark("museum_glitch", xg, FLOOR + 3, 0);
+            c.set(xe, FLOOR + 2, 0, "moss_block");
+            c.mark("museum_evolution", xe, FLOOR + 3, 0);
+        }
+        c.mark("text_museum_divine", -12, FLOOR + 6, 0);
+        c.mark("text_museum_glitch", 12, FLOOR + 6, 0);
+        c.mark("text_museum_evolution", 0, FLOOR + 5, 0);
         c.mark("text_museum_secret", 0, FLOOR + 6, -2);
         c.mark("text_museum_cursed", 0, FLOOR + 6, 2);
         // Ausstellungsreihen (Sockel), von innen nach außen: z = ±2 (außerhalb der Bühne), ±5, ±8
-        int[][] rows = {{2, 8}, {-2, 8}, {5, -14}, {-5, -14}, {8, -14}, {-8, -14}};
+        int[][] rows = {{2, 8}, {-2, 8}, {5, -14}, {-5, -14}, {7, -14}, {-7, -14}, {9, -14}, {-9, -14}};
         for (int[] r : rows) {
             int z = r[0];
-            for (int x = -14; x <= 14; x += 2) {
+            for (int x = -16; x <= 16; x += 2) {
+                if (z < -8 && x >= 10) continue;   // Durchgang zur Tür
                 if (Math.abs(x) < Math.abs(r[1]) && r[1] > 0) continue;
                 c.set(x, FLOOR + 1, z, "smooth_quartz_slab[type=bottom]");
                 c.mark("museum_slot", x, FLOOR + 2, z);
             }
         }
         // Wandregale: Stirnseiten (x = ±MX) und Längsseiten (z = ±MZ), je zwei Ebenen
-        for (int level : new int[]{FLOOR + 4, FLOOR + 7})
+        for (int level : new int[]{FLOOR + 3, FLOOR + 5, FLOOR + 7})
             for (int sx : new int[]{-1, 1}) {
                 for (int z = -9; z <= 9; z += 2) {
                     c.set(sx * (MX - 1), level - 1, z, "dark_oak_slab[type=top]");
                     c.mark("museum_slot", sx * (MX - 1), level, z);
                 }
             }
-        for (int level : new int[]{FLOOR + 4, FLOOR + 7})
+        for (int level : new int[]{FLOOR + 3, FLOOR + 5, FLOOR + 7})
             for (int sz : new int[]{-1, 1})
-                for (int x = -13; x <= 13; x += 2) {
-                    if (sz < 0 && x >= 11) continue;   // Tür zur Wendeltreppe
+                for (int x = -15; x <= 15; x += 2) {
+                    if (sz < 0 && x >= 11 && level < FLOOR + 7) continue;   // Tür zur Wendeltreppe
                     c.set(x, level - 1, sz * (MZ - 1), "dark_oak_slab[type=top]");
                     c.mark("museum_slot", x, level, sz * (MZ - 1));
                 }
         // Laternen an Ketten, Banner in Seltenheitsfarben
         for (int x = -12; x <= 12; x += 6)
             for (int z : new int[]{-6, 6}) Kit.hangLantern(c, x, CEIL - 1, z, 1, false);
-        String[] banners = {"white", "lime", "blue", "purple", "orange", "red", "green", "light_blue"};
+        String[] banners = {"white", "lime", "blue", "purple", "orange", "red", "green", "light_blue", "yellow", "magenta", "cyan"};
         for (int i = 0; i < banners.length; i++) {
-            int x = -14 + i * 4;
-            c.set(x, CEIL - 2, MZ - 1, banners[i] + "_wall_banner[facing=north]");
+            int x = -15 + i * 3;
+            c.set(x, CEIL - 1, MZ - 1, banners[i] + "_wall_banner[facing=north]");
         }
         c.mark("text_museum_hall", 0, FLOOR + 8, 7);
         // Tür in der Nordwand zur Wendeltreppe

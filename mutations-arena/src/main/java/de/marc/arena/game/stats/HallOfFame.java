@@ -52,11 +52,17 @@ public final class HallOfFame {
         inc(p + (mythic ? "gezogen-mythisch" : "gezogen-legendaer"), 1);
     }
 
-    /** Zählt eine gezogene Sonderkarte (verflucht/secret). */
-    public void countSpecial(UUID uuid, String name, boolean secret) {
+    /** Zählt eine gezogene Sonderkarte (verflucht, secret, göttlich, glitch, evolution). */
+    public void countSpecial(UUID uuid, String name, de.marc.arena.api.Rarity rarity) {
         String p = "spieler." + uuid + ".";
         yaml.set(p + "name", name);
-        inc(p + (secret ? "gezogen-secret" : "gezogen-verflucht"), 1);
+        inc(p + switch (rarity) {
+            case SECRET -> "gezogen-secret";
+            case DIVINE -> "gezogen-goettlich";
+            case GLITCH -> "gezogen-glitch";
+            case EVOLUTION -> "gezogen-evolution";
+            default -> "gezogen-verflucht";
+        }, 1);
     }
 
     /** Roher Zähler (z. B. "gezogen-secret"). */

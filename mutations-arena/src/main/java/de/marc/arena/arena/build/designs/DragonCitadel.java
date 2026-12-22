@@ -658,26 +658,49 @@ public final class DragonCitadel extends ArenaDesign {
 
     private void museum(Canvas c) {
         int fl = -10, ce = -3;
-        for (int x = -16; x <= 16; x++)
+        for (int x = -18; x <= 18; x++)
             for (int z = -14; z <= 14; z++)
                 for (int y = fl - 1; y <= ce; y++) {
-                    boolean wall = Math.abs(x) == 16 || Math.abs(z) == 14;
+                    boolean wall = Math.abs(x) == 18 || Math.abs(z) == 14;
                     if (y == fl - 1) c.set(x, y, z, (x + z) % 2 == 0 ? "calcite" : "polished_andesite");
                     else if (y == ce) c.set(x, y, z, (x % 3 == 0 && z % 3 == 0) ? "shroomlight" : "deepslate_tiles");
                     else if (wall) c.set(x, y, z, y % 3 == 0 ? TRIM : wall().pick(rnd));
                     else c.clear(x, y, z);
                 }
-        for (int x = -14; x <= 14; x += 2)
+        for (int x = -16; x <= 16; x += 2)
             for (int z = -11; z <= 11; z += 2) {
                 if (x <= -10 && z >= 3) continue;   // Treppe
                 c.set(x, fl, z, "ochre_froglight");
                 c.mark("museum_slot", x, fl + 1, z);
             }
+        // Wandregale (Ost, West, Süd) in drei Ebenen
+        for (int level = fl + 2; level <= fl + 6; level += 2) {
+            for (int z = -11; z <= 11; z += 2)
+                for (int sx : new int[]{-1, 1}) {
+                    if (sx < 0 && z >= 3) continue;   // Treppe
+                    c.set(sx * 17, level - 1, z, "polished_blackstone_slab[type=top]");
+                    c.mark("museum_slot", sx * 17, level, z);
+                }
+            for (int x = -8; x <= 16; x += 2) {
+                c.set(x, level - 1, 13, "polished_blackstone_slab[type=top]");
+                c.mark("museum_slot", x, level, 13);
+            }
+        }
+        // Göttlich, Glitch und Evolution über den Sonderkarten der Nordwand
+        String[] kinds = {"divine", "glitch", "evolution"}, bases = {"gold_block", "magenta_glazed_terracotta", "moss_block"};
+        for (int k = 0; k < 3; k++) {
+            int x0 = -15 + k * 12;
+            for (int i = 0; i < 4; i++) {
+                c.set(x0 + i * 2, fl + 3, -13, bases[k]);
+                c.mark("museum_" + kinds[k], x0 + i * 2, fl + 4, -13);
+            }
+            c.mark("text_museum_" + kinds[k], x0 + 3, fl + 6, -13);
+        }
         // Sonderkarten an der Nordwand
         for (int k = 0; k < 6; k++) { int x = -13 + k * 2; c.set(x, fl, -13, "crying_obsidian"); c.mark("museum_cursed", x, fl + 1, -13); }
         for (int k = 0; k < 4; k++) { int x = 4 + k * 3; c.set(x, fl, -13, "gilded_blackstone"); c.mark("museum_secret", x, fl + 1, -13); }
-        c.mark("text_museum_cursed", -8, fl + 4, -13);
-        c.mark("text_museum_secret", 8, fl + 4, -13);
+        c.mark("text_museum_cursed", -8, fl + 3, -12);
+        c.mark("text_museum_secret", 8, fl + 3, -12);
         c.mark("text_museum_hall", 0, fl + 5, 0);
         // Treppe vom Burghof hinab (Westseite des Südwegs)
         for (int i = 0; i <= 9; i++) {

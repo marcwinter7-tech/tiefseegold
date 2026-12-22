@@ -22,7 +22,7 @@ import java.util.Locale;
 /** /arena &lt;start|stop|teams|skip|lobby|build|tp|list|give|mutations|verlassen&gt; */
 public final class ArenaCommand implements TabExecutor {
 
-    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen", "naechste", "draft", "neonstadt", "drachenzitadelle", "lobbywechsel");
+    private static final List<String> ADMIN = List.of("start", "solo", "admin", "stop", "teams", "skip", "lobby", "build", "tp", "list", "give", "event", "goldhaufen", "naechste", "draft", "karten", "neonstadt", "drachenzitadelle", "lobbywechsel");
     private static final List<String> PUBLIC = List.of("hilfe", "mutations", "verlassen", "pack");
 
     private final GameManager manager;
@@ -104,6 +104,7 @@ public final class ArenaCommand implements TabExecutor {
                 if (ap == null) { sender.sendMessage(Text.msg("<red>Nur in einem Match.")); return true; }
                 if (!m.draft().force(ap, p, r)) sender.sendMessage(Text.msg("<red>Keine passenden Karten."));
             }
+            case "karten" -> { if (sender instanceof Player p) CatalogMenu.openDraw(p, manager); }
             case "naechste", "next" -> {
                 if (args.length < 2) { sender.sendMessage(Text.msg("<red>/arena naechste <id>")); return true; }
                 boolean ok = manager.arenas().forceNext(args[1]);
