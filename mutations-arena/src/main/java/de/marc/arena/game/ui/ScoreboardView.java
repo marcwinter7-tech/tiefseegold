@@ -8,6 +8,8 @@ import de.marc.arena.game.match.Side;
 import de.marc.arena.game.util.Text;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.Criteria;
 import org.bukkit.scoreboard.DisplaySlot;
@@ -40,7 +42,7 @@ public final class ScoreboardView {
         obj.numberFormat(NumberFormat.blank());
         boards.put(p.getUniqueId(), sb);
         p.setScoreboard(sb);
-        updateTeams(sb);
+        updateTeams(p, sb);
         render(p, sb);
     }
 
@@ -54,12 +56,35 @@ public final class ScoreboardView {
         for (Map.Entry<UUID, Scoreboard> e : boards.entrySet()) {
             Player p = Bukkit.getPlayer(e.getKey());
             if (p == null) continue;
-            updateTeams(e.getValue());
+            updateTeams(p, e.getValue());
             render(p, e.getValue());
         }
     }
 
-    private void updateTeams(Scoreboard sb) {
+    /**
+     * Wer selbst in der Arena steht, sieht nur die Namensschilder der eigenen Seite. In Lobby und Vorbereitung und
+     * beim Zuschauen sind alle Namen da. Jeder hat eine eigene Tafel, darum lässt sich das je Spieler einstellen.
+     */
+    private boolean hidesNames(Player viewer) {
+        Phase phase = match.phase();
+        if (phase != Phase.ANNOUNCE && phase != Phase.COMBAT) return false;
+        ArenaPlayer self = match.player(viewer);
+        return self != null && self.aliveInRound() && viewer.getGameMode() != GameMode.SPECTATOR;
+    }
+
+    /** Beschworene Helfer sofort der Seite ihres Besitzers zuordnen, damit ihr Name bei Gegnern nie aufblitzt. */
+    public void addSummon(Entity mob, Side side) {
+        if (side == null) return;
+        for (Scoreboard sb : boards.values()) {
+            Team t = sb.getTeam(side.teamKey());
+            if (t != null) t.addEntry(mob.getUniqueId().toString());
+        }
+    }
+
+    private void updateTeams(Player viewer, Scoreboard sb) {
+        boolean hide = hidesNames(viewer);
+        ArenaPlayer self = match.player(viewer);
+        boolean fighting = match.phase() == Phase.ANNOUNCE || match.phase() == Phase.COMBAT;
         for (Side side : match.sides()) {
             Team t = sb.getTeam(side.teamKey());
             if (t == null) {
@@ -72,6 +97,13 @@ public final class ScoreboardView {
             for (ArenaPlayer ap : side.members()) {
                 if (!t.hasEntry(ap.name())) t.addEntry(ap.name());
             }
+            if (fighting) {
+                for (String id : match.training().entityIds(side)) if (!t.hasEntry(id)) t.addEntry(id);
+            } else {
+                for (String entry : new ArrayList<>(t.getEntries())) if (entry.length() == 36) t.removeEntry(entry);   // Kreaturen der letzten Runde
+            }
+            Team.OptionStatus names = hide && self.side() != side ? Team.OptionStatus.NEVER : Team.OptionStatus.ALWAYS;
+            if (t.getOption(Team.Option.NAME_TAG_VISIBILITY) != names) t.setOption(Team.Option.NAME_TAG_VISIBILITY, names);
         }
     }
 

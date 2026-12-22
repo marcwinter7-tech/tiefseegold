@@ -219,6 +219,7 @@ public final class Match {
     public CombatTracker tracker() { return tracker; }
     public de.marc.arena.game.ui.HudView hud() { return hud; }
     public TrainingManager training() { return training; }
+    public ScoreboardView board() { return board; }
     public boolean isTraining() { return trainingMatch; }
 
     /** Admin: Rundennummer setzen. */

@@ -247,6 +247,8 @@ public final class MatchContext implements GameContext {
     public void registerSummon(Entity entity, Player owner) {
         if (entity == null || owner == null) return;
         match.resources().registerSummon(entity, owner.getUniqueId());
+        ArenaPlayer ap = match.player(owner);
+        if (ap != null) match.board().addSummon(entity, ap.side());
         entity.setPersistent(false);
     }
 

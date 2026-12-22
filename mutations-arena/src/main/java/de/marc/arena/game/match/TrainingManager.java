@@ -62,6 +62,13 @@ public final class TrainingManager {
     public boolean isBot(Entity e) { return get(e) != null; }
     public Collection<TrainingBot> all() { return bots.values(); }
 
+    /** Kennungen aller Trainingsgegner einer Seite (für die Namensschilder in der Seitenleiste). */
+    public java.util.List<String> entityIds(Side side) {
+        java.util.List<String> ids = new ArrayList<>();
+        for (TrainingBot b : bots.values()) if (b.side == side) ids.add(b.entity.getUniqueId().toString());
+        return ids;
+    }
+
     /** Anzahl Gegner pro KI-Seite für eine Runde. */
     public int botCount(int round, int humans) {
         int base = round >= cfg.trainingSecondBotRound ? cfg.trainingBotsLate : cfg.trainingBotsEarly;
