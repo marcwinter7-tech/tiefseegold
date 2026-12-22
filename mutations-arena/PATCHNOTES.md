@@ -1,3 +1,13 @@
+# MutationsArena – Patch Notes 1.2.2
+
+**Namensschilder**
+- Im Kampf sieht man nur noch den Namen vom Teammate. Gegner und ihre Klone und Helfer haben kein Namensschild mehr.
+- In der Vorbereitung, am Rundenende und beim Zuschauen sind alle Namen wie gewohnt da.
+
+**Event-Meldung**
+- Das Pop-up in der Bildmitte ist weg. Events stehen jetzt klein oben unter der Feuerring-Leiste: Symbol, Name mit Countdown und ein kurzer Satz, was zu tun ist.
+- Läuft das Event, schrumpft die Meldung auf Name und Restzeit.
+
 # MutationsArena – Patch Notes 1.2.1
 
 **Draft-Fenster neu**

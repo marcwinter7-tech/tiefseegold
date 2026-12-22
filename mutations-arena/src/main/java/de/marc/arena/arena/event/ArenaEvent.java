@@ -77,6 +77,9 @@ public abstract class ArenaEvent {
     /** Darstellung (Title/Chat/Sound) – vom Spielmodul gesetzt, sonst nur Actionbar. */
     public interface Host {
         void announce(SlotInstance arena, Meta meta, List<Player> viewers);
+
+        /** Kleine Meldung für Spieler mit Pack. @param secs Countdown (0 = läuft), @param left Rest der Zeitleiste 0..1 */
+        default Component panel(Meta meta, boolean big, int secs, float left) { return Component.text(meta.name(), meta.color()); }
         void warnSecond(SlotInstance arena, Meta meta, List<Player> viewers, int secondsLeft);
         void activate(SlotInstance arena, Meta meta, List<Player> viewers);
         void end(SlotInstance arena, Meta meta, List<Player> viewers);
@@ -101,14 +104,20 @@ public abstract class ArenaEvent {
     protected int t;
     private Meta meta;
     private int warn, act;
+    /** So lange bleibt die große Meldung mindestens stehen, auch wenn die Warnphase kürzer ist. */
+    private static final int BIG_TICKS = 70;
     private BossBar bar;
+    /** Mit Pack: unsichtbare Leiste, deren Name die Meldung ist; darunter ein leerer Platzhalter für ihre zweite Hälfte. */
+    private BossBar packBar, spacer;
+    private boolean big = true;
+    private final Set<UUID> packViewers = new HashSet<>();
     private final Set<UUID> barViewers = new HashSet<>();
     private boolean activated, finished;
 
     protected ArenaEvent(SlotInstance arena) { this.arena = arena; }
 
     /**
-     * Einheitliche Ankündigung: Title + Bossbar (Warnphase mit Kerben, dann Wirkdauer) + Chat.
+     * Einheitliche Ankündigung oben unter dem Feuerring: Countdown in der Warnphase, dann Wirkdauer; dazu Ton und Chat.
      * @param warnTicks Dauer der Warnphase, @param actTicks Dauer der Wirkung (für die Bossbar)
      */
     protected void present(String id, int warnTicks, int actTicks) {
@@ -118,6 +127,9 @@ public abstract class ArenaEvent {
         act = Math.max(1, actTicks);
         bar = BossBar.bossBar(barName(true, (warn + 19) / 20), 1f, BossBar.Color.RED == meta.bar() ? BossBar.Color.PINK : meta.bar(),
                 BossBar.Overlay.NOTCHED_10);
+        packBar = BossBar.bossBar(Component.empty(), 0f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
+        spacer = BossBar.bossBar(Component.empty(), 0f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
+        updatePackBar();
         List<Player> v = arena.viewers();
         syncBar(v);
         try { host.announce(arena, meta, v); } catch (Throwable ignored) {}
@@ -137,13 +149,19 @@ public abstract class ArenaEvent {
         Set<UUID> now = new HashSet<>();
         for (Player p : v) {
             now.add(p.getUniqueId());
-            if (barViewers.add(p.getUniqueId())) p.showBossBar(bar);
+            if (!barViewers.add(p.getUniqueId())) continue;
+            if (packActive.test(p)) {
+                packViewers.add(p.getUniqueId());
+                p.showBossBar(packBar);
+                if (big) p.showBossBar(spacer);
+            } else p.showBossBar(bar);
         }
         for (UUID id : new ArrayList<>(barViewers)) {
             if (!now.contains(id)) {
                 Player p = org.bukkit.Bukkit.getPlayer(id);
-                if (p != null) p.hideBossBar(bar);
+                if (p != null) hideBars(p);
                 barViewers.remove(id);
+                packViewers.remove(id);
             }
         }
     }
@@ -152,14 +170,37 @@ public abstract class ArenaEvent {
         if (bar == null) return;
         for (UUID id : barViewers) {
             Player p = org.bukkit.Bukkit.getPlayer(id);
-            if (p != null) p.hideBossBar(bar);
+            if (p != null) hideBars(p);
         }
         barViewers.clear();
+        packViewers.clear();
+    }
+
+    private void hideBars(Player p) {
+        p.hideBossBar(bar);
+        p.hideBossBar(packBar);
+        p.hideBossBar(spacer);
+    }
+
+    private void updatePackBar() {
+        boolean warning = t < warn;
+        boolean nowBig = t < Math.max(warn, BIG_TICKS);
+        if (big && !nowBig) {
+            for (UUID id : packViewers) {
+                Player p = org.bukkit.Bukkit.getPlayer(id);
+                if (p != null) p.hideBossBar(spacer);
+            }
+        }
+        big = nowBig;
+        float left = warning ? 1f - t / (float) warn : 1f - (t - warn) / (float) act;
+        // gleicher Inhalt wird von Adventure nicht noch einmal gesendet
+        packBar.name(host.panel(meta, big, warning ? (warn - t + 19) / 20 : 0, Math.max(0f, Math.min(1f, left))));
     }
 
     /** Ein Takt. @return false, wenn das Ereignis vorbei ist. */
     public final boolean tick() {
         if (meta != null && !finished) {
+            updatePackBar();
             if (t % 10 == 0) syncBar(arena.viewers());
             if (t < warn) {
                 bar.progress(Math.max(0f, 1f - t / (float) warn));

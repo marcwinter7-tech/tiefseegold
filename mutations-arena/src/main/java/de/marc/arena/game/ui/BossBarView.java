@@ -13,7 +13,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Bossbar pro Spieler: Phasen-Countdown, im Kampf der Feuerring-Status der eigenen Arena. */
+/**
+ * Bossbar pro Spieler: Phasen-Countdown, im Kampf der Feuerring-Status der eigenen Arena.
+ * Blau ist im Pack unsichtbar und gehört der Event-Meldung ({@link EventScreens}).
+ */
 public final class BossBarView {
 
     private final Match match;
@@ -56,7 +59,7 @@ public final class BossBarView {
             case WAITING -> set(bar, "<yellow>Arena wird aufgebaut …", 1f, BossBar.Color.YELLOW);
             case ANNOUNCE -> set(bar, "<light_purple>" + (match.arena() == null ? "Arena" : match.arena().displayName()) + " <dark_gray>· <white>gleich geht's los", match.phaseProgress(), BossBar.Color.PURPLE);
             case COMBAT -> combat(p, bar, time);
-            case ROUND_END -> set(bar, "<aqua>Rundenende <dark_gray>· <gray>zurück in die Lobby", match.phaseProgress(), BossBar.Color.BLUE);
+            case ROUND_END -> set(bar, "<aqua>Rundenende <dark_gray>· <gray>zurück in die Lobby", match.phaseProgress(), BossBar.Color.WHITE);
             case ENDED -> set(bar, "<gold>Match vorbei <dark_gray>· <gray>/stats für die Hall of Fame", match.phaseProgress(), BossBar.Color.YELLOW);
             case SANDBOX -> set(bar, "<white>Testmodus <dark_gray>· <gray>Mutationen frei ausprobieren", 1f, BossBar.Color.WHITE);
         }

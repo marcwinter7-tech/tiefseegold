@@ -343,13 +343,16 @@ def build_flow(reg, font, assets, pack):
     # Trophäe über dem Siegernamen (Title)
     tr = px.from_image(tex(assets, 'item/totem_of_undying.png').resize((32, 32), Image.NEAREST))
     put(reg, 'match_trophy', tr, 'title', -22, 4)
-    # ---------------- Events: Plakette über dem Titel (1 px = 1 GUI-Pixel)
+    # ---------------- Events: kleine Meldung unter der Feuerring-Leiste (Name einer unsichtbaren Bossbar)
     for ev in eventart.EVENTS:
-        k = eventart.kicker(font, assets, ev)
-        arr = np.asarray(k, dtype=np.float64) / 255
-        cv = px.canvas(arr.shape[1] + (-arr.shape[1]) % 4, 20)
-        px.over(cv, arr, 0, 1)
-        put(reg, 'ev_kicker_' + ev[0], cv, 'title', -18, 4)
+        for big, n in ((True, 'ev_big_'), (False, 'ev_small_')):
+            img, end = eventart.panel(font, assets, ev, big)
+            reg.bitmap(n + ev[0], np.asarray(img, dtype=np.float64) / 255, 'bossbar', 0, x=end)
+    for big, n in ((True, 'ev_fill_big_'), (False, 'ev_fill_small_')):
+        for k in range(8):   # Füllung der Zeitleiste aus Zweierpotenzen
+            bar = px.canvas(1 << k, 2)
+            bar[:] = 1
+            reg.bitmap(n + str(1 << k), bar, 'bossbar', eventart.PANEL_H[big] - 3)
     build_compact(reg, font, assets)
     build_sidebar(reg)
     L.update({'ev_ids': [e[0] for e in eventart.EVENTS], 'start_arenas': [a[0] for a in ARENAS]})

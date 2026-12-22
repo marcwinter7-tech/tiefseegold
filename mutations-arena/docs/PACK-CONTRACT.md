@@ -91,4 +91,5 @@ den Mutationskarten), `shop_gold` (Goldzahl oben rechts im Shop), `shop_title` (
 „MutationsArena“. Nur Dateien, die das Pack wirklich braucht. Food-Symbole der HUD (`gui/sprites/hud/food_*`)
 werden transparent (Hunger ist im Match aus) – deshalb Pack nur in MutationsArena aktiv.
 Die Bossbar-Texturen `boss_bar/red_background|red_progress` werden zur Feuerring-Leiste; das Plugin nutzt
-`BarColor.RED` nur für den Feuerring.
+`BarColor.RED` nur für den Feuerring. `blue_*` ist unsichtbar: `BarColor.BLUE` trägt nur die Event-Meldung
+(`ev_big_<id>`, `ev_small_<id>`, `ev_fill_*`), die im Namen der Leiste gezeichnet wird.

@@ -82,6 +82,30 @@ EVENTS = [
 ]
 
 
+# Kurzer Satz für die kleine Meldung oben: was passiert oder was zu tun ist (höchstens TEXT_MAX GUI-Pixel breit)
+TEXT_MAX = 160
+SHORT = {
+    'blitz': 'Raus aus den Funkenkreisen!', 'sturm': 'Schleichen hält dich fest!',
+    'vulkan': 'Lava schießt aus dem Boden!', 'nacht': 'Das Licht geht aus!',
+    'blizzard': 'Raus aus den Kreisen!', 'mahlstrom': 'Der Strudel zieht zur Mitte!',
+    'pilze': 'Pilzkappen sind Trampoline!', 'resonanz': 'Alle leuchten durch Wände!',
+    'goldregen': 'Nuggets sammeln: je +10 Gold!', 'blutmond': '+25 % Schaden, Treffer heilen!',
+    'meteor': 'Achte auf die Schatten!', 'schwerelos': 'Die Schwerkraft fällt aus!',
+    'kopfgeld': 'Kill den Markierten für Gold!', 'bruecke': 'Runter von der Brücke!',
+    'hecken': 'Das Labyrinth ändert sich!', 'sporen': 'Abstand von den Giftwolken!',
+    'tropfstein': 'Raus aus den Kreisen!', 'fontaene': 'Fontänen werfen dich hoch!',
+    'sandsturm': 'Wenig Sicht, der Wind schiebt!', 'fluch': 'Alle werden langsamer!',
+    'kanonen': 'Raus aus den Kreisen!', 'flut': 'Unten wirst du langsam!',
+    'goldader': 'Wer zuerst da ist: 150 Gold!', 'grubengas': 'Raus aus den Giftwolken!',
+    'giesskanne': 'Das Wasser spült dich weg!', 'rasenmaeher': 'Weg vom gelben Streifen!',
+    'pollen': 'Niesen und schwere Beine!', 'ueberlastung': 'Raus aus den Kreisen!',
+    'kolben': 'Platten schleudern dich hoch!', 'dampf': 'Dampf stößt dich weg!',
+    'regenbogen': 'Schneller und höher springen!', 'sternschnuppen': 'Fang sie: Gold und Heilung!',
+    'baerenfalle': 'Raus aus den Kreisen!', 'giftgas': 'Rettet euch in die Mitte!',
+}
+PANEL_H = {True: 26, False: 15}   # groß (Ankündigung) / klein (läuft)
+
+
 def hexrgb(h):
     h = h.lstrip('#')
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -103,6 +127,38 @@ def load_tex(assets, rel, size=16):
     if img.size != (size, size):
         img = img.resize((size, size), Image.NEAREST)
     return img
+
+
+def panel(font, assets, ev, big):
+    """Kleine Event-Meldung unter der Feuerring-Leiste (1 px = 1 GUI-Pixel).
+
+    big: Symbol, Name (rechts Platz für den Countdown) und kurzer Satz; sonst nur Symbol und Name.
+    Unten liegt die leere Zeitleiste, das Plugin legt die Füllung darüber.
+    Gibt (RGBA-Bild, x hinter dem Namen) zurück."""
+    c = hexrgb(ev[4])
+    short = SHORT[ev[0]]
+    tw = font.text_width(short)
+    assert tw <= TEXT_MAX, (ev[0], tw, 'Event-Kurztext zu lang')
+    tx = 23 if big else 16
+    w = tx + (max(font.text_width(ev[1] + ' in 10 s'), tw) if big else font.text_width(ev[1])) + 6
+    w = max(w, 90)
+    w += w % 2
+    h = PANEL_H[big]
+    a = np.zeros((h, w, 4), np.uint8)
+    a[1:h - 1, :] = (16, 13, 24, 205)
+    a[:, 1:w - 1] = (16, 13, 24, 205)
+    a[h - 3:h - 1, 3:w - 3] = (*mix(c, (0, 0, 0), 0.72), 255)
+    img = Image.fromarray(a, 'RGBA')
+    ic = load_tex(assets, ev[5])
+    layer = Image.new('RGBA', img.size)
+    layer.paste(ic if big else ic.resize((8, 8), Image.NEAREST), (3, 3) if big else (5, 2))
+    img.alpha_composite(layer)
+    cv = np.zeros((h, w, 4), np.float64)
+    end = font.draw(cv, tx, 3 if big else 2, ev[1], fc(c), shadow=fc(mix(c, (0, 0, 0), 0.75)))
+    if big:
+        font.draw(cv, tx, 13, short, (0.88, 0.86, 0.94, 1), shadow=(0.17, 0.16, 0.2, 1))
+    img.alpha_composite(Image.fromarray((np.clip(cv, 0, 1) * 255).astype(np.uint8), 'RGBA'))
+    return img, end
 
 
 def kicker(font, assets, ev, label=None):

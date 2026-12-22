@@ -219,8 +219,6 @@ def build(assets, pack, out_json, cine):
         ('shop_sub', 'menu', SH.TITLE_Y[1], 'small'),
         ('shop_sub_2', 'menu', SH.TITLE_Y[1] + 5, 'small'),
         ('shop_price', 'menu', SH.PRICE_TOP, 'normal'),
-        ('ev_name', 'subtitle', 4, 'normal'),  # Event-Name (kompakt, Untertitelgröße)
-        ('ev_sub', 'subtitle', 14, 'small'),   # Event-Beschreibung darunter, halbe Größe
     ]
     for i, y in enumerate(D.ROW_Y):   # Kartentexte: Name + Art, zwei Zeilen Beschreibung
         lines += [('draft_n%d' % i, 'menu', y + 2, 'normal'), ('draft_t%d_0' % i, 'menu', y + 12, 'normal'),
@@ -367,6 +365,9 @@ def other_assets(pack, assets, font):
             # 26.3: Bildgröße pro Animationsbild angeben (sonst Fehlertextur)
             json.dump({'animation': {'frametime': 2, 'width': 182, 'height': 5}}, f, indent=2)
             f.write('\n')
+    # Blaue Bossbar unsichtbar: trägt nur die Event-Meldung (gezeichnet im Namen der Leiste)
+    for n in ('blue_background', 'blue_progress'):
+        px.save(px.canvas(182, 5), os.path.join(bb, n + '.png'))
     # Tooltip-Stile
     tt = os.path.join(ma, 'textures', 'gui', 'sprites', 'tooltip')
     os.makedirs(tt, exist_ok=True)

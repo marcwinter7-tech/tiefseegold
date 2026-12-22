@@ -11185,308 +11185,758 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_blitz.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_blitz.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue1f0"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_sturm.png",
+   "file": "mutationsarena:font/ev_small_blitz.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue1f1"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_vulkan.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_sturm.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue1f2"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_nacht.png",
+   "file": "mutationsarena:font/ev_small_sturm.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue1f3"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_blizzard.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_vulkan.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue1f4"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_mahlstrom.png",
+   "file": "mutationsarena:font/ev_small_vulkan.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue1f5"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_pilze.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_nacht.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue1f6"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_resonanz.png",
+   "file": "mutationsarena:font/ev_small_nacht.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue1f7"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_goldregen.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_blizzard.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue1f8"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_blutmond.png",
+   "file": "mutationsarena:font/ev_small_blizzard.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue1f9"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_meteor.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_mahlstrom.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue1fa"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_schwerelos.png",
+   "file": "mutationsarena:font/ev_small_mahlstrom.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue1fb"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_kopfgeld.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_pilze.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue1fc"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_bruecke.png",
+   "file": "mutationsarena:font/ev_small_pilze.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue1fd"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_hecken.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_resonanz.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue1fe"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_sporen.png",
+   "file": "mutationsarena:font/ev_small_resonanz.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue1ff"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_tropfstein.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_goldregen.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue200"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_fontaene.png",
+   "file": "mutationsarena:font/ev_small_goldregen.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue201"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_sandsturm.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_blutmond.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue202"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_fluch.png",
+   "file": "mutationsarena:font/ev_small_blutmond.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue203"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_kanonen.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_meteor.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue204"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_flut.png",
+   "file": "mutationsarena:font/ev_small_meteor.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue205"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_goldader.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_schwerelos.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue206"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_grubengas.png",
+   "file": "mutationsarena:font/ev_small_schwerelos.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue207"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_giesskanne.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_kopfgeld.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue208"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_rasenmaeher.png",
+   "file": "mutationsarena:font/ev_small_kopfgeld.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue209"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_pollen.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_bruecke.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue20a"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_ueberlastung.png",
+   "file": "mutationsarena:font/ev_small_bruecke.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue20b"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_kolben.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_hecken.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue20c"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_dampf.png",
+   "file": "mutationsarena:font/ev_small_hecken.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue20d"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_regenbogen.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_sporen.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue20e"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_sternschnuppen.png",
+   "file": "mutationsarena:font/ev_small_sporen.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue20f"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_baerenfalle.png",
-   "height": 15,
-   "ascent": 15,
+   "file": "mutationsarena:font/ev_big_tropfstein.png",
+   "height": 26,
+   "ascent": 10,
    "chars": [
     "\ue210"
    ]
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/ev_kicker_giftgas.png",
+   "file": "mutationsarena:font/ev_small_tropfstein.png",
    "height": 15,
-   "ascent": 15,
+   "ascent": 10,
    "chars": [
     "\ue211"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_fontaene.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue212"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_fontaene.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue213"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_sandsturm.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue214"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_sandsturm.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue215"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_fluch.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue216"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_fluch.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue217"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_kanonen.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue218"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_kanonen.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue219"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_flut.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue21a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_flut.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue21b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_goldader.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue21c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_goldader.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue21d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_grubengas.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue21e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_grubengas.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue21f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_giesskanne.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue220"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_giesskanne.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue221"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_rasenmaeher.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue222"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_rasenmaeher.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue223"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_pollen.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue224"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_pollen.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue225"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_ueberlastung.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue226"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_ueberlastung.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue227"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_kolben.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue228"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_kolben.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue229"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_dampf.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue22a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_dampf.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue22b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_regenbogen.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue22c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_regenbogen.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue22d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_sternschnuppen.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue22e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_sternschnuppen.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue22f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_baerenfalle.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue230"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_baerenfalle.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue231"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_big_giftgas.png",
+   "height": 26,
+   "ascent": 10,
+   "chars": [
+    "\ue232"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_small_giftgas.png",
+   "height": 15,
+   "ascent": 10,
+   "chars": [
+    "\ue233"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_big_1.png",
+   "height": 2,
+   "ascent": -13,
+   "chars": [
+    "\ue234"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_big_2.png",
+   "height": 2,
+   "ascent": -13,
+   "chars": [
+    "\ue235"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_big_4.png",
+   "height": 2,
+   "ascent": -13,
+   "chars": [
+    "\ue236"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_big_8.png",
+   "height": 2,
+   "ascent": -13,
+   "chars": [
+    "\ue237"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_big_16.png",
+   "height": 2,
+   "ascent": -13,
+   "chars": [
+    "\ue238"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_big_32.png",
+   "height": 2,
+   "ascent": -13,
+   "chars": [
+    "\ue239"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_big_64.png",
+   "height": 2,
+   "ascent": -13,
+   "chars": [
+    "\ue23a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_big_128.png",
+   "height": 2,
+   "ascent": -13,
+   "chars": [
+    "\ue23b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_small_1.png",
+   "height": 2,
+   "ascent": -2,
+   "chars": [
+    "\ue23c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_small_2.png",
+   "height": 2,
+   "ascent": -2,
+   "chars": [
+    "\ue23d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_small_4.png",
+   "height": 2,
+   "ascent": -2,
+   "chars": [
+    "\ue23e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_small_8.png",
+   "height": 2,
+   "ascent": -2,
+   "chars": [
+    "\ue23f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_small_16.png",
+   "height": 2,
+   "ascent": -2,
+   "chars": [
+    "\ue240"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_small_32.png",
+   "height": 2,
+   "ascent": -2,
+   "chars": [
+    "\ue241"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_small_64.png",
+   "height": 2,
+   "ascent": -2,
+   "chars": [
+    "\ue242"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mutationsarena:font/ev_fill_small_128.png",
+   "height": 2,
+   "ascent": -2,
+   "chars": [
+    "\ue243"
    ]
   },
   {
@@ -11495,7 +11945,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue212"
+    "\ue244"
    ]
   },
   {
@@ -11504,7 +11954,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue213"
+    "\ue245"
    ]
   },
   {
@@ -11513,7 +11963,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue214"
+    "\ue246"
    ]
   },
   {
@@ -11522,7 +11972,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue215"
+    "\ue247"
    ]
   },
   {
@@ -11531,7 +11981,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue216"
+    "\ue248"
    ]
   },
   {
@@ -11540,7 +11990,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue217"
+    "\ue249"
    ]
   },
   {
@@ -11549,7 +11999,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue218"
+    "\ue24a"
    ]
   },
   {
@@ -11558,7 +12008,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue219"
+    "\ue24b"
    ]
   },
   {
@@ -11567,7 +12017,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue21a"
+    "\ue24c"
    ]
   },
   {
@@ -11576,7 +12026,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue21b"
+    "\ue24d"
    ]
   },
   {
@@ -11585,7 +12035,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue21c"
+    "\ue24e"
    ]
   },
   {
@@ -11594,7 +12044,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue21d"
+    "\ue24f"
    ]
   },
   {
@@ -11603,7 +12053,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue21e"
+    "\ue250"
    ]
   },
   {
@@ -11612,7 +12062,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue21f"
+    "\ue251"
    ]
   },
   {
@@ -11621,7 +12071,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue220"
+    "\ue252"
    ]
   },
   {
@@ -11630,7 +12080,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue221"
+    "\ue253"
    ]
   },
   {
@@ -11639,7 +12089,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue222"
+    "\ue254"
    ]
   },
   {
@@ -11648,7 +12098,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue223"
+    "\ue255"
    ]
   },
   {
@@ -11657,7 +12107,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue224"
+    "\ue256"
    ]
   },
   {
@@ -11666,7 +12116,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue225"
+    "\ue257"
    ]
   },
   {
@@ -11675,7 +12125,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue226"
+    "\ue258"
    ]
   },
   {
@@ -11684,7 +12134,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue227"
+    "\ue259"
    ]
   },
   {
@@ -11693,7 +12143,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue228"
+    "\ue25a"
    ]
   },
   {
@@ -11702,7 +12152,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue229"
+    "\ue25b"
    ]
   },
   {
@@ -11711,7 +12161,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue22a"
+    "\ue25c"
    ]
   },
   {
@@ -11720,7 +12170,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue22b"
+    "\ue25d"
    ]
   },
   {
@@ -11729,7 +12179,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue22c"
+    "\ue25e"
    ]
   },
   {
@@ -11738,7 +12188,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue22d"
+    "\ue25f"
    ]
   },
   {
@@ -11747,7 +12197,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue22e"
+    "\ue260"
    ]
   },
   {
@@ -11756,7 +12206,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue22f"
+    "\ue261"
    ]
   },
   {
@@ -11765,7 +12215,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue230"
+    "\ue262"
    ]
   },
   {
@@ -11774,7 +12224,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue231"
+    "\ue263"
    ]
   },
   {
@@ -11783,7 +12233,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue232"
+    "\ue264"
    ]
   },
   {
@@ -11792,7 +12242,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue233"
+    "\ue265"
    ]
   },
   {
@@ -11801,7 +12251,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue234"
+    "\ue266"
    ]
   },
   {
@@ -11810,7 +12260,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue235"
+    "\ue267"
    ]
   },
   {
@@ -11819,7 +12269,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue236"
+    "\ue268"
    ]
   },
   {
@@ -11828,7 +12278,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue237"
+    "\ue269"
    ]
   },
   {
@@ -11837,7 +12287,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue238"
+    "\ue26a"
    ]
   },
   {
@@ -11846,7 +12296,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue239"
+    "\ue26b"
    ]
   },
   {
@@ -11855,7 +12305,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue23a"
+    "\ue26c"
    ]
   },
   {
@@ -11864,7 +12314,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue23b"
+    "\ue26d"
    ]
   },
   {
@@ -11873,7 +12323,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue23c"
+    "\ue26e"
    ]
   },
   {
@@ -11882,7 +12332,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue23d"
+    "\ue26f"
    ]
   },
   {
@@ -11891,7 +12341,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue23e"
+    "\ue270"
    ]
   },
   {
@@ -11900,7 +12350,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue23f"
+    "\ue271"
    ]
   },
   {
@@ -11909,7 +12359,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue240"
+    "\ue272"
    ]
   },
   {
@@ -11918,7 +12368,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue241"
+    "\ue273"
    ]
   },
   {
@@ -11927,7 +12377,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue242"
+    "\ue274"
    ]
   },
   {
@@ -11936,7 +12386,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue243"
+    "\ue275"
    ]
   },
   {
@@ -11945,7 +12395,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue244"
+    "\ue276"
    ]
   },
   {
@@ -11954,7 +12404,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue245"
+    "\ue277"
    ]
   },
   {
@@ -11963,7 +12413,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue246"
+    "\ue278"
    ]
   },
   {
@@ -11972,7 +12422,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue247"
+    "\ue279"
    ]
   },
   {
@@ -11981,7 +12431,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue248"
+    "\ue27a"
    ]
   },
   {
@@ -11990,7 +12440,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue249"
+    "\ue27b"
    ]
   },
   {
@@ -11999,7 +12449,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue24a"
+    "\ue27c"
    ]
   },
   {
@@ -12008,7 +12458,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue24b"
+    "\ue27d"
    ]
   },
   {
@@ -12017,7 +12467,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue24c"
+    "\ue27e"
    ]
   },
   {
@@ -12026,7 +12476,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue24d"
+    "\ue27f"
    ]
   },
   {
@@ -12035,7 +12485,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue24e"
+    "\ue280"
    ]
   },
   {
@@ -12044,7 +12494,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue24f"
+    "\ue281"
    ]
   },
   {
@@ -12053,7 +12503,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue250"
+    "\ue282"
    ]
   },
   {
@@ -12062,7 +12512,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue251"
+    "\ue283"
    ]
   },
   {
@@ -12071,7 +12521,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue252"
+    "\ue284"
    ]
   },
   {
@@ -12080,7 +12530,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue253"
+    "\ue285"
    ]
   },
   {
@@ -12089,7 +12539,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue254"
+    "\ue286"
    ]
   },
   {
@@ -12098,7 +12548,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue255"
+    "\ue287"
    ]
   },
   {
@@ -12107,7 +12557,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue256"
+    "\ue288"
    ]
   },
   {
@@ -12116,7 +12566,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue257"
+    "\ue289"
    ]
   },
   {
@@ -12125,7 +12575,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue258"
+    "\ue28a"
    ]
   },
   {
@@ -12134,7 +12584,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue259"
+    "\ue28b"
    ]
   },
   {
@@ -12143,7 +12593,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue25a"
+    "\ue28c"
    ]
   },
   {
@@ -12152,7 +12602,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue25b"
+    "\ue28d"
    ]
   },
   {
@@ -12161,7 +12611,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue25c"
+    "\ue28e"
    ]
   },
   {
@@ -12170,7 +12620,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue25d"
+    "\ue28f"
    ]
   },
   {
@@ -12179,7 +12629,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue25e"
+    "\ue290"
    ]
   },
   {
@@ -12188,7 +12638,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue25f"
+    "\ue291"
    ]
   },
   {
@@ -12197,7 +12647,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue260"
+    "\ue292"
    ]
   },
   {
@@ -12206,7 +12656,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue261"
+    "\ue293"
    ]
   },
   {
@@ -12215,7 +12665,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue262"
+    "\ue294"
    ]
   },
   {
@@ -12224,7 +12674,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue263"
+    "\ue295"
    ]
   },
   {
@@ -12233,7 +12683,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue264"
+    "\ue296"
    ]
   },
   {
@@ -12242,7 +12692,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue265"
+    "\ue297"
    ]
   },
   {
@@ -12251,7 +12701,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue266"
+    "\ue298"
    ]
   },
   {
@@ -12260,7 +12710,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue267"
+    "\ue299"
    ]
   },
   {
@@ -12269,7 +12719,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue268"
+    "\ue29a"
    ]
   },
   {
@@ -12278,7 +12728,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue269"
+    "\ue29b"
    ]
   },
   {
@@ -12287,7 +12737,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue26a"
+    "\ue29c"
    ]
   },
   {
@@ -12296,7 +12746,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue26b"
+    "\ue29d"
    ]
   },
   {
@@ -12305,7 +12755,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue26c"
+    "\ue29e"
    ]
   },
   {
@@ -12314,7 +12764,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue26d"
+    "\ue29f"
    ]
   },
   {
@@ -12323,7 +12773,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue26e"
+    "\ue2a0"
    ]
   },
   {
@@ -12332,7 +12782,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue26f"
+    "\ue2a1"
    ]
   },
   {
@@ -12341,7 +12791,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue270"
+    "\ue2a2"
    ]
   },
   {
@@ -12350,7 +12800,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue271"
+    "\ue2a3"
    ]
   },
   {
@@ -12359,7 +12809,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue272"
+    "\ue2a4"
    ]
   },
   {
@@ -12368,7 +12818,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue273"
+    "\ue2a5"
    ]
   },
   {
@@ -12377,7 +12827,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue274"
+    "\ue2a6"
    ]
   },
   {
@@ -12386,7 +12836,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue275"
+    "\ue2a7"
    ]
   },
   {
@@ -12395,7 +12845,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue276"
+    "\ue2a8"
    ]
   },
   {
@@ -12404,7 +12854,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue277"
+    "\ue2a9"
    ]
   },
   {
@@ -12413,7 +12863,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue278"
+    "\ue2aa"
    ]
   },
   {
@@ -12422,7 +12872,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue279"
+    "\ue2ab"
    ]
   },
   {
@@ -12431,7 +12881,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue27a"
+    "\ue2ac"
    ]
   },
   {
@@ -12440,7 +12890,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue27b"
+    "\ue2ad"
    ]
   },
   {
@@ -12449,7 +12899,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue27c"
+    "\ue2ae"
    ]
   },
   {
@@ -12458,7 +12908,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue27d"
+    "\ue2af"
    ]
   },
   {
@@ -12467,7 +12917,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue27e"
+    "\ue2b0"
    ]
   },
   {
@@ -12476,7 +12926,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue27f"
+    "\ue2b1"
    ]
   },
   {
@@ -12485,7 +12935,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue280"
+    "\ue2b2"
    ]
   },
   {
@@ -12494,7 +12944,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue281"
+    "\ue2b3"
    ]
   },
   {
@@ -12503,7 +12953,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue282"
+    "\ue2b4"
    ]
   },
   {
@@ -12512,7 +12962,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue283"
+    "\ue2b5"
    ]
   },
   {
@@ -12521,7 +12971,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue284"
+    "\ue2b6"
    ]
   },
   {
@@ -12530,7 +12980,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue285"
+    "\ue2b7"
    ]
   },
   {
@@ -12539,7 +12989,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue286"
+    "\ue2b8"
    ]
   },
   {
@@ -12548,7 +12998,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue287"
+    "\ue2b9"
    ]
   },
   {
@@ -12557,7 +13007,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue288"
+    "\ue2ba"
    ]
   },
   {
@@ -12566,7 +13016,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue289"
+    "\ue2bb"
    ]
   },
   {
@@ -12575,7 +13025,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue28a"
+    "\ue2bc"
    ]
   },
   {
@@ -12584,7 +13034,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue28b"
+    "\ue2bd"
    ]
   },
   {
@@ -12593,7 +13043,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue28c"
+    "\ue2be"
    ]
   },
   {
@@ -12602,7 +13052,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue28d"
+    "\ue2bf"
    ]
   },
   {
@@ -12611,7 +13061,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue28e"
+    "\ue2c0"
    ]
   },
   {
@@ -12620,7 +13070,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue28f"
+    "\ue2c1"
    ]
   },
   {
@@ -12629,7 +13079,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue290"
+    "\ue2c2"
    ]
   },
   {
@@ -12638,7 +13088,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue291"
+    "\ue2c3"
    ]
   },
   {
@@ -12647,7 +13097,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue292"
+    "\ue2c4"
    ]
   },
   {
@@ -12656,7 +13106,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue293"
+    "\ue2c5"
    ]
   },
   {
@@ -12665,7 +13115,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue294"
+    "\ue2c6"
    ]
   },
   {
@@ -12674,7 +13124,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue295"
+    "\ue2c7"
    ]
   },
   {
@@ -12683,7 +13133,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue296"
+    "\ue2c8"
    ]
   },
   {
@@ -12692,7 +13142,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue297"
+    "\ue2c9"
    ]
   },
   {
@@ -12701,7 +13151,7 @@
    "height": 11,
    "ascent": 11,
    "chars": [
-    "\ue298"
+    "\ue2ca"
    ]
   },
   {
@@ -12710,7 +13160,7 @@
    "height": 40,
    "ascent": 9,
    "chars": [
-    "\ue299"
+    "\ue2cb"
    ]
   },
   {
@@ -12719,7 +13169,7 @@
    "height": 49,
    "ascent": 9,
    "chars": [
-    "\ue29a"
+    "\ue2cc"
    ]
   },
   {
@@ -12728,7 +13178,7 @@
    "height": 58,
    "ascent": 9,
    "chars": [
-    "\ue29b"
+    "\ue2cd"
    ]
   },
   {
@@ -12737,7 +13187,7 @@
    "height": 67,
    "ascent": 9,
    "chars": [
-    "\ue29c"
+    "\ue2ce"
    ]
   },
   {
@@ -12746,7 +13196,7 @@
    "height": 76,
    "ascent": 9,
    "chars": [
-    "\ue29d"
+    "\ue2cf"
    ]
   },
   {
@@ -12755,7 +13205,7 @@
    "height": 85,
    "ascent": 9,
    "chars": [
-    "\ue29e"
+    "\ue2d0"
    ]
   },
   {
@@ -12764,7 +13214,7 @@
    "height": 94,
    "ascent": 9,
    "chars": [
-    "\ue29f"
+    "\ue2d1"
    ]
   },
   {
@@ -12773,7 +13223,7 @@
    "height": 103,
    "ascent": 9,
    "chars": [
-    "\ue2a0"
+    "\ue2d2"
    ]
   },
   {
@@ -12782,7 +13232,7 @@
    "height": 112,
    "ascent": 9,
    "chars": [
-    "\ue2a1"
+    "\ue2d3"
    ]
   },
   {
@@ -12791,7 +13241,7 @@
    "height": 121,
    "ascent": 9,
    "chars": [
-    "\ue2a2"
+    "\ue2d4"
    ]
   },
   {
@@ -12800,7 +13250,7 @@
    "height": 130,
    "ascent": 9,
    "chars": [
-    "\ue2a3"
+    "\ue2d5"
    ]
   },
   {
@@ -12809,7 +13259,7 @@
    "height": 139,
    "ascent": 9,
    "chars": [
-    "\ue2a4"
+    "\ue2d6"
    ]
   },
   {
@@ -12818,7 +13268,7 @@
    "height": 148,
    "ascent": 9,
    "chars": [
-    "\ue2a5"
+    "\ue2d7"
    ]
   },
   {
@@ -12827,7 +13277,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2a6"
+    "\ue2d8"
    ]
   },
   {
@@ -12836,7 +13286,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2a7"
+    "\ue2d9"
    ]
   },
   {
@@ -12845,7 +13295,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2ab"
+    "\ue2dd"
    ]
   },
   {
@@ -12854,7 +13304,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2ac"
+    "\ue2de"
    ]
   },
   {
@@ -12863,7 +13313,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2ad"
+    "\ue2df"
    ]
   },
   {
@@ -12872,7 +13322,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2ae"
+    "\ue2e0"
    ]
   },
   {
@@ -12881,7 +13331,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2b1"
+    "\ue2e3"
    ]
   },
   {
@@ -12890,7 +13340,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2b2"
+    "\ue2e4"
    ]
   },
   {
@@ -12899,7 +13349,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2b5"
+    "\ue2e7"
    ]
   },
   {
@@ -12908,7 +13358,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2b6"
+    "\ue2e8"
    ]
   },
   {
@@ -12917,7 +13367,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2b7"
+    "\ue2e9"
    ]
   },
   {
@@ -12926,7 +13376,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2b9"
+    "\ue2eb"
    ]
   },
   {
@@ -12935,7 +13385,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2bb"
+    "\ue2ed"
    ]
   },
   {
@@ -12944,7 +13394,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2bc"
+    "\ue2ee"
    ]
   },
   {
@@ -12953,7 +13403,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2bd"
+    "\ue2ef"
    ]
   },
   {
@@ -12962,7 +13412,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2be"
+    "\ue2f0"
    ]
   },
   {
@@ -12971,7 +13421,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2bf"
+    "\ue2f1"
    ]
   },
   {
@@ -12980,7 +13430,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2c0"
+    "\ue2f2"
    ]
   },
   {
@@ -12989,7 +13439,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2c2"
+    "\ue2f4"
    ]
   },
   {
@@ -12998,7 +13448,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2c3"
+    "\ue2f5"
    ]
   },
   {
@@ -13007,7 +13457,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2c4"
+    "\ue2f6"
    ]
   },
   {
@@ -13016,7 +13466,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2c5"
+    "\ue2f7"
    ]
   },
   {
@@ -13025,7 +13475,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2c6"
+    "\ue2f8"
    ]
   },
   {
@@ -13034,7 +13484,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2c8"
+    "\ue2fa"
    ]
   },
   {
@@ -13043,7 +13493,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2c9"
+    "\ue2fb"
    ]
   },
   {
@@ -13052,7 +13502,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2ca"
+    "\ue2fc"
    ]
   },
   {
@@ -13061,7 +13511,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2cc"
+    "\ue2fe"
    ]
   },
   {
@@ -13070,7 +13520,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2cd"
+    "\ue2ff"
    ]
   },
   {
@@ -13079,7 +13529,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2d1"
+    "\ue303"
    ]
   },
   {
@@ -13088,7 +13538,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2d2"
+    "\ue304"
    ]
   },
   {
@@ -13097,7 +13547,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2d3"
+    "\ue305"
    ]
   },
   {
@@ -13106,7 +13556,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2d4"
+    "\ue306"
    ]
   },
   {
@@ -13115,7 +13565,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2d6"
+    "\ue308"
    ]
   },
   {
@@ -13124,7 +13574,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2d8"
+    "\ue30a"
    ]
   },
   {
@@ -13133,7 +13583,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2d9"
+    "\ue30b"
    ]
   },
   {
@@ -13142,7 +13592,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2da"
+    "\ue30c"
    ]
   },
   {
@@ -13151,7 +13601,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2dc"
+    "\ue30e"
    ]
   },
   {
@@ -13160,7 +13610,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2de"
+    "\ue310"
    ]
   },
   {
@@ -13169,7 +13619,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2df"
+    "\ue311"
    ]
   },
   {
@@ -13178,7 +13628,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2e1"
+    "\ue313"
    ]
   },
   {
@@ -13187,7 +13637,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2e5"
+    "\ue317"
    ]
   },
   {
@@ -13196,7 +13646,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2e6"
+    "\ue318"
    ]
   },
   {
@@ -13205,7 +13655,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2e7"
+    "\ue319"
    ]
   },
   {
@@ -13214,7 +13664,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2e8"
+    "\ue31a"
    ]
   },
   {
@@ -13223,7 +13673,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2e9"
+    "\ue31b"
    ]
   },
   {
@@ -13232,7 +13682,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2ea"
+    "\ue31c"
    ]
   },
   {
@@ -13241,7 +13691,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2ed"
+    "\ue31f"
    ]
   },
   {
@@ -13250,7 +13700,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2ee"
+    "\ue320"
    ]
   },
   {
@@ -13259,7 +13709,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2ef"
+    "\ue321"
    ]
   },
   {
@@ -13268,7 +13718,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2f0"
+    "\ue322"
    ]
   },
   {
@@ -13277,7 +13727,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2f2"
+    "\ue324"
    ]
   },
   {
@@ -13286,7 +13736,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2f4"
+    "\ue326"
    ]
   },
   {
@@ -13295,7 +13745,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2f6"
+    "\ue328"
    ]
   },
   {
@@ -13304,7 +13754,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2f7"
+    "\ue329"
    ]
   },
   {
@@ -13313,7 +13763,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2f9"
+    "\ue32b"
    ]
   },
   {
@@ -13322,7 +13772,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2fa"
+    "\ue32c"
    ]
   },
   {
@@ -13331,7 +13781,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2fb"
+    "\ue32d"
    ]
   },
   {
@@ -13340,7 +13790,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2fd"
+    "\ue32f"
    ]
   },
   {
@@ -13349,7 +13799,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2fe"
+    "\ue330"
    ]
   },
   {
@@ -13358,7 +13808,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2ff"
+    "\ue331"
    ]
   },
   {
@@ -13367,7 +13817,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue300"
+    "\ue332"
    ]
   },
   {
@@ -13376,7 +13826,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue301"
+    "\ue333"
    ]
   },
   {
@@ -13385,7 +13835,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue302"
+    "\ue334"
    ]
   },
   {
@@ -13394,7 +13844,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue303"
+    "\ue335"
    ]
   },
   {
@@ -13403,7 +13853,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue304"
+    "\ue336"
    ]
   },
   {
@@ -13412,7 +13862,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue305"
+    "\ue337"
    ]
   },
   {
@@ -13421,7 +13871,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue306"
+    "\ue338"
    ]
   },
   {
@@ -13430,7 +13880,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue308"
+    "\ue33a"
    ]
   },
   {
@@ -13439,7 +13889,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue309"
+    "\ue33b"
    ]
   },
   {
@@ -13448,7 +13898,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue30a"
+    "\ue33c"
    ]
   },
   {
@@ -13457,7 +13907,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue30c"
+    "\ue33e"
    ]
   },
   {
@@ -13466,7 +13916,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue30f"
+    "\ue341"
    ]
   },
   {
@@ -13475,7 +13925,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue310"
+    "\ue342"
    ]
   },
   {
@@ -13484,7 +13934,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue313"
+    "\ue345"
    ]
   },
   {
@@ -13493,7 +13943,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue314"
+    "\ue346"
    ]
   },
   {
@@ -13502,7 +13952,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue315"
+    "\ue347"
    ]
   },
   {
@@ -13511,7 +13961,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue317"
+    "\ue349"
    ]
   },
   {
@@ -13520,7 +13970,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue318"
+    "\ue34a"
    ]
   },
   {
@@ -13529,7 +13979,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue319"
+    "\ue34b"
    ]
   },
   {
@@ -13538,7 +13988,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue31a"
+    "\ue34c"
    ]
   },
   {
@@ -13547,7 +13997,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue31b"
+    "\ue34d"
    ]
   },
   {
@@ -13556,7 +14006,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue31c"
+    "\ue34e"
    ]
   },
   {
@@ -13565,7 +14015,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue31d"
+    "\ue34f"
    ]
   },
   {
@@ -13574,7 +14024,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue31e"
+    "\ue350"
    ]
   },
   {
@@ -13583,7 +14033,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue31f"
+    "\ue351"
    ]
   },
   {
@@ -13592,7 +14042,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue320"
+    "\ue352"
    ]
   },
   {
@@ -13601,7 +14051,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue321"
+    "\ue353"
    ]
   },
   {
@@ -13610,7 +14060,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue322"
+    "\ue354"
    ]
   },
   {
@@ -13619,7 +14069,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue323"
+    "\ue355"
    ]
   },
   {
@@ -13628,7 +14078,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue327"
+    "\ue359"
    ]
   },
   {
@@ -13637,7 +14087,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue329"
+    "\ue35b"
    ]
   },
   {
@@ -13646,7 +14096,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue32a"
+    "\ue35c"
    ]
   },
   {
@@ -13655,7 +14105,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue32b"
+    "\ue35d"
    ]
   },
   {
@@ -13664,7 +14114,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue32e"
+    "\ue360"
    ]
   },
   {
@@ -13673,7 +14123,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue330"
+    "\ue362"
    ]
   },
   {
@@ -13682,7 +14132,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue334"
+    "\ue366"
    ]
   },
   {
@@ -13691,7 +14141,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue338"
+    "\ue36a"
    ]
   },
   {
@@ -13700,7 +14150,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue33a"
+    "\ue36c"
    ]
   },
   {
@@ -13709,7 +14159,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue33b"
+    "\ue36d"
    ]
   },
   {
@@ -13718,7 +14168,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue33c"
+    "\ue36e"
    ]
   },
   {
@@ -13727,7 +14177,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue33d"
+    "\ue36f"
    ]
   },
   {
@@ -13736,7 +14186,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue33e"
+    "\ue370"
    ]
   },
   {
@@ -13745,7 +14195,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue33f"
+    "\ue371"
    ]
   },
   {
@@ -13754,7 +14204,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue341"
+    "\ue373"
    ]
   },
   {
@@ -13763,7 +14213,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue342"
+    "\ue374"
    ]
   },
   {
@@ -13772,7 +14222,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue346"
+    "\ue378"
    ]
   },
   {
@@ -13781,7 +14231,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue347"
+    "\ue379"
    ]
   },
   {
@@ -13790,7 +14240,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue348"
+    "\ue37a"
    ]
   },
   {
@@ -13799,7 +14249,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue349"
+    "\ue37b"
    ]
   },
   {
@@ -13808,7 +14258,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue34c"
+    "\ue37e"
    ]
   },
   {
@@ -13817,7 +14267,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue34d"
+    "\ue37f"
    ]
   },
   {
@@ -13826,7 +14276,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue34f"
+    "\ue381"
    ]
   },
   {
@@ -13835,7 +14285,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue350"
+    "\ue382"
    ]
   },
   {
@@ -13844,7 +14294,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue352"
+    "\ue384"
    ]
   },
   {
@@ -13853,7 +14303,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue354"
+    "\ue386"
    ]
   },
   {
@@ -13862,7 +14312,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue355"
+    "\ue387"
    ]
   },
   {
@@ -13871,7 +14321,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue356"
+    "\ue388"
    ]
   },
   {
@@ -13880,7 +14330,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue357"
+    "\ue389"
    ]
   },
   {
@@ -13889,7 +14339,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue358"
+    "\ue38a"
    ]
   },
   {
@@ -13898,7 +14348,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue359"
+    "\ue38b"
    ]
   },
   {
@@ -13907,7 +14357,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue35a"
+    "\ue38c"
    ]
   },
   {
@@ -13916,7 +14366,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue35b"
+    "\ue38d"
    ]
   },
   {
@@ -13925,7 +14375,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue35c"
+    "\ue38e"
    ]
   },
   {
@@ -13934,7 +14384,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue35d"
+    "\ue38f"
    ]
   },
   {
@@ -13943,7 +14393,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue35e"
+    "\ue390"
    ]
   },
   {
@@ -13952,7 +14402,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue362"
+    "\ue394"
    ]
   },
   {
@@ -13961,7 +14411,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue364"
+    "\ue396"
    ]
   },
   {
@@ -13970,7 +14420,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue365"
+    "\ue397"
    ]
   },
   {
@@ -13979,7 +14429,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue366"
+    "\ue398"
    ]
   },
   {
@@ -13988,7 +14438,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue367"
+    "\ue399"
    ]
   },
   {
@@ -13997,7 +14447,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue368"
+    "\ue39a"
    ]
   },
   {
@@ -14006,7 +14456,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue369"
+    "\ue39b"
    ]
   },
   {
@@ -14015,7 +14465,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue36a"
+    "\ue39c"
    ]
   },
   {
@@ -14024,7 +14474,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue36e"
+    "\ue3a0"
    ]
   },
   {
@@ -14033,7 +14483,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue372"
+    "\ue3a4"
    ]
   },
   {
@@ -14042,7 +14492,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue376"
+    "\ue3a8"
    ]
   },
   {
@@ -14051,7 +14501,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue377"
+    "\ue3a9"
    ]
   },
   {
@@ -14060,7 +14510,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue379"
+    "\ue3ab"
    ]
   },
   {
@@ -14069,7 +14519,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue37a"
+    "\ue3ac"
    ]
   },
   {
@@ -14078,7 +14528,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue37b"
+    "\ue3ad"
    ]
   },
   {
@@ -14087,7 +14537,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue37c"
+    "\ue3ae"
    ]
   },
   {
@@ -14096,7 +14546,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue37d"
+    "\ue3af"
    ]
   },
   {
@@ -14105,7 +14555,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue37e"
+    "\ue3b0"
    ]
   },
   {
@@ -14114,7 +14564,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue37f"
+    "\ue3b1"
    ]
   },
   {
@@ -14123,7 +14573,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue380"
+    "\ue3b2"
    ]
   },
   {
@@ -14132,7 +14582,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue385"
+    "\ue3b7"
    ]
   },
   {
@@ -14141,7 +14591,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue386"
+    "\ue3b8"
    ]
   },
   {
@@ -14150,7 +14600,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue387"
+    "\ue3b9"
    ]
   },
   {
@@ -14159,7 +14609,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue388"
+    "\ue3ba"
    ]
   },
   {
@@ -14168,7 +14618,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue389"
+    "\ue3bb"
    ]
   },
   {
@@ -14177,7 +14627,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue38a"
+    "\ue3bc"
    ]
   },
   {
@@ -14186,7 +14636,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue38d"
+    "\ue3bf"
    ]
   },
   {
@@ -14195,7 +14645,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue38e"
+    "\ue3c0"
    ]
   },
   {
@@ -14204,7 +14654,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue38f"
+    "\ue3c1"
    ]
   },
   {
@@ -14213,7 +14663,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue391"
+    "\ue3c3"
    ]
   },
   {
@@ -14222,7 +14672,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue392"
+    "\ue3c4"
    ]
   },
   {
@@ -14231,7 +14681,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue393"
+    "\ue3c5"
    ]
   },
   {
@@ -14240,7 +14690,7 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue394"
+    "\ue3c6"
    ]
   },
   {
@@ -14249,12 +14699,12 @@
    "height": 10,
    "ascent": -13,
    "chars": [
-    "\ue2a8\ue2a9\ue2aa\ue2af\ue2b0\ue2b3\ue2b4\ue2b8\ue2ba\ue2c1\ue2c7\ue2cb\ue2ce\ue2cf\ue2d0\ue2d5",
-    "\ue2d7\ue2db\ue2dd\ue2e0\ue2e2\ue2e3\ue2e4\ue2eb\ue2ec\ue2f1\ue2f3\ue2f5\ue2f8\ue2fc\ue307\ue30b",
-    "\ue30d\ue30e\ue311\ue312\ue316\ue324\ue325\ue326\ue328\ue32c\ue32d\ue32f\ue331\ue332\ue333\ue335",
-    "\ue336\ue337\ue339\ue340\ue343\ue344\ue345\ue34a\ue34b\ue34e\ue351\ue353\ue35f\ue360\ue361\ue363",
-    "\ue36b\ue36c\ue36d\ue36f\ue370\ue371\ue373\ue374\ue375\ue378\ue381\ue382\ue383\ue384\ue38b\ue38c",
-    "\ue390\ue395\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+    "\ue2da\ue2db\ue2dc\ue2e1\ue2e2\ue2e5\ue2e6\ue2ea\ue2ec\ue2f3\ue2f9\ue2fd\ue300\ue301\ue302\ue307",
+    "\ue309\ue30d\ue30f\ue312\ue314\ue315\ue316\ue31d\ue31e\ue323\ue325\ue327\ue32a\ue32e\ue339\ue33d",
+    "\ue33f\ue340\ue343\ue344\ue348\ue356\ue357\ue358\ue35a\ue35e\ue35f\ue361\ue363\ue364\ue365\ue367",
+    "\ue368\ue369\ue36b\ue372\ue375\ue376\ue377\ue37c\ue37d\ue380\ue383\ue385\ue391\ue392\ue393\ue395",
+    "\ue39d\ue39e\ue39f\ue3a1\ue3a2\ue3a3\ue3a5\ue3a6\ue3a7\ue3aa\ue3b3\ue3b4\ue3b5\ue3b6\ue3bd\ue3be",
+    "\ue3c2\ue3c7\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
    ]
   },
   {
@@ -16365,7 +16815,7 @@
    "type": "bitmap",
    "file": "minecraft:font/nonlatin_european.png",
    "height": 8,
-   "ascent": 8,
+   "ascent": -117,
    "chars": [
     "\u0000\u0000\u0000\uf277\u0000\u0000\u0000\uf27b\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -16440,7 +16890,7 @@
    "type": "bitmap",
    "file": "minecraft:font/accented.png",
    "height": 12,
-   "ascent": 11,
+   "ascent": -114,
    "chars": [
     "\u0000\u0000\u0000\u0000\uf270\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\uf271\u0000\u0000\u0000\uf272\u0000\u0000\u0000\u0000\u0000",
@@ -16523,7 +16973,7 @@
    "type": "bitmap",
    "file": "minecraft:font/ascii.png",
    "height": 8,
-   "ascent": 8,
+   "ascent": -117,
    "chars": [
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -16546,8 +16996,8 @@
   {
    "type": "bitmap",
    "file": "minecraft:font/nonlatin_european.png",
-   "height": 4,
-   "ascent": -2,
+   "height": 8,
+   "ascent": -127,
    "chars": [
     "\u0000\u0000\u0000\uf2e6\u0000\u0000\u0000\uf2ea\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -16620,18 +17070,92 @@
   },
   {
    "type": "bitmap",
-   "file": "mutationsarena:font/accented_small.png",
-   "height": 6,
-   "ascent": 0,
+   "file": "minecraft:font/accented.png",
+   "height": 12,
+   "ascent": -124,
    "chars": [
-    "\uf2df\uf2e0\uf2e1\uf2e2\uf2e3\uf2e4"
+    "\u0000\u0000\u0000\u0000\uf2df\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\uf2e0\u0000\u0000\u0000\uf2e1\u0000\u0000\u0000\u0000\u0000",
+    "\uf2e2\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\uf2e3\u0000\u0000",
+    "\u0000\uf2e4\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
    ]
   },
   {
    "type": "bitmap",
    "file": "minecraft:font/ascii.png",
-   "height": 4,
-   "ascent": -2,
+   "height": 8,
+   "ascent": -127,
    "chars": [
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -16655,7 +17179,7 @@
    "type": "bitmap",
    "file": "minecraft:font/nonlatin_european.png",
    "height": 8,
-   "ascent": -117,
+   "ascent": -136,
    "chars": [
     "\u0000\u0000\u0000\uf355\u0000\u0000\u0000\uf359\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -16730,7 +17254,7 @@
    "type": "bitmap",
    "file": "minecraft:font/accented.png",
    "height": 12,
-   "ascent": -114,
+   "ascent": -133,
    "chars": [
     "\u0000\u0000\u0000\u0000\uf34e\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\uf34f\u0000\u0000\u0000\uf350\u0000\u0000\u0000\u0000\u0000",
@@ -16813,7 +17337,7 @@
    "type": "bitmap",
    "file": "minecraft:font/ascii.png",
    "height": 8,
-   "ascent": -117,
+   "ascent": -136,
    "chars": [
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -16837,7 +17361,7 @@
    "type": "bitmap",
    "file": "minecraft:font/nonlatin_european.png",
    "height": 8,
-   "ascent": -127,
+   "ascent": -148,
    "chars": [
     "\u0000\u0000\u0000\uf3c4\u0000\u0000\u0000\uf3c8\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -16912,7 +17436,7 @@
    "type": "bitmap",
    "file": "minecraft:font/accented.png",
    "height": 12,
-   "ascent": -124,
+   "ascent": -145,
    "chars": [
     "\u0000\u0000\u0000\u0000\uf3bd\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\uf3be\u0000\u0000\u0000\uf3bf\u0000\u0000\u0000\u0000\u0000",
@@ -16995,7 +17519,7 @@
    "type": "bitmap",
    "file": "minecraft:font/ascii.png",
    "height": 8,
-   "ascent": -127,
+   "ascent": -148,
    "chars": [
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -17019,7 +17543,7 @@
    "type": "bitmap",
    "file": "minecraft:font/nonlatin_european.png",
    "height": 8,
-   "ascent": -136,
+   "ascent": -158,
    "chars": [
     "\u0000\u0000\u0000\uf433\u0000\u0000\u0000\uf437\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -17094,7 +17618,7 @@
    "type": "bitmap",
    "file": "minecraft:font/accented.png",
    "height": 12,
-   "ascent": -133,
+   "ascent": -155,
    "chars": [
     "\u0000\u0000\u0000\u0000\uf42c\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\uf42d\u0000\u0000\u0000\uf42e\u0000\u0000\u0000\u0000\u0000",
@@ -17177,7 +17701,7 @@
    "type": "bitmap",
    "file": "minecraft:font/ascii.png",
    "height": 8,
-   "ascent": -136,
+   "ascent": -158,
    "chars": [
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -17201,7 +17725,7 @@
    "type": "bitmap",
    "file": "minecraft:font/nonlatin_european.png",
    "height": 8,
-   "ascent": -148,
+   "ascent": -167,
    "chars": [
     "\u0000\u0000\u0000\uf4a2\u0000\u0000\u0000\uf4a6\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -17276,7 +17800,7 @@
    "type": "bitmap",
    "file": "minecraft:font/accented.png",
    "height": 12,
-   "ascent": -145,
+   "ascent": -164,
    "chars": [
     "\u0000\u0000\u0000\u0000\uf49b\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\uf49c\u0000\u0000\u0000\uf49d\u0000\u0000\u0000\u0000\u0000",
@@ -17359,7 +17883,7 @@
    "type": "bitmap",
    "file": "minecraft:font/ascii.png",
    "height": 8,
-   "ascent": -148,
+   "ascent": -167,
    "chars": [
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -17383,7 +17907,7 @@
    "type": "bitmap",
    "file": "minecraft:font/nonlatin_european.png",
    "height": 8,
-   "ascent": -158,
+   "ascent": -179,
    "chars": [
     "\u0000\u0000\u0000\uf511\u0000\u0000\u0000\uf515\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -17458,7 +17982,7 @@
    "type": "bitmap",
    "file": "minecraft:font/accented.png",
    "height": 12,
-   "ascent": -155,
+   "ascent": -176,
    "chars": [
     "\u0000\u0000\u0000\u0000\uf50a\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\uf50b\u0000\u0000\u0000\uf50c\u0000\u0000\u0000\u0000\u0000",
@@ -17541,7 +18065,7 @@
    "type": "bitmap",
    "file": "minecraft:font/ascii.png",
    "height": 8,
-   "ascent": -158,
+   "ascent": -179,
    "chars": [
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -17565,7 +18089,7 @@
    "type": "bitmap",
    "file": "minecraft:font/nonlatin_european.png",
    "height": 8,
-   "ascent": -167,
+   "ascent": -189,
    "chars": [
     "\u0000\u0000\u0000\uf580\u0000\u0000\u0000\uf584\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -17640,7 +18164,7 @@
    "type": "bitmap",
    "file": "minecraft:font/accented.png",
    "height": 12,
-   "ascent": -164,
+   "ascent": -186,
    "chars": [
     "\u0000\u0000\u0000\u0000\uf579\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\uf57a\u0000\u0000\u0000\uf57b\u0000\u0000\u0000\u0000\u0000",
@@ -17723,7 +18247,7 @@
    "type": "bitmap",
    "file": "minecraft:font/ascii.png",
    "height": 8,
-   "ascent": -167,
+   "ascent": -189,
    "chars": [
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -17747,7 +18271,7 @@
    "type": "bitmap",
    "file": "minecraft:font/nonlatin_european.png",
    "height": 8,
-   "ascent": -179,
+   "ascent": -198,
    "chars": [
     "\u0000\u0000\u0000\uf5ef\u0000\u0000\u0000\uf5f3\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -17822,7 +18346,7 @@
    "type": "bitmap",
    "file": "minecraft:font/accented.png",
    "height": 12,
-   "ascent": -176,
+   "ascent": -195,
    "chars": [
     "\u0000\u0000\u0000\u0000\uf5e8\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\uf5e9\u0000\u0000\u0000\uf5ea\u0000\u0000\u0000\u0000\u0000",
@@ -17905,7 +18429,7 @@
    "type": "bitmap",
    "file": "minecraft:font/ascii.png",
    "height": 8,
-   "ascent": -179,
+   "ascent": -198,
    "chars": [
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
@@ -17927,375 +18451,11 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:font/nonlatin_european.png",
-   "height": 8,
-   "ascent": -189,
-   "chars": [
-    "\u0000\u0000\u0000\uf65e\u0000\u0000\u0000\uf662\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\uf663\u0000\u0000\u0000\uf665\u0000",
-    "\uf664\uf666\u0000\u0000\u0000\uf661\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\uf65d\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\uf667\u0000\uf660\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\uf65f\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:font/accented.png",
-   "height": 12,
-   "ascent": -186,
-   "chars": [
-    "\u0000\u0000\u0000\u0000\uf657\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\uf658\u0000\u0000\u0000\uf659\u0000\u0000\u0000\u0000\u0000",
-    "\uf65a\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\uf65b\u0000\u0000",
-    "\u0000\uf65c\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:font/ascii.png",
-   "height": 8,
-   "ascent": -189,
-   "chars": [
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\uf5f9\uf5fa\uf5fb\uf5fc\uf5fd\uf5fe\uf5ff\uf600\uf601\uf602\uf603\uf604\uf605\uf606\uf607",
-    "\uf608\uf609\uf60a\uf60b\uf60c\uf60d\uf60e\uf60f\uf610\uf611\uf612\uf613\uf614\uf615\uf616\uf617",
-    "\uf618\uf619\uf61a\uf61b\uf61c\uf61d\uf61e\uf61f\uf620\uf621\uf622\uf623\uf624\uf625\uf626\uf627",
-    "\uf628\uf629\uf62a\uf62b\uf62c\uf62d\uf62e\uf62f\uf630\uf631\uf632\uf633\uf634\uf635\uf636\uf637",
-    "\uf638\uf639\uf63a\uf63b\uf63c\uf63d\uf63e\uf63f\uf640\uf641\uf642\uf643\uf644\uf645\uf646\uf647",
-    "\uf648\uf649\uf64a\uf64b\uf64c\uf64d\uf64e\uf64f\uf650\uf651\uf652\uf653\uf654\uf655\uf656\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:font/nonlatin_european.png",
-   "height": 8,
-   "ascent": -198,
-   "chars": [
-    "\u0000\u0000\u0000\uf6cd\u0000\u0000\u0000\uf6d1\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\uf6d2\u0000\u0000\u0000\uf6d4\u0000",
-    "\uf6d3\uf6d5\u0000\u0000\u0000\uf6d0\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\uf6cc\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\uf6d6\u0000\uf6cf\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\uf6ce\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:font/accented.png",
-   "height": 12,
-   "ascent": -195,
-   "chars": [
-    "\u0000\u0000\u0000\u0000\uf6c6\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\uf6c7\u0000\u0000\u0000\uf6c8\u0000\u0000\u0000\u0000\u0000",
-    "\uf6c9\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\uf6ca\u0000\u0000",
-    "\u0000\uf6cb\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:font/ascii.png",
-   "height": 8,
-   "ascent": -198,
-   "chars": [
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\uf668\uf669\uf66a\uf66b\uf66c\uf66d\uf66e\uf66f\uf670\uf671\uf672\uf673\uf674\uf675\uf676",
-    "\uf677\uf678\uf679\uf67a\uf67b\uf67c\uf67d\uf67e\uf67f\uf680\uf681\uf682\uf683\uf684\uf685\uf686",
-    "\uf687\uf688\uf689\uf68a\uf68b\uf68c\uf68d\uf68e\uf68f\uf690\uf691\uf692\uf693\uf694\uf695\uf696",
-    "\uf697\uf698\uf699\uf69a\uf69b\uf69c\uf69d\uf69e\uf69f\uf6a0\uf6a1\uf6a2\uf6a3\uf6a4\uf6a5\uf6a6",
-    "\uf6a7\uf6a8\uf6a9\uf6aa\uf6ab\uf6ac\uf6ad\uf6ae\uf6af\uf6b0\uf6b1\uf6b2\uf6b3\uf6b4\uf6b5\uf6b6",
-    "\uf6b7\uf6b8\uf6b9\uf6ba\uf6bb\uf6bc\uf6bd\uf6be\uf6bf\uf6c0\uf6c1\uf6c2\uf6c3\uf6c4\uf6c5\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
-    "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
-   ]
-  },
-  {
-   "type": "bitmap",
    "file": "mutationsarena:font/draft_head.png",
    "height": 20,
    "ascent": 17,
    "chars": [
-    "\uf6d7\uf6d8\uf6d9\uf6da\uf6db\uf6dc\uf6dd\uf6de\uf6df\uf6e0\uf6e1\uf6e2\uf6e3\uf6e4\uf6e5\uf6e6\uf6e7\uf6e8\uf6e9\uf6ea"
+    "\uf5f9\uf5fa\uf5fb\uf5fc\uf5fd\uf5fe\uf5ff\uf600\uf601\uf602\uf603\uf604\uf605\uf606\uf607\uf608\uf609\uf60a\uf60b\uf60c"
    ]
   }
  ]
