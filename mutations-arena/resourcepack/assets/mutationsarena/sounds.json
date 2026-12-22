@@ -1070,5 +1070,95 @@
         "stream": true
       }
     ]
+  },
+  "musik.regen-auf-kupfer": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "mutationsarena:musik/regen-auf-kupfer",
+        "stream": true
+      }
+    ]
+  },
+  "musik.lagune": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "mutationsarena:musik/lagune",
+        "stream": true
+      }
+    ]
+  },
+  "musik.neonstrasse": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "mutationsarena:musik/neonstrasse",
+        "stream": true
+      }
+    ]
+  },
+  "musik.mitternachtsbar": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "mutationsarena:musik/mitternachtsbar",
+        "stream": true
+      }
+    ]
+  },
+  "musik.blue-creeper": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "mutationsarena:musik/blue-creeper",
+        "stream": true
+      }
+    ]
+  },
+  "musik.drachenthron": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "mutationsarena:musik/drachenthron",
+        "stream": true
+      }
+    ]
+  },
+  "musik.letzte-herzen": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "mutationsarena:musik/letzte-herzen",
+        "stream": true
+      }
+    ]
+  },
+  "musik.goldhaufen-funk": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "mutationsarena:musik/goldhaufen-funk",
+        "stream": true
+      }
+    ]
+  },
+  "musik.taverne": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "mutationsarena:musik/taverne",
+        "stream": true
+      }
+    ]
+  },
+  "musik.redstone-rag": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "mutationsarena:musik/redstone-rag",
+        "stream": true
+      }
+    ]
   }
 }

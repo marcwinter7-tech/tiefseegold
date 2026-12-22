@@ -41,8 +41,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Lobby-Extras: Haustiere, die dir in der Lobby folgen (freigeschaltet über Siege), und wechselbare
- * Lobby-Musik aus Notenblock-Klängen (Kategorie „Musikblöcke“ – der Regler in den Toneinstellungen gilt).
+ * Lobby-Extras: Haustiere, die dir in der Lobby folgen (freigeschaltet über Siege), und die
+ * Lobby-Musik ({@link LobbyMusic}).
  */
 public final class LobbyExtras implements Listener {
 
@@ -81,19 +81,13 @@ public final class LobbyExtras implements Listener {
         }
     }
 
-    // ------------------------------------------------------------------ Musik
-
-    private record Track(Sound sound, float volume, int[][] steps) {}
-    private record Song(String id, String display, String mood, Material icon, int ticksPerStep, List<Track> tracks, int length) {}
-
     private static final String TAG = "mutationsarena_pet";
 
     private final GameManager manager;
     private final File file;
     private final YamlConfiguration prefs;
     private final Map<UUID, Mob> pets = new HashMap<>();
-    private final Map<UUID, int[]> playback = new HashMap<>();   // {Lied, Schritt, Tick im Schritt}
-    private final List<Song> songs = new ArrayList<>();
+    private final LobbyMusic music;
     private BukkitTask task;
     private int tick;
 
@@ -101,7 +95,7 @@ public final class LobbyExtras implements Listener {
         this.manager = manager;
         this.file = new File(manager.plugin().getDataFolder(), "lobby.yml");
         this.prefs = YamlConfiguration.loadConfiguration(file);
-        buildSongs();
+        this.music = new LobbyMusic(manager, prefs, this::save);
     }
 
     public void start() {
@@ -111,6 +105,7 @@ public final class LobbyExtras implements Listener {
     public void stop() {
         if (task != null) task.cancel();
         task = null;
+        music.stop();
         for (Mob m : pets.values()) if (m.isValid()) m.remove();
         pets.clear();
         for (var l : dragons.values()) for (var d : l) if (d.isValid()) d.remove();
@@ -129,11 +124,6 @@ public final class LobbyExtras implements Listener {
         return pet != null && unlocked(p, pet) ? pet : null;
     }
 
-    /** Liedindex, -1 = aus. Neue Spieler hören das erste Lied. */
-    private int songOf(Player p) {
-        return Math.min(songs.size() - 1, prefs.getInt(p.getUniqueId() + ".musik", 0));
-    }
-
     private int wins(Player p) {
         HallOfFame.Entry e = manager.hallOfFame().get(p.getUniqueId());
         return e == null ? 0 : e.wins();
@@ -149,11 +139,9 @@ public final class LobbyExtras implements Listener {
         despawn(p.getUniqueId());
     }
 
-    public void setSong(Player p, int idx) {
-        prefs.set(p.getUniqueId() + ".musik", idx);
-        save();
-        playback.remove(p.getUniqueId());
-    }
+    public LobbyMusic music() { return music; }
+
+    public void openMusic(Player p) { music.open(p, () -> open(p)); }
 
     // ------------------------------------------------------------------ Ablauf
 
@@ -163,10 +151,7 @@ public final class LobbyExtras implements Listener {
         if (w == null) return;
         for (Player p : w.getPlayers()) {
             boolean lobby = manager.inLobby(p.getLocation()) && p.getGameMode() != org.bukkit.GameMode.SPECTATOR;
-            // Musik
-            int s = songOf(p);
-            if (lobby && s >= 0) music(p, s);
-            else playback.remove(p.getUniqueId());
+            if (lobby) music.tick(p); else music.leave(p);
             // Mini-Bosse: jede Tick sanft hinterher
             if (lobby && tick % 5 != 0) {
                 Pet pet = petOf(p);
@@ -181,6 +166,7 @@ public final class LobbyExtras implements Listener {
                 else follow(p, pet);
             }
         }
+        if (tick % 10 == 0) music.sweep(w);
         if (tick % 100 == 0) {
             for (UUID id : new ArrayList<>(dragons.keySet())) {
                 Player p = Bukkit.getPlayer(id);
@@ -432,146 +418,16 @@ public final class LobbyExtras implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         despawn(e.getPlayer().getUniqueId());
-        playback.remove(e.getPlayer().getUniqueId());
-    }
-
-    // ------------------------------------------------------------------ Musik abspielen
-
-    private void music(Player p, int songIdx) {
-        int[] st = playback.computeIfAbsent(p.getUniqueId(), k -> new int[]{songIdx, 0, 0});
-        if (st[0] != songIdx) { st[0] = songIdx; st[1] = 0; st[2] = 0; }
-        Song song = songs.get(songIdx);
-        if (st[2] == 0) {
-            Location l = p.getLocation();
-            for (Track t : song.tracks()) {
-                int[] notes = t.steps()[st[1] % t.steps().length];
-                if (notes == null) continue;
-                for (int n : notes) {
-                    float pitch = (float) Math.pow(2.0, (n - 12) / 12.0);
-                    p.playSound(l, t.sound(), SoundCategory.RECORDS, t.volume(), pitch);
-                }
-            }
-        }
-        if (++st[2] >= song.ticksPerStep()) {
-            st[2] = 0;
-            st[1] = (st[1] + 1) % song.length();
-        }
-    }
-
-    /** Notenname (z. B. "C#4") → Notenblock-Stufe 0–24 (F#3 … F#5). */
-    private static int note(String s) {
-        String[] pcs = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-        String name = s.substring(0, s.length() - 1);
-        int oct = s.charAt(s.length() - 1) - '0';
-        int pc = 0;
-        for (int i = 0; i < pcs.length; i++) if (pcs[i].equals(name)) pc = i;
-        return Math.max(0, Math.min(24, oct * 12 + pc - 42));
-    }
-
-    /** Spur aus Text: Schritte durch Leerzeichen, "-" = Pause, Akkorde mit "." (z. B. "C4.E4.G4"). */
-    private static int[][] parse(String text) {
-        String[] tok = text.trim().split("\\s+");
-        int[][] out = new int[tok.length][];
-        for (int i = 0; i < tok.length; i++) {
-            if (tok[i].equals("-")) continue;
-            String[] parts = tok[i].split("\\.");
-            out[i] = new int[parts.length];
-            for (int j = 0; j < parts.length; j++) out[i][j] = note(parts[j]);
-        }
-        return out;
-    }
-
-    /** Begleitung aus Akkorden: je Takt ein Akkord (Töne aufsteigend), Muster = Indizes in den Akkord, -1 = Pause. */
-    private static int[][] accompany(String[][] chords, int[] pattern) {
-        int[][] out = new int[chords.length * pattern.length][];
-        for (int b = 0; b < chords.length; b++)
-            for (int i = 0; i < pattern.length; i++) {
-                int k = pattern[i];
-                if (k < 0) continue;
-                out[b * pattern.length + i] = new int[]{note(chords[b][Math.min(k, chords[b].length - 1)])};
-            }
-        return out;
-    }
-
-    private static int[][] pulse(int bars, int[] pattern) {
-        int[][] out = new int[bars * pattern.length][];
-        for (int b = 0; b < bars; b++)
-            for (int i = 0; i < pattern.length; i++) if (pattern[i] > 0) out[b * pattern.length + i] = new int[]{12};
-        return out;
-    }
-
-    private void add(String id, String display, String mood, Material icon, int tps, Track... tracks) {
-        int len = 0;
-        for (Track t : tracks) len = Math.max(len, t.steps().length);
-        songs.add(new Song(id, display, mood, icon, tps, List.of(tracks), len));
-    }
-
-    private void buildSongs() {
-        // C, Am, F, G, C, Em, F, G
-        String[] c = {"C4", "E4", "G4", "C5", "E5"}, am = {"A3", "C4", "E4", "A4", "C5"}, f = {"F4", "A4", "C5", "F5"},
-                g = {"G3", "B3", "D4", "G4", "B4"}, em = {"E4", "G4", "B4", "E5"}, dm = {"D4", "F4", "A4", "D5"},
-                bb = {"A#3", "D4", "F4", "A#4", "D5"}, d = {"D4", "F#4", "A4", "D5", "F#5"};
-
-        // 1) Sternenwalzer – ruhiger Walzer, Harfe + Glocke
-        String[][] p1 = {c, am, f, g, c, em, f, g};
-        add("sternenwalzer", "Sternenwalzer", "Ruhiger Walzer unter den Sternen", Material.NETHER_STAR, 5,
-                new Track(Sound.BLOCK_NOTE_BLOCK_HARP, 0.28f, accompany(p1, new int[]{0, 2, 3, 4, 3, 2})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_BASS, 0.35f, accompany(p1, new int[]{0, -1, -1, -1, -1, -1})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_BELL, 0.30f, parse(
-                        "E5 - D5 - C5 -   C5 - - - A4 -   A4 - C5 - F5 -   D5 - - - B4 -   "
-                      + "E5 - G4 - C5 -   B4 - - - G4 -   A4 - C5 - A4 -   D5 - - - - -")));
-
-        // 2) Kupferglocken – verspielt, Glockenspiel + Xylophon
-        String[][] p2 = {am, f, c, g, am, f, c, g};
-        add("kupferglocken", "Kupferglocken", "Verspieltes Glockenspiel", Material.BELL, 4,
-                new Track(Sound.BLOCK_NOTE_BLOCK_XYLOPHONE, 0.22f, accompany(p2, new int[]{0, 1, 2, 1, 3, 2, 1, 2})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_BASS, 0.32f, accompany(p2, new int[]{0, -1, -1, -1, 0, -1, -1, -1})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_CHIME, 0.30f, parse(
-                        "A4 - C5 - E5 - D5 C5   A4 - - - F4 - G4 A4   G4 - E4 - G4 - C5 -   B4 - - - D5 - - -   "
-                      + "E5 - D5 - C5 - A4 -   C5 - A4 - F4 - A4 -   G4 - C5 - E5 - D5 -   D5 - B4 - G4 - - -")));
-
-        // 3) Nachtwind – langsam und verträumt, Flöte + Gitarre
-        String[][] p3 = {dm, bb, f, c, dm, bb, c, c};
-        add("nachtwind", "Nachtwind", "Langsam und verträumt", Material.FEATHER, 6,
-                new Track(Sound.BLOCK_NOTE_BLOCK_GUITAR, 0.30f, accompany(p3, new int[]{0, 1, 2, 1, 3, 2, 1, 2})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_BASS, 0.30f, accompany(p3, new int[]{0, -1, -1, -1, -1, -1, -1, -1})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_FLUTE, 0.32f, parse(
-                        "D5 - - - - - C5 -   A#4 - - - A4 - F4 -   A4 - - - - - - -   G4 - - - E4 - - -   "
-                      + "F4 - A4 - D5 - - -   D5 - C5 - A#4 - - -   C5 - - - E5 - D5 -   C5 - - - - - - -")));
-
-        // 4) Arena-Groove – treibend, Bass + Schlagzeug + Chiptune
-        String[][] p4 = {em, c, g, d, em, c, g, d};
-        add("arena-groove", "Arena-Groove", "Treibender Kampf-Beat", Material.NETHERITE_SWORD, 3,
-                new Track(Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 0.32f, pulse(8, new int[]{1, 0, 0, 0, 1, 0, 1, 0})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_SNARE, 0.22f, pulse(8, new int[]{0, 0, 1, 0, 0, 0, 1, 0})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_HAT, 0.14f, pulse(8, new int[]{0, 1, 0, 1, 0, 1, 0, 1})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_BASS, 0.38f, accompany(p4, new int[]{0, -1, -1, 0, 0, -1, 0, -1})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_BIT, 0.22f, parse(
-                        "E4 - G4 - B4 - G4 E4   C5 - - - G4 - E4 -   D5 - B4 - G4 - B4 D5   F#4 - A4 - D5 - - -   "
-                      + "B4 - A4 - G4 - E4 -   G4 - E4 - C5 - - -   D5 - D5 - B4 - G4 -   A4 - F#4 - D4 - - -")));
-
-        // 5) Pixelparty – schnelles Chiptune-Arpeggio
-        String[][] p5 = {am, f, c, g, am, f, c, g};
-        add("pixelparty", "Pixelparty", "Schnelles Chiptune", Material.SLIME_BALL, 3,
-                new Track(Sound.BLOCK_NOTE_BLOCK_BIT, 0.18f, accompany(p5, new int[]{0, 1, 2, 3, 2, 1, 0, 1})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_BASS, 0.34f, accompany(p5, new int[]{0, -1, 0, -1, 0, -1, 0, -1})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_HAT, 0.12f, pulse(8, new int[]{1, 0, 1, 0, 1, 0, 1, 0})),
-                new Track(Sound.BLOCK_NOTE_BLOCK_PLING, 0.24f, parse(
-                        "A4 - - C5 - - E5 -   F5 - E5 - C5 - A4 -   G4 - - C5 - - E5 -   D5 - - - B4 - G4 -   "
-                      + "A4 - - C5 - - E5 -   F5 - E5 - C5 - A4 -   G4 - C5 - E5 - G4 -   B4 - D5 - - - - -")));
+        music.quit(e.getPlayer());
     }
 
     // ------------------------------------------------------------------ Menü
 
     public void open(Player p) { new ExtrasMenu(p).open(); }
 
-    /** /haustier <name|aus> bzw. /musik <name|aus>. */
+    /** /haustier <name|aus> bzw. /musik <name|radio|weiter|aus>. */
     public boolean command(Player p, boolean music, String arg) {
-        if (music) {
-            if (arg.equalsIgnoreCase("aus")) { setSong(p, -1); return true; }
-            for (int i = 0; i < songs.size(); i++) if (songs.get(i).id().equalsIgnoreCase(arg)) { setSong(p, i); return true; }
-            return false;
-        }
+        if (music) return this.music.command(p, arg);
         if (arg.equalsIgnoreCase("aus")) { setPet(p, null); return true; }
         Pet pet = Pet.byId(arg);
         if (pet == null || !unlocked(p, pet)) return false;
@@ -582,8 +438,7 @@ public final class LobbyExtras implements Listener {
     private final class ExtrasMenu extends Menu {
         private static final int[] PET_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23};
         private static final int NO_PET = 25;
-        private static final int[] SONG_SLOTS = {38, 39, 40, 41, 42};
-        private static final int MUSIC_OFF = 37;
+        private static final int MUSIC = 40;
 
         ExtrasMenu(Player viewer) { super(viewer, 6, Text.mm("<dark_gray>Haustier & Lobby-Musik")); }
 
@@ -608,18 +463,8 @@ public final class LobbyExtras implements Listener {
             }
             inventory.setItem(NO_PET, Items.of(Material.BARRIER).name(cur == null ? "<green><bold>Kein Haustier" : "<gray>Kein Haustier")
                     .lore(cur == null ? "<green>✔ Aktiv" : "<yellow>Klick: Haustier wegschicken").build());
-            int song = songOf(viewer);
-            inventory.setItem(31, Items.of(Material.JUKEBOX).name("<aqua><bold>Lobby-Musik").lore("<gray>Läuft nur in der Lobby.")
-                    .lore("<gray>Lautstärke: Optionen → Musik & Geräusche → <white>Musikblöcke").build());
-            inventory.setItem(MUSIC_OFF, Items.of(Material.NOTE_BLOCK).name(song < 0 ? "<green><bold>Musik aus" : "<gray>Musik aus")
-                    .lore(song < 0 ? "<green>✔ Aktiv" : "<yellow>Klick: Musik ausschalten").build());
-            for (int i = 0; i < songs.size() && i < SONG_SLOTS.length; i++) {
-                Song s = songs.get(i);
-                Items it = Items.of(s.icon()).name((i == song ? "<green><bold>♪ " : "<yellow>♪ ") + s.display()).lore("<gray>" + s.mood())
-                        .lore(i == song ? "<green>✔ Läuft" : "<yellow>Klick: abspielen");
-                if (i == song) it.glow(true);
-                inventory.setItem(SONG_SLOTS[i], it.hideAll().build());
-            }
+            inventory.setItem(MUSIC, Items.of(Material.JUKEBOX).name("<aqua><bold>Lobby-Musik").lore("<gray>" + music.status(viewer))
+                    .lore("<yellow>Klick: Lieder ansehen").hideAll().build());
             inventory.setItem(49, Items.of(Material.BARRIER).name("<red>Schließen").build());
         }
 
@@ -627,7 +472,7 @@ public final class LobbyExtras implements Listener {
         public void click(int slot, ClickType type) {
             if (slot == 49) { viewer.closeInventory(); return; }
             if (slot == NO_PET) { setPet(viewer, null); render(); return; }
-            if (slot == MUSIC_OFF) { setSong(viewer, -1); render(); return; }
+            if (slot == MUSIC) { openMusic(viewer); return; }
             Pet[] all = Pet.values();
             for (int i = 0; i < all.length && i < PET_SLOTS.length; i++) {
                 if (PET_SLOTS[i] != slot) continue;
@@ -637,12 +482,6 @@ public final class LobbyExtras implements Listener {
                 }
                 setPet(viewer, all[i]);
                 viewer.playSound(viewer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.4f);
-                render();
-                return;
-            }
-            for (int i = 0; i < SONG_SLOTS.length && i < songs.size(); i++) {
-                if (SONG_SLOTS[i] != slot) continue;
-                setSong(viewer, i);
                 render();
                 return;
             }

@@ -127,12 +127,16 @@ public final class MutationsArenaPlugin extends JavaPlugin {
                 org.bukkit.entity.Player p = sender instanceof org.bukkit.entity.Player pl ? pl : null;
                 if (args.length >= 2 && sender.hasPermission("arena.admin")) p = getServer().getPlayerExact(args[1]);
                 if (p == null) return true;
-                if (args.length == 0) { extras.open(p); return true; }
+                if (args.length == 0) {
+                    if (command.getName().equalsIgnoreCase("musik")) extras.openMusic(p); else extras.open(p);
+                    return true;
+                }
                 if (!extras.command(p, command.getName().equalsIgnoreCase("musik"), args[0])) sender.sendMessage(de.marc.arena.game.util.Text.msg("<red>Unbekannt oder gesperrt."));
                 return true;
             }
             @Override public java.util.List<String> onTabComplete(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
-                return java.util.List.of();
+                if (args.length != 1 || !command.getName().equalsIgnoreCase("musik")) return java.util.List.of();
+                return extras.music().names().stream().filter(n -> n.startsWith(args[0].toLowerCase(java.util.Locale.ROOT))).toList();
             }
         };
         register("haustier", extrasCmd);

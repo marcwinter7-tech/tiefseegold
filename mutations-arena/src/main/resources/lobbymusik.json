@@ -1,0 +1,82 @@
+[
+ {
+  "id": "regen-auf-kupfer",
+  "titel": "Regen auf Kupfer",
+  "stimmung": "Lo-fi, Kissen und Regen am Fenster",
+  "genre": "Chill",
+  "icon": "LIGHTNING_ROD",
+  "ms": 129567
+ },
+ {
+  "id": "lagune",
+  "titel": "Lagune bei Sonnenuntergang",
+  "stimmung": "Bossa nova mit warmem Abendlicht",
+  "genre": "Chill",
+  "icon": "TROPICAL_FISH",
+  "ms": 118098
+ },
+ {
+  "id": "neonstrasse",
+  "titel": "Neonstraße",
+  "stimmung": "Nachtfahrt unter bunten Lichtern",
+  "genre": "Chill",
+  "icon": "SEA_LANTERN",
+  "ms": 131438
+ },
+ {
+  "id": "mitternachtsbar",
+  "titel": "Mitternachtsbar",
+  "stimmung": "rauchige Jazz-Ballade kurz vor Schluss",
+  "genre": "Jazz",
+  "icon": "LANTERN",
+  "ms": 134204
+ },
+ {
+  "id": "blue-creeper",
+  "titel": "Blue Creeper",
+  "stimmung": "schleichender Swing mit Augenzwinkern",
+  "genre": "Jazz",
+  "icon": "CREEPER_HEAD",
+  "ms": 132571
+ },
+ {
+  "id": "drachenthron",
+  "titel": "Drachenthron",
+  "stimmung": "Majestätisch, düster, siegreich",
+  "genre": "Episch",
+  "icon": "DRAGON_HEAD",
+  "ms": 137142
+ },
+ {
+  "id": "letzte-herzen",
+  "titel": "Letzte Herzen",
+  "stimmung": "Zerbrechlich, hoffnungsvoll, groß",
+  "genre": "Episch",
+  "icon": "TOTEM_OF_UNDYING",
+  "ms": 128521
+ },
+ {
+  "id": "goldhaufen-funk",
+  "titel": "Goldhaufen-Funk",
+  "stimmung": "Slap-Bass, Bläser und Kopfnicken",
+  "genre": "Party",
+  "icon": "GOLD_BLOCK",
+  "ms": 125347
+ },
+ {
+  "id": "taverne",
+  "titel": "Taverne zum Enderauge",
+  "stimmung": "Fröhlicher Tanz am Kaminfeuer",
+  "genre": "Party",
+  "icon": "ENDER_EYE",
+  "ms": 137640
+ },
+ {
+  "id": "redstone-rag",
+  "titel": "Redstone-Rag",
+  "stimmung": "Stummfilm-Klavier mit Augenzwinkern",
+  "genre": "Jazz",
+  "icon": "REDSTONE",
+  "ms": 137151
+ }
+]

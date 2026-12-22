@@ -1,3 +1,16 @@
+# MutationsArena – Patch Notes 1.4.0
+
+**Lobby-Radio**
+- 10 neue Notenblock-Lieder, je rund 2 Minuten mit Strophe, Refrain, Solo und richtigem Ende:
+  - Chill: *Regen auf Kupfer* (Lo-Fi), *Lagune bei Sonnenuntergang* (Bossa Nova), *Neonstraße* (Synthwave)
+  - Jazz: *Mitternachtsbar* (Bar-Jazz), *Blue Creeper* (Swing), *Redstone-Rag* (Ragtime)
+  - Episch: *Drachenthron*, *Letzte Herzen*
+  - Party: *Goldhaufen-Funk*, *Taverne zum Enderauge*
+- Alle Klänge stammen aus Minecraft, auch die neuen Trompeten-Notenblöcke.
+- Das Radio spielt alle Lieder gemischt, ohne Wiederholung, bis jedes einmal lief.
+- Neues Menü mit `/musik` oder über „Haustier & Musik“: Linksklick spielt ein Lied, Rechtsklick setzt es in Dauerschleife. Dazu Radio, nächstes Lied und Musik aus.
+- Die fünf bisherigen Lieder bleiben als Klassiker. Sie laufen auch ohne Resource Pack.
+
 # MutationsArena – Patch Notes 1.3.1
 
 **Intros der Special-Arenen**

@@ -32,8 +32,8 @@ commands:
     description: Lobby-Haustier wählen (und Lobby-Musik)
     usage: /haustier
   musik:
-    description: Lobby-Musik wechseln (und Haustier)
-    usage: /musik
+    description: Lobby-Radio – Lied wählen, überspringen oder ausschalten
+    usage: /musik [radio|weiter|aus|<lied>]
 permissions:
   arena.admin:
     description: Matches starten/stoppen, Arenen bauen, Mutationen geben

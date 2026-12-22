@@ -42,6 +42,8 @@ if [ "$SOUNDS" = 1 ]; then
   rm -rf "$WAV"
   # Ablauf-Sounds aus echten Minecraft-Klängen gemischt (überschreibt die synthetischen Fassungen)
   python3 -I tools/pack-src/mc_sounds.py "$CACHE/version.json" "$CACHE/sounds" resourcepack
+  # Lobby-Lieder aus Notenblock-Klängen
+  MUSIK_CACHE="$CACHE/sounds" MC_VERSION_JSON="$CACHE/dl/version.json" python3 -I tools/musik/build.py
 fi
 
 # 3a) Szenenbilder für Göttlich/Glitch/Evolution (nur neu, wenn sich die Szene geändert hat)
