@@ -138,6 +138,8 @@ final class Cinema {
                 Screen.title(p, compact(ap, ap.bout(), "vs", 0, 0, false), headsLine(ap), 4, c3 - vsAt - 2, 4);
                 Screen.sound(p, "start.vs", 1f, 1f);
             }
+            if (ap != null && ap.bout() == null && m.resting() != null && ap.side() == m.resting() && elapsed == vsAt)
+                Screen.title(p, Component.empty(), Text.mm("<aqua><bold>Du setzt aus</bold> <gray>· gleich kämpfst du wieder"), 4, c3 - vsAt - 2, 4);
             int[] counts = {c3, c3 + 20, c3 + 40};
             for (int i = 0; i < 3; i++) {
                 if (elapsed != counts[i]) continue;
@@ -268,7 +270,7 @@ final class Cinema {
             }
             int specialAt = lifeStart + steps * 6 + 10;
             if (elapsed == specialAt && loser != null) {
-                int next = m.config().lossBase + (m.round() + 1) / m.config().lossStep(m.mode(), m.isTraining());
+                int next = m.lossIn(m.round() + 1);
                 if (loser.lives() <= 0) {
                     p.sendTitlePart(TitlePart.SUBTITLE, Component.text().append(Component.text("AUSGESCHIEDEN: ", TextColor.color(0xFF4D5E), TextDecoration.BOLD))
                             .append(Component.text(loser.plainName(), loser.color().text, TextDecoration.BOLD)).build());

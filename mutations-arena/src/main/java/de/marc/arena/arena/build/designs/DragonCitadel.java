@@ -46,6 +46,7 @@ public final class DragonCitadel extends ArenaDesign {
         skeleton(c);
         lavaFalls(c);
         debris(c);
+        volcanoes(c);
         trophies(c);
         museum(c);
         parkour(c);
@@ -782,4 +783,93 @@ public final class DragonCitadel extends ArenaDesign {
             c.set(r[0], r[1] + 1, r[2], "campfire[lit=true,signal_fire=false]");
         }
     }
+
+    // ------------------------------------------------------------------ Vulkane am Horizont
+
+    /** x, z, Fuß-Höhe, Gipfel-Höhe, Fuß-Radius, Krater-Radius. */
+    public static final int[][] VOLCANOES = {{-62, -104, -84, 84, 88, 17}, {104, -62, -76, 66, 72, 13}, {-114, 46, -76, 60, 70, 13}, {98, 76, -70, 40, 60, 10}};
+
+    /** Riesige Vulkane rund um den Burgberg: zerfurchte Kegel mit offenem Krater, Lavasee und Lavaströmen zur Burg. */
+    private void volcanoes(Canvas c) {
+        for (int v = 0; v < VOLCANOES.length; v++) {
+            int[] q = VOLCANOES[v];
+            volcano(c, q[0], q[1], q[2], q[3], q[4], q[5], seed() + 900 + v * 37L);
+        }
+    }
+
+    private void volcano(Canvas c, int cx, int cz, int y0, int y1, int radius, int crater, long seed) {
+        int n = radius * 2 + 3;
+        int[][] h = new int[n][n];
+        boolean[][] flow = new boolean[n][n], crust = new boolean[n][n];
+        int lake = y1 - crater / 2 - 3;
+        double home = Math.atan2(-cz, -cx);   // Richtung zur Burg
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) {
+                int x = i - radius - 1, z = j - radius - 1;
+                double d = dist(x, z), a = Math.atan2(z, x);
+                if (d > radius) { h[i][j] = Integer.MIN_VALUE; continue; }
+                double y;
+                if (d < crater) {
+                    y = y1 - (1 - Math.pow(d / crater, 2)) * (crater + 6);
+                } else {
+                    double t = Math.pow((d - crater) / (radius - crater), 1 / 1.3);
+                    y = y1 - t * (y1 - y0);
+                    // Rippen und Rinnen laufen den Hang hinab, dazu grobe Buckel
+                    double rib = Math.sin(a * 9 + Noise.n2(x + 500, z + 500, 22, seed) * 7) * 3.2 * Math.min(1, t * 2.5);
+                    y += rib + (Noise.n2(x + 900, z + 900, 9, seed + 1) - 0.5) * 9 * Math.min(1, t * 3);
+                }
+                // zerbrochener Rand, zur Burg hin eingerissen
+                double rim = Math.exp(-Math.pow((d - crater) / 3.5, 2));
+                y += rim * (Noise.n2(x + 300, z + 300, 5, seed + 2) - 0.35) * 8;
+                double da = Math.abs(Math.atan2(Math.sin(a - home), Math.cos(a - home)));
+                if (d > crater * 0.6 && d < crater + 7 && da < 0.42) y = Math.min(y, lake + 0.5 - Math.max(0, d - crater) * 1.6);
+                h[i][j] = (int) Math.round(y);
+            }
+        // Lavaströme: der Hauptstrom aus dem Riss zur Burg, weitere ringsum, unten verzweigt
+        double[] starts = {home, home - 0.75, home + 0.85, home - 1.7, home + 2.0, home + 3.0};
+        for (int s = 0; s < starts.length; s++) {
+            for (double d = crater - 1; d < radius; d += 0.35) {
+                double k = (d - crater) / (radius - crater);
+                double a = starts[s] + Math.sin(d * 0.13 + s * 1.9) * 0.10 + (s % 2 == 0 ? 1 : -1) * k * k * 0.35;
+                double w = (s == 0 ? 3.4 : 1.7) * (1 - k * 0.4);
+                if (s > 0 && k > 0.5 + s * 0.06) break;
+                double fx = Math.cos(a) * d, fz = Math.sin(a) * d;
+                for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+                    int i = (int) Math.round(fx + dx) + radius + 1, j = (int) Math.round(fz + dz) + radius + 1;
+                    if (i < 0 || j < 0 || i >= n || j >= n) continue;
+                    double e = Math.sqrt(dx * dx + dz * dz);
+                    if (e <= w) flow[i][j] = true; else if (e <= w + 1.4) crust[i][j] = true;
+                }
+            }
+        }
+        for (int i = 1; i < n - 1; i++)
+            for (int j = 1; j < n - 1; j++) {
+                int top = h[i][j];
+                if (top == Integer.MIN_VALUE) continue;
+                int x = i - radius - 1 + cx, z = j - radius - 1 + cz;
+                double d = dist(i - radius - 1, j - radius - 1);
+                int low = Math.min(Math.min(low(h[i - 1][j], y0), low(h[i + 1][j], y0)), Math.min(low(h[i][j - 1], y0), low(h[i][j + 1], y0)));
+                int from = Math.max(y0 - 2, Math.min(top - 1, low));
+                double t = (top - y0) / (double) (y1 - y0);
+                boolean lava = flow[i][j] && d >= crater - 1;
+                for (int y = from; y <= top; y++) {
+                    if (!c.isEmpty(x, y, z)) continue;
+                    String b;
+                    if (lava) b = "lava";
+                    else if (crust[i][j] && rnd.nextDouble() < 0.6) b = "magma_block";
+                    else {
+                        double m = Noise.n2(x, z + y, 6, seed + 5);
+                        if (rnd.nextDouble() < 0.012 + 0.05 * Math.max(0, t - 0.6)) b = "magma_block";
+                        else if (t > 0.72) b = m > 0.55 ? "smooth_basalt" : m > 0.3 ? "blackstone" : "basalt[axis=y]";
+                        else if (t > 0.35) b = m > 0.6 ? "deepslate" : m > 0.32 ? "blackstone" : "cobbled_deepslate";
+                        else b = m > 0.6 ? "tuff" : m > 0.3 ? "deepslate" : "blackstone";
+                    }
+                    c.set(x, y, z, b);
+                }
+                if (d < crater && top < lake) for (int y = top + 1; y <= lake; y++) c.set(x, y, z, "lava");
+            }
+        c.mark("volcano", cx, lake + 1, cz);
+    }
+
+    private static int low(int h, int y0) { return h == Integer.MIN_VALUE ? y0 - 2 : h; }
 }

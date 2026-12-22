@@ -26,8 +26,8 @@ public final class CursedCards {
 
     public static void register(MutationRegistry r) {
         r.register(() -> new StatMutation("glaeserne-kanone", "Gläserne Kanone", CURSED, Material.GLASS,
-                "<gray><green>+120 %</green> Schaden. <dark_green>Fluch:</dark_green> Du hast nur noch die <red>Hälfte</red> deines Max. Lebens (−10).", "kampf", "fluch")
-                .with(StatType.DAMAGE, 1.2).with(StatType.MAX_HEALTH, -10));
+                "<gray><green>+60 %</green> Schaden. <dark_green>Fluch:</dark_green> <red>−12</red> Max. Leben.", "kampf", "fluch")
+                .with(StatType.DAMAGE, 0.6).with(StatType.MAX_HEALTH, -12));
         r.register(Blutpakt::new);
         r.register(Midasfluch::new);
         r.register(Besessenheit::new);

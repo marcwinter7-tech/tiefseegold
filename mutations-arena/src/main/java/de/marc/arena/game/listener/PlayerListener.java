@@ -152,6 +152,7 @@ public final class PlayerListener implements Listener {
             case LobbyItems.MUTATIONS -> { if (ap != null) new de.marc.arena.game.ui.MyMutationsMenu(p, ap).open(); }
             case LobbyItems.COSMETICS -> de.marc.arena.game.ui.PackCosmeticMenu.open(p);
             case LobbyItems.EXTRAS -> { if (de.marc.arena.game.MutationsArenaPlugin.extras() != null) de.marc.arena.game.MutationsArenaPlugin.extras().open(p); }
+            case LobbyItems.PARKOUR -> de.marc.arena.game.ui.ParkourService.cancel(p);
             default -> {}
         }
     }

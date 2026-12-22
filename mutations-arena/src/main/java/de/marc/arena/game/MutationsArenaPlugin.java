@@ -93,6 +93,8 @@ public final class MutationsArenaPlugin extends JavaPlugin {
         pm.registerEvents(new MenuListener(this), this);
         pm.registerEvents(manager.pipeline(), this);
         pm.registerEvents(players, this);
+        pm.registerEvents(manager.pipeline().shield(), this);
+        new de.marc.arena.game.combat.InvisibleGear(manager);
         pm.registerEvents(new CombatListener(manager), this);
         pm.registerEvents(new ProtectionListener(manager), this);
 

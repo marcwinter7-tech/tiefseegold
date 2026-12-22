@@ -149,10 +149,13 @@ public final class ShopService {
         return switch (id) {
             case ShopCatalog.BOW -> l.has(ShopCatalog.POWER) || l.has(ShopCatalog.PUNCH) || l.has(ShopCatalog.FLAME);
             case ShopCatalog.CROSSBOW -> l.has(ShopCatalog.QUICK_CHARGE) || l.has(ShopCatalog.MULTISHOT) || l.has(ShopCatalog.PIERCING);
-            case ShopCatalog.MACE -> l.has(ShopCatalog.DENSITY) || l.has(ShopCatalog.BREACH);
+            case ShopCatalog.MACE -> l.has(ShopCatalog.DENSITY) || l.has(ShopCatalog.BREACH) || l.has(ShopCatalog.WIND_BURST);
+            case ShopCatalog.SHIELD -> l.has(ShopCatalog.SHIELD_BASH) || l.has(ShopCatalog.SHIELD_SPIKES);
             case ShopCatalog.TRIDENT -> l.has(ShopCatalog.LOYALTY);
             case ShopCatalog.BOOTS -> l.has(ShopCatalog.FEATHER) || lastArmor(id, l);
-            case ShopCatalog.HELMET, ShopCatalog.CHEST, ShopCatalog.LEGS -> lastArmor(id, l);
+            case ShopCatalog.HELMET -> l.has(ShopCatalog.FIRE_PROT) || lastArmor(id, l);
+            case ShopCatalog.CHEST -> l.has(ShopCatalog.PROJECTILE_PROT) || l.has(ShopCatalog.THORNS) || lastArmor(id, l);
+            case ShopCatalog.LEGS -> l.has(ShopCatalog.BLAST_PROT) || lastArmor(id, l);
             default -> false;
         };
     }

@@ -302,7 +302,13 @@ def draft_bg(font):
     # Leiste unten (Reihe 5)
     px.rect(c, ox + 4, oy + 109, 168, 16, hexc('#1A1721'))
     px.rect(c, ox + 4, oy + 108, 168, 1, S.BEVEL_LO)
-    S.player_inventory(c, ox, oy, font)
+    # unten bewusst glatt (kein Inventar-Raster): sanfter Verlauf mit Bedienhinweis
+    top, bot = hexc('#1D1A25'), hexc('#15121C')
+    for y in range(oy + 128, BG_H - 7):
+        px.rect(c, ox + 4, y, 168, 1, px.mix(top, bot, (y - oy - 128) / max(1, BG_H - 7 - oy - 128)))
+    for i, line in enumerate(('Fahre über eine Karte,', 'um sie zu lesen.', 'Ein Klick wählt sie.')):
+        tw = font.text_width(line)
+        font.draw(c, ox + 4 + (168 - tw) // 2, oy + 158 + i * 11, line, hexc('#6E6880'), shadow=None)
     return c
 
 

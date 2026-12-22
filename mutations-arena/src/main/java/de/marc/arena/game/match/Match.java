@@ -518,7 +518,7 @@ public final class Match {
             if (p == null) continue;
             LobbyItems.give(p, ap, this);
             if (ap.draft() == null) {
-                showTitle(p, "<gold><bold>Runde " + round, ap.side().eliminated() ? "<gray>Du schaust zu" : "<gray>Vorbereitung – der Shop ist offen", 5, 50, 10);
+                showTitle(p, "<gold><bold>Runde " + round, ap.side().eliminated() ? "<gray>Du schaust zu" : ap.side() == resting ? "<aqua>Du setzt diese Runde aus <gray>– der Shop ist offen" : "<gray>Vorbereitung – der Shop ist offen", 5, 50, 10);
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1.2f);
             }
         }
@@ -538,13 +538,48 @@ public final class Match {
         List<Side> alive = new ArrayList<>();
         for (Side s : sides) if (!s.eliminated()) alive.add(s);
         lastStanding.clear();
+        resting = null;
         if (mode == ArenaMode.FFA && alive.size() == 4) {
             int[] split = pairings.next();
             bouts = List.of(new Bout(0, List.of(alive.get(split[0]), alive.get(split[1]))),
                     new Bout(1, List.of(alive.get(split[2]), alive.get(split[3]))));
         } else {
+            if (mode == ArenaMode.FFA && alive.size() == 3 && !trainingMatch && !sandbox) {
+                resting = pickResting(alive);
+                alive.remove(resting);
+            }
             bouts = List.of(new Bout(0, alive));
         }
+    }
+
+    /** Zu dritt: wer diese Runde aussetzt und zuschaut (sonst null). */
+    private Side resting;
+    private final Map<Side, Integer> restCount = new HashMap<>();
+    private Side lastResting;
+
+    public Side resting() { return resting; }
+
+    /**
+     * Fair reihum: es setzt aus, wer bisher am seltensten ausgesetzt hat, nie zweimal hintereinander. So hat nach
+     * je drei Runden jeder gegen jeden gekämpft und genau einmal zugeschaut.
+     */
+    private Side pickResting(List<Side> alive) {
+        List<Side> order = new ArrayList<>(alive);
+        Collections.shuffle(order, random);
+        Side pick = null;
+        for (Side s : order) {
+            if (s == lastResting) continue;
+            if (pick == null || restCount.getOrDefault(s, 0) < restCount.getOrDefault(pick, 0)) pick = s;
+        }
+        restCount.merge(pick, 1, Integer::sum);
+        lastResting = pick;
+        return pick;
+    }
+
+    /** Lebensverlust in der Runde. Zu dritt verliert nur einer statt zwei von vier – dafür 50 % mehr, damit das Match nicht länger dauert. */
+    public int lossIn(int r) {
+        int loss = cfg.lossBase + r / cfg.lossStep(mode, trainingMatch);
+        return resting != null ? (int) Math.ceil(loss * 1.5) : loss;
     }
 
     private void prepareArenas() {
@@ -847,6 +882,7 @@ public final class Match {
             Player p = ap.player();
             if (p == null) continue;
             makeSpectator(ap, p, null);
+            if (resting != null && ap.side() == resting) watchDuel(ap, p);
         }
         String name = arena == null ? "Arena" : arena.displayName();
         String desc = arena == null ? "" : arena.description();
@@ -868,6 +904,16 @@ public final class Match {
             }
             broadcast("<gray>Duelle: " + String.join(" <dark_gray>| ", duels));
         }
+    }
+
+    /** Aussetzende Runde: einem Kämpfer folgen und Bescheid geben. */
+    private void watchDuel(ArenaPlayer ap, Player p) {
+        Side next = bouts.get(0).sides().get(random.nextInt(bouts.get(0).sides().size()));
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (!p.isOnline() || p.getGameMode() != GameMode.SPECTATOR || finished) return;
+            for (ArenaPlayer f : next.members()) if (f.player() != null && f.aliveInRound()) { p.setSpectatorTarget(f.player()); break; }
+            ctx.actionBar(p, "<aqua>Du setzt diese Runde aus und schaust zu <dark_gray>· <gray>nächste Runde bist du wieder dran");
+        }, 10L);
     }
 
     private void makeFighter(ArenaPlayer ap, Player p, Location loc) {
@@ -1156,7 +1202,7 @@ public final class Match {
         phaseTotal = phaseTicks = cfg.roundEndSeconds * 20;
         frozen.clear();
         cinema.beforeRoundEnd();
-        int loss = cfg.lossBase + round / cfg.lossStep(mode, trainingMatch);
+        int loss = lossIn(round);
         Map<ArenaPlayer, List<String>> income = new LinkedHashMap<>();
         List<String> summary = new ArrayList<>();
 
@@ -1197,8 +1243,12 @@ public final class Match {
             summary.add((winner == null ? "<gray>Niemand" : winner.displayName()) + " <gray>besiegt " + String.join("<gray>, ", losers)
                     + " <red>(−" + loss + " ❤)");
         }
+        if (resting != null) for (ArenaPlayer ap : resting.members()) {   // Aussetzen kostet nichts: halber Siegbonus
+            int g = ctx.giveGold(ap, cfg.winGold / 2, null, true);
+            income.computeIfAbsent(ap, k -> new ArrayList<>()).add("<aqua>+" + g + " Pause");
+        }
         for (ArenaPlayer ap : players.values()) {
-            if (ap.bout() == null) continue;
+            if (ap.bout() == null && ap.side() != resting) continue;
             int g = ctx.giveGold(ap, cfg.baseIncome + cfg.baseIncomePerRound * Math.max(0, round - 1), null, true);
             income.computeIfAbsent(ap, k -> new ArrayList<>()).add(0, "<yellow>+" + g + " Einkommen");
         }

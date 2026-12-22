@@ -142,7 +142,7 @@ public final class CombatTracker {
     public static String weaponTag(ArenaPlayer killer, Player kp, DamageInfo info) {
         if (info != null && info.isAbility() && killer != null) {
             for (de.marc.arena.api.Mutation m : killer.mutations()) {
-                if (info.reason() != null && info.reason().contains(m.id())) return "<dark_gray>[" + Text.color(m.rarity()) + "✦ " + m.name() + "<dark_gray>]";
+                if (info.reason() != null && info.reason().contains(m.id())) return "<dark_gray>[" + Text.color(m.rarity()) + "✦ Mutation<dark_gray>]"   /* Name bleibt geheim, nur die Seltenheit */;
             }
             return "<dark_gray>[<light_purple>✦ Fähigkeit<dark_gray>]";
         }

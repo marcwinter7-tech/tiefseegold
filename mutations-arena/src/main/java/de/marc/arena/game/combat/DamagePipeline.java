@@ -35,8 +35,8 @@ import java.util.UUID;
  * Reduktion → Schaden setzen → tödlich? (onLethalDamage / Ausscheiden) → Lebensraub, Dornen.
  */
 public final class DamagePipeline implements Listener {
-    /** Ab diesem Schaden wirkt der Streitkolben-Bonus nur noch zu 35 %. */
-    private static final double MACE_SOFT_CAP = 10.0;
+    /** Ab diesem Schaden wirkt der Streitkolben-Bonus nur noch zur Hälfte. */
+    private static final double MACE_SOFT_CAP = 14.0;
 
 
     private record Attacker(Player player, Projectile projectile, boolean summon, boolean ability, String reason, TrainingBot bot) {
@@ -53,7 +53,20 @@ public final class DamagePipeline implements Listener {
     /** Aufladung des letzten Schlags (Schlag-Cooldown 0–1) und der Tick dazu – vor dem Zurücksetzen gemessen. */
     private final Map<UUID, double[]> swings = new HashMap<>();
 
-    public DamagePipeline(GameManager manager) { this.manager = manager; }
+    private final ShieldService shield;
+
+    public DamagePipeline(GameManager manager) {
+        this.manager = manager;
+        this.shield = new ShieldService(manager);
+    }
+
+    public ShieldService shield() { return shield; }
+
+    /** Hat der Getroffene diesen Schaden mit dem Schild abgefangen? */
+    @SuppressWarnings("deprecation")
+    private static boolean isBlocked(EntityDamageEvent e) {
+        return e.isApplicable(EntityDamageEvent.DamageModifier.BLOCKING) && e.getDamage(EntityDamageEvent.DamageModifier.BLOCKING) < 0;
+    }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPreAttack(io.papermc.paper.event.player.PrePlayerAttackEntityEvent e) {
@@ -78,6 +91,14 @@ public final class DamagePipeline implements Listener {
             DamageInfo info = pendingAbility;
             pendingAbility = null;
             pendingVictim = null;
+            if (entity instanceof Player vp && isBlocked(e)) {
+                if (info.isTrueDamage()) e.setDamage(EntityDamageEvent.DamageModifier.BLOCKING, 0);
+                else {
+                    ArenaPlayer vap = match.player(vp);
+                    if (vap != null) shield.blocked(match, vap, vp, null, info.damage() / Math.max(0.01, manager.config().damageTaken), false, false);
+                    return;
+                }
+            }
             applyFinal(match, e, info);
             return;
         }
@@ -126,10 +147,22 @@ public final class DamagePipeline implements Listener {
             reason = "feuerring";
             if (manager.admin().ringPaused()) { e.setCancelled(true); return; } // Admin: Feuerring pausiert
         }
+        boolean mace = att.player != null && att.projectile == null && !att.ability
+                && att.player.getInventory().getItemInMainHand().getType() == org.bukkit.Material.MACE;
         // Streitkolben: Fall-Schmetterschlag deckeln (mit Windkugeln sonst ein Schlag = ein Kill)
-        if (att.player != null && att.projectile == null && !att.ability
-                && att.player.getInventory().getItemInMainHand().getType() == org.bukkit.Material.MACE && e.getDamage() > MACE_SOFT_CAP)
-            e.setDamage(MACE_SOFT_CAP + (e.getDamage() - MACE_SOFT_CAP) * 0.35);
+        if (mace && e.getDamage() > MACE_SOFT_CAP)
+            e.setDamage(MACE_SOFT_CAP + (e.getDamage() - MACE_SOFT_CAP) * 0.5);
+        // mit dem Schild geblockt: kein Schaden, keine Treffer-Effekte – der Schild verliert Haltbarkeit
+        if (isBlocked(e)) {
+            double raw = e.getDamage();
+            ArenaPlayer aap = att.player == null ? null : match.player(att.player);
+            if (aap != null && !att.ability && !att.summon) raw *= Math.max(0, 1 + aap.stats().get(StatType.DAMAGE)
+                    + aap.stats().get(att.projectile != null ? StatType.PROJECTILE_DAMAGE : StatType.MELEE_DAMAGE));
+            boolean melee = att.projectile == null && !att.ability;
+            LivingEntity by = att.player != null ? att.player : att.bot != null ? att.bot.entity() : null;
+            shield.blocked(match, vap, victim, by, raw, melee, mace);
+            return;
+        }
         DamageInfo info = new DamageInfo(att.player, victim, att.projectile, e.getDamage(), att.ability, att.summon,
                 false, reason);
         if (!process(match, info)) {

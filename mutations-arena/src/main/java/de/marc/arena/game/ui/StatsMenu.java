@@ -1,6 +1,5 @@
 package de.marc.arena.game.ui;
 
-import de.marc.arena.api.Mutation;
 import de.marc.arena.game.GameManager;
 import de.marc.arena.game.match.ArenaPlayer;
 import de.marc.arena.game.match.Match;
@@ -40,10 +39,8 @@ public final class StatsMenu extends Menu {
                         .lore("<gray>Seite: " + ap.side().displayName() + " <white>" + ap.side().lives() + "<red>❤")
                         .lore("<gray>Kills/Tode/Assists: <white>" + ap.kills() + "/" + ap.deaths() + "/" + ap.assists())
                         .lore("<gray>Schaden: <white>" + Math.round(ap.damageDealt()))
-                        .lore("<gray>Gold verdient: <gold>" + ap.goldEarned())
-                        .blank().lore("<white>Mutationen:");
-                if (ap.mutations().isEmpty()) b.lore("<dark_gray>keine");
-                for (Mutation m : ap.mutations()) b.lore("<gray>• " + Text.color(m.rarity()) + m.name());
+                        .lore("<gray>Gold verdient: <gold>" + ap.goldEarned());
+                // Mutationen stehen hier bewusst nicht: eigene (und im 2 gegen 2 die des Partners) zeigt nur „Meine Mutationen“
                 inventory.setItem(slot++, b.build());
             }
         }

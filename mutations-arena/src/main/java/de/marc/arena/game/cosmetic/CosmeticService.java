@@ -48,6 +48,7 @@ public final class CosmeticService {
     /** Wo Titel über dem Kopf erscheinen (Lobby) – vom Spielmodul gesetzt. */
     public Predicate<Player> inLobby = p -> false;
     private int tick;
+    private final CosmeticShow show;
 
     static final int[] PRISM = {0xFF6BD5, 0xFFE14D, 0x7CFF8A, 0x4DFFF3, 0x8B7BFF};
 
@@ -58,6 +59,7 @@ public final class CosmeticService {
         this.yaml = YamlConfiguration.loadConfiguration(file);
         this.allUnlocked = plugin.getConfig().getBoolean("kosmetik.alle-freigeschaltet", false);
         instance = this;
+        this.show = new CosmeticShow(plugin);
         Bukkit.getScheduler().runTaskTimer(plugin, this::tickAll, 2L, 2L);
     }
 
@@ -94,6 +96,7 @@ public final class CosmeticService {
     public void killEffect(Player killer, Location at) {
         if (killer == null || at == null) return;
         Cosmetic c = selected(killer, Category.KILL);
+        if (show.kill(c.id(), at)) return;
         Location l = at.clone().add(0, 1, 0);
         var w = l.getWorld();
         switch (c.id()) {
@@ -159,6 +162,7 @@ public final class CosmeticService {
     public void victoryEffect(Player p, boolean big) {
         if (p == null || !p.isOnline()) return;
         Cosmetic c = selected(p, Category.WIN);
+        if (show.win(c.id(), p, big)) return;
         int len = big ? 40 : 14;
         switch (c.id()) {
             case "w_konfetti" -> repeat(len, k -> {
@@ -224,7 +228,7 @@ public final class CosmeticService {
             Location now = p.getLocation();
             Location last = lastPos.put(p.getUniqueId(), now);
             boolean moved = last != null && last.getWorld() == now.getWorld() && last.distanceSquared(now) > 0.01;
-            if (moved) trail(p, now);
+            if (moved && !p.hasPotionEffect(org.bukkit.potion.PotionEffectType.INVISIBILITY)) trail(p, now);
             if (tick % 10 == 0) refreshTitle(p);
             TextDisplay d = titles.get(p.getUniqueId());
             if (d != null && d.isValid()) d.teleport(now.clone().add(0, 2.25, 0));
@@ -233,6 +237,7 @@ public final class CosmeticService {
 
     private void trail(Player p, Location at) {
         Cosmetic c = selected(p, Category.TRAIL);
+        if (show.trail(c.id(), p, at, tick)) return;
         var w = at.getWorld();
         Location l = at.clone().add(0, 0.15, 0);
         switch (c.id()) {
@@ -282,6 +287,7 @@ public final class CosmeticService {
     }
 
     public void shutdown() {
+        show.shutdown();
         for (TextDisplay d : titles.values()) if (d.isValid()) d.remove();
         titles.clear();
     }

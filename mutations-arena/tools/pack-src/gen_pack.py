@@ -24,6 +24,7 @@ import gen_flow as FL  # noqa: E402
 import gen_anim as AN  # noqa: E402
 import gen_cine as CI  # noqa: E402
 import gen_lobby as LB  # noqa: E402
+import gen_citadel as CD  # noqa: E402
 import icons as IC  # noqa: E402
 from fontreg import FontReg, ascent_for  # noqa: E402
 from mcfont import McFont  # noqa: E402
@@ -190,6 +191,7 @@ def build(assets, pack, out_json, cine):
     # ================= Runden-Start, Rundenende, Matchende, Events =================
     FL.build_flow(reg, font, assets, pack)
     LB.build(pack)
+    CD.build(pack, assets)
 
     # ================= Item-Symbole =================
     mats = IC.mutation_icon_materials(os.path.join(ROOT, 'src', 'main', 'java', 'de', 'marc', 'arena', 'mutation'))
@@ -409,7 +411,7 @@ def other_assets(pack, assets, font):
     os.makedirs(hl, exist_ok=True)
     c = px.canvas(24, 24)
     px.save(c, os.path.join(hl, 'slot_highlight_back.png'))
-    px.outline(c, 3, 3, 18, 18, (1, 1, 1, 0.45))
+    # kein Rahmen beim Darüberfahren: Karten und Waren sollen glatt bleiben (der Tooltip zeigt, wo man ist)
     px.save(c, os.path.join(hl, 'slot_highlight_front.png'))
     # Unsichtbares Klick-Item
     items = os.path.join(ma, 'items')

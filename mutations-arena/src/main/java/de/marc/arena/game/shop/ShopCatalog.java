@@ -26,7 +26,10 @@ public final class ShopCatalog {
     public static final String SHARPNESS = "schaerfe", FIRE_ASPECT = "verbrennung", KNOCKBACK = "rueckstoss",
             PROTECTION = "schutz", FEATHER = "federfall", POWER = "staerke", PUNCH = "schlag", FLAME = "flamme",
             QUICK_CHARGE = "schnellladen", MULTISHOT = "mehrfachschuss", PIERCING = "durchschuss",
-            DENSITY = "dichte", BREACH = "bresche", LOYALTY = "loyalitaet";
+            DENSITY = "dichte", BREACH = "bresche", LOYALTY = "loyalitaet",
+            WIND_BURST = "windstoss", PROJECTILE_PROT = "schusssicher", BLAST_PROT = "explosionsschutz",
+            FIRE_PROT = "feuerschutz", THORNS = "stacheln", SHIELD_BASH = "schildstoss", SHIELD_SPIKES = "schilddornen";
+    public static final String SHIELD = "schild";
     public static final String REROLL = "reroll-token";
 
     private static final String[] TIERS = {"Leder", "Kette", "Eisen", "Diamant", "Netherit"};
@@ -43,8 +46,8 @@ public final class ShopCatalog {
                 0, new String[]{"Stein", "Eisen", "Diamant", "Netherit"},
                 new Material[]{Material.STONE_AXE, Material.IRON_AXE, Material.DIAMOND_AXE, Material.NETHERITE_AXE},
                 new int[]{200, 420, 720, 900}, null, null));
-        add(ShopItem.track(MACE, Category.WEAPONS, "Streitkolben", "Schaden steigt mit der Fallhöhe. Mit Windkugeln eine Naturgewalt.",
-                0, new String[]{"Streitkolben"}, new Material[]{Material.MACE}, new int[]{1200}, null, null));
+        add(ShopItem.track(MACE, Category.WEAPONS, "Streitkolben", "Schaden steigt mit der Fallhöhe. Windkugeln bringen dich hoch, <white>Windstoß</white> nach jedem Treffer gleich wieder.",
+                0, new String[]{"Streitkolben"}, new Material[]{Material.MACE}, new int[]{850}, null, null));
         add(ShopItem.track(TRIDENT, Category.WEAPONS, "Dreizack", "Nahkampf- und Wurfwaffe (8 Schaden geworfen). Muss nach dem Wurf aufgehoben werden – oder Loyalität.",
                 0, new String[]{"Dreizack"}, new Material[]{Material.TRIDENT}, new int[]{650}, null, null));
 
@@ -70,6 +73,10 @@ public final class ShopCatalog {
         add(armor(BOOTS, "Stiefel", new Material[]{Material.LEATHER_BOOTS, Material.CHAINMAIL_BOOTS, Material.IRON_BOOTS, Material.DIAMOND_BOOTS, Material.NETHERITE_BOOTS},
                 new int[]{60, 150, 300, 500, 650}));
 
+        add(ShopItem.track(SHIELD, Category.ARMOR, "Schild", "Nebenhand, Rechtsklick zum Blocken. Fängt Treffer und Pfeile von vorn ab, bis seine <white>Haltbarkeit</white> leer ist – dann zerbricht er kurz. Äxte schlagen ihn sofort weg, der Streitkolben trifft ihn doppelt.",
+                0, new String[]{"Holz (16)", "Eisen (24)", "Diamant (34)", "Netherit (46)"},
+                new Material[]{Material.SHIELD}, new int[]{550, 350, 500, 700}, null, null));
+
         // ---------------- Verzauberungen ----------------
         ench(SHARPNESS, "Schärfe", "Mehr Schaden für Schwert, Axt und Dreizack.", 5, new int[]{200, 300, 400, 550, 700}, null, null);
         ench(FIRE_ASPECT, "Verbrennung", "Schwert und Axt setzen Gegner in Brand.", 2, new int[]{300, 450},
@@ -85,8 +92,15 @@ public final class ShopCatalog {
         ench(QUICK_CHARGE, "Schnellladen", "Armbrust lädt schneller.", 3, new int[]{150, 250, 350}, l -> l.has(CROSSBOW), "Benötigt eine Armbrust");
         ench(MULTISHOT, "Mehrfachschuss", "Armbrust feuert drei Pfeile.", 1, new int[]{400}, l -> l.has(CROSSBOW), "Benötigt eine Armbrust");
         ench(PIERCING, "Durchschuss", "Armbrust-Pfeile durchbohren Ziele.", 3, new int[]{120, 200, 300}, l -> l.has(CROSSBOW), "Benötigt eine Armbrust");
-        ench(DENSITY, "Dichte", "Mehr Fallschaden-Bonus (Streitkolben).", 3, new int[]{150, 250, 350}, l -> l.has(MACE), "Benötigt einen Streitkolben");
+        ench(DENSITY, "Dichte", "Mehr Fallschaden-Bonus (Streitkolben).", 3, new int[]{130, 220, 320}, l -> l.has(MACE), "Benötigt einen Streitkolben");
         ench(BREACH, "Bresche", "Streitkolben ignoriert Rüstung teilweise.", 2, new int[]{220, 380}, l -> l.has(MACE), "Benötigt einen Streitkolben");
+        ench(WIND_BURST, "Windstoß", "Ein Schmetterschlag aus dem Fall (ab 2 Blöcken) katapultiert dich wieder hoch – und du kannst gleich noch einmal zuschlagen.", 3, new int[]{200, 280, 380}, l -> l.has(MACE), "Benötigt einen Streitkolben");
+        ench(PROJECTILE_PROT, "Schusssicher", "Je Stufe rund 8 % weniger Schaden durch Pfeile und andere Geschosse (Brustpanzer).", 4, new int[]{150, 220, 300, 400}, l -> l.has(CHEST), "Benötigt einen Brustpanzer");
+        ench(BLAST_PROT, "Explosionsschutz", "Je Stufe rund 8 % weniger Explosionsschaden und weniger Rückstoß durch Explosionen (Hose).", 3, new int[]{100, 150, 210}, l -> l.has(LEGS), "Benötigt eine Hose");
+        ench(FIRE_PROT, "Feuerschutz", "Je Stufe rund 8 % weniger Schaden durch Feuer und Lava, du brennst kürzer (Helm).", 3, new int[]{100, 150, 210}, l -> l.has(HELMET), "Benötigt einen Helm");
+        ench(THORNS, "Stacheln", "Nahkämpfer bekommen manchmal Schaden zurück: 15 % Chance je Stufe (Brustpanzer).", 3, new int[]{160, 240, 340}, l -> l.has(CHEST), "Benötigt einen Brustpanzer");
+        ench(SHIELD_BASH, "Schildstoß", "Geblockte Nahkämpfer werden zurückgestoßen (Schild).", 2, new int[]{180, 280}, l -> l.has(SHIELD), "Benötigt einen Schild");
+        ench(SHIELD_SPIKES, "Schilddornen", "Je Stufe bekommt der Angreifer 15 % des geblockten Nahkampfschadens zurück (Schild).", 3, new int[]{180, 260, 360}, l -> l.has(SHIELD), "Benötigt einen Schild");
         ench(LOYALTY, "Loyalität", "Der Dreizack kehrt nach dem Wurf zurück.", 3, new int[]{150, 200, 250}, l -> l.has(TRIDENT), "Benötigt einen Dreizack");
 
         // ---------------- Verbrauchsgüter ----------------
@@ -102,14 +116,12 @@ public final class ShopCatalog {
                 (n, c) -> potion(Material.POTION, PotionType.SWIFTNESS, n, "tempotrank")));
         add(ShopItem.consumable("enderperle", "Enderperle", "Teleportiere dich, wohin sie fällt.", Material.ENDER_PEARL, 175, 1, 4, null, null,
                 (n, c) -> tagged(Items.of(Material.ENDER_PEARL, n).build(), "enderperle")));
-        add(ShopItem.consumable("windkugeln", "Windkugeln", "4 Stück. Katapultieren dich und Gegner.", Material.WIND_CHARGE, 180, 4, 8, null, null,
+        add(ShopItem.consumable("windkugeln", "Windkugeln", "4 Stück. Katapultieren dich und Gegner.", Material.WIND_CHARGE, 150, 4, 12, null, null,
                 (n, c) -> tagged(Items.of(Material.WIND_CHARGE, n).build(), "windkugeln")));
         add(ShopItem.consumable("schneebaelle", "Schneebälle", "16 Stück. Kein Schaden, aber Rückstoß.", Material.SNOWBALL, 40, 16, 64, null, null,
                 (n, c) -> tagged(Items.of(Material.SNOWBALL, n).build(), "schneebaelle")));
         add(ShopItem.consumable("spinnennetz", "Spinnennetz", "2 Stück. Fängt Verfolger.", Material.COBWEB, 80, 2, 8, null, null,
                 (n, c) -> tagged(Items.of(Material.COBWEB, n).build(), "spinnennetz")));
-        add(ShopItem.consumable("wolle", "Wolle", "32 Blöcke in Teamfarbe zum Bauen. Verschwinden nach der Runde.", Material.WHITE_WOOL, 50, 32, 128, null, null,
-                (n, c) -> tagged(Items.of(c == null ? Material.WHITE_WOOL : c.wool, n).build(), "wolle")));
         add(ShopItem.consumable("tnt", "TNT", "Zündet beim Platzieren (2 s). Zerstört keine Blöcke.", Material.TNT, 150, 1, 4, null, null,
                 (n, c) -> tagged(Items.of(Material.TNT, n).build(), "tnt")));
 

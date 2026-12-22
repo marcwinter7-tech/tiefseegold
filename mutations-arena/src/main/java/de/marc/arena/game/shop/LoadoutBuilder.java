@@ -32,7 +32,7 @@ public final class LoadoutBuilder {
     /** Gesamtschaden (inkl. 1 Grundschaden) wie im alten PvP. */
     private static final double[] SWORD_DAMAGE = {4, 5, 6, 7, 8};
     private static final double[] AXE_DAMAGE = {6, 7, 8, 9};
-    private static final double SWORD_SPEED = 1.6, AXE_SPEED = 1.25, MACE_DAMAGE = 6, MACE_SPEED = 1.0, TRIDENT_DAMAGE = 7, TRIDENT_SPEED = 1.4;
+    private static final double SWORD_SPEED = 1.6, AXE_SPEED = 1.25, MACE_DAMAGE = 7, MACE_SPEED = 1.0, TRIDENT_DAMAGE = 7, TRIDENT_SPEED = 1.4;
 
     private final ShopCatalog catalog;
     private final double attackSpeed;
@@ -54,6 +54,9 @@ public final class LoadoutBuilder {
         inv.setChestplate(armor(l, ShopCatalog.CHEST, color));
         inv.setLeggings(armor(l, ShopCatalog.LEGS, color));
         inv.setBoots(armor(l, ShopCatalog.BOOTS, color));
+
+        de.marc.arena.game.combat.ShieldService.reset(player);
+        if (l.has(ShopCatalog.SHIELD)) inv.setItemInOffHand(gear(shield(l, color)));
 
         List<ItemStack> hotbar = new ArrayList<>();
         List<ItemStack> extra = new ArrayList<>();
@@ -127,6 +130,7 @@ public final class LoadoutBuilder {
             if (l.level(ShopCatalog.DENSITY) > 0) meta.addEnchant(Enchantment.DENSITY, l.level(ShopCatalog.DENSITY), true);
             if (l.level(ShopCatalog.BREACH) > 0) meta.addEnchant(Enchantment.BREACH, l.level(ShopCatalog.BREACH), true);
         }
+        if (material == Material.MACE && l.level(ShopCatalog.WIND_BURST) > 0) meta.addEnchant(Enchantment.WIND_BURST, l.level(ShopCatalog.WIND_BURST), true);
         if (material == Material.TRIDENT && l.level(ShopCatalog.LOYALTY) > 0) {
             meta.addEnchant(Enchantment.LOYALTY, l.level(ShopCatalog.LOYALTY), true);
         }
@@ -165,6 +169,15 @@ public final class LoadoutBuilder {
         ItemMeta meta = item.getItemMeta();
         int prot = l.level(ShopCatalog.PROTECTION);
         if (prot > 0) meta.addEnchant(Enchantment.PROTECTION, prot, true);
+        switch (id) {
+            case ShopCatalog.HELMET -> enchant(meta, Enchantment.FIRE_PROTECTION, l.level(ShopCatalog.FIRE_PROT));
+            case ShopCatalog.CHEST -> {
+                enchant(meta, Enchantment.PROJECTILE_PROTECTION, l.level(ShopCatalog.PROJECTILE_PROT));
+                enchant(meta, Enchantment.THORNS, l.level(ShopCatalog.THORNS));
+            }
+            case ShopCatalog.LEGS -> enchant(meta, Enchantment.BLAST_PROTECTION, l.level(ShopCatalog.BLAST_PROT));
+            default -> {}
+        }
         if (id.equals(ShopCatalog.BOOTS) && l.level(ShopCatalog.FEATHER) > 0) {
             meta.addEnchant(Enchantment.FEATHER_FALLING, l.level(ShopCatalog.FEATHER), true);
         }
@@ -176,6 +189,28 @@ public final class LoadoutBuilder {
         meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
         item.setItemMeta(meta);
         return gear(item);
+    }
+
+    private static void enchant(ItemMeta meta, Enchantment e, int level) {
+        if (level > 0) meta.addEnchant(e, level, true);
+    }
+
+    /** Schild für die Nebenhand; der Haltbarkeitsbalken zeigt die Schild-Energie (siehe ShieldService). */
+    private ItemStack shield(Loadout l, Side.Color color) {
+        ItemStack item = new ItemStack(Material.SHIELD);
+        ItemMeta meta = item.getItemMeta();
+        int level = l.level(ShopCatalog.SHIELD);
+        meta.customName(Text.name("<white><bold>Schild</bold> <gray>" + catalog.get(ShopCatalog.SHIELD).levelName(level)));
+        List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
+        lore.add(Text.lore("<gray>Rechtsklick halten: blocken"));
+        lore.add(Text.lore("<gray>Haltbarkeit: <white>" + Text.num(de.marc.arena.game.combat.ShieldService.capacity(level)) + " Schaden"));
+        lore.add(Text.lore("<gray>Zerbrochen: <white>" + de.marc.arena.game.combat.ShieldService.breakTicks(level) / 20 + " s Pause"));
+        meta.lore(lore);
+        if (meta instanceof org.bukkit.inventory.meta.Damageable d) d.setMaxDamage(de.marc.arena.game.combat.ShieldService.BAR);
+        if (color != null && meta instanceof org.bukkit.inventory.meta.ShieldMeta sm) sm.setBaseColor(org.bukkit.DyeColor.valueOf(color.wool.name().replace("_WOOL", "")));
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        item.setItemMeta(meta);
+        return item;
     }
 
     private static ItemStack gear(ItemStack item) {

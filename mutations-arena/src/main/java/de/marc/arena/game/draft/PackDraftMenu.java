@@ -99,7 +99,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
 
     /** Aufdeck-Ablauf wie im Prototyp (Zeiten in ms → Ticks): seltenste zuletzt, ab Episch Aufladen. */
     private void setupTimeline() {
-        unstashItems();
+        stashItems();   // Hotbar-Symbole lägen sonst unter den Karten im Bild; zurück beim Schließen
         steps.clear();
         age = 0;
         picked = -1;
@@ -232,8 +232,7 @@ public final class PackDraftMenu extends Menu implements DraftView {
         }
         if (fxKind >= 8) {
             // ab hier gehört der Bildschirm der Szene: Symbole aus Menü und Inventar würden darüber liegen
-            if (e == 6 && fxLength(fxKind) > 40) { stashItems(); render(); }
-            if (e == D) { unstashItems(); render(); }
+            if ((e == 6 && fxLength(fxKind) > 40) || e == D) render();
         } else switch (fxKind) {   // feste Klänge
             case 7 -> {
                 if (e == 20) sfx("draft.secret.drone", 0.9f);
@@ -971,7 +970,6 @@ public final class PackDraftMenu extends Menu implements DraftView {
         if (!isOpen()) return false;
         picked = index;
         steps.clear();
-        unstashItems();
         fxKind = 0;
         fxAfter = false;
         quake = mythIntro = false;

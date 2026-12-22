@@ -13,7 +13,8 @@ import org.bukkit.inventory.PlayerInventory;
 /** Lobby-Hotbar: Shop, Draft, Bereit, Kosmetik, Statistik. (Mutationen: im Museum unter der Lobby.) */
 public final class LobbyItems {
 
-    public static final String SHOP = "shop", DRAFT = "draft", READY = "ready", STATS = "stats", COSMETICS = "cosmetics", MUTATIONS = "mutations", EXTRAS = "extras";
+    public static final String SHOP = "shop", DRAFT = "draft", READY = "ready", STATS = "stats", COSMETICS = "cosmetics", MUTATIONS = "mutations", EXTRAS = "extras", PARKOUR = "parkour";
+    public static final int PARKOUR_SLOT = 3;
 
     private LobbyItems() {}
 
@@ -56,6 +57,12 @@ public final class LobbyItems {
         inv.setItem(6, cosmetics());
         inv.setItem(7, extras());
         inv.setItem(8, stats());
+    }
+
+    /** Nur während eines Parkour-Laufs in der Hotbar. */
+    static ItemStack parkour() {
+        return Items.of(Material.RED_DYE).name("<red><bold>Parkour beenden</bold> <gray>(Rechtsklick)")
+                .lore("<gray>Löst deine Kontrollpunkte auf und bringt dich zurück in die Lobby.").tag(Keys.LOBBY_ITEM, PARKOUR).build();
     }
 
     private static ItemStack extras() {
