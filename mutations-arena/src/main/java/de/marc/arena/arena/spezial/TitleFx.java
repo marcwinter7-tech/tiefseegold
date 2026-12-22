@@ -23,7 +23,7 @@ final class TitleFx {
     /** Bildausschnitt im Abstand 1 bei 70° und 16:9. */
     private static final double H = 1.4004, W = 2.4896;
 
-    private record Piece(TextDisplay d, double x, double y, double w, double h, double z, double r, double q, double col, double row, int face, boolean label) {}
+    private record Piece(TextDisplay d, double x, double y, double w, double h, double z, double r, double q, double col, double row, int face, boolean label, double[] last) {}
 
     private final SceneData s;
     private final List<Piece> pieces = new ArrayList<>();
@@ -134,6 +134,8 @@ final class TitleFx {
         double lw = L[0].length() * lp;
         for (int k = -1; k <= 1; k += 2)
             add(at, k * (lw / 2 + lp * 5 + lw * .25), ly - L.length * lp / 2, lw * .5, lp, 1, k, 0, 0, 0, s.c1, true);
+        // schon am Startpunkt anlegen, sonst fliegen die Teile erst vom Ziel weg
+        for (Piece p : pieces) if (!p.label) letter(p, 0, 0);
         List<TextDisplay> out = new ArrayList<>();
         for (Piece p : pieces) out.add(p.d);
         return out;
@@ -141,7 +143,7 @@ final class TitleFx {
 
     private void add(Location at, double x, double y, double w, double h, double z, double r, double q, double col, double row, int face, boolean label) {
         TextDisplay d = quad(at, e -> { place(e, x, y, w, h, z, 0); e.setBackgroundColor(argb(face, 0)); });
-        pieces.add(new Piece(d, x, y, w, h, z, r, q, col, row, face, label));
+        pieces.add(new Piece(d, x, y, w, h, z, r, q, col, row, face, label, new double[4]));
     }
 
     /** @param n Ticks seit dem Auftritt */
@@ -154,17 +156,27 @@ final class TitleFx {
             return;
         }
         boolean bob = s.mode.equals("rise");
-        if (n % 2 != 0 && n < 50 || n >= 50 && (!bob || n % 5 != 0)) return;
-        int step = n < 50 ? 2 : 5;
+        // nur Teile anfassen, die sich gerade bewegen; Ziele überlappen, damit späte Pakete nicht stocken
+        int step = n >= 50 ? 10 : s.mode.equals("slam") ? 2 : 4, dur = n >= 50 ? 16 : s.mode.equals("slam") ? 3 : 7;
+        if (n >= 80 && !bob) return;
+        // alle im selben Takt, sonst reißen die Buchstaben im Flug auseinander
+        if (Math.floorMod(n, step) != 0) return;
         for (Piece p : pieces) {
-            if (p.label) { if (n < 50) label(p, (n + step) / 20.0, step); }
-            else if (n < 50 || bob) letter(p, (n + step) / 20.0, step);
+            if (p.label) label(p, (n + dur) / 20.0, dur); else letter(p, (n + dur) / 20.0, dur);
         }
+    }
+
+    /** Merkt sich das letzte Ziel; false, wenn sich nichts mehr tut. */
+    private boolean changed(Piece p, double a, double b, double c, int col) {
+        double[] l = p.last;
+        if (Math.abs(l[0] - a) < 1e-4 && Math.abs(l[1] - b) < 1e-4 && Math.abs(l[2] - c) < 2e-3 && l[3] == col) return false;
+        l[0] = a; l[1] = b; l[2] = c; l[3] = col;
+        return true;
     }
 
     private void label(Piece p, double t, int dur) {
         double k = clamp((t - .7) / .6), la = k * k * (3 - 2 * k);
-        if (la <= 0) return;
+        if (la <= 0 || !changed(p, 0, 0, la, 0)) return;
         if (p.r != 0) { // Linien wachsen nach außen
             double inner = Math.abs(p.x) - p.w / 2, w = Math.max(.0001, p.w * la);
             place(p.d, p.r * (inner + w / 2), p.y, w, p.h, p.z, dur);
@@ -205,6 +217,7 @@ final class TitleFx {
                 a = u > 0 ? 1 : 0;
             }
         }
+        if (!changed(p, dx, dy, a, col)) return;
         place(p.d, p.x + dx, p.y + dy, p.w, p.h, p.z, dur);
         p.d.setBackgroundColor(argb(col, a));
     }

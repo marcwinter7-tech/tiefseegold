@@ -5,6 +5,7 @@ import de.marc.arena.arena.build.Canvas;
 import de.marc.arena.arena.event.ArenaEvent;
 import io.papermc.paper.entity.TeleportFlag;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -51,6 +52,10 @@ public final class SpecialScene {
     static final String TAG = "mutationsarena_spezial";
     /** Schwarzbild vor dem Intro, in dem die Chunks beim Client ankommen. */
     private static final int PRE = 40;
+    /** So viele Ticks vor dem Start müssen die Chunks da sein (der Client baut sie dann noch auf). */
+    private static final int READY = 12;
+    /** Gleitzeit der Kamera in Ticks: glättet die Fahrt und überbrückt verspätete Pakete. */
+    private static final int CAM = 6;
     private static final float SIN = 0.38268343f;
     private static final Quaternionf HALF = new Quaternionf().rotateY((float) Math.PI);
     private static final double TAU = Math.PI * 2;
@@ -68,7 +73,7 @@ public final class SpecialScene {
     private int tick, idle;
 
     private boolean intro, combatEvents;
-    private int introAt;
+    private int introAt, held;
     private final Set<UUID> watchers = new LinkedHashSet<>();
     private Runnable done;
     private ItemDisplay camera;
@@ -104,6 +109,10 @@ public final class SpecialScene {
         int light = 15;
         /** Ändert sich die Zahl, springt das Teil (Bewegung beginnt von vorn). */
         long cycle;
+        /** Vorausberechnung: die laufende Runde weiterführen, statt schon in die nächste zu springen. */
+        boolean hold;
+        /** Fortschritt einer Schleife (0..1, beim Vorausrechnen auch etwas darüber). */
+        double loop(double raw) { if (!hold) cycle = (long) Math.floor(raw); return raw - cycle; }
         Pose pos(double x, double y, double z) { pos.set((float) x, (float) y, (float) z); return this; }
         Pose size(double s) { scale.set((float) s); return this; }
     }
@@ -118,6 +127,7 @@ public final class SpecialScene {
         final Pose p = new Pose();
         long cycle;
         int light = 15;
+        Transformation last;
 
         Part(Display d, Vector3f anchor, int every, int dur, int phase, Motion m) {
             this.d = d; this.anchor = anchor; this.every = every; this.dur = dur; this.phase = phase; this.m = m;
@@ -127,26 +137,34 @@ public final class SpecialScene {
             p.rot.identity();
             p.scale.set(1);
             p.light = 15;
-            p.cycle = 0;
+            p.cycle = cycle;
+            p.hold = true;
             m.at((tick + ahead) / 20.0, it(ahead), p);
+            p.hold = false;
             Vector3f t = new Vector3f(p.pos).sub(anchor);
             if (d instanceof BlockDisplay) t.sub(new Vector3f(p.scale).mul(.5f).rotate(p.rot));
+            // steht das Teil schon richtig, nichts senden: der Client würde sonst seine letzte Bewegung noch einmal abspielen
+            if (dur > 0 && last != null && p.light == light && last.getTranslation().equals(t, 1e-4f)
+                    && last.getScale().equals(p.scale, 1e-4f) && last.getLeftRotation().equals(p.rot, 1e-5f)) return;
+            last = new Transformation(t, new Quaternionf(p.rot), new Vector3f(p.scale), d instanceof ItemDisplay ? HALF : new Quaternionf());
             d.setInterpolationDelay(0);
             d.setInterpolationDuration(dur);
-            d.setTransformation(new Transformation(t, new Quaternionf(p.rot), new Vector3f(p.scale), d instanceof ItemDisplay ? HALF : new Quaternionf()));
+            d.setTransformation(last);
             if (p.light != light) { light = p.light; d.setBrightness(new Display.Brightness(light, 0)); }
         }
 
         void tick() {
             if (every <= 0 || Math.floorMod(tick + phase, every) != 0) return;
             long before = cycle;
-            // liegt im nächsten Abschnitt ein Neubeginn, erst springen
             p.cycle = 0;
             m.at(tick / 20.0, it(0), p);
             cycle = p.cycle;
             apply(cycle != before ? 0 : dur, cycle != before ? 0 : dur);
         }
     }
+
+    /** Ziele liegen doppelt so weit voraus wie der Abstand zum nächsten: kommt eines zu spät an, läuft die Bewegung einfach weiter. */
+    private static int glide(int every) { return every * 2; }
 
     /** Zeit im Intro in Sekunden, danach sehr groß. */
     private double it(int ahead) { return intro ? (tick + ahead - introAt) / 20.0 : 99; }
@@ -184,12 +202,12 @@ public final class SpecialScene {
     /** Modell; der Maßstab des Modells ist schon eingerechnet (1 = Blockgröße). */
     private Part model(String model, int every, int phase, Motion m) {
         float s = SceneData.scale(model);
-        return part(spawnItem(at(0, 0, 0), model), new Vector3f(), every, every, phase, (t, it, p) -> { m.at(t, it, p); p.scale.mul(s); });
+        return part(spawnItem(at(0, 0, 0), model), new Vector3f(), every, glide(every), phase, (t, it, p) -> { m.at(t, it, p); p.scale.mul(s); });
     }
 
     /** Fläche (Breite w, Höhe h), Bild zeigt zur gedrehten +z-Seite. */
     private Part panel(String tex, int every, int phase, double w, double h, Motion m) {
-        return part(spawnItem(at(0, 0, 0), tex), new Vector3f(), every, every, phase, (t, it, p) -> {
+        return part(spawnItem(at(0, 0, 0), tex), new Vector3f(), every, glide(every), phase, (t, it, p) -> {
             m.at(t, it, p);
             p.scale.mul((float) (w / 3), (float) (h / 3 / SIN), 1);
             p.scale.z = 1e-4f;
@@ -198,7 +216,7 @@ public final class SpecialScene {
 
     private Part cube(Material mat, int every, int phase, Motion m) {
         BlockDisplay d = arena.world().spawn(at(0, 0, 0), BlockDisplay.class, e -> { e.setBlock(mat.createBlockData()); base(e); });
-        return part(d, new Vector3f(), every, every, phase, m);
+        return part(d, new Vector3f(), every, glide(every), phase, m);
     }
 
     private static double clamp(double v) { return Math.max(0, Math.min(1, v)); }
@@ -246,7 +264,7 @@ public final class SpecialScene {
         Location l = intro ? camera.getLocation() : at(0, 12, 0);
         l.setYaw(0);
         l.setPitch(0);
-        Part p = part(spawnItem(l, tex), new Vector3f(), every, every, 0, (t, it, o) -> {
+        Part p = part(spawnItem(l, tex), new Vector3f(), every, glide(every), 0, (t, it, o) -> {
             m.at(t, it, o);
             o.pos.set(x, y, z);
             o.rot.set(rot);
@@ -301,11 +319,10 @@ public final class SpecialScene {
             double s0 = rnd.nextDouble(), s1 = rnd.nextDouble(), s2 = rnd.nextDouble(), s3 = rnd.nextDouble();
             int n = i;
             model("loch_stein_" + names[i % names.length], 6, i, (t, it, p) -> {
-                double raw = s0 + (dustT + (t - tick / 20.0) * dustSpeed(it)) * (.016 + .016 * s3), k = raw - Math.floor(raw), e = k * k, a = s1 * TAU + k * 5, r = mix(28 + s2 * 12, 2, Math.pow(k, 1.5));
-                p.cycle = (long) Math.floor(raw);
+                double raw = s0 + (dustT + (t - tick / 20.0) * dustSpeed(it)) * (.016 + .016 * s3), k = p.loop(raw), e = k * k, a = s1 * TAU + k * 5, r = mix(28 + s2 * 12, 2, Math.pow(k, 1.5));
                 p.pos(mix(0, h[0], e) + Math.cos(a) * r, mix(-12 + s3 * 30, h[1], e) + Math.sin(a * 1.3) * r * .3, mix(0, h[2], e) + Math.sin(a) * r * (1 - e));
                 p.rot.rotateXYZ((float) (t * s1 + n), (float) (t * s2), n);
-                p.size((.25 + s2 * 1.3) * (1 - e * .75) * Math.min(1, k * 12) * Math.min(1, (1 - k) * 20) + .001);
+                p.size((.25 + s2 * 1.3) * (1 - e * .75) * Math.min(1, k * 12) * Math.max(0, Math.min(1, (1 - k) * 20)) + .001);
             });
         }
     }
@@ -314,7 +331,7 @@ public final class SpecialScene {
 
     /** Bewegung des Wals im Intro: aus den Wolken auftauchen, überschwingen, in die Waagerechte legen. */
     private void whalePose(double t, double it, Pose p) {
-        if (!intro) return;
+        if (!intro) { p.pos(0, 0, 0); return; }
         double up = mix(-165, 0, step(.7, 3.5, it)) + 16 * step(2.6, 3.7, it) * (1 - step(3.7, 6.2, it));
         p.pos(0, Math.sin(t * .75) * 1.3 + up, 0);
         p.rot.rotateX((float) (mix(.75, 0, step(2.2, 5.0, it)) + Math.sin(t * .75 + .7) * .016)).rotateZ((float) (Math.sin(t * .3) * .02 + .2 * step(1, 3, it) * (1 - step(3, 5.5, it))));
@@ -348,23 +365,64 @@ public final class SpecialScene {
         model("wal_wolken", 0, (t, it, p) -> p.pos(0, intro ? -98 : -84, -10).size(3));
     }
 
-    /** Landschaft: acht Stücke laufen auf einer 256 Blöcke langen Schleife. */
+    /** Landschaft: acht Stücke von je 32 Blöcken laufen als Band am Zug vorbei. */
     private static final double SPEED = 256 / 120.0;
+    /** So lange steht ein umgesetztes Stück hinter der Himmelswand still, bis es wieder ins Band einfädelt. */
+    private static final int LAND_WAIT = 7;
+    private final List<Land> lands = new ArrayList<>();
+    private int landSync;
+
+    private static final class Land {
+        final Display d;
+        final float scale;
+        final int off;
+        long lap;
+        int go = -1;
+        Land(Display d, float scale, int off) { this.d = d; this.scale = scale; this.off = off; }
+        double z(double tk) { return SPEED * tk + off - 256.0 * lap; }
+    }
+
+    private double landCenter() { return intro ? camera.getZ() - oz - stageZ : 0; }
+
+    private void land(Land l, double z, int dur) {
+        l.d.setInterpolationDelay(0);
+        l.d.setInterpolationDuration(dur);
+        l.d.setTransformation(new Transformation(new Vector3f(0, 0, (float) (z - centerZ)), new Quaternionf(), new Vector3f(l.scale), HALF));
+    }
+
+    /**
+     * Alle Stücke bekommen ihre Ziele im selben Tick und fahren gleich schnell, dadurch bleiben sie immer Kante an Kante.
+     * Umgesetzt wird nur, was hinter der Himmelswand (100 Blöcke um den Betrachter) liegt.
+     */
+    private void moveLand() {
+        double c = landCenter();
+        // Wer die Stücke erst unterwegs geladen hat, sieht sie versetzt: noch im Schwarzbild alle gemeinsam ausrichten
+        if (tick == landSync) for (Land l : lands) { land(l, l.z(tick + 3), 0); l.go = tick + 3; }
+        for (Land l : lands) {
+            double z = l.z(tick);
+            long lap = l.lap;
+            if (z > c + 118) l.lap++; else if (z < c - 142) l.lap--;
+            if (l.lap != lap) { land(l, l.z(tick + LAND_WAIT), 0); l.go = tick + LAND_WAIT; continue; }
+            if (tick < l.go) continue;
+            if (tick == l.go || tick % 10 == 0) land(l, l.z(tick + 20), 20);
+        }
+    }
 
     private void train() {
+        double c = landCenter();
         for (int j = 0; j < 8; j++) {
-            int off = j * 15;
-            float s = SceneData.scale("zug_land_" + j % 4);
-            part(spawnItem(at(0, 0, centerZ), "zug_land_" + j % 4), new Vector3f(0, 0, (float) centerZ), 15, 30, 0, (t, it, p) -> {
-                double tk = t * 20 + off, c = Math.floor(tk / 120);
-                p.cycle = (long) c;
-                p.pos(0, 0, centerZ - 128 + SPEED * (tk - c * 120)).size(s);
-            });
+            String m = "zug_land_" + j % 4;
+            Land l = new Land(spawnItem(at(0, 0, centerZ), m), SceneData.scale(m), j * 32);
+            l.lap = (long) Math.floor((SPEED * tick + l.off - (c - 138)) / 256);
+            land(l, l.z(tick + 3), 0);
+            l.go = tick + 3;
+            lands.add(l);
+            all.add(l.d);
         }
         double[][] loco = {{-6, -66}, {6, -58}};
         int w = 0;
         for (double[] l : loco) for (int s : new int[]{-1, 1}) for (int z : new int[]{5, 11, 17})
-            model("zug_rad", 4, w++, (t, it, p) -> {
+            model("zug_rad", 2, w++, (t, it, p) -> {
                 p.pos(l[0] + s * 4.6 + .5, -6.9 + .5, l[1] + z + .5).size(.4);
                 p.rot.rotateY((float) (Math.PI / 2)).rotateZ((float) (-t * 7));
             });
@@ -384,8 +442,7 @@ public final class SpecialScene {
             int b = i % 2;
             boolean ember = i % 9 == 0;
             cube(ember ? Material.MAGMA_BLOCK : i % 3 == 0 ? Material.WHITE_WOOL : Material.LIGHT_GRAY_WOOL, 5, i, (t, it, p) -> {
-                double raw = s0 + t * .28, k = raw - Math.floor(raw), g = ember ? .16 : .4 + k * 2.6;
-                p.cycle = (long) Math.floor(raw);
+                double raw = s0 + t * .28, k = p.loop(raw), g = ember ? .16 : .4 + k * 2.6;
                 p.pos((b == 1 ? 6 : -6) + .5 + (s1 - .5) * (1 + k * 13), 8 + k * (ember ? 9 : 26) + s2 * 2 * k, (b == 1 ? -54 : -62) + k * 150);
                 p.rot.rotateXYZ((float) (s1 * 6 + t), (float) (s2 * 6), 0);
                 p.size(Math.max(.001, k > .85 ? g * (1 - k) / .15 : g * Math.min(1, k * 14)));
@@ -493,9 +550,8 @@ public final class SpecialScene {
             double s0 = rnd.nextDouble(), a = rnd.nextDouble() * TAU, s2 = rnd.nextDouble(), s3 = rnd.nextDouble();
             int n = i;
             cube(i % 3 == 0 ? Material.MOSSY_COBBLESTONE : i % 3 == 1 ? Material.ANDESITE : Material.STONE, 2, i, (t, it, p) -> {
-                double k = it - 1.6 - s0 * 3;
-                if (k < 0 || k > 4) { p.size(.001).pos(0, -40, -40); return; }
-                p.pos(Math.cos(a) * 34, 2 - k * k * 9 - s2 * 8, Math.sin(a) * 28).size(.4 + s3 * 1.8);
+                double raw = it - 1.6 - s0 * 3, k = Math.max(0, Math.min(4, raw));
+                p.pos(Math.cos(a) * 34, 2 - k * k * 9 - s2 * 8, Math.sin(a) * 28).size(raw < 0 || raw > 4 ? .001 : .4 + s3 * 1.8);
                 p.rot.rotateXYZ((float) (k * 3 * s0), (float) (k * 2), n);
             });
         }
@@ -545,6 +601,7 @@ public final class SpecialScene {
         bats.clear();
         gulls.clear();
         riders.clear();
+        lands.clear();
         shown.clear();
     }
 
@@ -556,6 +613,7 @@ public final class SpecialScene {
         rnd.setSeed(7);
         build();
         combatEvents = true;
+        landSync = tick + 10;
         idle = 0;
         start();
         reveal();
@@ -574,6 +632,7 @@ public final class SpecialScene {
                 headPitch += (pi - headPitch) * .12;
             }
             for (Part p : List.copyOf(parts)) p.tick();
+            if (!lands.isEmpty()) moveLand();
             flyBats();
             flyGulls();
             if (key.equals("zug")) snow();
@@ -603,6 +662,8 @@ public final class SpecialScene {
     /** Teile allen Spielern mit Resource Pack zeigen, die gerade hier sind. */
     private void reveal() {
         boolean any = false;
+        // wer die Verbindung verloren hat, bekommt beim Wiederkommen alles neu gezeigt
+        shown.keySet().removeIf(u -> Bukkit.getPlayer(u) == null);
         for (Player p : arena.world().getPlayers()) {
             if (!inside(p)) { if (shown.remove(p.getUniqueId()) != null) quiet(p); continue; }
             any = true;
@@ -659,19 +720,22 @@ public final class SpecialScene {
         this.done = done;
         intro = true;
         introAt = tick + PRE;
+        held = 0;
         stageZ = key.equals("wal") ? de.marc.arena.arena.ArenaManager.STAGE_Z : 0;
-        centerZ = key.equals("zug") ? -60 : 0;
+        centerZ = key.equals("zug") ? -90 : 0;
         rnd.setSeed(7);
         dustT = 0;
         watchers.clear();
         title = new TitleFx(data);
         Location c = camera(0);
         yaw = c.getYaw();
-        camera = arena.world().spawn(c, ItemDisplay.class, d -> { base(d); d.setTeleportDuration(3); });
+        camera = arena.world().spawn(c, ItemDisplay.class, d -> { base(d); d.setTeleportDuration(CAM); });
+        precise(camera);
         all.add(camera);
         for (Player p : players) join(p);
         lightsOut();
         build();
+        for (TextDisplay d : title.spawn(flat(c))) { riders.add(d); all.add(d); }
         TextDisplay veil = title.veil(flat(c), key.equals("titan") ? 0xA9C2B4 : 0, 1);
         riders.add(veil);
         all.add(veil);
@@ -680,6 +744,23 @@ public final class SpecialScene {
         reveal();
         showCamera();
         return PRE + (int) Math.round(data.dur * 20);
+    }
+
+    /** Winkel ungerundet senden; normale Bewegungspakete kennen nur 1,4°-Stufen, langsame Schwenks würden ruckeln. */
+    private static void precise(Entity e) {
+        try {
+            Object h = e.getClass().getMethod("getHandle").invoke(e);
+            h.getClass().getMethod("setRequiresPrecisePosition", boolean.class).invoke(h, true);
+        } catch (ReflectiveOperationException x) { /* andere Serverversion: läuft weiter, nur weniger fein */ }
+    }
+
+    /** Hat der Client die Umgebung der Kamera und der Arena schon bekommen? */
+    private boolean loaded(Player p) {
+        int r = Math.min(5, Math.min(p.getClientViewDistance(), arena.world().getSendViewDistance()) - 1);
+        int cx = camera.getLocation().getBlockX() >> 4, cz = camera.getLocation().getBlockZ() >> 4;
+        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++)
+            if (x * x + z * z <= r * r && !p.isChunkSent(Chunk.getChunkKey(cx + x, cz + z))) return false;
+        return true;
     }
 
     private static Location flat(Location l) { Location f = l.clone(); f.setYaw(0); f.setPitch(0); return f; }
@@ -694,6 +775,8 @@ public final class SpecialScene {
         p.teleport(camera.getLocation());
         arena.applyAmbience(p);
         p.showEntity(arena.plugin(), camera);
+        shown.remove(p.getUniqueId());
+        for (Entity e : all) if (e instanceof TextDisplay) p.showEntity(arena.plugin(), e);
         // alle Zuschauer sitzen in derselben Kamera: niemand soll den Kopf des anderen sehen
         for (Player o : watching()) if (o != p) { o.hidePlayer(arena.plugin(), p); p.hidePlayer(arena.plugin(), o); }
     }
@@ -726,13 +809,18 @@ public final class SpecialScene {
     }
 
     private void introTick() {
+        // schwarz bleiben, bis alle geladen haben (höchstens 5 s länger), sonst ruckelt der Anfang
+        if (tick - introAt == -READY && held < 100 && !watching().stream().allMatch(this::loaded)) { held++; introAt++; }
         int n = tick - introAt;
         double it = n / 20.0;
+        if (n == -7) landSync = tick;
         if (watching().isEmpty()) { endIntro(true); return; }
         if (n >= -PRE + 4) for (Player p : watching()) {
             if (p.getGameMode() != GameMode.SPECTATOR) p.setGameMode(GameMode.SPECTATOR);
             if (!camera.equals(p.getSpectatorTarget()) && tick % 4 == 0) p.setSpectatorTarget(camera);
         }
+        // kannte ein Client die Kamera beim ersten Mal noch nicht, sitzt er spätestens jetzt darin
+        if (n == -8) for (Player p : watching()) if (camera.equals(p.getSpectatorTarget())) { p.setSpectatorTarget(null); p.setSpectatorTarget(camera); }
         if (n < 0) return;
         if (n == 0) for (Player p : watching()) if (ArenaEvent.packActive.test(p)) p.playSound(p, sound("intro"), SoundCategory.MASTER, 1f, 1f);
         if (n == 1) title.veil(key.equals("titan") ? 0xA9C2B4 : 0, 0, key.equals("titan") ? 70 : 18);
@@ -740,22 +828,19 @@ public final class SpecialScene {
             int rgb = (int) (f[2] * 255) << 16 | (int) (f[3] * 255) << 8 | (int) (f[4] * 255);
             if (n == (int) Math.round(f[0] * 20)) for (Player p : watching()) ArenaEvent.host.flash(p, rgb, f[1]);
         }
-        // eine Bildfolge voraus: der Client gleitet in drei Ticks zum neuen Ort
-        Location c = camera(it + .1);
+        // so weit voraus, wie der Client beim Gleiten hinterherhängt
+        Location c = camera(it + (CAM - 1) / 20.0);
         float dy = c.getYaw() - yaw;
         yaw += dy - 360 * Math.round(dy / 360);
         c.setYaw(yaw);
         camera.teleport(c, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        // Mitfahrer werden sonst mitgedreht: der Himmel würde an der Kamera kleben und in groben Stufen zittern
+        for (Entity e : riders) if (e.getYaw() != 0 || e.getPitch() != 0) e.setRotation(0, 0);
         if (tick % 10 == 0) for (Entity e : riders) if (e.isValid() && e.getVehicle() == null) camera.addPassenger(e);
         introLights(it);
         if (key.equals("wal") && it > 2.2 && it < 4.4 && tick % 2 == 0)
             for (Player p : watching()) p.spawnParticle(Particle.CLOUD, at(0, -58, -10), 40, 22, 5, 34, .12, null, true);
         int ta = (int) Math.round(data.titleAt * 20);
-        if (n == ta - 6) {
-            for (TextDisplay d : title.spawn(flat(camera.getLocation()))) { all.add(d); riders.add(d); camera.addPassenger(d); }
-            showCamera();
-        }
-        if (n == ta - 4) showCamera();
         if (n >= ta) title.tick(n - ta);
         int end = (int) Math.round(data.dur * 20);
         // Schwarz bleibt stehen, bis der Client am neuen Ort alles geladen hat
@@ -805,7 +890,8 @@ public final class SpecialScene {
     }
 
     private void introLights(double it) {
-        if (lightsOff.isEmpty()) return;
+        // in Gruppen: jede Änderung lässt den Client Chunks neu bauen
+        if (lightsOff.isEmpty() || tick % 8 != 0) return;
         while (!lights.isEmpty()) {
             int[] m = lights.get(0);
             boolean on = key.equals("kath") ? it >= 3.4 || -m[2] < mix(-50, 32, clamp(it / 3)) : it >= 2.4 + Math.hypot(m[0], m[2]) / 30 * 2;

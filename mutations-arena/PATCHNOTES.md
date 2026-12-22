@@ -1,3 +1,18 @@
+# MutationsArena – Patch Notes 1.3.1
+
+**Intros der Special-Arenen**
+- Alle fünf Intros laufen deutlich flüssiger: ruhigere Kamera, weniger Datenverkehr, keine Ruckler mehr durch gerundete Drehungen.
+- Das Intro startet erst, wenn die Umgebung geladen ist (höchstens 5 Sekunden länger schwarz).
+- Schriftzüge fliegen sauber ein.
+- Wer während eines Intros oder Kampfes neu verbindet, sieht die Kulisse wieder.
+
+**Mitternachtsexpress**
+- Die Gebirge ziehen gleichmäßig vorbei und überlappen sich nicht mehr.
+- Der Kameraschwenk über den Zug ist ruhiger.
+
+**Himmelswal**
+- Die Flossen bleiben im Kampf am Wal.
+
 # MutationsArena – Patch Notes 1.3.0
 
 **Fünf Special-Arenen**
