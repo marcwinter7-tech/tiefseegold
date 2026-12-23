@@ -19,7 +19,7 @@ Reihenfolge und Wünsche des Nutzers; Erledigtes hier abhaken, nach jeder Karte 
 - [x] **Krakensturm**: Meer im Intro vor dem Strudel sichtbar in Bewegung (Strudel selbst unverändert), Schiff schaukelt mit; Deck voller (richtige Kanonen, Kisten, Fässer, Seile …), Kampffläche frei lassen; gebrochener Mast steht fest auf dem Deck statt auf Slabs; Treppen enden oben und unten sauber. Sonst nichts ändern.
 - [x] **Phönixhorst**, [x] **Kippstadt**, [x] **Albtraum-Jahrmarkt**, [x] **Weltenbaum** ins Spiel (Entwurf = `arena-<id>.js`, Zeiten in `INGAME-PLAN.md`).
 - [x] **Neonfall** ins Spiel (Entwurf = `neonfall/`, eigene erweiterte Engine). Gleiches Prinzip, aber das Ereignis Systemabsturz (`hack`) behält den blau-roten Gitter-Look des Entwurfs.
-- [ ] 3 Dateien schicken: Lokaltest-Zip, Server-Zip, resourcepack.zip.
+- [x] 3 Dateien schicken: Lokaltest-Zip, Server-Zip, resourcepack.zip.
 
 Für alle: begehbare Teile echte Blöcke mit normalen Texturen, im echten Client testen (Intro, beide/alle Ereignisse, Admin-Tool), soll richtig stark aussehen.
 
