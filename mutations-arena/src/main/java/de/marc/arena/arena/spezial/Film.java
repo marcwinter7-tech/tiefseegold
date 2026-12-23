@@ -30,10 +30,20 @@ public final class Film {
         /** je Stützstelle: Ort 3, Drehung 4, Größe 3 */
         final float[] v;
 
-        Run(DataInputStream in) throws IOException {
+        Run(DataInputStream in, boolean columns) throws IOException {
             from = in.readInt(); to = in.readInt(); every = in.readUnsignedByte(); loop = in.readUnsignedByte() == 1;
             int n = in.readUnsignedShort();
             v = new float[n * 10];
+            if (columns) {
+                // spaltenweise Differenzen, Bytes nach Wertigkeit sortiert (tools/spezial2/spalten.js)
+                byte[] d = in.readNBytes(n * 40);
+                for (int k = 0, e = 0; k < 10; k++) for (int j = 0, sum = 0; j < n; j++, e++) {
+                    int z = (d[e] & 255) << 24 | (d[e + n * 10] & 255) << 16 | (d[e + n * 20] & 255) << 8 | d[e + n * 30] & 255;
+                    sum += z >>> 1 ^ -(z & 1);
+                    v[j * 10 + k] = sum / (k < 3 ? 1024f : k < 7 ? 32767f : 4096f);
+                }
+                return;
+            }
             for (int i = 0; i < v.length; i++) { int k = i % 10; v[i] = k > 2 && k < 7 ? in.readShort() / 32767f : in.readFloat(); }
         }
 
@@ -58,10 +68,10 @@ public final class Film {
         final Run[] runs;
         final int[] lightAt, light;
 
-        Track(DataInputStream in, int runs) throws IOException {
+        Track(DataInputStream in, int runs, boolean columns) throws IOException {
             int nl = in.readUnsignedShort();
             this.runs = new Run[runs];
-            for (int i = 0; i < runs; i++) this.runs[i] = new Run(in);
+            for (int i = 0; i < runs; i++) this.runs[i] = new Run(in, columns);
             lightAt = new int[nl]; light = new int[nl];
             for (int i = 0; i < nl; i++) { lightAt[i] = in.readInt(); light[i] = in.readUnsignedByte(); }
         }
@@ -128,7 +138,7 @@ public final class Film {
             stageGap = head.has("hgt") ? head.get("hgt").getAsDouble() : 0;
             for (JsonElement e : head.getAsJsonArray("abschnitte")) {
                 Track[] tr = new Track[parts.length];
-                for (int i = 0; i < tr.length; i++) { int n = in.readUnsignedShort(); tr[i] = n == 0xFFFF ? null : new Track(in, n); }
+                for (int i = 0; i < tr.length; i++) { int n = in.readUnsignedShort(); tr[i] = n == 0xFFFF ? null : new Track(in, n, head.has("spalten")); }
                 String name = e.getAsJsonObject().get("name").getAsString();
                 // Spielart eines Ereignisses: nur die abweichenden Teile sind gespeichert
                 if (e.getAsJsonObject().has("basis")) { Track[] b = sections.get(e.getAsJsonObject().get("basis").getAsString()).tracks(); for (int i = 0; i < tr.length; i++) if (tr[i] == null) tr[i] = b[i]; }

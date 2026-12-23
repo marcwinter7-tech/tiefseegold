@@ -37,6 +37,9 @@ public interface ArenaInstance {
 
     boolean insideRing(Location location);
 
+    /** Hinweis für alle außerhalb des Kampfplatzes (MiniMessage). */
+    String ringWarning();
+
     /** Zufälliger begehbarer Punkt (fester Boden, Luft darüber) innerhalb des Rings, z. B. für Goldhaufen. */
     Location randomPointInRing();
 

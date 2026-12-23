@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_gast2","particle":"mutationsarena:block/spezial/neo_gast2"},"elements":[{"from":[-4.4228,12.754,7.0544],"to":[20.4228,12.754,31.9],"faces":{"up":{"texture":"#t","uv":[4.5,4.5,0.5,0.5]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}
