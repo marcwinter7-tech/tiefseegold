@@ -42,7 +42,9 @@ public final class SpecialDesign extends ArenaDesign {
                 new SpecialDesign("haende-des-titanen", "Hände des Titanen", "Ein Steinriese trägt euch in seinen Händen und schaut zu",
                         "PRISMARINE_CRYSTALS", "lush_caves", 12300, 26, 13, 0, 12, -3, 14, 4),
                 new SpecialDesign("krakensturm", "Krakensturm", "Ein Riesenkrake hält ein Kriegsschiff über dem Strudel fest",
-                        "NAUTILUS_SHELL", "deep_ocean", 18000, 32, 13, 0, 9, -3, 16, 8));
+                        "NAUTILUS_SHELL", "deep_ocean", 18000, 32, 13, 0, 9, -3, 16, 8),
+                new SpecialDesign("neonfall", "Neonfall", "Landeplattform in einer Megacity – ein Samurai-Titan schaut zu",
+                        "NETHER_STAR", "deep_dark", 18000, 32, 9, 0, 12, -9, 24, 8));
     }
 
     @Override public String id() { return id; }
@@ -81,6 +83,7 @@ public final class SpecialDesign extends ArenaDesign {
         }
         if (id.equals("ereignishorizont") || id.equals("mitternachtsexpress") || id.equals("blutmond-kathedrale")) fill(c);
         if (id.equals("krakensturm")) shipLight(c);
+        if (id.equals("neonfall")) neonLight(c);
     }
 
     /** Unsichtbares Licht um das Schiff: auf den Decks, am Rumpf und an den Masten. */
@@ -91,6 +94,13 @@ public final class SpecialDesign extends ArenaDesign {
         for (int x : new int[]{-29, -21, -6, 2, 16, 24})
             for (int z : new int[]{-10, -4, 4, 10})
                 for (int y = 20; y <= 44; y += 6) glow(c, x, y, z);
+    }
+
+    /** Unsichtbares Licht über der Landeplattform: überall gut zu sehen, unter Dächern etwas dunkler. */
+    private void neonLight(Canvas c) {
+        for (int x = -31; x <= 31; x += 4)
+            for (int z = -25; z <= 25; z += 4)
+                for (int y : new int[]{-5, 1, 6, 11}) if (c.isEmpty(x, y, z)) c.set(x, y, z, "light[level=" + (y < 0 ? 11 : 15) + "]");
     }
 
     private static void glow(Canvas c, int x, int y, int z) {

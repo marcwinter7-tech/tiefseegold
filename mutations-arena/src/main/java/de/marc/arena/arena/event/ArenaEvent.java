@@ -81,6 +81,9 @@ public abstract class ArenaEvent {
         meta("glockenschlag", "Glockenschlag", "Im Mondlicht: mehr Schaden, aber auch mehr einstecken", "#FF6A5C", BossBar.Color.RED, false);
         meta("zorn", "Zorn des Titanen", "Sein Blick markiert den Boden – raus aus dem Kreis!", "#86ECC9", BossBar.Color.GREEN, false);
         meta("griff", "Krakengriff", "Raus aus dem Schatten – der Arm schlägt ein!", "#5FE0E6", BossBar.Color.BLUE, false);
+        meta("klinge", "Klingenschnitt", "Weg von der roten Linie – ONI-9 zerteilt die Plattform!", "#35F2FF", BossBar.Color.RED, false);
+        meta("hack", "Systemabsturz", "Alles wird Code: hoch springen, raus aus den roten Feldern!", "#FF2F8E", BossBar.Color.PINK, false);
+        meta("jagd", "Verfolgungsjagd", "Schnapp dir die Goldkisten – raus aus dem Scheinwerfer!", "#FFE14A", BossBar.Color.YELLOW, false);
         meta("monsterwelle", "Monsterwelle", "An den Mast oder unter Deck, sonst spült es euch weg!", "#8FD8FF", BossBar.Color.BLUE, false);
     }
 

@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_fleckrot","particle":"mutationsarena:block/spezial/neo_fleckrot"},"elements":[{"from":[-15.9,-15.9,8],"to":[31.9,31.9,8],"faces":{"south":{"texture":"#t","uv":[0.25,12.25,12.25,0.25]}}}]}

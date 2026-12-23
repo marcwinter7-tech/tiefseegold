@@ -93,6 +93,12 @@ EVENTS = [
      'Raus aus dem Schatten – der Arm schlägt ein!'),
     ('monsterwelle', 'Monsterwelle', 'arena', 'Krakensturm', '#8FD8FF', 'item/nautilus_shell.png', 'blue',
      'An den Mast oder unter Deck, sonst spült es euch weg!'),
+    ('klinge', 'Klingenschnitt', 'arena', 'Neonfall', '#35F2FF', 'item/netherite_sword.png', 'red',
+     'Weg von der roten Linie – ONI-9 zerteilt die Plattform!'),
+    ('hack', 'Systemabsturz', 'arena', 'Neonfall', '#FF2F8E', 'item/ender_eye.png', 'pink',
+     'Alles wird Code: hoch springen, raus aus den roten Feldern!'),
+    ('jagd', 'Verfolgungsjagd', 'arena', 'Neonfall', '#FFE14A', 'item/gold_ingot.png', 'yellow',
+     'Schnapp dir die Goldkisten – raus aus dem Scheinwerfer!'),
 ]
 
 
@@ -120,6 +126,8 @@ SHORT = {
     'tunnel': 'Schleichen! Der Balken kommt!', 'glockenschlag': 'Im Licht: mehr Schaden!',
     'zorn': 'Raus aus dem Kreis!', 'griff': 'Raus aus dem Schatten!',
     'monsterwelle': 'An den Mast oder unter Deck!',
+    'klinge': 'Weg von der roten Linie!', 'hack': 'Raus aus den roten Feldern!',
+    'jagd': 'Goldkisten schnappen!',
 }
 PANEL_H = {True: 26, False: 15}   # groß (Ankündigung) / klein (läuft)
 

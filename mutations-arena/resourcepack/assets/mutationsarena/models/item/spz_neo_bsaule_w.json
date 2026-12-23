@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_bsaule","particle":"mutationsarena:block/spezial/neo_bsaule"},"elements":[{"from":[5.2115,9.0671,-10.7475],"to":[10.7885,9.0671,31.9],"faces":{"up":{"texture":"#t","uv":[0.33333,13,5.66667,0.2]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}

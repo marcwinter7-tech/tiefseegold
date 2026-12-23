@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_glanz","particle":"mutationsarena:block/spezial/neo_glanz"},"elements":[{"from":[5.61,-15.9,8],"to":[10.39,31.9,8],"faces":{"south":{"texture":"#t","uv":[0.5,12,7.5,0.33333]}}},{"from":[5.61,-15.9,8],"to":[10.39,31.9,8],"faces":{"north":{"texture":"#t","uv":[7.5,12,0.5,0.33333]}}}]}

@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_w_auge","particle":"mutationsarena:block/spezial/neo_w_auge"},"elements":[{"from":[-6.9442,3.5401,-15.9],"to":[0.3015,3.5401,-12.2772],"faces":{"up":{"texture":"#t","uv":[0.11111,13,14.33333,0.2]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}

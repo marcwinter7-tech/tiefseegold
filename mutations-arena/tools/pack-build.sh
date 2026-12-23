@@ -67,8 +67,8 @@ fi
 SPZ2=()
 export NODE_PATH="${NODE_PATH:-$(npm root -g 2>/dev/null)}:/opt/node-tools/node_modules"
 for k in tools/spezial2/karten/*.js; do
-  a=$(basename "$k" .js); [ -f "tools/spezial2/arena-$a.js" ] || continue
-  C="$CACHE/film-$a-$(cat tools/spezial2/{engine,base,tex,titles,film,seite,karte,bloecke}.js tools/spezial2/tex.png "tools/spezial2/arena-$a.js" "$k" | sha1sum | cut -c1-12)"
+  a=$(basename "$k" .js); [ -f "tools/spezial2/arena-$a.js" ] || [ -f "tools/spezial2/$a/arena-$a.js" ] || continue
+  C="$CACHE/film-$a-$(cat tools/spezial2/{engine,base,tex,titles,film,seite,karte,bloecke}.js tools/spezial2/tex.png $(ls "tools/spezial2/arena-$a.js" tools/spezial2/$a/*.js tools/spezial2/$a/*.png 2>/dev/null) "$k" | sha1sum | cut -c1-12)"
   if [ ! -f "$C/fertig" ]; then mkdir -p "$C"; SPZ_OUT="$C/out" SPZ_RES="$C/res" node tools/spezial2/karte.js "$a"; touch "$C/fertig"; fi
   cp "$C/res/$a.film" "$C/res/$a.bin" src/main/resources/spezial/
   SPZ2+=("$C/out")
