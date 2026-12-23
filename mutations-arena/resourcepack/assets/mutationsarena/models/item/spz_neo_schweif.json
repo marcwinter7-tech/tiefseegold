@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_schweif","particle":"mutationsarena:block/spezial/neo_schweif"},"elements":[{"from":[-15.9,8,-15.9],"to":[31.9,8,31.9],"faces":{"up":{"texture":"#t","uv":[1,0.5,3,12.5]}}},{"from":[-15.9,8,-15.9],"to":[31.9,8,31.9],"faces":{"down":{"texture":"#t","uv":[5,12.5,7,0.5]}}}]}

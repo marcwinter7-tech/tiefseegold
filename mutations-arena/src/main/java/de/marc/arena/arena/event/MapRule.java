@@ -11,6 +11,7 @@ public interface MapRule {
     static MapRule of(SlotInstance a) {
         return switch (a.type().id()) {
             case "krakensturm" -> new KrakenRule(a);
+            case "neonfall" -> new NeonRule(a);
             case "albtraum-jahrmarkt" -> new FairRule(a);
             case "kippstadt" -> new TiltRule(a);
             default -> null;

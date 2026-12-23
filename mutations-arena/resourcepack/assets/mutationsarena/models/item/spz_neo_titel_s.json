@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_titel","particle":"mutationsarena:block/spezial/neo_titel"},"elements":[{"from":[-15.9,8,2.2463],"to":[31.9,8,13.7537],"faces":{"up":{"texture":"#t","uv":[0.14286,13.5,15.57143,0.5]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}

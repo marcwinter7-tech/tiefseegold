@@ -66,5 +66,5 @@ module.exports = ({ liste }) => {
   for (let z = ZA - 1; z <= ZB; z++) for (let q = 0; q < 6; q++) { const zu = z < ZA || z >= ZB; for (const y of [-1, -2]) { extra.push([-31 + q, y, z, zu ? 'stone_bricks' : 'water']); if (zu) extra.push([25 + q, HOCH + y, z, 'stone_bricks']); } extra.push([25 + q, HOCH - 3, z, 'prismarine']); if (zu) extra.push([-31 + q, -3, z, 'prismarine']); }
   /* unsichtbare Wände, wo die Straßen hochklappen und das Modell anfängt */
   for (const h of [0, HOCH]) for (let y = 0; y < 14; y++) { for (let z = ZA; z < ZB; z++) extra.push([-33, h + y, z, 'barrier'], [32, h + y, z, 'barrier']); for (let x = -32; x < 32; x++) extra.push([x, h + y, ZA - 1, 'barrier'], [x, h + y, ZB, 'barrier']); }
-  return { key: 'kip', schleife: 66, modelle: M, teile: T, kopf: { hoch: HOCH, hgt: HGT }, himmel: { rad: 124, pose: FERTIG }, abend: { name: 'a_', rad: 124, pose: [2, 2, null], bis: 8.5 }, bloecke: { form, liste: L, extra } };
+  M.forEach(m => { m.stufen = m.stufen || 26; }); return { key: 'kip', schleife: 66, modelle: M, teile: T, kopf: { hoch: HOCH, hgt: HGT }, himmel: { rad: 124, stufen: 40, pose: FERTIG }, abend: { name: 'a_', rad: 124, stufen: 40, pose: [2, 2, null], bis: 8.5 }, bloecke: { form, liste: L, extra } };
 };

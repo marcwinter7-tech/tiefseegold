@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_gschild","particle":"mutationsarena:block/spezial/neo_gschild"},"elements":[{"from":[-15.9,7.3206,14.7471],"to":[-15.5516,7.3206,15.3902],"faces":{"up":{"texture":"#t","uv":[6.875,5.44444,3.625,0.11111]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}

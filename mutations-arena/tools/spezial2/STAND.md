@@ -7,12 +7,12 @@ Bewegungsspuren (`<id>.film`) und begehbare Blöcke (`<id>.bin`). `tools/pack-bu
 |---|---|
 | krakensturm | fertig (Vorlage für die anderen) |
 | albtraum-jahrmarkt | fertig: Glücksrad (sechs Felder), entgleister Zug, dunkle Buden, Karussell nimmt mit |
-| phoenixhorst, weltenbaum | Klänge fertig im Pack; es fehlen `karten/<id>.js`, Zeile in `SpecialDesign`, Ereignisse (`FilmEvent`), Dauerregel (`MapRule`), Symbole in `eventart.py`, `ArenaEvent.META`, `ArenaEffects` |
+| kippstadt, phoenixhorst, weltenbaum | Klänge fertig im Pack; es fehlen `karten/<id>.js`, Zeile in `SpecialDesign`, Ereignisse (`FilmEvent`), Dauerregel (`MapRule`), Symbole in `eventart.py`, `ArenaEvent.META`, `ArenaEffects` |
 
 ## Auftrag für die Nacht (23.12.)
 
 Reihenfolge und Wünsche des Nutzers; Erledigtes hier abhaken, nach jeder Karte committen und pushen:
-- [ ] **Krakensturm**: Meer im Intro vor dem Strudel sichtbar in Bewegung (Strudel selbst unverändert), Schiff schaukelt mit; Deck voller (richtige Kanonen, Kisten, Fässer, Seile …), Kampffläche frei lassen; gebrochener Mast steht fest auf dem Deck statt auf Slabs; Treppen enden oben und unten sauber. Sonst nichts ändern.
+- [x] **Krakensturm**: Meer im Intro vor dem Strudel sichtbar in Bewegung (Strudel selbst unverändert), Schiff schaukelt mit; Deck voller (richtige Kanonen, Kisten, Fässer, Seile …), Kampffläche frei lassen; gebrochener Mast steht fest auf dem Deck statt auf Slabs; Treppen enden oben und unten sauber. Sonst nichts ändern.
 - [ ] **Phönixhorst**, [ ] **Kippstadt**, [x] **Albtraum-Jahrmarkt**, [ ] **Weltenbaum** ins Spiel (Entwurf = `arena-<id>.js`, Zeiten in `INGAME-PLAN.md`).
 - [ ] **Neonfall** ins Spiel (Entwurf = `neonfall/`, eigene erweiterte Engine). Gleiches Prinzip, aber das Ereignis Systemabsturz (`hack`) behält den blau-roten Gitter-Look des Entwurfs.
 - [ ] 3 Dateien schicken: Lokaltest-Zip, Server-Zip, resourcepack.zip.

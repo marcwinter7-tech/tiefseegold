@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_neon_ai","particle":"mutationsarena:block/spezial/neo_neon_ai"},"elements":[{"from":[31.2361,3.0967,10.7678],"to":[31.9,3.0967,10.9006],"faces":{"up":{"texture":"#t","uv":[15,3,13,1]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}

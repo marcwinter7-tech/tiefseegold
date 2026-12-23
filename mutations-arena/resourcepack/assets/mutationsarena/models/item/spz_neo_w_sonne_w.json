@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_w_sonne","particle":"mutationsarena:block/spezial/neo_w_sonne"},"elements":[{"from":[6.9908,2.7585,-15.9],"to":[16.2181,2.7585,-10.7096],"faces":{"up":{"texture":"#t","uv":[0.11111,14.6,14.33333,0.2]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}

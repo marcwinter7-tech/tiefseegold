@@ -43,6 +43,8 @@ public final class SpecialDesign extends ArenaDesign {
                         "PRISMARINE_CRYSTALS", "lush_caves", 12300, 26, 13, 0, 12, -3, 14, 4),
                 new SpecialDesign("krakensturm", "Krakensturm", "Ein Riesenkrake hält ein Kriegsschiff über dem Strudel fest",
                         "NAUTILUS_SHELL", "deep_ocean", 18000, 32, 13, 0, 9, -3, 16, 8),
+                new SpecialDesign("neonfall", "Neonfall", "Landeplattform vor dem Samurai-Titan",
+                        "NETHER_STAR", "deep_dark", 18000, 32, 9, 0, 12, -9, 24, 8),
                 new SpecialDesign("albtraum-jahrmarkt", "Albtraum-Jahrmarkt", "Ein verlassener Jahrmarkt geht nachts von selbst an – und der Clown schaut zu",
                         "JACK_O_LANTERN", "dark_forest", 18000, 29, 15, 83, 12, -3, 14, 8),
                 new SpecialDesign("kippstadt", "Kippstadt", "Eine Stadt, die sich in sich selbst zusammengerollt hat – über euch hängt die zweite Hälfte",
@@ -85,6 +87,7 @@ public final class SpecialDesign extends ArenaDesign {
         }
         if (id.equals("ereignishorizont") || id.equals("mitternachtsexpress") || id.equals("blutmond-kathedrale")) fill(c);
         if (id.equals("krakensturm")) shipLight(c);
+        if (id.equals("neonfall")) neonLight(c);
         if (id.equals("albtraum-jahrmarkt")) fairLight(c);
         if (id.equals("kippstadt")) tiltLight(c);
     }
@@ -97,6 +100,13 @@ public final class SpecialDesign extends ArenaDesign {
         for (int x : new int[]{-29, -21, -6, 2, 16, 24})
             for (int z : new int[]{-10, -4, 4, 10})
                 for (int y = 20; y <= 44; y += 6) glow(c, x, y, z);
+    }
+
+    /** Unsichtbares Licht über der Landeplattform: überall gut zu sehen, unter Dächern etwas dunkler. */
+    private void neonLight(Canvas c) {
+        for (int x = -31; x <= 31; x += 4)
+            for (int z = -25; z <= 25; z += 4)
+                for (int y : new int[]{-5, 1, 6, 11}) if (c.isEmpty(x, y, z)) c.set(x, y, z, "light[level=" + (y < 0 ? 11 : 15) + "]");
     }
 
     /** Jahrmarkt: hell auf dem Platz, dämmrig davor, damit eine dunkle Bude auffällt. */

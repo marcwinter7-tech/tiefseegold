@@ -101,6 +101,12 @@ EVENTS = [
      'Ein Feld gilt für alle: Herz, Gold, Schuh, Feder, Kürbis oder Totenkopf'),
     ('geisterbahn', 'Entgleist', 'arena', 'Albtraum-Jahrmarkt', '#FF4F9A', 'item/chest_minecart.png', 'pink',
      'Der Zug rast über den Platz – ausweichen oder aufspringen!'),
+    ('klinge', 'Klingenschnitt', 'arena', 'Neonfall', '#35F2FF', 'item/netherite_sword.png', 'red',
+     'Weg von der roten Linie – ONI-9 zerteilt die Plattform!'),
+    ('hack', 'Systemabsturz', 'arena', 'Neonfall', '#FF2F8E', 'item/ender_eye.png', 'pink',
+     'Alles wird Code: hoch springen, raus aus den roten Feldern!'),
+    ('jagd', 'Verfolgungsjagd', 'arena', 'Neonfall', '#FFE14A', 'item/gold_ingot.png', 'yellow',
+     'Schnapp dir die Goldkisten – raus aus dem Scheinwerfer!'),
 ]
 
 
@@ -130,6 +136,8 @@ SHORT = {
     'monsterwelle': 'An den Mast oder unter Deck!',
     'kippen': 'Ihr fallt nach oben!', 'strassenbahn': 'Weg vom Gleis!',
     'glueckrad': 'Das Feld gilt für alle!', 'geisterbahn': 'Weg da! Oder aufspringen!',
+'klinge': 'Weg von der roten Linie!', 'hack': 'Raus aus den roten Feldern!',
+    'jagd': 'Goldkisten schnappen!',
 }
 PANEL_H = {True: 26, False: 15}   # groß (Ankündigung) / klein (läuft)
 
