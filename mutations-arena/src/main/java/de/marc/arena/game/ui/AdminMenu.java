@@ -147,15 +147,17 @@ public final class AdminMenu extends Menu {
         }
     }
 
-    /** 21 normale Arenen in drei Reihen, darunter mittig alle Special-Arenen (erst die fünfte Reihe, dann die vierte). */
+    /** Normale Arenen ab der zweiten Reihe, darunter alle Special-Arenen. */
     private Map<Integer, ArenaInfo> arenaSlots() {
         Map<Integer, ArenaInfo> out = new LinkedHashMap<>();
         int i = 0;
         for (ArenaInfo a : manager.arenas().arenas()) { if (i >= 27) break; out.put(9 + i++, a); }
         List<ArenaInfo> specials = manager.arenas().specials();
-        for (int n = 0; n < specials.size(); n++) {
-            int row = n / 9, inRow = Math.min(9, specials.size() - row * 9), slot = 36 - row * 9 + (9 - inRow) / 2 + n % 9;
-            if (row < 2 && !out.containsKey(slot)) out.put(slot, specials.get(n));
+        int size = specials.size(), extra = Math.max(0, size - 9);
+        // neun füllen die fünfte Reihe; was darüber hinausgeht, steht rechtsbündig in der vierten neben den letzten normalen
+        for (int n = 0; n < size; n++) {
+            int slot = n < 9 ? 36 + (9 - Math.min(9, size)) / 2 + n : 36 - extra + n - 9;
+            if (out.putIfAbsent(slot, specials.get(n)) != null) manager.plugin().getLogger().warning("Admin-Menü: kein Platz für " + specials.get(n).id());
         }
         return out;
     }
