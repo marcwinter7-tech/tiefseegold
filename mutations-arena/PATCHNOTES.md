@@ -1,15 +1,41 @@
-# MutationsArena – Patch Notes 1.5.0 (Vorschau)
+# MutationsArena – Patch Notes 1.5.0
 
-**Neue Special-Arena: Krakensturm**
-- Ein Riesenkrake hält ein halb zerbrochenes Kriegsschiff über einem Strudel fest, und genau darauf kämpft ihr: großes Deck, zwei Aufbauten und Wrackteile daneben. Mit eigenem Intro, eigener Musik und Klängen aus echten Minecraft-Sounds.
-- Event **Krakengriff**: Ein Schatten auf dem Deck zeigt, wo der Arm einschlägt. Wer dort steht, nimmt Schaden und fliegt davon. Danach liegt der Arm kurz still: Man kann auf ihm hochlaufen, und Treffer auf den Arm bringen je 5 Gold (höchstens fünfmal).
-- Event **Monsterwelle**: Eine Wand aus Wasser rollt über das Schiff. Sicher ist man an einem der Masten oder unter Deck, alle anderen spült es weg.
-- Vier kleine Wrackteile werden regelmäßig vom Strudel weggerissen und kommen nach ein paar Sekunden wieder.
-- Kommt wie die anderen Special-Arenen zufällig (8 %) und bei Matchball; im Admin-Tool auch direkt spielbar oder nur als Intro.
+**Sechs neue Special-Arenen**
+Jede mit eigenem Intro, eigener Musik und Klängen aus echten Minecraft-Sounds. Gekämpft wird auf echten Blöcken mit den normalen Texturen. Sie kommen wie bisher zufällig (8 % je Runde) und sicher bei Matchball. Im Admin-Tool: Linksklick = nächste Arena, Rechtsklick = Intro ansehen.
 
-**Seit der ersten Vorschau (beta2)**
-- Das Schiff besteht im Kampf nur noch aus echten Minecraft-Blöcken mit den normalen Texturen, wie bei den anderen Special-Arenen. Auch im Intro trägt es jetzt die normalen, scharfen Texturen ohne gelben Lichtschein; ebenso Segel, Masten, Taue und Wrackteile.
-- Krakensturm steht jetzt im Admin-Tool bei den Special-Arenen (Linksklick: nächste Arena, Rechtsklick: Intro ansehen). Dort war nur Platz für fünf.
+**Krakensturm** – ein Riesenkrake hält ein zerbrochenes Kriegsschiff über einem Strudel fest
+- *Krakengriff*: Der Schatten auf dem Deck zeigt, wo der Arm einschlägt. Danach kann man auf dem Arm hochlaufen, Treffer darauf bringen je 5 Gold (höchstens fünfmal).
+- *Monsterwelle*: Eine Wand aus Wasser rollt über das Schiff. Sicher ist man an einem der Masten oder unter Deck.
+- Vier kleine Wrackteile reißt der Strudel immer wieder weg.
+
+**Phönixhorst** – ein Nest mitten im Lavakrater, darüber der Phönix
+- *Feuersturz*: Ein Streifen in der Mitte glüht auf, dann rast der Phönix hindurch. Die heiße Luft daneben trägt euch nach oben.
+- *Wiedergeburt*: Wer als Erster fällt, steht einmal je Runde brennend wieder aus der Asche auf.
+- Die Lava hebt und senkt sich und verschluckt dabei Nestrand und Brücken.
+
+**Kippstadt** – über euch hängt eine zweite Stadt kopfüber
+- *Kippen*: Die Schwerkraft dreht sich um, alle fallen auf den Platz der oberen Stadt und später wieder zurück.
+- *Letzte Bahn*: Eine Straßenbahn rast über den Platz. Weg vom Gleis oder im richtigen Moment aufspringen.
+- Am Ende klappen statt des Feuerrings die Straßen am Rand hoch.
+
+**Albtraum-Jahrmarkt** – Karussell, Achterbahn, Buden und ein riesiges Clownsgesicht
+- *Das Glücksrad*: Ein Feld gilt für alle. Herz heilt, Gold gibt 40 Gold, Schuh macht schnell, Feder gibt einen Doppelsprung, Kürbis setzt Kürbisse auf, Totenkopf verdoppelt den Schaden.
+- *Entgleist*: Der Achterbahnzug rast über den Platz. Ausweichen oder oben aufspringen.
+- Die Buden gehen reihum aus. Wer im Dunkeln stehen bleibt, nimmt Schaden. Das Pferdekarussell nimmt euch mit.
+
+**Weltenbaum** – ihr kämpft auf einer Baumscheibe hoch in der Krone
+- *Jahreszeitenwechsel*: Frühling heilt, Sommer macht schnell, Herbstwind schiebt, im Winter wird der Boden glatt.
+- *Wurzelgriff*: Wurzeln brechen aus dem Boden, werfen hoch und bleiben als Bögen zum Klettern stehen.
+- Der Rand verdorrt Stück für Stück und bricht ab, die Fläche wird immer kleiner.
+
+**Neonfall** – eine Landeplattform mitten in der Neon-Megacity, bewacht vom Samurai-Titan ONI-9
+- *Klingenschnitt*: Erst eine rote Linie, dann zerteilt der Titan die Plattform. Der Spalt bleibt einige Sekunden offen.
+- *Systemabsturz*: Die ganze Stadt wird zur blau-pinken Gitterwelt, ihr springt viel höher und alle sind sichtbar. Raus aus den roten Feldern!
+- *Verfolgungsjagd*: Ein Geldtransporter verliert sechs Goldkisten zu je 40 Gold, ein Hubschrauber schießt in seinen Scheinwerferkreis.
+- Die Lichtstege links und rechts schalten sich Feld für Feld ab. Rot heißt: gleich weg.
+
+**Technik**
+- Das Resource Pack wird verlustfrei kleiner gepackt.
 
 # MutationsArena – Patch Notes 1.4.1
 
