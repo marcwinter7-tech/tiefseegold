@@ -1,0 +1,4 @@
+// node orb.js "az,el,r;…" [event@k] : Drehansicht aus mehreren Winkeln
+const fs=require('fs');let s=fs.readFileSync(__dirname+'/shot.js','utf8');const [,,vs,ev='-',id='neonfall']=process.argv;
+s=s.replace(/for\(const t of ts\.split.*\n/,`let i=0;for(const q of ${JSON.stringify(vs)}.split(';')){const [az,el,r,x,y,z]=q.split(',').map(Number);const ev=${JSON.stringify(ev)};await p.evaluate(([az,el,r,x,y,z,ev])=>{const s=SCENES[0];s.orbit={c:[x||0,y||7,z||-10],az:[-9,9],el:[-1.4,1.5],r:[5,300]};const [a,b]=ev.split('@');const of=s.events.map(e=>e.cam);if(b)s.events.forEach(e=>delete e.cam);const o=dev.orb;const f=dev.freeze;b?f(s.id,99,60+ +b,a,+b):f(s.id,99,119);o.az=az;o.el=el;o.r=r;o.k=1;o.from=null;dev.redraw();s.events.forEach((e,i)=>e.cam=of[i])},[az,el,r,x,y,z,ev]);await p.screenshot({path:__dirname+'/o_'+(i++)+'.jpg',type:'jpeg',quality:85})}\n`);
+process.argv.splice(2,process.argv.length-2,id,'99','960','540');module.paths.unshift(__dirname);eval(s);

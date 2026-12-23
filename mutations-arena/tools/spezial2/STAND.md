@@ -8,7 +8,15 @@ Bewegungsspuren (`<id>.film`) und begehbare Blöcke (`<id>.bin`). `tools/pack-bu
 | krakensturm | fertig (Vorlage für die anderen) |
 | kippstadt, phoenixhorst, albtraum-jahrmarkt, weltenbaum | Klänge fertig im Pack; es fehlen `karten/<id>.js`, Zeile in `SpecialDesign`, Ereignisse (`FilmEvent`), Dauerregel (`MapRule`), Symbole in `eventart.py`, `ArenaEvent.META`, `ArenaEffects` |
 
-Pausiert auf Wunsch; Reihenfolge danach frei.
+## Auftrag für die Nacht (23.12.)
+
+Reihenfolge und Wünsche des Nutzers; Erledigtes hier abhaken, nach jeder Karte committen und pushen:
+- [ ] **Krakensturm**: Meer im Intro vor dem Strudel sichtbar in Bewegung (Strudel selbst unverändert), Schiff schaukelt mit; Deck voller (richtige Kanonen, Kisten, Fässer, Seile …), Kampffläche frei lassen; gebrochener Mast steht fest auf dem Deck statt auf Slabs; Treppen enden oben und unten sauber. Sonst nichts ändern.
+- [ ] **Phönixhorst**, [ ] **Kippstadt**, [ ] **Albtraum-Jahrmarkt**, [ ] **Weltenbaum** ins Spiel (Entwurf = `arena-<id>.js`, Zeiten in `INGAME-PLAN.md`).
+- [ ] **Neonfall** ins Spiel (Entwurf = `neonfall/`, eigene erweiterte Engine). Gleiches Prinzip, aber das Ereignis Systemabsturz (`hack`) behält den blau-roten Gitter-Look des Entwurfs.
+- [ ] 3 Dateien schicken: Lokaltest-Zip, Server-Zip, resourcepack.zip.
+
+Für alle: begehbare Teile echte Blöcke mit normalen Texturen, im echten Client testen (Intro, beide/alle Ereignisse, Admin-Tool), soll richtig stark aussehen.
 
 Gelernt beim Krakensturm
 - **Wunsch: normale Minecraft-Texturen für alles, worauf man kämpft** (gilt auch für die vier pausierten Karten). Begehbare Teile im Kampf nur als echte Blöcke, keine gebackene Hülle darüber; ihr Modell bekommt `nur: ['intro']`. Modelle mit `natur: 1.05` und `den: 16` backen (Blocktextur ohne Szenenlicht), dazu unsichtbare Lichtblöcke in `SpecialDesign`.

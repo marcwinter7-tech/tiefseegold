@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Special-Arena Neonfall</title>
+<meta name="claude:search" content="Vorschlag für die Cyberpunk-Special-Arena Neonfall im Minecraft-Spielmodus MutationsArena: bewegte 3D-Szene aus Minecraft-Blöcken mit Megacity im Regen, Samurai-Titan, Lichtdrache, Ton, eigenem Intro und drei Events zum Abspielen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Pixelify+Sans:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#080612;--ink:#f3efe6;--dim:#b9b2c4;--a:#ffe14a;--line:#2a2436}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",Figtree,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0;max-width:66ch}
+.pad{padding-inline:max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;padding-block:18px 14px}
+h1{font-size:clamp(30px,4.4vw,46px)}header p{color:var(--dim)}
+#stage{position:relative;height:min(72svh,900px);min-height:340px;background:#000 center/cover;overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage:fullscreen{height:100vh}
+#gl,#tt{position:absolute;inset:0;width:100%;height:100%;display:block}#gl{touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}#tt{pointer-events:none}
+.bar{position:absolute;left:0;right:0;height:9%;background:#000;transform:scaleY(0);transition:transform .7s;pointer-events:none}.bar.t{top:0;transform-origin:top}.bar.b{bottom:0;transform-origin:bottom}.play .bar{transform:none}
+#wait{position:absolute;inset:0;display:grid;place-items:center;background:#07060bcc;font:600 24px "Pixelify Sans",sans-serif;transition:opacity .4s;pointer-events:none}#wait.off{opacity:0}
+.ctl{flex-wrap:wrap;justify-content:flex-end;position:absolute;left:12px;pointer-events:none;right:max(1.4vw,12px);bottom:calc(9% + 12px);display:flex;gap:8px}
+button{font:600 16px/1 Figtree,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--a);color:#120c08;cursor:pointer}
+#evs{display:contents}#evs [aria-pressed=true]{background:var(--ink);color:#120c08}
+.ctl button{pointer-events:auto}button.q{background:#0d0a14d9;color:var(--ink)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#000;padding-block:4px}
+#tabs button{position:relative;height:clamp(64px,8.4vw,118px);padding:0;border-radius:0;background:#222 center/cover;overflow:hidden}
+#tabs span{position:absolute;inset:auto 0 0;padding:22px 8px 8px;text-align:left;color:#fff;font:600 clamp(13px,1.35vw,19px)/1.1 "Pixelify Sans",sans-serif;background:linear-gradient(#0000,#000c)}
+#tabs [aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--c)}#tabs [aria-pressed=false]{filter:brightness(.62)}
+section.arena{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);border-top:1px solid var(--line)}
+section.arena:nth-child(even) .pics{order:2}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;gap:4px;background:#000}.pic{grid-column:1/-1;background:center/cover;min-height:clamp(230px,34vw,480px)}
+.shot{position:relative;aspect-ratio:16/9;height:auto;padding:0;border-radius:0;background:#222 center/cover;overflow:hidden}.shot span{position:absolute;inset:auto 0 0;padding:26px 12px 11px;text-align:left;color:#fff;font:600 16px/1.2 Figtree,sans-serif;background:linear-gradient(#0000,#000d)}.shot:hover span{color:var(--c)}
+.txt{padding:clamp(24px,3.6vw,56px) max(4vw,16px);display:grid;gap:18px;align-content:center;background:var(--t)}
+.txt h2{font-size:clamp(30px,3.4vw,46px);color:var(--c)}.txt h3{font:600 17px/1.3 Figtree,sans-serif;margin-bottom:3px}.txt div p{color:#ddd6e4}
+.txt button{background:var(--c);justify-self:start}
+.rules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);padding-block:clamp(36px,6vw,88px);background:#e9b949;color:#1b1206;align-items:center}
+.rules h2{font-size:clamp(32px,4.2vw,52px);margin-bottom:16px}.rules ul{margin:18px 0 0;padding-left:20px;display:grid;gap:9px;max-width:60ch}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(4px,.7vw,9px)}#grid i{aspect-ratio:1;background:#c99a30}#grid i.s{background:#1b1206}
+.rules figure{margin:0}.rules figcaption{margin-top:12px;font-weight:600}
+@media(max-width:760px){section.arena,.rules{grid-template-columns:minmax(0,1fr)}section.arena:nth-child(even) .pics{order:0}.pic{min-height:56vw}#stage{height:62svh}#tabs{grid-template-columns:repeat(5,42vw);overflow-x:auto}#tabs button{height:92px}#tabs span{font-size:16px}.ctl{gap:6px}.ctl button{padding:0 12px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#tabs[hidden]{display:none}.pics{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:760px){.pics{grid-template-columns:minmax(0,1fr)}.ctl{gap:6px}#stage{height:72svh}}
+</style></head><body>
+<header class="pad"><h1>Special-Arena Neonfall</h1><p>Mit Intro, Ton und drei Events zum Abspielen. Ziehen zum Umschauen.</p></header>
+<div id="stage"><canvas id="gl" aria-label="Bewegte 3D-Ansicht der gewählten Arena"></canvas><canvas id="tt" aria-hidden="true"></canvas><div class="bar t"></div><div class="bar b"></div><div id="wait">Arena wird gebaut …</div><div class="ctl"><span id="evs"></span><button id="snd" class="q" hidden>Ton an</button><button id="play">Intro abspielen</button><button id="full" class="q">Vollbild</button></div></div>
+<nav id="tabs" hidden></nav>
+<main id="list"></main>
+<script src="tex.js"></script><script src="titles.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="engine.js"></script><script src="base.js"></script><script src="schilder.js"></script><script src="stadt.js"></script><script src="arena-neonfall.js"></script><script src="sound.js"></script><script src="app.js"></script>
+</body></html>
