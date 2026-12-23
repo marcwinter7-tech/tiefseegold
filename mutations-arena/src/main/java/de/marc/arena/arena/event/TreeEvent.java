@@ -142,7 +142,7 @@ public final class TreeEvent {
             // Durchbruch: erst an den Enden, dann läuft der Bogen zusammen
             for (int i = 0; i < 4; i++) for (int e = 0; e < 5; e++) if (now(t, 2 + i * .13 + e * .15)) burst(i, e);
             // steht der Bogen, wird er aus echten Blöcken gebaut (das Bild zeigt genau dieselben)
-            if (now(t, 3.35)) wait.addAll(load());
+            if (now(t, 3.35)) { wait.addAll(load()); for (Player p : fighters()) lift(p); }
             if (k >= 3.35 && k < 8.6 && !wait.isEmpty() && t % 2 == 0) {
                 List<org.bukkit.util.BoundingBox> who = new ArrayList<>();
                 for (Player p : fighters()) who.add(p.getBoundingBox());
@@ -175,6 +175,24 @@ public final class TreeEvent {
                 p.setFallDistance(0);
                 p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 70, 0, false, false));
             }
+        }
+
+        /** Wer genau dort steht, wo die Wurzel wächst, wird von ihr hochgehoben, statt darin eingemauert zu werden. */
+        private void lift(Player p) {
+            org.bukkit.util.BoundingBox me = p.getBoundingBox().expand(.6, 0, .6);
+            Vector v = rel(p);
+            int px = (int) Math.floor(v.getX()), pz = (int) Math.floor(v.getZ()), top = -99;
+            boolean in = false;
+            for (Bit b : wait) {
+                if (!b.d.getMaterial().isSolid()) continue;
+                in |= me.overlaps(org.bukkit.util.BoundingBox.of(arena.relBlock(b.x, b.y, b.z)));
+                if (Math.abs(b.x - px) <= 1 && Math.abs(b.z - pz) <= 1) top = Math.max(top, b.y);
+            }
+            if (!in || top < v.getY()) return;
+            Location l = p.getLocation();
+            l.setY(arena.rel(0, top + 1.1, 0).getY());
+            p.teleport(l);
+            p.setFallDistance(0);
         }
 
         private void clear() { for (Block b : stand) arena.restoreTemp(b); stand.clear(); wait.clear(); }

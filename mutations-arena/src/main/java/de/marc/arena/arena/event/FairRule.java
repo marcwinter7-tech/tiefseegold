@@ -102,7 +102,8 @@ final class FairRule implements MapRule {
             Input i = p.getCurrentInput();
             if (i.isForward() || i.isBackward() || i.isLeft() || i.isRight() || i.isJump() || i.isSneak()) continue;
             // gleiche Drehrichtung wie die Kulisse, ein wenig nach innen, damit man nicht hinausgetragen wird
-            double v = SPIN * r / 20;
+            // 1,83: Bodenreibung, die der Server vor dem Senden abzieht (gemessen)
+            double v = SPIN * r / 20 * 1.83;
             p.setVelocity(new Vector(-z / r * v - x / r * v * .04, p.getVelocity().getY(), x / r * v - z / r * v * .04));
         }
     }
