@@ -16,6 +16,7 @@ public interface MapRule {
             case "krakensturm" -> new KrakenRule(a);
             case "weltenbaum" -> new TreeRule(a);
             case "phoenixhorst" -> new PhoenixRule(a);
+            case "neonfall" -> new NeonRule(a);
             default -> null;
         };
     }

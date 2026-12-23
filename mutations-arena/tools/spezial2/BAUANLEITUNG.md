@@ -40,3 +40,11 @@ S=/tmp/claude-0/s/882507340786/scratchpad
 - **Albtraum-Jahrmarkt** Intro 14,6 s (Kette bis 3,1; Birne 3,7; Lichterwellen 4,3/4,7/5,1/5,5; Absturz 5,9; Looping 7,5–9,05; Maul 9,15; Schlag 10,7; Titel 10,85). `glueckrad` 12,4 s (dreht 2,7–7,4, Feder 7,4/8,35, sinkt 10,4). `geisterbahn` 11,6 s (entgleist 2,55, Aufprall 3,2, Reiter 4,7, Rampe 5,9, Maul 7,55, Konfetti 8,2). Runde 29 s = Schleife; Buden werden alle 7 s dunkel und tun dann weh.
 - **Weltenbaum** Intro 13 s (Samen 2,15; Wachsen 3,0–6,75; Krone 6,92; Titel 7,3). `jahreszeiten` 12 s (0,95/3,5/6,0/8,5, zurück 10,9). `wurzeln` 11 s (Risse 0,3, Durchbruch 2,0, Bogen 3,9, Rückzug 8,7). Rand: äußere Äste brechen.
 Was Ereignisse genau tun, steht im Entwurf (`desc`/Texte in `arena-<id>.js` und `events`).
+
+## Neonfall (eigener Motor)
+
+Neonfall hat einen eigenen Entwurf unter `tools/spezial2/neonfall/` (engine, stadt, schilder, titles). `film.js` lädt diesen Ordner,
+sobald `<id>/engine.js` existiert, und danach `neon.js`: Häuser mit Sichtprüfung, Schilder (`f` 3/4 werden gespiegelt gebacken),
+Gitterwelt für den Systemabsturz. `kopf.wechsel.<ereignis> = [ab, bis, Himmelsname, Teile die bleiben]` tauscht im Plugin
+(`SpecialScene.swapped`) Himmel und Umgebung. `stufen` am Modell/Himmel rundet Farben (kleinere PNGs).
+`zip_pack.py` rechnet PNGs verlustfrei klein (pyoxipng, rund 8 % des Pakets).

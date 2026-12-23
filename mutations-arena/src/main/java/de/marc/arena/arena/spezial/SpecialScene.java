@@ -261,7 +261,7 @@ public final class SpecialScene {
         Display d = spawnItem(l, tex);
         d.setTransformation(new Transformation(pos, rot, scale, new Quaternionf(HALF)));
         all.add(d);
-        if (film != null) skies.add(new Sky((ItemDisplay) d, tex, pos, rot, scale));
+        if (film != null) skies.add(new Sky(d, pos, rot, scale, tex));
         if (intro) riders.add(d);
     }
 
@@ -608,11 +608,12 @@ public final class SpecialScene {
         Film.Track track;
         int light = -1, wait, last = -1;
         boolean hidden = true, kick;
+        int gone;
         final Vector3f pos = new Vector3f(1e9f), scale = new Vector3f();
         final Quaternionf rot = new Quaternionf();
     }
 
-    private record Sky(ItemDisplay d, String tex, Vector3f pos, Quaternionf rot, Vector3f scale) {}
+    private record Sky(Display d, Vector3f pos, Quaternionf rot, Vector3f scale, String tex) {}
 
     private final List<Shot> film_ = new ArrayList<>();
     private final List<Sky> skies = new ArrayList<>();
@@ -657,6 +658,25 @@ public final class SpecialScene {
         return new double[0][];
     }
 
+    private boolean other;
+    private String swapName = "";
+    private Set<String> swapKeep = Set.of();
+
+    /** Andere Welt während eines Ereignisses (Kopf „wechsel“: [ab, bis, Himmel, Teile die bleiben]): Himmel tauschen, Teile ohne eigene Spur ausblenden. */
+    private boolean swapped(String event, int now) {
+        if (!film.head.has("wechsel") || !film.head.getAsJsonObject("wechsel").has(event)) return false;
+        var w = film.head.getAsJsonObject("wechsel").getAsJsonArray(event);
+        if (now < w.get(0).getAsDouble() * 20 || now >= w.get(1).getAsDouble() * 20) return false;
+        if (swapKeep.isEmpty()) { swapName = w.get(2).getAsString(); Set<String> s = new HashSet<>(); w.get(3).getAsJsonArray().forEach(e -> s.add(e.getAsString())); swapKeep = s; }
+        return true;
+    }
+
+    /** Das n-te Teil mit diesem Modell für einige Ticks ausblenden (z. B. eingesammelte Kiste). */
+    public void hide(String model, int n, int ticks) {
+        if (film == null) return;
+        for (int i = 0; i < film_.size(); i++) if (film.parts[i][0].name().equals(film.key + "_" + model) && n-- == 0) film_.get(i).gone = tick + ticks;
+    }
+
     /** Ereignis vorzeitig beenden. */
     public void calm() { if (!intro) section = "ruhe"; }
 
@@ -668,8 +688,11 @@ public final class SpecialScene {
         Film.Section calm = film.sections.get("ruhe"), cur = film.sections.get(section);
         if (!intro && cur != calm && now >= cur.ticks()) { cur = calm; section = "ruhe"; }
         int rest = Math.floorMod(tick - calmAt, calm.ticks());
+        boolean swap = !intro && cur != calm && swapped(section, now);
+        if (swap != other) { other = swap; String p = film.key + "_himmel_"; for (Sky k : skies) ((ItemDisplay) k.d).setItemStack(item(swap ? p + swapName + k.tex.substring(p.length()) : k.tex)); }
         for (int i = 0; i < film_.size(); i++) {
             Film.Track t = cur.tracks()[i];
+            if (film_.get(i).gone > tick || swap && t == null && !swapKeep.contains(film.parts[i][0].name())) { shot(film_.get(i), null, 0, i); continue; }
             int c = cur == calm ? rest : now;
             if (t == null && !intro) { t = calm.tracks()[i]; c = rest; }
             if (film.onTop[i] && !intro && cur != calm && t != calm.tracks()[i]) { onTop(film_.get(i), t, now, calm.tracks()[i], rest, i); continue; }
@@ -677,7 +700,7 @@ public final class SpecialScene {
         }
         int l = film.skyLight(section, cur == calm ? rest : now);
         String sn = film.skyName(section, cur == calm ? rest : now);
-        if (!sn.equals(skyName)) { skyName = sn; for (Sky k : skies) k.d.setItemStack(item(k.tex.replace("_himmel_", "_himmel_" + sn))); }
+        if (!sn.equals(skyName)) { skyName = sn; for (Sky k : skies) ((ItemDisplay) k.d).setItemStack(item(k.tex.replace("_himmel_", "_himmel_" + sn))); }
         if (l != skyLevel) { skyLevel = l; for (Sky k : skies) k.d.setBrightness(new Display.Brightness(l, 0)); }
         if (intro) {
             double[] v = film.camera(now + 4);
@@ -777,6 +800,7 @@ public final class SpecialScene {
         lands.clear();
         film_.clear();
         skies.clear();
+        other = false;
         shown.clear();
     }
 

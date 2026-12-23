@@ -46,7 +46,9 @@ public final class SpecialDesign extends ArenaDesign {
                 new SpecialDesign("phoenixhorst", "Phönixhorst", "Ein Feuervogel bewacht sein Nest im Lavakrater – die Lava steigt über den Rand",
                         "BLAZE_POWDER", "basalt_deltas", 12600, 44, 19, 90, 7, -3, 12, 11),
                 new SpecialDesign("weltenbaum", "Weltenbaum", "Baumscheibe in der Krone der Welt – der Rand verdorrt und bricht ab",
-                        "CHERRY_SAPLING", "flower_forest", 13000, 33, 13, 11, 9, -3, 12, 10));
+                        "CHERRY_SAPLING", "flower_forest", 13000, 33, 13, 11, 9, -3, 12, 10),
+                new SpecialDesign("neonfall", "Neonfall", "Landeplattform vor dem Samurai-Titan",
+                        "NETHER_STAR", "deep_dark", 18000, 32, 9, 0, 12, -9, 24, 8));
     }
 
     @Override public String id() { return id; }
@@ -88,6 +90,7 @@ public final class SpecialDesign extends ArenaDesign {
         if (id.equals("krakensturm")) shipLight(c);
         if (id.equals("phoenixhorst")) nestLight(c);
         if (id.equals("weltenbaum")) treeLight(c);
+        if (id.equals("neonfall")) neonLight(c);
     }
 
     /** Unsichtbares Licht über der Baumscheibe, am Stamm und an den Seitenästen. */
@@ -115,6 +118,13 @@ public final class SpecialDesign extends ArenaDesign {
         for (int x : new int[]{-29, -21, -6, 2, 16, 24})
             for (int z : new int[]{-10, -4, 4, 10})
                 for (int y = 20; y <= 44; y += 6) glow(c, x, y, z);
+    }
+
+    /** Unsichtbares Licht über der Landeplattform: überall gut zu sehen, unter Dächern etwas dunkler. */
+    private void neonLight(Canvas c) {
+        for (int x = -31; x <= 31; x += 4)
+            for (int z = -25; z <= 25; z += 4)
+                for (int y : new int[]{-5, 1, 6, 11}) if (c.isEmpty(x, y, z)) c.set(x, y, z, "light[level=" + (y < 0 ? 11 : 15) + "]");
     }
 
     private static void glow(Canvas c, int x, int y, int z) {

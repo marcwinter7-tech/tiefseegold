@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_ticker","particle":"mutationsarena:block/spezial/neo_ticker"},"elements":[{"from":[-0.174,0.6221,-15.9],"to":[25.1936,0.6221,-13.8706],"faces":{"up":{"texture":"#t","uv":[15.1,13,0.1,1]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}

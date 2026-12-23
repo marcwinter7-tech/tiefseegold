@@ -1320,5 +1320,45 @@
         "stream": true
       }
     ]
+  },
+  "spezial.neonfall.intro": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/neonfall_intro",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.neonfall.loop": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/neonfall_loop",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.neonfall.klinge": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/neonfall_klinge",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.neonfall.hack": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/neonfall_hack",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.neonfall.jagd": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/neonfall_jagd",
+        "stream": true
+      }
+    ]
   }
 }

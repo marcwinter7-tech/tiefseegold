@@ -101,6 +101,12 @@ EVENTS = [
      'Raus aus dem glühenden Streifen – der Phönix kommt!'),
     ('wiedergeburt', 'Wiedergeburt', 'arena', 'Phönixhorst', '#FFD98A', 'item/feather.png', 'yellow',
      'Der Phönix holt den ersten Gefallenen aus der Asche zurück!'),
+    ('klinge', 'Klingenschnitt', 'arena', 'Neonfall', '#35F2FF', 'item/netherite_sword.png', 'red',
+     'Weg von der roten Linie – ONI-9 zerteilt die Plattform!'),
+    ('hack', 'Systemabsturz', 'arena', 'Neonfall', '#FF2F8E', 'item/ender_eye.png', 'pink',
+     'Alles wird Code: hoch springen, raus aus den roten Feldern!'),
+    ('jagd', 'Verfolgungsjagd', 'arena', 'Neonfall', '#FFE14A', 'item/gold_ingot.png', 'yellow',
+     'Schnapp dir die Goldkisten – raus aus dem Scheinwerfer!'),
 ]
 
 
@@ -130,6 +136,8 @@ SHORT = {
     'monsterwelle': 'An den Mast oder unter Deck!',
     'jahreszeiten': 'Vier Jahreszeiten im Wechsel!', 'wurzeln': 'Weg von den Rissen!',
     'sturzflug': 'Raus aus dem Glutstreifen!', 'wiedergeburt': 'Der Phönix holt einen zurück!',
+    'klinge': 'Weg von der roten Linie!', 'hack': 'Raus aus den roten Feldern!',
+    'jagd': 'Goldkisten schnappen!',
 }
 PANEL_H = {True: 26, False: 15}   # groß (Ankündigung) / klein (läuft)
 

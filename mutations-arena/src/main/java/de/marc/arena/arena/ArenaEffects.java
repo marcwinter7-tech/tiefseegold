@@ -58,6 +58,7 @@ final class ArenaEffects {
             case "blutmond" -> new BloodMoonEvent(s);
             case "meteor" -> new MeteorEvent(s);
             case "schwerelos" -> new ZeroGravityEvent(s);
+            case "klinge", "hack", "jagd" -> de.marc.arena.arena.event.NeonEvent.of(s, id);
             case "griff", "monsterwelle" -> de.marc.arena.arena.event.KrakenEvent.of(s, id);
             case "jahreszeiten", "wurzeln" -> de.marc.arena.arena.event.TreeEvent.of(s, id);
             case "sturzflug", "wiedergeburt" -> de.marc.arena.arena.event.PhoenixEvent.of(s, id);
@@ -178,6 +179,10 @@ final class ArenaEffects {
             case "haende-des-titanen" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.FIREFLY, 4, 16, 0), new ArenaType.Ambient(Particle.SPORE_BLOSSOM_AIR, 3, 16, 0));
                 ev = List.of(s -> new de.marc.arena.arena.event.SpecialEvent(s, "zorn"));
+            }
+            case "neonfall" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.ELECTRIC_SPARK, 2, 22, 0));
+                ev = List.of(s -> de.marc.arena.arena.event.NeonEvent.of(s, "klinge"), s -> de.marc.arena.arena.event.NeonEvent.of(s, "hack"), s -> de.marc.arena.arena.event.NeonEvent.of(s, "jagd"));
             }
             case "krakensturm" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.SPLASH, 6, 18, 0));

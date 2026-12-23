@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/neo_haus_ci","particle":"mutationsarena:block/spezial/neo_haus_ci"},"elements":[{"from":[0.1385,-7.963,-15.9],"to":[12.7169,-7.963,-15.8505],"faces":{"up":{"texture":"#t","uv":[13.5,14.51351,6.96429,14.48649]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}
