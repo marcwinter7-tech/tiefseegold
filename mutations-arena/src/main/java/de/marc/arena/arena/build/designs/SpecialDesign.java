@@ -43,7 +43,7 @@ public final class SpecialDesign extends ArenaDesign {
                         "PRISMARINE_CRYSTALS", "lush_caves", 12300, 26, 13, 0, 12, -3, 14, 4),
                 new SpecialDesign("krakensturm", "Krakensturm", "Ein Riesenkrake hält ein Kriegsschiff über dem Strudel fest",
                         "NAUTILUS_SHELL", "deep_ocean", 18000, 32, 13, 0, 9, -3, 16, 8),
-                new SpecialDesign("neonfall", "Neonfall", "Landeplattform in einer Megacity – ein Samurai-Titan schaut zu",
+                new SpecialDesign("neonfall", "Neonfall", "Landeplattform vor dem Samurai-Titan",
                         "NETHER_STAR", "deep_dark", 18000, 32, 9, 0, 12, -9, 24, 8));
     }
 

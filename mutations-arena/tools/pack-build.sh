@@ -82,7 +82,8 @@ python3 -I tools/pack-src/validate.py "$ASSETS" resourcepack src/main/resources/
 python3 -I tools/pack-src/draft_texts.py docs/MUTATIONEN.md src/main/resources/draft-texts.txt src/main/resources/pack-glyphs.json
 
 # 5) Deterministisch zippen
-python3 -I tools/pack-src/zip_pack.py resourcepack src/main/resources/resourcepack.zip
+OXI="$CACHE/../oxipng"; python3 -I -c "import oxipng" 2>/dev/null || [ -d "$OXI" ] || pip install -q --target "$OXI" pyoxipng >/dev/null 2>&1 || true
+OXIPNG="$OXI" OXI_CACHE="$CACHE/oxi" python3 -I tools/pack-src/zip_pack.py resourcepack src/main/resources/resourcepack.zip
 
 # 6) Vorschau
 if [ "$PREVIEW" = 1 ]; then
