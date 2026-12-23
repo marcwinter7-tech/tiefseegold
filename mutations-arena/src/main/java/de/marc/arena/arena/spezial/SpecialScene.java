@@ -772,7 +772,7 @@ public final class SpecialScene {
         int l = film.skyLight(section, cur == calm ? rest : now);
         String sn = film.skyName(section, cur == calm ? rest : now);
         if (!sn.equals(skyName)) { skyName = sn; for (Sky k : skies) if (!k.dusk) ((ItemDisplay) k.d).setItemStack(item(k.tex.replace("_himmel_", "_himmel_" + sn))); }
-        if (!night && now > (film.evening - 3) * 20 && now % 6 == 0) for (Sky k : skies) if (k.dusk) k.d.setBrightness(new Display.Brightness((int) Math.max(7, 15 - (now / 20.0 - film.evening + 3) * 2.6), 0));
+        if (!night && now > (film.evening - 3) * 20 && now % 6 == 0) for (Sky k : skies) if (k.dusk) k.d.setBrightness(new Display.Brightness((int) Math.max(10, 15 - (now / 20.0 - film.evening + 3) * 1.7), 0));
         if (l != skyLevel) { skyLevel = l; for (Sky k : skies) if (!k.dusk) k.d.setBrightness(new Display.Brightness(l, 0)); }
         if (intro) {
             double[] v = film.camera(now + 4);

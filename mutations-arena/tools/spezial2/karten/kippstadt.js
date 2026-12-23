@@ -31,19 +31,19 @@ module.exports = ({ liste }) => {
   for (let n = 1; n < 7; n++) add('treib' + n, { i: ix('treib' + n), den: 4, quad: 16, ...NATUR }, [{ licht: false, tol: .12 }]);
 
   /* ---- Lose Dinge: im Kampf echte Blöcke, fliegen im Ereignis als Modell ---- */
-  for (let n = 0; n < 5; n++) add('stand' + n, { i: ix('stand' + n), den: 8, quad: 16, ...NATUR }, [{ nur: ['intro', 'kippen'], licht: false, tol: .06 }]);
+  for (let n = 0; n < 5; n++) add('stand' + n, { i: ix('stand' + n), den: 8, quad: 16, ...NATUR }, [{ nur: ['intro', 'kippen'], licht: false, evlicht: 13, tol: .06 }]);
   const kisten = von('kisten').orte, sorten = [...new Set(kisten.filter(p => p[3]).map(p => p[4]))];
-  sorten.forEach((n, j) => { const ks = kisten.map((p, k) => p[3] && p[4] === n ? k : -1).filter(k => k >= 0); add('kiste' + j, { i: ix('kisten'), inst: ks[0], den: 16, ...NATUR }, ks.map(k => ({ k, licht: false, tol: .1, nur: ['intro', k < 46 ? 'kippen' : 'strassenbahn'] }))); });
+  sorten.forEach((n, j) => { const ks = kisten.map((p, k) => p[3] && p[4] === n ? k : -1).filter(k => k >= 0); add('kiste' + j, { i: ix('kisten'), inst: ks[0], den: 16, ...NATUR }, ks.map(k => ({ k, licht: false, evlicht: 13, tol: .1, nur: ['intro', k < 46 ? 'kippen' : 'strassenbahn'] }))); });
 
   /* ---- Kleines: nach Farbe, weniger als im Entwurf, dafür etwas größer ---- */
   const teilchen = (name, netz, n, farbe, wahl, o = {}, p = {}) => { const ks = Array.from({ length: n }, (_, k) => k).filter(wahl); for (const f of new Set(ks.map(farbe))) { const L = ks.filter(k => farbe(k) === f); add(name + f, { i: ix(netz), inst: L[0], den: 2, seiten: false, ...NATUR, ...o }, L.map(k => ({ k, licht: false, tol: .25, ...p }))); } };
   teilchen('taube', 'tauben', 78, k => k % 3 ? 1 : 0, k => k < 27, { den: 8 }, { tol: .12 });
-  teilchen('papier', 'papier', 170, k => k % 9 === 0 ? 0 : k % 5 === 0 ? 1 : k % 7 === 0 ? 2 : 3, k => k < 30, {}, { tol: .4, gross: 1.4 });
+  teilchen('papier', 'papier', 170, k => k % 9 === 0 ? 0 : k % 5 === 0 ? 1 : k % 7 === 0 ? 2 : 3, k => k < 30, {}, { tol: .4, gross: 1.4, frei: [3.5, 0, HGT] });
   teilchen('rauch', 'rauch', 468, () => 0, k => (k / 6 | 0) % 9 === 0 && k % 2 === 0, { den: 4 }, { tol: .35, gross: 1.4 });
-  teilchen('tropfen', 'tropfen', 210, k => k % 4 === 0 ? 0 : k % 3 === 0 ? 1 : 2, k => k < 120 ? k % 4 === 0 : k % 5 === 0, {}, { tol: .3, gross: 1.3 });
-  teilchen('gischt', 'gischt', 90, () => 0, k => k % 4 < 2 && k < 34, {}, { tol: .3, gross: 1.3 });
+  teilchen('tropfen', 'tropfen', 210, k => k % 4 === 0 ? 0 : k % 3 === 0 ? 1 : 2, k => k < 120 ? k % 4 === 0 : k % 5 === 0, {}, { tol: .3, gross: 1.3, frei: [3.5, .35, HGT] });
+  teilchen('gischt', 'gischt', 90, () => 0, k => k % 4 < 2 && k < 34, {}, { tol: .3, gross: 1.3, frei: [3.5, .35, HGT] });
   teilchen('laterne', 'laternen', 60, () => 0, k => k % 3 === 0, { den: 8 }, { tol: .3 });
-  teilchen('staub', 'staub', 150, k => k % 3 ? 1 : 0, k => k % 5 < 2, { pose: [9.2, 9.2, null] }, { nur: ['intro', 'kippen'], tol: .4, gross: 1.5 });
+  teilchen('staub', 'staub', 150, k => k % 3 ? 1 : 0, k => k % 5 < 2, { pose: [9.2, 9.2, null] }, { nur: ['intro', 'kippen'], tol: .4, gross: 1.5, frei: [3.5, .35, HGT] });
 
   /* ---- Echte Blöcke ---- */
   const SEITE = { n: 'south', s: 'north', e: 'west', w: 'east' }, LADEN = { dark_oak_planks: 'dark_oak', birch_planks: 'birch', warped_planks: 'warped', spruce_planks: 'spruce', oxidized_cut_copper: 'waxed_oxidized_copper', oxidized_copper: 'waxed_oxidized_copper', white_concrete: 'pale_oak', red_terracotta: 'mangrove', iron_block: 'iron', polished_blackstone: 'dark_oak' };
@@ -66,5 +66,5 @@ module.exports = ({ liste }) => {
   for (let z = ZA - 1; z <= ZB; z++) for (let q = 0; q < 6; q++) { const zu = z < ZA || z >= ZB; for (const y of [-1, -2]) { extra.push([-31 + q, y, z, zu ? 'stone_bricks' : 'water']); if (zu) extra.push([25 + q, HOCH + y, z, 'stone_bricks']); } extra.push([25 + q, HOCH - 3, z, 'prismarine']); if (zu) extra.push([-31 + q, -3, z, 'prismarine']); }
   /* unsichtbare Wände, wo die Straßen hochklappen und das Modell anfängt */
   for (const h of [0, HOCH]) for (let y = 0; y < 14; y++) { for (let z = ZA; z < ZB; z++) extra.push([-33, h + y, z, 'barrier'], [32, h + y, z, 'barrier']); for (let x = -32; x < 32; x++) extra.push([x, h + y, ZA - 1, 'barrier'], [x, h + y, ZB, 'barrier']); }
-  M.forEach(m => { m.stufen = m.stufen || 26; }); return { key: 'kip', schleife: 66, modelle: M, teile: T, kopf: { hoch: HOCH, hgt: HGT }, himmel: { rad: 124, stufen: 40, pose: FERTIG }, abend: { name: 'a_', rad: 124, stufen: 40, pose: [2, 2, null], bis: 8.5 }, bloecke: { form, liste: L, extra } };
+  M.forEach(m => { m.stufen = m.stufen || 26; }); return { key: 'kip', schleife: 66, modelle: M, teile: T, kopf: { hoch: HOCH, hgt: HGT }, himmel: { rad: 124, stufen: 40, pose: FERTIG }, abend: { name: 'a_', rad: 124, stufen: 40, pose: [2, 2, null], bis: 6.6 }, bloecke: { form, liste: L, extra } };
 };
