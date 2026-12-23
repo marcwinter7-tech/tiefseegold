@@ -60,6 +60,8 @@ final class ArenaEffects {
             case "schwerelos" -> new ZeroGravityEvent(s);
             case "klinge", "hack", "jagd" -> de.marc.arena.arena.event.NeonEvent.of(s, id);
             case "griff", "monsterwelle" -> de.marc.arena.arena.event.KrakenEvent.of(s, id);
+            case "jahreszeiten", "wurzeln" -> de.marc.arena.arena.event.TreeEvent.of(s, id);
+            case "sturzflug", "wiedergeburt" -> de.marc.arena.arena.event.PhoenixEvent.of(s, id);
             case "kippen", "strassenbahn" -> de.marc.arena.arena.event.TiltEvent.of(s, id);
             case "glueckrad", "geisterbahn" -> de.marc.arena.arena.event.FairEvent.of(s, id);
             case "sog", "blasloch", "tunnel", "glockenschlag", "zorn" -> new de.marc.arena.arena.event.SpecialEvent(s, id);
@@ -187,6 +189,15 @@ final class ArenaEffects {
             case "krakensturm" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.SPLASH, 6, 18, 0));
                 ev = List.of(s -> de.marc.arena.arena.event.KrakenEvent.of(s, "griff"), s -> de.marc.arena.arena.event.KrakenEvent.of(s, "monsterwelle"));
+            }
+            case "weltenbaum" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.FIREFLY, 2, 14, 0));
+                ev = List.of(s -> de.marc.arena.arena.event.TreeEvent.of(s, "jahreszeiten"), s -> de.marc.arena.arena.event.TreeEvent.of(s, "wurzeln"));
+            }
+            case "phoenixhorst" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.WHITE_ASH, 3, 16, 0));
+                // die Wiedergeburt löst PhoenixRule beim ersten Gefallenen aus
+                ev = List.of(s -> de.marc.arena.arena.event.PhoenixEvent.of(s, "sturzflug"));
             }
             case "kippstadt" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.WHITE_ASH, 6, 18, 0));

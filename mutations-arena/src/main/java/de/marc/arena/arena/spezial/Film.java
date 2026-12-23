@@ -101,6 +101,8 @@ public final class Film {
     /** Das Intro läuft samt Kamera verkleinert ab: gleiches Bild, aber auch Fernes liegt in Sichtweite. */
     final float mass;
     final Map<String, int[][]> skyLight = new HashMap<>();
+    /** Je Abschnitt: ab Tick → Name des Himmels ("" = der normale). */
+    private final Map<String, java.util.TreeMap<Integer, String>> skyNames = new HashMap<>();
 
     private Film(String id) throws IOException {
         this.id = id;
@@ -147,6 +149,11 @@ public final class Film {
             for (int i = 0; i < l.length; i++) l[i] = new int[]{(int) d[i][0], (int) d[i][1]};
             skyLight.put(e.getKey(), l);
         }
+        if (h.has("wechsel")) for (Map.Entry<String, JsonElement> e : h.getAsJsonObject("wechsel").entrySet()) {
+            java.util.TreeMap<Integer, String> m = new java.util.TreeMap<>();
+            for (JsonElement q : e.getValue().getAsJsonArray()) m.put((int) Math.round(q.getAsJsonArray().get(0).getAsDouble() * 20), q.getAsJsonArray().get(1).getAsString());
+            skyNames.put(e.getKey(), m);
+        }
     }
 
     private static final Map<String, Film> CACHE = new HashMap<>();
@@ -161,6 +168,13 @@ public final class Film {
     }
 
     public static boolean exists(String id) { return Film.class.getResource("/spezial/" + id + ".film") != null; }
+
+    /** Name des Himmels zu dieser Zeit (z. B. eine Jahreszeit). */
+    String skyName(String section, int t) {
+        java.util.TreeMap<Integer, String> m = skyNames.get(section);
+        Map.Entry<Integer, String> e = m == null ? null : m.floorEntry(t);
+        return e == null ? "" : e.getValue();
+    }
 
     int skyLight(String section, int t) {
         int[][] l = skyLight.get(section);

@@ -1,1 +1,1 @@
-{"textures":{"t":"mutationsarena:block/spezial/neo_kiste","particle":"mutationsarena:block/spezial/neo_kiste"},"elements":[{"from":[-4.4228,12.754,7.0544],"to":[20.4228,12.754,31.9],"faces":{"up":{"texture":"#t","uv":[5.66667,5.66667,0.33333,0.33333]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}
+{"parent":"mutationsarena:item/spz_neo_kiste_o","textures":{"t":"mutationsarena:block/spezial/neo_kiste","particle":"mutationsarena:block/spezial/neo_kiste"}}

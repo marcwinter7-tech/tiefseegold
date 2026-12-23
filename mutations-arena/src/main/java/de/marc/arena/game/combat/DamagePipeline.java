@@ -135,6 +135,8 @@ public final class DamagePipeline implements Listener {
             if (isExplosion(e.getCause())) { e.setCancelled(true); return; } // eigene Explosionen schaden nicht
             att = new Attacker(null, att.projectile, false, false, "selbst");
         }
+        var inst = vap.bout() == null ? null : vap.bout().instance();
+        if (inst != null && (inst.shielded(victim) || att.player != null && inst.resting(att.player))) { e.setCancelled(true); return; }
         if (att.player != null) {
             ArenaPlayer aap = match.player(att.player);
             boolean allowed = aap != null && match.context().isEnemy(att.player, victim)
@@ -311,7 +313,7 @@ public final class DamagePipeline implements Listener {
             else vap.addDamageTaken(dealt);
             if (finalDamage >= before) {
                 e.setCancelled(true);
-                boolean saved = match.hooks().lethal(vap, info);
+                boolean saved = match.hooks().lethal(vap, info) || vap.bout() != null && vap.bout().instance() != null && vap.bout().instance().rescue(victimP);
                 if (saved && !victimP.isDead()) {
                     if (victimP.getHealth() < 1 || Math.abs(victimP.getHealth() - before) < 1e-9) victimP.setHealth(Math.max(1, Math.min(1, StatApplier.maxHealth(victimP))));
                     victimP.playHurtAnimation(0);

@@ -1145,6 +1145,7 @@ public final class Match {
                     continue;
                 }
                 if (p.getLocation().getY() < voidY || !p.getWorld().equals(inst.center().getWorld())) {
+                    if (p.getWorld().equals(inst.center().getWorld()) && (inst.shielded(p) || inst.rescue(p))) continue;
                     tracker.eliminate(ap, null, null, "ist ins Nichts gestürzt");
                     continue;
                 }

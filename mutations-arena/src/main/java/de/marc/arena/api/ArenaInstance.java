@@ -63,6 +63,13 @@ public interface ArenaInstance {
     /** Spieler, der während des Intros dazukommt. */
     default void joinIntro(Player p) {}
 
+    /** Tödlicher Schaden: rettet die Arena diesen Spieler (z. B. Wiedergeburt im Phönixhorst)? */
+    default boolean rescue(Player p) { return false; }
+    /** Unverwundbar durch die Arena. */
+    default boolean shielded(Player p) { return false; }
+    /** Gerade aus dem Kampf genommen (liegt in Asche): teilt keinen Schaden aus. */
+    default boolean resting(Player p) { return false; }
+
     /** Ob gerade ein Ereignis-Flag aktiv ist (z. B. "blutmond", "schwerelos"). */
     default boolean hasFlag(String flag) { return false; }
 }

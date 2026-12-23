@@ -632,6 +632,7 @@ public final class SpecialScene {
     private final List<Sky> skies = new ArrayList<>();
     private String section = "ruhe";
     private int sectionAt, calmAt, skyLevel;
+    private String skyName = "";
     private double dim;
     private final Vector3f fp = new Vector3f(), fs = new Vector3f();
     private final Quaternionf fq = new Quaternionf(), skyTurn = new Quaternionf();
@@ -678,6 +679,7 @@ public final class SpecialScene {
         skyLevel = 15;
         dim = 0;
         skyTurn.identity();
+        skyName = "";
         night = !intro || film.evening <= 0;
         for (Film.Model[] m : film.parts) {
             Shot s = new Shot();
@@ -768,6 +770,8 @@ public final class SpecialScene {
             shot(film_.get(i), t, c, i);
         }
         int l = film.skyLight(section, cur == calm ? rest : now);
+        String sn = film.skyName(section, cur == calm ? rest : now);
+        if (!sn.equals(skyName)) { skyName = sn; for (Sky k : skies) if (!k.dusk) ((ItemDisplay) k.d).setItemStack(item(k.tex.replace("_himmel_", "_himmel_" + sn))); }
         if (!night && now > (film.evening - 3) * 20 && now % 6 == 0) for (Sky k : skies) if (k.dusk) k.d.setBrightness(new Display.Brightness((int) Math.max(7, 15 - (now / 20.0 - film.evening + 3) * 2.6), 0));
         if (l != skyLevel) { skyLevel = l; for (Sky k : skies) if (!k.dusk) k.d.setBrightness(new Display.Brightness(l, 0)); }
         if (intro) {

@@ -1,1 +1,1 @@
-{"textures":{"t":"mutationsarena:block/spezial/neo_hieb2","particle":"mutationsarena:block/spezial/neo_hieb2"},"elements":[{"from":[-15.9,-15.9,8],"to":[31.9,31.9,8],"faces":{"south":{"texture":"#t","uv":[0.07692,14.84615,14.84615,0.07692]}}},{"from":[-15.9,-15.9,8],"to":[31.9,31.9,8],"faces":{"north":{"texture":"#t","uv":[14.84615,14.84615,0.07692,0.07692]}}}]}
+{"parent":"mutationsarena:item/spz_neo_hieb0","textures":{"t":"mutationsarena:block/spezial/neo_hieb2","particle":"mutationsarena:block/spezial/neo_hieb2"}}

@@ -43,6 +43,10 @@ public final class SpecialDesign extends ArenaDesign {
                         "PRISMARINE_CRYSTALS", "lush_caves", 12300, 26, 13, 0, 12, -3, 14, 4),
                 new SpecialDesign("krakensturm", "Krakensturm", "Ein Riesenkrake hält ein Kriegsschiff über dem Strudel fest",
                         "NAUTILUS_SHELL", "deep_ocean", 18000, 32, 13, 0, 9, -3, 16, 8),
+                new SpecialDesign("phoenixhorst", "Phönixhorst", "Ein Feuervogel bewacht sein Nest im Lavakrater – die Lava steigt über den Rand",
+                        "BLAZE_POWDER", "basalt_deltas", 12600, 44, 19, 90, 7, -3, 12, 11),
+                new SpecialDesign("weltenbaum", "Weltenbaum", "Baumscheibe in der Krone der Welt – der Rand verdorrt und bricht ab",
+                        "CHERRY_SAPLING", "flower_forest", 13000, 33, 13, 11, 9, -3, 12, 10),
                 new SpecialDesign("neonfall", "Neonfall", "Landeplattform vor dem Samurai-Titan",
                         "NETHER_STAR", "deep_dark", 18000, 32, 9, 0, 12, -9, 24, 8),
                 new SpecialDesign("albtraum-jahrmarkt", "Albtraum-Jahrmarkt", "Ein verlassener Jahrmarkt geht nachts von selbst an – und der Clown schaut zu",
@@ -65,6 +69,7 @@ public final class SpecialDesign extends ArenaDesign {
     @Override public String biome() { return biome; }
     @Override public double ringMin() { return ringMin; }
     @Override public boolean special() { return true; }
+    @Override public int spawnY() { return id.equals("phoenixhorst") || id.equals("weltenbaum") ? 1 : 0; }
     @Override public int baseY() { return 0; }
     @Override public int reach() { return 112; }
 
@@ -87,9 +92,28 @@ public final class SpecialDesign extends ArenaDesign {
         }
         if (id.equals("ereignishorizont") || id.equals("mitternachtsexpress") || id.equals("blutmond-kathedrale")) fill(c);
         if (id.equals("krakensturm")) shipLight(c);
+        if (id.equals("phoenixhorst")) nestLight(c);
+        if (id.equals("weltenbaum")) treeLight(c);
         if (id.equals("neonfall")) neonLight(c);
         if (id.equals("albtraum-jahrmarkt")) fairLight(c);
         if (id.equals("kippstadt")) tiltLight(c);
+    }
+
+    /** Unsichtbares Licht über der Baumscheibe, am Stamm und an den Seitenästen. */
+    private void treeLight(Canvas c) {
+        for (int x = -75; x <= 75; x += 5)
+            for (int z = -80; z <= 40; z += 5)
+                for (int y = -12; y <= 48; y += 6)
+                    if (c.isEmpty(x, y, z)) c.set(x, y, z, "light[level=" + (x * x + z * z < 36 * 36 && y < 12 ? 14 : 13) + "]");
+    }
+
+    /** Unsichtbares Licht im Nest, an den Brücken und an den Basaltnadeln. */
+    private void nestLight(Canvas c) {
+        for (int x = -65; x <= 65; x += 5)
+            for (int z = -65; z <= 65; z += 5) {
+                if (x * x + z * z > 66 * 66) continue;
+                for (int y : new int[]{-3, 3, 9, 15}) if (c.isEmpty(x, y, z)) c.set(x, y, z, "light[level=" + (x * x + z * z < 34 * 34 ? 14 : 12) + "]");
+            }
     }
 
     /** Unsichtbares Licht um das Schiff: auf den Decks, am Rumpf und an den Masten. */

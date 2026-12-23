@@ -1,1 +1,1 @@
-{"textures":{"t":"mutationsarena:block/spezial/neo_strahl1","particle":"mutationsarena:block/spezial/neo_strahl1"},"elements":[{"from":[6.7131,8,8],"to":[9.2869,31.9,8],"faces":{"south":{"texture":"#t","uv":[0.33333,13,5.66667,0.2]}}},{"from":[6.7131,8,8],"to":[9.2869,31.9,8],"faces":{"north":{"texture":"#t","uv":[5.66667,13,0.33333,0.2]}}}]}
+{"parent":"mutationsarena:item/spz_neo_strahl0","textures":{"t":"mutationsarena:block/spezial/neo_strahl1","particle":"mutationsarena:block/spezial/neo_strahl1"}}
