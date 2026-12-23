@@ -199,7 +199,7 @@ public final class HudView {
         Bout bout = ap.bout();
         if (match.phase() == Phase.COMBAT && bout != null && bout.instance() != null && !bout.ended()) {
             try {
-                if (!bout.instance().insideRing(p.getLocation())) return Text.mm("<#FF6B3B>🔥 DU STEHST IM FEUERRING! <gray>Zurück in die Mitte!");
+                if (!bout.instance().insideRing(p.getLocation())) return Text.mm(bout.instance().ringWarning());
             } catch (Exception ignored) {}
         }
         List<String> parts = new ArrayList<>();

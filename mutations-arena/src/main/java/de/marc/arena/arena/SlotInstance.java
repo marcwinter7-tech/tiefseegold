@@ -363,6 +363,11 @@ public final class SlotInstance implements ArenaInstance {
         if (age % 20 == 0) burnOutside(r);
     }
 
+    /** Hinweis für alle, die außerhalb des Kampfplatzes stehen (MiniMessage). */
+    @Override public String ringWarning() {
+        return fold() ? "<#FFB45C>⚠ HIER KLAPPT DIE STRASSE HOCH! <gray>Zurück auf den Platz!" : edge() ? "<#FF6B3B>⚠ HIER BRICHT ALLES WEG! <gray>Zurück in die Mitte!" : "<#FF6B3B>🔥 DU STEHST IM FEUERRING! <gray>Zurück in die Mitte!";
+    }
+
     private boolean fold() { return scene != null && scene.foldingEdge(); }
     private boolean edge() { return scene != null && scene.crumblingEdge(); }
 

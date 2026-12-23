@@ -67,6 +67,6 @@ module.exports = ({ liste }) => {
   const extra = []; for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) if (Math.hypot(x, z) < 2.7) for (let y = 1; y <= 10; y++) extra.push([x, y, z, 'barrier']);
   von('kisten').orte.forEach((p, i) => extra.push([...p.slice(0, 3).map(Math.floor), i % 3 === 1 ? 'hay_block' : 'barrel[facing=up]']));
   const BUDEN = [[2, 0, 25], [-9, -2, 35], [25, 0, 5], [25, 0, -7], [22, 0, -19], [-26, 0, -3], [-23, 0, -16], [-11, 0, 24]];
-  return { key: 'jah', schleife: 58, varianten: { glueckrad: [0, 2, 3, 4, 5], geisterbahn: ZUG.map(i => ({ name: i, t0: 20 + i })) }, modelle: M, teile: T, himmel: { rad: 124, pose: FERTIG, mit: [ix('fern')] },
+  return { key: 'jah', schleife: 58, varianten: { glueckrad: [0, 2, 3, 4, 5], geisterbahn: ZUG.map(i => ({ name: i, t0: 20 + i })) }, modelle: M, teile: T, himmel: { rad: 124, stufen: 40, pose: FERTIG, mit: [ix('fern')] },
     bloecke: { eigen, liste: [{ i: ix('haupt') }, { i: ix('tuer0'), um: [-1, -1, -14] }, { i: ix('tuer1'), um: [12, -1, -14] }, { i: ix('lukas'), um: [-17, 0, -24] }, ...BUDEN.map((um, i) => ({ i: ix('bude' + i), um }))], extra } };
 };
