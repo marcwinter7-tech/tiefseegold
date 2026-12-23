@@ -443,6 +443,7 @@ public class ArenaManager implements ArenaService {
                 if (previous != null && previous.length > 0) placer.submit(new BlockPlacer.Job(world, ox, slotY[slot], 0, previous, null, () -> {}));
                 previous = null;
             }
+            if (type.id().equals("kippstadt") && !swept[slot]) { swept[slot] = true; previous = leftovers(ox, oy, previous); }
             placer.submit(new BlockPlacer.Job(world, ox, oy, 0, previous, b, () -> {
                 slotKeys[slot] = b.keys;
                 slotY[slot] = oy;
@@ -456,6 +457,26 @@ public class ArenaManager implements ArenaService {
             };
             if (type.special()) loadWide(slot, type.design().reach(), type.id().equals("himmelswal") || de.marc.arena.arena.spezial.Film.exists(type.id()), place); else place.run();
         }));
+    }
+
+    /** Slots, über denen schon nach Resten gesucht wurde. */
+    private final boolean[] swept = new boolean[4];
+
+    /** Reste normaler Arenen (z. B. nach einem Absturz beim Bauen) dort, wo die obere Stadt hinkommt; sonst liegen sie im Weg. */
+    private long[] leftovers(int ox, int oy, long[] known) {
+        java.util.stream.LongStream.Builder out = java.util.stream.LongStream.builder();
+        if (known != null) for (long k : known) out.add(k);
+        for (int cx = (ox - 72) >> 4; cx <= (ox + 72) >> 4; cx++)
+            for (int cz = -72 >> 4; cz <= 72 >> 4; cz++) {
+                if (!world.isChunkLoaded(cx, cz)) continue;
+                org.bukkit.ChunkSnapshot c = world.getChunkAt(cx, cz).getChunkSnapshot(false, false, false);
+                for (int sec = (oy + 64) >> 4; sec <= (oy + 200) >> 4; sec++) {
+                    if (c.isSectionEmpty(sec - (world.getMinHeight() >> 4))) continue;
+                    for (int y = sec << 4; y < (sec + 1) << 4; y++) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++)
+                        if (!c.getBlockType(x, y, z).isAir()) out.add(de.marc.arena.arena.build.Canvas.key((cx << 4) + x - ox, y - oy, (cz << 4) + z));
+                }
+            }
+        return out.build().toArray();
     }
 
     @Override public @Nullable ArenaInstance instance(int slot) { return slot < 0 || slot > 3 ? null : instances[slot]; }

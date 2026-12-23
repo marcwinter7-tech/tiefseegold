@@ -8,13 +8,14 @@ Bewegungsspuren (`<id>.film`) und begehbare Blöcke (`<id>.bin`). `tools/pack-bu
 | krakensturm | fertig (Vorlage für die anderen) |
 | phoenixhorst | fertig. Nest bis Radius 62 = echte Blöcke, Vogel = 63 starre Federgruppen (`verbund`), Lavasee = Vanilla-Lava mit treibender Kruste; Pegel in `karten/phoenixhorst.js` und `PhoenixRule` gleich halten. Intro kalt/warm = zwei Modellsätze (`licht: 'kachel'`). Wiedergeburt läuft über `MapRule.rescue`. |
 | albtraum-jahrmarkt | fertig: Glücksrad (sechs Felder), entgleister Zug, dunkle Buden, Karussell nimmt mit |
-| kippstadt, weltenbaum | in Arbeit |
+| kippstadt | fertig: Kippen auf die zweite Bühne und zurück, letzte Straßenbahn, Randstraßen klappen hoch |
+| weltenbaum | in Arbeit |
 
 ## Auftrag für die Nacht (23.12.)
 
 Reihenfolge und Wünsche des Nutzers; Erledigtes hier abhaken, nach jeder Karte committen und pushen:
 - [x] **Krakensturm**: Meer im Intro vor dem Strudel sichtbar in Bewegung (Strudel selbst unverändert), Schiff schaukelt mit; Deck voller (richtige Kanonen, Kisten, Fässer, Seile …), Kampffläche frei lassen; gebrochener Mast steht fest auf dem Deck statt auf Slabs; Treppen enden oben und unten sauber. Sonst nichts ändern.
-- [x] **Phönixhorst**, [ ] **Kippstadt**, [x] **Albtraum-Jahrmarkt**, [ ] **Weltenbaum** ins Spiel (Entwurf = `arena-<id>.js`, Zeiten in `INGAME-PLAN.md`).
+- [x] **Phönixhorst**, [x] **Kippstadt**, [x] **Albtraum-Jahrmarkt**, [ ] **Weltenbaum** ins Spiel (Entwurf = `arena-<id>.js`, Zeiten in `INGAME-PLAN.md`).
 - [x] **Neonfall** ins Spiel (Entwurf = `neonfall/`, eigene erweiterte Engine). Gleiches Prinzip, aber das Ereignis Systemabsturz (`hack`) behält den blau-roten Gitter-Look des Entwurfs.
 - [ ] 3 Dateien schicken: Lokaltest-Zip, Server-Zip, resourcepack.zip.
 
@@ -34,3 +35,8 @@ Albtraum-Jahrmarkt
 - Schleife 58 s (zwei Runden des Zugs), alle Drehungen sind Vielfache davon. `varianten` in `karten/*.js` = Spielarten eines Ereignisses (Feld des Glücksrads; 28 Startstellen des Zugs, damit er ohne Sprung aus seiner laufenden Runde entgleist), gespeichert werden nur abweichende Teile.
 - Türklappe und Kisten sind echte Blöcke und werden nur im Ereignis gegen das Modell getauscht (`FairEvent.Swap`, setzt am Ende niemanden in einen Block). Wagen-Orte liest der Server aus dem Film (`SpecialScene.spot`).
 - Dunkle Bude: gleiche Formel in Entwurf (`mod(t/7.25 - i, 8)`) und `FairRule`; Reihenfolge und Orte der Buden stehen in beiden.
+
+Kippstadt
+- Die obere Stadt steht als echte Blöcke noch einmal aufrecht bei y=115 (`HOCH`); beim Kippen wechseln Modelle, Himmel und Spieler im Lichtblitz dorthin (`SpecialScene.flip`/`over`, Kopffelder `buehne`, `hoch`, `hgt`). Modelle für die gedrehte Bühne werden extra gebacken (`kopfueber: 1`), weil Item-Licht Flächen nach unten abdunkelt.
+- Normale Arenen stehen bei y=100 im selben Slot: Reste davon (Absturz beim Bauen) räumt `ArenaManager.leftovers` vor dem ersten Bau weg.
+- `abend` in der Karte = zweiter Himmel nur fürs Intro bis zur genannten Sekunde.
