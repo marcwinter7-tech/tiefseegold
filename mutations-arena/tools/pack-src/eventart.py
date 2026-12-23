@@ -89,6 +89,10 @@ EVENTS = [
      'Im Mondlicht: mehr Schaden, aber auch mehr einstecken'),
     ('zorn', 'Zorn des Titanen', 'arena', 'Hände des Titanen', '#86ECC9', 'item/prismarine_crystals.png', 'green',
      'Sein Blick markiert den Boden – raus aus dem Kreis!'),
+    ('griff', 'Krakengriff', 'arena', 'Krakensturm', '#5FE0E6', 'item/ink_sac.png', 'blue',
+     'Raus aus dem Schatten – der Arm schlägt ein!'),
+    ('monsterwelle', 'Monsterwelle', 'arena', 'Krakensturm', '#8FD8FF', 'item/nautilus_shell.png', 'blue',
+     'An den Mast oder unter Deck, sonst spült es euch weg!'),
 ]
 
 
@@ -114,7 +118,8 @@ SHORT = {
     'baerenfalle': 'Raus aus den Kreisen!', 'giftgas': 'Rettet euch in die Mitte!',
     'sog': 'Zieht zum Loch, hohe Sprünge!', 'blasloch': 'Übers Blasloch: hoch hinaus!',
     'tunnel': 'Schleichen! Der Balken kommt!', 'glockenschlag': 'Im Licht: mehr Schaden!',
-    'zorn': 'Raus aus dem Kreis!',
+    'zorn': 'Raus aus dem Kreis!', 'griff': 'Raus aus dem Schatten!',
+    'monsterwelle': 'An den Mast oder unter Deck!',
 }
 PANEL_H = {True: 26, False: 15}   # groß (Ankündigung) / klein (läuft)
 

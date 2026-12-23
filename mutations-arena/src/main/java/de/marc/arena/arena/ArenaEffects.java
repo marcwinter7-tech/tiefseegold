@@ -58,6 +58,7 @@ final class ArenaEffects {
             case "blutmond" -> new BloodMoonEvent(s);
             case "meteor" -> new MeteorEvent(s);
             case "schwerelos" -> new ZeroGravityEvent(s);
+            case "griff", "monsterwelle" -> de.marc.arena.arena.event.KrakenEvent.of(s, id);
             case "sog", "blasloch", "tunnel", "glockenschlag", "zorn" -> new de.marc.arena.arena.event.SpecialEvent(s, id);
             case "sandsturm", "fluch", "kanonen", "flut", "goldader", "grubengas", "giesskanne", "rasenmaeher", "pollen", "ueberlastung", "kolben", "dampf", "regenbogen", "sternschnuppen", "baerenfalle", "giftgas" -> new de.marc.arena.arena.event.HazardEvent(s, id);
             default -> null;
@@ -175,6 +176,10 @@ final class ArenaEffects {
             case "haende-des-titanen" -> {
                 amb = List.of(new ArenaType.Ambient(Particle.FIREFLY, 4, 16, 0), new ArenaType.Ambient(Particle.SPORE_BLOSSOM_AIR, 3, 16, 0));
                 ev = List.of(s -> new de.marc.arena.arena.event.SpecialEvent(s, "zorn"));
+            }
+            case "krakensturm" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.SPLASH, 6, 18, 0));
+                ev = List.of(s -> de.marc.arena.arena.event.KrakenEvent.of(s, "griff"), s -> de.marc.arena.arena.event.KrakenEvent.of(s, "monsterwelle"));
             }
             default -> {
                 amb = List.of();

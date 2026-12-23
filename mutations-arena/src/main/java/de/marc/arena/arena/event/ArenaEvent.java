@@ -80,6 +80,8 @@ public abstract class ArenaEvent {
         meta("tunnel", "Tunnel", "Schleicht, sonst trifft euch der Balken!", "#FFC861", BossBar.Color.YELLOW, false);
         meta("glockenschlag", "Glockenschlag", "Im Mondlicht: mehr Schaden, aber auch mehr einstecken", "#FF6A5C", BossBar.Color.RED, false);
         meta("zorn", "Zorn des Titanen", "Sein Blick markiert den Boden – raus aus dem Kreis!", "#86ECC9", BossBar.Color.GREEN, false);
+        meta("griff", "Krakengriff", "Raus aus dem Schatten – der Arm schlägt ein!", "#5FE0E6", BossBar.Color.BLUE, false);
+        meta("monsterwelle", "Monsterwelle", "An den Mast oder unter Deck, sonst spült es euch weg!", "#8FD8FF", BossBar.Color.BLUE, false);
     }
 
     /** Darstellung (Title/Chat/Sound) – vom Spielmodul gesetzt, sonst nur Actionbar. */

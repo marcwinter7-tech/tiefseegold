@@ -40,7 +40,9 @@ public final class SpecialDesign extends ArenaDesign {
                 new SpecialDesign("blutmond-kathedrale", "Blutmond-Kathedrale", "Zerfallene Kathedrale unter einem riesigen roten Mond",
                         "BELL", "crimson_forest", 18000, 28, 21, 90, 12, -3, 12, 4),
                 new SpecialDesign("haende-des-titanen", "Hände des Titanen", "Ein Steinriese trägt euch in seinen Händen und schaut zu",
-                        "PRISMARINE_CRYSTALS", "lush_caves", 12300, 26, 13, 0, 12, -3, 14, 4));
+                        "PRISMARINE_CRYSTALS", "lush_caves", 12300, 26, 13, 0, 12, -3, 14, 4),
+                new SpecialDesign("krakensturm", "Krakensturm", "Ein Riesenkrake hält ein Kriegsschiff über dem Strudel fest",
+                        "NAUTILUS_SHELL", "deep_ocean", 18000, 32, 13, 0, 9, -3, 16, 8));
     }
 
     @Override public String id() { return id; }

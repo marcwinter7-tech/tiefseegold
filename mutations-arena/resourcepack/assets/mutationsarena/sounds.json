@@ -1160,5 +1160,165 @@
         "stream": true
       }
     ]
+  },
+  "spezial.krakensturm.intro": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/krakensturm_intro",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.krakensturm.loop": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/krakensturm_loop",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.krakensturm.griff": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/krakensturm_griff",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.krakensturm.monsterwelle": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/krakensturm_monsterwelle",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.phoenixhorst.intro": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/phoenixhorst_intro",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.phoenixhorst.loop": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/phoenixhorst_loop",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.phoenixhorst.sturzflug": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/phoenixhorst_sturzflug",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.phoenixhorst.wiedergeburt": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/phoenixhorst_wiedergeburt",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.kippstadt.intro": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/kippstadt_intro",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.kippstadt.loop": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/kippstadt_loop",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.kippstadt.kippen": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/kippstadt_kippen",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.kippstadt.strassenbahn": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/kippstadt_strassenbahn",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.albtraum_jahrmarkt.intro": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/albtraum_jahrmarkt_intro",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.albtraum_jahrmarkt.loop": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/albtraum_jahrmarkt_loop",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.albtraum_jahrmarkt.glueckrad": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/albtraum_jahrmarkt_glueckrad",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.albtraum_jahrmarkt.geisterbahn": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/albtraum_jahrmarkt_geisterbahn",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.weltenbaum.intro": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/weltenbaum_intro",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.weltenbaum.loop": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/weltenbaum_loop",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.weltenbaum.jahreszeiten": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/weltenbaum_jahreszeiten",
+        "stream": true
+      }
+    ]
+  },
+  "spezial.weltenbaum.wurzeln": {
+    "sounds": [
+      {
+        "name": "mutationsarena:spezial/weltenbaum_wurzeln",
+        "stream": true
+      }
+    ]
   }
 }

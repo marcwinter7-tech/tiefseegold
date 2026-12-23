@@ -454,7 +454,7 @@ public class ArenaManager implements ArenaService {
                 onReady.accept(inst);
             }));
             };
-            if (type.special()) loadWide(slot, type.design().reach(), type.id().equals("himmelswal"), place); else place.run();
+            if (type.special()) loadWide(slot, type.design().reach(), type.id().equals("himmelswal") || de.marc.arena.arena.spezial.Film.exists(type.id()), place); else place.run();
         }));
     }
 

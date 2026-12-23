@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/kra_strahl","particle":"mutationsarena:block/spezial/kra_strahl"},"elements":[{"from":[-15.9,8,3.4716],"to":[31.9,8,12.5284],"faces":{"up":{"texture":"#t","uv":[0,16,16,0]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}

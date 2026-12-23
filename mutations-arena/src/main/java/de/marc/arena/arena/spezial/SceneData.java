@@ -38,8 +38,32 @@ final class SceneData {
         title = lines(id);
     }
 
+    /** Aufgezeichnete Arena: alles steht in der Filmdatei. */
+    private SceneData(Film f) {
+        JsonObject s = f.head.getAsJsonObject("fahrt"), t = f.head.getAsJsonObject("titel");
+        mode = "film";
+        c0 = Integer.parseInt(s.getAsJsonArray("col").get(0).getAsString().substring(1), 16);
+        c1 = Integer.parseInt(s.getAsJsonArray("col").get(1).getAsString().substring(1), 16);
+        dur = s.get("dur").getAsDouble();
+        titleAt = s.get("titleAt").getAsDouble();
+        flash = table(s.getAsJsonArray("flash"));
+        cam = new double[0][];
+        JsonArray z = t.getAsJsonArray("zeilen"), pix = t.getAsJsonArray("pix"), out = t.getAsJsonArray("out");
+        title = new String[z.size()];
+        for (int i = 0; i < title.length; i++) title[i] = z.get(i).getAsString();
+        flight = new HashMap<>();
+        flightEvery = t.get("every").getAsInt();
+        for (int i = 0; i < pix.size(); i++) flight.put(pix.get(i).getAsJsonArray().get(1).getAsInt() * 1000 + pix.get(i).getAsJsonArray().get(0).getAsInt(), table(out.get(i).getAsJsonArray()));
+    }
+
+    /** Flugbahn je Schriftpixel (Zeile * 1000 + Spalte): dx, dy in Pixelbreiten, Deckkraft, Farbe. */
+    Map<Integer, double[][]> flight;
+    int flightEvery;
+
     static synchronized SceneData of(String id) {
         load();
+        Film f = Film.of(id);
+        if (f != null) return CACHE.computeIfAbsent(id, k -> new SceneData(f));
         return CACHE.computeIfAbsent(id, SceneData::new);
     }
 
@@ -57,7 +81,7 @@ final class SceneData {
         return out;
     }
 
-    private static double[][] table(JsonArray a) {
+    static double[][] table(JsonArray a) {
         double[][] out = new double[a.size()][];
         for (int i = 0; i < out.length; i++) {
             JsonArray r = a.get(i).getAsJsonArray();

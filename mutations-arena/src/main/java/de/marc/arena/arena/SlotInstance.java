@@ -95,6 +95,9 @@ public final class SlotInstance implements ArenaInstance {
     public BuiltArena built() { return built; }
     public World world() { return world; }
     public JavaPlugin plugin() { return plugin; }
+    /** Dauerregel der Special-Arena (Rand, der versinkt o. Ä.). */
+    private de.marc.arena.arena.event.MapRule rule;
+
     public int age() { return age; }
     public boolean roundActive() { return roundActive; }
 
@@ -199,6 +202,7 @@ public final class SlotInstance implements ArenaInstance {
             borders.put(p.getUniqueId(), wb);
         }
         ArenaEffects.onRoundStart(this);
+        rule = scene == null ? null : de.marc.arena.arena.event.MapRule.of(this);
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
     }
 
@@ -209,6 +213,7 @@ public final class SlotInstance implements ArenaInstance {
             try { e.dispose(); } catch (Throwable t) { plugin.getLogger().warning("Ereignis-Abbruch: " + t); }
         }
         running.clear();
+        rule = null;
         pendingEvent = null;
         flags.clear();
         restoreTempBlocks();
@@ -326,6 +331,7 @@ public final class SlotInstance implements ArenaInstance {
             eventTick();
             if (age % 10 == 0) ambientTick();
             ArenaEffects.onTick(this);
+            if (rule != null) rule.tick(age);
         } catch (Throwable t) {
             plugin.getLogger().log(java.util.logging.Level.WARNING, "Fehler im Arena-Takt", t);
         }

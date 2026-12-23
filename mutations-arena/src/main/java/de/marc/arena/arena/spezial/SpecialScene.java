@@ -63,6 +63,7 @@ public final class SpecialScene {
     private final SlotInstance arena;
     private final String id, key;
     private final SceneData data;
+    private final Film film;
     private final double ox, oy, oz;
     private final List<Part> parts = new ArrayList<>();
     private final List<Entity> all = new ArrayList<>();
@@ -87,12 +88,14 @@ public final class SpecialScene {
     public SpecialScene(SlotInstance arena) {
         this.arena = arena;
         this.id = arena.type().id();
-        this.key = switch (id) {
+        this.film = Film.of(id);
+        this.key = film != null ? film.key : switch (id) {
             case "ereignishorizont" -> "loch"; case "himmelswal" -> "wal"; case "mitternachtsexpress" -> "zug";
             case "blutmond-kathedrale" -> "kath"; default -> "titan";
         };
         this.data = SceneData.of(id);
-        Location o = arena.rel(0, -1, 0);
+        // die neueren Entwürfe haben ihren Boden bei y = 0 oben auf dem Block, die ersten fünf einen Block tiefer
+        Location o = arena.rel(0, film != null ? 0 : -1, 0);
         ox = o.getX(); oy = o.getY(); oz = o.getZ();
     }
 
@@ -226,7 +229,7 @@ public final class SpecialScene {
 
     // ------------------------------------------------------------------ Aufbau
 
-    private double radius() { return switch (key) { case "loch" -> 140; case "kath" -> 110; case "titan" -> 128; default -> 100; }; }
+    private double radius() { return film != null ? film.skyRadius : switch (key) { case "loch" -> 140; case "kath" -> 110; case "titan" -> 128; default -> 100; }; }
 
     /** Rundhimmel aus zwölf Wänden, Decke und Boden. Im Intro fährt er mit der Kamera mit. */
     private void dome() {
@@ -253,6 +256,7 @@ public final class SpecialScene {
         Display d = spawnItem(l, tex);
         d.setTransformation(new Transformation(pos, rot, scale, new Quaternionf(HALF)));
         all.add(d);
+        if (film != null) skies.add(new Sky(d, pos, rot, scale));
         if (intro) riders.add(d);
     }
 
@@ -277,6 +281,7 @@ public final class SpecialScene {
 
     private void build() {
         dome();
+        if (film != null) { filmStart(); return; }
         switch (key) {
             case "loch" -> hole();
             case "wal" -> whale();
@@ -588,6 +593,165 @@ public final class SpecialScene {
         Bukkit.getScheduler().runTaskLater(arena.plugin(), () -> { for (Part p : mine) { p.d.remove(); all.remove(p.d); parts.remove(p); } }, ticks);
     }
 
+    // ------------------------------------------------------------------ Aufgezeichnete Arenen
+
+    /** Ein Teil des Films; mehrere Displays, wenn helle Seitenflächen einzeln aufgerichtet werden. */
+    private static final class Shot {
+        Display[] d;
+        Film.Model[] m;
+        Film.Run run;
+        Film.Track track;
+        int light = -1, wait, last = -1;
+        boolean hidden = true, kick;
+        final Vector3f pos = new Vector3f(1e9f), scale = new Vector3f();
+        final Quaternionf rot = new Quaternionf();
+    }
+
+    private record Sky(Display d, Vector3f pos, Quaternionf rot, Vector3f scale) {}
+
+    private final List<Shot> film_ = new ArrayList<>();
+    private final List<Sky> skies = new ArrayList<>();
+    private String section = "ruhe";
+    private int sectionAt, calmAt, skyLevel;
+    private double dim;
+    private final Vector3f fp = new Vector3f(), fs = new Vector3f();
+    private final Quaternionf fq = new Quaternionf(), skyTurn = new Quaternionf();
+
+    private void filmStart() {
+        section = intro ? "intro" : "ruhe";
+        sectionAt = calmAt = tick;
+        skyLevel = 15;
+        dim = 0;
+        skyTurn.identity();
+        for (Film.Model[] m : film.parts) {
+            Shot s = new Shot();
+            s.m = m;
+            film_.add(s);
+        }
+        filmTick();
+    }
+
+    /** Läuft die Arena als Film? Dann spielen die Ereignisse ihren eigenen Abschnitt ab. */
+    public boolean filmed() { return film != null; }
+
+    /** Ereignis abspielen; danach gleiten alle Teile in ihre Ruhe-Bewegung zurück. */
+    public void play(String event) {
+        if (film == null || intro || !film.sections.containsKey(event)) return;
+        section = event;
+        sectionAt = tick;
+        for (int i = 0; i < film_.size(); i++) if (film.sections.get(event).tracks()[i] != null) film_.get(i).wait = 0;
+    }
+
+    /** Lichtblitze eines Ereignisses: Sekunde, Stärke, Rot, Grün, Blau (0..1). */
+    public double[][] flashes(String event) {
+        if (film == null) return new double[0][];
+        for (var e : film.head.getAsJsonObject("fahrt").getAsJsonArray("events"))
+            if (e.getAsJsonObject().get("id").getAsString().equals(event)) return SceneData.table(e.getAsJsonObject().getAsJsonArray("flash"));
+        return new double[0][];
+    }
+
+    /** Ereignis vorzeitig beenden. */
+    public void calm() { if (!intro) section = "ruhe"; }
+
+    /** Stelle in der Ruhe-Schleife in Ticks (für Teile, auf denen man stehen kann). */
+    public int calmTick() { return Math.floorMod(tick - calmAt, film.sections.get("ruhe").ticks()); }
+
+    private void filmTick() {
+        int now = intro ? Math.max(0, tick - introAt) : tick - sectionAt;
+        Film.Section calm = film.sections.get("ruhe"), cur = film.sections.get(section);
+        if (!intro && cur != calm && now >= cur.ticks()) { cur = calm; section = "ruhe"; }
+        int rest = Math.floorMod(tick - calmAt, calm.ticks());
+        for (int i = 0; i < film_.size(); i++) {
+            Film.Track t = cur.tracks()[i];
+            int c = cur == calm ? rest : now;
+            if (t == null && !intro) { t = calm.tracks()[i]; c = rest; }
+            if (film.onTop[i] && !intro && cur != calm && t != calm.tracks()[i]) { onTop(film_.get(i), t, now, calm.tracks()[i], rest, i); continue; }
+            shot(film_.get(i), t, c, i);
+        }
+        int l = film.skyLight(section, cur == calm ? rest : now);
+        if (l != skyLevel) { skyLevel = l; for (Sky k : skies) k.d.setBrightness(new Display.Brightness(l, 0)); }
+        if (intro) {
+            double[] v = film.camera(now + 4);
+            fq.set((float) v[7], (float) v[8], (float) v[9], (float) v[10]).normalize();
+            if (tick % 2 == 0 && !fq.equals(skyTurn, 1e-4f)) {
+                skyTurn.set(fq);
+                for (Sky k : skies) {
+                    k.d.setInterpolationDelay(0);
+                    k.d.setInterpolationDuration(4);
+                    k.d.setTransformation(new Transformation(new Vector3f(k.pos).rotate(fq), new Quaternionf(fq).mul(k.rot), k.scale, new Quaternionf(HALF)));
+                }
+            }
+        }
+    }
+
+    /** Ereignis-Bewegung (starre Bewegung der ganzen Welt) auf die weiterlaufende Ruhe-Bewegung setzen. */
+    private void onTop(Shot s, Film.Track t, int c, Film.Track calm, int rest, int i) {
+        Film.Run e = t.at(c), r = calm.at(rest);
+        if (e == null || r == null || s.d == null || s.hidden || (tick + i) % 4 != 0) return;
+        Vector3f p = new Vector3f(), k = new Vector3f();
+        Quaternionf q = new Quaternionf();
+        int g = Math.max(1, Math.min(8, e.to - c));
+        e.at(c + g, p, q, k);
+        r.at(rest + g, fp, fq, fs);
+        fp.rotate(q).add(p);
+        q.mul(fq, fq);
+        put(s, g);
+    }
+
+    private void shot(Shot s, Film.Track t, int c, int i) {
+        Film.Run r = t == null ? null : t.at(c);
+        if (r == null) {
+            if (!s.hidden) { s.hidden = true; for (Display d : s.d) { d.setInterpolationDelay(0); d.setInterpolationDuration(0); Transformation o = d.getTransformation(); d.setTransformation(new Transformation(o.getTranslation(), o.getLeftRotation(), new Vector3f(), o.getRightRotation())); } }
+            s.run = null;
+            return;
+        }
+        if (s.d == null) {
+            // erst anlegen, wenn das Teil das erste Mal gebraucht wird
+            s.d = new Display[s.m.length];
+            for (int k = 0; k < s.d.length; k++) { s.d[k] = spawnItem(at(0, 0, 0), s.m[k].name()); all.add(s.d[k]); }
+            fresh = true;
+        }
+        int l = t.light(c);
+        if (l != s.light) { s.light = l; for (Display d : s.d) d.setBrightness(new Display.Brightness(l, l == 15 ? 15 : 0)); }
+        boolean wrap = c < s.last && !r.loop;
+        s.last = c;
+        if (r != s.run || wrap) {
+            // aus einem anderen Abschnitt weich herübergleiten, sonst springen
+            boolean glide = !s.hidden && !wrap && s.run != null && s.track != t;
+            s.track = t;
+            s.run = r;
+            s.hidden = false;
+            if (glide) { r.at(c + 14, fp, fq, fs); put(s, 14); s.wait = 12; }
+            else { r.at(c, fp, fq, fs); put(s, 0); s.wait = 0; s.kick = true; }
+            return;
+        }
+        if (s.wait > 0) { s.wait--; return; }
+        if (r.every == 0) { r.at(c, fp, fq, fs); if (!same(s)) put(s, 10); return; }
+        if (!s.kick && Math.floorMod(c - r.from + i, r.every) != 0) return;
+        s.kick = false;
+        // doppelt so weit voraus wie der Abstand zum nächsten Ziel: ein verspätetes Paket hält die Bewegung nicht an
+        int g = r.loop ? r.every * 2 : Math.max(1, Math.min(r.every * 2, r.to - c));
+        r.at(c + g, fp, fq, fs);
+        if (!same(s)) put(s, g);
+    }
+
+    private boolean fresh;
+
+    private boolean same(Shot s) { if (intro) return s.pos.equals(new Vector3f(fp).mul(film.mass), 1e-3f) && s.scale.equals(new Vector3f(fs).mul(film.mass), 5e-4f) && Math.abs(s.rot.dot(fq)) > .9999995f; return s.pos.equals(fp, 2e-3f) && s.scale.equals(fs, 1e-3f) && Math.abs(s.rot.dot(fq)) > .9999995f; }
+
+    private void put(Shot s, int dur) {
+        if (intro) { fp.mul(film.mass); fs.mul(film.mass); }
+        // gleiche Drehrichtung wie beim letzten Ziel, sonst dreht der Client den langen Weg
+        if (s.rot.dot(fq) < 0) fq.set(-fq.x, -fq.y, -fq.z, -fq.w);
+        s.pos.set(fp); s.rot.set(fq); s.scale.set(fs);
+        for (int k = 0; k < s.d.length; k++) {
+            Film.Model m = s.m[k];
+            s.d[k].setInterpolationDelay(0);
+            s.d[k].setInterpolationDuration(dur);
+            s.d[k].setTransformation(new Transformation(new Vector3f(fp), Film.left(fq, m.side()), Film.size(fs, m.scale(), m.side()), Film.right(m.side())));
+        }
+    }
+
     // ------------------------------------------------------------------ Takt
 
     private void start() {
@@ -602,6 +766,8 @@ public final class SpecialScene {
         gulls.clear();
         riders.clear();
         lands.clear();
+        film_.clear();
+        skies.clear();
         shown.clear();
     }
 
@@ -631,12 +797,13 @@ public final class SpecialScene {
                 headYaw += (y - headYaw) * .12;
                 headPitch += (pi - headPitch) * .12;
             }
+            if (film != null) filmTick();
             for (Part p : List.copyOf(parts)) p.tick();
             if (!lands.isEmpty()) moveLand();
             flyBats();
             flyGulls();
             if (key.equals("zug")) snow();
-            if (tick % 10 == 0) reveal();
+            if (tick % 10 == 0 || fresh) { fresh = false; reveal(); }
             if (!intro) music();
         } catch (Throwable t) {
             arena.plugin().getLogger().log(java.util.logging.Level.WARNING, "Fehler in der Kulisse von " + id, t);
@@ -721,7 +888,7 @@ public final class SpecialScene {
         intro = true;
         introAt = tick + PRE;
         held = 0;
-        stageZ = key.equals("wal") ? de.marc.arena.arena.ArenaManager.STAGE_Z : 0;
+        stageZ = film != null || key.equals("wal") ? de.marc.arena.arena.ArenaManager.STAGE_Z : 0;
         centerZ = key.equals("zug") ? -90 : 0;
         rnd.setSeed(7);
         dustT = 0;
@@ -795,14 +962,23 @@ public final class SpecialScene {
     }
 
     private Location camera(double it) {
+        if (film != null) {
+            double[] v = film.camera(it * 20);
+            double k = v[6];
+            return look(v[0] + Math.sin(it * 17) * k * .3, v[1] + Math.sin(it * 23) * k * .4, v[2], v[3], v[4], v[5]);
+        }
         double[] v = data.path(Math.max(0, it));
         double sh = 0;
         for (double[] f : data.flash) if (it > f[0]) sh = Math.max(sh, Math.exp(-(it - f[0]) * 2.2));
         if (data.mode.equals("slam") && it > 1.4 && it < 4.8) sh = Math.max(sh, .22);
         if (data.mode.equals("rush")) sh = Math.max(sh, .5 * Math.exp(-Math.pow((it - 2.7) / .5, 2)));
         double y = v[1] + Math.sin(it * 23) * sh * .4 + sink(it), x = v[0] + Math.sin(it * 17) * sh * .3;
-        Location l = at(x, y, v[2]);
-        double dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2];
+        return look(x, y, v[2], v[3] + x - v[0], v[4] + y - v[1], v[5]);
+    }
+
+    private Location look(double x, double y, double z, double tx, double ty, double tz) {
+        Location l = at(x, y, z);
+        double dx = tx - x, dy = ty - y, dz = tz - z;
         l.setYaw((float) Math.toDegrees(Math.atan2(-dx, dz)));
         l.setPitch((float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
         return l;
@@ -840,6 +1016,10 @@ public final class SpecialScene {
         introLights(it);
         if (key.equals("wal") && it > 2.2 && it < 4.4 && tick % 2 == 0)
             for (Player p : watching()) p.spawnParticle(Particle.CLOUD, at(0, -58, -10), 40, 22, 5, 34, .12, null, true);
+        if (film != null && n > 20 && n % 2 == 0 && n < film.dim.length) {
+            double d = 1 - film.dim[Math.min(film.dim.length - 1, n + 2)];
+            if (Math.abs(d - dim) > .02 || d == 0 && dim != 0) title.veil(0, dim = d, 3);
+        }
         int ta = (int) Math.round(data.titleAt * 20);
         if (n >= ta) title.tick(n - ta);
         int end = (int) Math.round(data.dur * 20);
@@ -870,6 +1050,9 @@ public final class SpecialScene {
         stage();
         for (Player p : w) music.put(p.getUniqueId(), tick + (early ? 10 : 30));
         if (r != null) r.run();
+        // bis die vielen Teile der Kulisse beim Client angekommen sind, bleibt das Bild schwarz
+        if (film != null) for (Player p : w) ArenaEvent.host.black(p, 0, 22, 6);
+        if (film != null) Bukkit.getScheduler().runTaskLater(arena.plugin(), () -> { for (Player p : w) if (p.isOnline()) ArenaEvent.host.black(p, 0, 20, 6); }, 2L);
     }
 
     // ------------------------------------------------------------------ Lichter

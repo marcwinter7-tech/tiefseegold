@@ -23,7 +23,7 @@ final class TitleFx {
     /** Bildausschnitt im Abstand 1 bei 70° und 16:9. */
     private static final double H = 1.4004, W = 2.4896;
 
-    private record Piece(TextDisplay d, double x, double y, double w, double h, double z, double r, double q, double col, double row, int face, boolean label, double[] last) {}
+    private record Piece(TextDisplay d, double x, double y, double w, double h, double z, double r, double q, double col, double row, int face, boolean label, double[] last, double[][] flight) {}
 
     private final SceneData s;
     private final List<Piece> pieces = new ArrayList<>();
@@ -143,7 +143,7 @@ final class TitleFx {
 
     private void add(Location at, double x, double y, double w, double h, double z, double r, double q, double col, double row, int face, boolean label) {
         TextDisplay d = quad(at, e -> { place(e, x, y, w, h, z, 0); e.setBackgroundColor(argb(face, 0)); });
-        pieces.add(new Piece(d, x, y, w, h, z, r, q, col, row, face, label, new double[4]));
+        pieces.add(new Piece(d, x, y, w, h, z, r, q, col, row, face, label, new double[4], label || s.flight == null ? null : s.flight.get((int) row * 1000 + (int) col)));
     }
 
     /** @param n Ticks seit dem Auftritt */
@@ -155,10 +155,10 @@ final class TitleFx {
             for (Piece p : pieces) { p.d.setInterpolationDelay(0); p.d.setInterpolationDuration(14); p.d.setBackgroundColor(argb(p.face, 0)); }
             return;
         }
-        boolean bob = s.mode.equals("rise");
+        boolean bob = s.mode.equals("rise"), film = s.mode.equals("film");
         // nur Teile anfassen, die sich gerade bewegen; Ziele überlappen, damit späte Pakete nicht stocken
-        int step = n >= 50 ? 10 : s.mode.equals("slam") ? 2 : 4, dur = n >= 50 ? 16 : s.mode.equals("slam") ? 3 : 7;
-        if (n >= 80 && !bob) return;
+        int step = film ? 2 : n >= 50 ? 10 : s.mode.equals("slam") ? 2 : 4, dur = film ? 3 : n >= 50 ? 16 : s.mode.equals("slam") ? 3 : 7;
+        if (n >= 80 && !bob && !film) return;
         // alle im selben Takt, sonst reißen die Buchstaben im Flug auseinander
         if (Math.floorMod(n, step) != 0) return;
         for (Piece p : pieces) {
@@ -187,6 +187,18 @@ final class TitleFx {
     }
 
     private void letter(Piece p, double t, int dur) {
+        if (p.flight != null) {
+            double at = t * 20 / s.flightEvery;
+            int i = Math.max(0, Math.min(p.flight.length - 1, (int) at)), j = Math.min(p.flight.length - 1, i + 1);
+            double[] a = p.flight[i], b = p.flight[j];
+            double f = Math.max(0, Math.min(1, at - i)), X = (a[0] + (b[0] - a[0]) * f) * px, Y = -(a[1] + (b[1] - a[1]) * f) * px, al = a[2] + (b[2] - a[2]) * f;
+            int c = (int) (f < .5 ? a[3] : b[3]);
+            if (p.z != 1) c = p.face;
+            if (!changed(p, X, Y, al, c)) return;
+            place(p.d, p.x + X, p.y + Y, p.w, p.h, p.z, dur);
+            p.d.setBackgroundColor(argb(c, al));
+            return;
+        }
         double u, dx = 0, dy = 0, a, cx = p.col / cols;
         int col = p.face;
         switch (s.mode) {

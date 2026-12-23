@@ -1,3 +1,12 @@
+# MutationsArena – Patch Notes 1.5.0 (Vorschau)
+
+**Neue Special-Arena: Krakensturm**
+- Ein Riesenkrake hält ein halb zerbrochenes Kriegsschiff über einem Strudel fest, und genau darauf kämpft ihr: großes Deck, zwei Aufbauten und Wrackteile daneben. Mit eigenem Intro, eigener Musik und Klängen aus echten Minecraft-Sounds.
+- Event **Krakengriff**: Ein Schatten auf dem Deck zeigt, wo der Arm einschlägt. Wer dort steht, nimmt Schaden und fliegt davon. Danach liegt der Arm kurz still: Man kann auf ihm hochlaufen, und Treffer auf den Arm bringen je 5 Gold (höchstens fünfmal).
+- Event **Monsterwelle**: Eine Wand aus Wasser rollt über das Schiff. Sicher ist man an einem der Masten oder unter Deck, alle anderen spült es weg.
+- Vier kleine Wrackteile werden regelmäßig vom Strudel weggerissen und kommen nach ein paar Sekunden wieder.
+- Kommt wie die anderen Special-Arenen zufällig (8 %) und bei Matchball; im Admin-Tool auch direkt spielbar oder nur als Intro.
+
 # MutationsArena – Patch Notes 1.4.1
 
 **Mutationen**
