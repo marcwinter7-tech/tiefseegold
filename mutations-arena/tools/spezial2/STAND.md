@@ -11,6 +11,7 @@ Bewegungsspuren (`<id>.film`) und begehbare Blöcke (`<id>.bin`). `tools/pack-bu
 Pausiert auf Wunsch; Reihenfolge danach frei.
 
 Gelernt beim Krakensturm
+- **Wunsch: normale Minecraft-Texturen für alles, worauf man kämpft** (gilt auch für die vier pausierten Karten). Begehbare Teile im Kampf nur als echte Blöcke, keine gebackene Hülle darüber; ihr Modell bekommt `nur: ['intro']`. Modelle mit `natur: 1.05` und `den: 16` backen (Blocktextur ohne Szenenlicht), dazu unsichtbare Lichtblöcke in `SpecialDesign`.
 - Das Intro läuft samt Kamera auf `mass` (0,45) verkleinert: gleiches Bild, aber Fernes bleibt innerhalb der Himmelskugel (124 Blöcke).
 - Was sich im Entwurf mit der Welt dreht (Meer), bekommt `auf: 1`: Ereignis-Bewegung wird auf die Ruhe-Bewegung gesetzt. Drehungen müssen in die Schleife passen (n · 2π / Schleifenlänge).
 - Teile, die ein Ereignis nicht betrifft, mit `nur` auslassen, dann laufen sie ohne Sprung weiter.

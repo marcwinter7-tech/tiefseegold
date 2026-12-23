@@ -7,6 +7,10 @@
 - Vier kleine Wrackteile werden regelmäßig vom Strudel weggerissen und kommen nach ein paar Sekunden wieder.
 - Kommt wie die anderen Special-Arenen zufällig (8 %) und bei Matchball; im Admin-Tool auch direkt spielbar oder nur als Intro.
 
+**Seit der ersten Vorschau (beta2)**
+- Das Schiff besteht im Kampf nur noch aus echten Minecraft-Blöcken mit den normalen Texturen, wie bei den anderen Special-Arenen. Auch im Intro trägt es jetzt die normalen, scharfen Texturen ohne gelben Lichtschein; ebenso Segel, Masten, Taue und Wrackteile.
+- Krakensturm steht jetzt im Admin-Tool bei den Special-Arenen (Linksklick: nächste Arena, Rechtsklick: Intro ansehen). Dort war nur Platz für fünf.
+
 # MutationsArena – Patch Notes 1.4.1
 
 **Mutationen**

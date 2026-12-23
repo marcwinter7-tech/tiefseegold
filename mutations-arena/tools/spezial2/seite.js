@@ -63,6 +63,8 @@ const film = {
     const S = 2048, pages = [[]]; let x = 0, y = 0, sh = 0; const R = this.R, g = m.geometry, k = o.inst || 0;
     for (const r of [...rects].sort((a, b) => b.H - a.H)) { if (x + r.W > S) { x = 0; y += sh; sh = 0; } if (y + r.H > S) { pages.push([]); x = y = sh = 0; } r.tx = x; r.ty = y; x += r.W; sh = Math.max(sh, r.H); pages[pages.length - 1].push(r); }
     const mat = m.material.clone(); mat.uniforms = m.material.uniforms; mat.side = THREE.DoubleSide; mat.depthTest = false; const vs = m.material.vertexShader.replace(/gl_Position\s*=\s*projectionMatrix\s*\*\s*viewMatrix\s*\*\s*w\s*;/, 'gl_Position=vec4(aAt,0.,1.);'); if (vs === m.material.vertexShader) throw new Error('gl_Position nicht gefunden: Netz ' + o.i); mat.vertexShader = vs.replace('void main()', 'in vec2 aAt;void main()'); for (const [a, b] of o.tausch || []) { const f = mat.fragmentShader.replace(a, b); if (f === mat.fragmentShader) throw new Error('Tausch ohne Treffer: ' + a); mat.fragmentShader = f; }
+    /* natur: die Blocktextur selbst, nur mit der üblichen Seitenschattierung – ohne Lampen, Nebel und Farbstimmung der Szene */
+    if (o.natur) { const f = mat.fragmentShader.replace(/o=vec4\(fogc\(c\*l[^;]*;/, `o=vec4(t.rgb*mix(min(1.,vS.y*${(+o.natur).toFixed(3)}),1.,step(.05,vS.z)),1.);`); if (f === mat.fragmentShader) throw new Error('natur: Ausgabe nicht gefunden'); mat.fragmentShader = f; }
     const rt = this.rt = this.rt || new THREE.WebGLRenderTarget(S, S, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false }), cam = this.cam = this.cam || new THREE.PerspectiveCamera(); cam.position.set(...(o.nebel || [0, 8, 0])); cam.updateMatrixWorld(); const fog = U.uFog.value.clone(); if (o.nebel === null) U.uFog.value.set(0, 0, 0, 0);
     for (const pg of pages) {
       const sc = new THREE.Scene(), old = g.attributes, by = new Map(); sc.autoUpdate = false; for (const r of pg) { const kk = r.k === undefined ? k : r.k; if (!by.has(kk)) by.set(kk, []); by.get(kk).push(r); }
@@ -75,7 +77,7 @@ const film = {
       }
       if (o.vor) o.vor(m, U); R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.render(sc, cam); const px = new Float32Array(S * S * 4); R.readRenderTargetPixels(rt, 0, 0, S, S, px); R.setRenderTarget(null); sc.children.forEach(c => c.geometry.dispose());
       const e0 = this.s.env.exp * (o.hell || 1), ac = x => clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14));
-      for (const r of pg) { r.px = new Float32Array(r.W * r.H * 4); for (let j = 0; j < r.H; j++) for (let i = 0; i < r.W; i++) { const p = ((r.ty + j) * S + r.tx + i) * 4, q = (j * r.W + i) * 4; if (px[p + 3] < .5) continue; const c = [ac(px[p] * e0), ac(px[p + 1] * e0), ac(px[p + 2] * e0)], gr = c[0] * .3 + c[1] * .59 + c[2] * .11; for (let z = 0; z < 3; z++) r.px[q + z] = Math.pow(clamp(mixn(gr, c[z], 1.14)), 1 / 2.2); r.px[q + 3] = 1; } }
+      for (const r of pg) { r.px = new Float32Array(r.W * r.H * 4); for (let j = 0; j < r.H; j++) for (let i = 0; i < r.W; i++) { const p = ((r.ty + j) * S + r.tx + i) * 4, q = (j * r.W + i) * 4; if (px[p + 3] < .5) continue; if (o.natur) { for (let z = 0; z < 3; z++) r.px[q + z] = clamp(px[p + z]); r.px[q + 3] = 1; continue; } const c = [ac(px[p] * e0), ac(px[p + 1] * e0), ac(px[p + 2] * e0)], gr = c[0] * .3 + c[1] * .59 + c[2] * .11; for (let z = 0; z < 3; z++) r.px[q + z] = Math.pow(clamp(mixn(gr, c[z], 1.14)), 1 / 2.2); r.px[q + 3] = 1; } }
     }
     mat.dispose(); U.uFog.value.copy(fog);
   },

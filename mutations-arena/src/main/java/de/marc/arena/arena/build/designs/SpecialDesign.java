@@ -80,6 +80,21 @@ public final class SpecialDesign extends ArenaDesign {
             throw new IllegalStateException(e);
         }
         if (id.equals("ereignishorizont") || id.equals("mitternachtsexpress") || id.equals("blutmond-kathedrale")) fill(c);
+        if (id.equals("krakensturm")) shipLight(c);
+    }
+
+    /** Unsichtbares Licht um das Schiff: auf den Decks, am Rumpf und an den Masten. */
+    private void shipLight(Canvas c) {
+        for (int x = -45; x <= 45; x += 5)
+            for (int z = -30; z <= 30; z += 5)
+                for (int y : new int[]{-10, -4, 2, 8, 14}) glow(c, x, y, z);
+        for (int x : new int[]{-29, -21, -6, 2, 16, 24})
+            for (int z : new int[]{-10, -4, 4, 10})
+                for (int y = 20; y <= 44; y += 6) glow(c, x, y, z);
+    }
+
+    private static void glow(Canvas c, int x, int y, int z) {
+        if (c.isEmpty(x, y, z)) c.set(x, y, z, "light[level=15]");
     }
 
     /** Unsichtbares Fülllicht über dem Spielfeld, damit nachts alle etwas sehen. */

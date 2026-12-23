@@ -147,13 +147,16 @@ public final class AdminMenu extends Menu {
         }
     }
 
-    /** 21 normale Arenen in drei Reihen, darunter die fünf Special-Arenen. */
+    /** 21 normale Arenen in drei Reihen, darunter mittig alle Special-Arenen (erst die fünfte Reihe, dann die vierte). */
     private Map<Integer, ArenaInfo> arenaSlots() {
         Map<Integer, ArenaInfo> out = new LinkedHashMap<>();
         int i = 0;
         for (ArenaInfo a : manager.arenas().arenas()) { if (i >= 27) break; out.put(9 + i++, a); }
-        i = 38;
-        for (ArenaInfo a : manager.arenas().specials()) { if (i > 42) break; out.put(i++, a); }
+        List<ArenaInfo> specials = manager.arenas().specials();
+        for (int n = 0; n < specials.size(); n++) {
+            int row = n / 9, inRow = Math.min(9, specials.size() - row * 9), slot = 36 - row * 9 + (9 - inRow) / 2 + n % 9;
+            if (row < 2 && !out.containsKey(slot)) out.put(slot, specials.get(n));
+        }
         return out;
     }
 
