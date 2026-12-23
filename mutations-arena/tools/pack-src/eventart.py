@@ -93,6 +93,14 @@ EVENTS = [
      'Raus aus dem Schatten – der Arm schlägt ein!'),
     ('monsterwelle', 'Monsterwelle', 'arena', 'Krakensturm', '#8FD8FF', 'item/nautilus_shell.png', 'blue',
      'An den Mast oder unter Deck, sonst spült es euch weg!'),
+    ('kippen', 'Kippen', 'arena', 'Kippstadt', '#8FB4FF', 'item/compass_00.png', 'blue',
+     'Die Schwerkraft dreht sich um – ihr fallt in die Stadt über euch!'),
+    ('strassenbahn', 'Letzte Bahn', 'arena', 'Kippstadt', '#FFC46B', 'item/minecart.png', 'yellow',
+     'Eine Straßenbahn rast über den Platz – weg vom Gleis oder aufspringen!'),
+    ('glueckrad', 'Das Glücksrad', 'arena', 'Albtraum-Jahrmarkt', '#FFC24D', 'item/feather.png', 'yellow',
+     'Ein Feld gilt für alle: Herz, Gold, Schuh, Feder, Kürbis oder Totenkopf'),
+    ('geisterbahn', 'Entgleist', 'arena', 'Albtraum-Jahrmarkt', '#FF4F9A', 'item/chest_minecart.png', 'pink',
+     'Der Zug rast über den Platz – ausweichen oder aufspringen!'),
 ]
 
 
@@ -120,6 +128,8 @@ SHORT = {
     'tunnel': 'Schleichen! Der Balken kommt!', 'glockenschlag': 'Im Licht: mehr Schaden!',
     'zorn': 'Raus aus dem Kreis!', 'griff': 'Raus aus dem Schatten!',
     'monsterwelle': 'An den Mast oder unter Deck!',
+    'kippen': 'Ihr fallt nach oben!', 'strassenbahn': 'Weg vom Gleis!',
+    'glueckrad': 'Das Feld gilt für alle!', 'geisterbahn': 'Weg da! Oder aufspringen!',
 }
 PANEL_H = {True: 26, False: 15}   # groß (Ankündigung) / klein (läuft)
 

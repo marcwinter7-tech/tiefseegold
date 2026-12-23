@@ -19,7 +19,7 @@ function zustand(k, eigen) {
 }
 module.exports = async (o, id, B, RES) => {
   const pal = new Map(), rec = new Map(), put = (x, y, z, s) => { if (!s) return; let i = pal.get(s); if (i === undefined) pal.set(s, i = pal.size); rec.set(x + ',' + y + ',' + z, [x, y, z, i]); };
-  for (const g of B.liste || []) for (const [x, y, z, n] of await o.p.evaluate(i => film.gitter(i), g.i)) { if (g.sel && !g.sel(x, y, z, n)) continue; const u = g.um || [0, 0, 0]; put(x + u[0], y + u[1], z + u[2], zustand(n, B.eigen)); }
+  for (const g of B.liste || []) for (const [x, y, z, n] of await o.p.evaluate(i => film.gitter(i), g.i)) { if (g.sel && !g.sel(x, y, z, n)) continue; const u = g.um || [0, 0, 0]; const f = B.form && B.form(...n.split('|')), s = f !== undefined ? f : zustand(n, B.eigen); put(x + u[0], y + u[1], z + u[2], typeof s === 'function' ? s(x + u[0], y + u[1], z + u[2]) : s); }
   for (const e of B.extra || []) put(...e); const names = [...pal.keys()], head = Buffer.from(names.join('\n')), b = Buffer.alloc(8 + head.length + rec.size * 8); b.writeInt32BE(head.length, 0); head.copy(b, 4); b.writeInt32BE(rec.size, 4 + head.length); let p = 8 + head.length; for (const r of rec.values()) for (const q of r) { b.writeInt16BE(q, p); p += 2; }
   fs.writeFileSync(RES + id + '.bin', zlib.gzipSync(b, { level: 9 })); console.log('  Blöcke', rec.size, 'Zustände', names.length); fs.writeFileSync(RES + id + '.zustaende', names.join('\n'));
 };

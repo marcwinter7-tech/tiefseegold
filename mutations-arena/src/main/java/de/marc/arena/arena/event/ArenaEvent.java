@@ -82,6 +82,10 @@ public abstract class ArenaEvent {
         meta("zorn", "Zorn des Titanen", "Sein Blick markiert den Boden – raus aus dem Kreis!", "#86ECC9", BossBar.Color.GREEN, false);
         meta("griff", "Krakengriff", "Raus aus dem Schatten – der Arm schlägt ein!", "#5FE0E6", BossBar.Color.BLUE, false);
         meta("monsterwelle", "Monsterwelle", "An den Mast oder unter Deck, sonst spült es euch weg!", "#8FD8FF", BossBar.Color.BLUE, false);
+        meta("kippen", "Kippen", "Die Schwerkraft dreht sich um – ihr fallt in die Stadt über euch!", "#8FB4FF", BossBar.Color.BLUE, false);
+        meta("strassenbahn", "Letzte Bahn", "Eine Straßenbahn rast über den Platz – weg vom Gleis oder aufspringen!", "#FFC46B", BossBar.Color.YELLOW, false);
+        meta("glueckrad", "Das Glücksrad", "Ein Feld gilt für alle: Herz, Gold, Schuh, Feder, Kürbis oder Totenkopf", "#FFC24D", BossBar.Color.YELLOW, false);
+        meta("geisterbahn", "Entgleist", "Der Zug rast über den Platz – ausweichen oder aufspringen!", "#FF4F9A", BossBar.Color.PINK, false);
     }
 
     /** Darstellung (Title/Chat/Sound) – vom Spielmodul gesetzt, sonst nur Actionbar. */

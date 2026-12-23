@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/jah_tuer1","particle":"mutationsarena:block/spezial/jah_tuer1"},"elements":[{"from":[-15.9,10.6132,10.8945],"to":[28.4857,10.6132,14.3088],"faces":{"up":{"texture":"#t","uv":[0.07143,12.625,14.92857,10.625]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}

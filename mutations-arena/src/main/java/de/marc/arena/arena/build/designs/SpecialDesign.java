@@ -42,7 +42,11 @@ public final class SpecialDesign extends ArenaDesign {
                 new SpecialDesign("haende-des-titanen", "Hände des Titanen", "Ein Steinriese trägt euch in seinen Händen und schaut zu",
                         "PRISMARINE_CRYSTALS", "lush_caves", 12300, 26, 13, 0, 12, -3, 14, 4),
                 new SpecialDesign("krakensturm", "Krakensturm", "Ein Riesenkrake hält ein Kriegsschiff über dem Strudel fest",
-                        "NAUTILUS_SHELL", "deep_ocean", 18000, 32, 13, 0, 9, -3, 16, 8));
+                        "NAUTILUS_SHELL", "deep_ocean", 18000, 32, 13, 0, 9, -3, 16, 8),
+                new SpecialDesign("albtraum-jahrmarkt", "Albtraum-Jahrmarkt", "Ein verlassener Jahrmarkt geht nachts von selbst an – und der Clown schaut zu",
+                        "JACK_O_LANTERN", "dark_forest", 18000, 29, 15, 83, 12, -3, 14, 8),
+                new SpecialDesign("kippstadt", "Kippstadt", "Eine Stadt, die sich in sich selbst zusammengerollt hat – über euch hängt die zweite Hälfte",
+                        "CLOCK", "plains", 18000, 26, 14, 45, 12, -3, 14, 11));
     }
 
     @Override public String id() { return id; }
@@ -81,6 +85,8 @@ public final class SpecialDesign extends ArenaDesign {
         }
         if (id.equals("ereignishorizont") || id.equals("mitternachtsexpress") || id.equals("blutmond-kathedrale")) fill(c);
         if (id.equals("krakensturm")) shipLight(c);
+        if (id.equals("albtraum-jahrmarkt")) fairLight(c);
+        if (id.equals("kippstadt")) tiltLight(c);
     }
 
     /** Unsichtbares Licht um das Schiff: auf den Decks, am Rumpf und an den Masten. */
@@ -91,6 +97,30 @@ public final class SpecialDesign extends ArenaDesign {
         for (int x : new int[]{-29, -21, -6, 2, 16, 24})
             for (int z : new int[]{-10, -4, 4, 10})
                 for (int y = 20; y <= 44; y += 6) glow(c, x, y, z);
+    }
+
+    /** Jahrmarkt: hell auf dem Platz, dämmrig davor, damit eine dunkle Bude auffällt. */
+    private void fairLight(Canvas c) {
+        for (int x = -60; x <= 74; x += 6)
+            for (int z = -102; z <= 82; z += 6) {
+                double r = Math.hypot(x, z);
+                glow(c, x, r < 34 ? 5 : 1, z, r < 22 ? 15 : r < 34 ? 11 : 11);
+                if (r >= 34) glow(c, x, 9, z, 10);
+            }
+        for (int[] p : new int[][]{{-33, 27}, {-26, 14}, {-40, 40}, {47, -26}, {47, -20}, {40, -30}, {54, -22}}) for (int y = 14; y <= 40; y += 6) glow(c, p[0], y, p[1], 12);
+        for (int a = 0; a < 360; a += 30) glow(c, (int) Math.round(Math.cos(Math.toRadians(a)) * 9), 8, (int) Math.round(Math.sin(Math.toRadians(a)) * 9), 14);
+    }
+
+    /** Kippstadt: unten goldener Abend (hell), auf der zweiten Bühne Mondnacht mit Laternen. */
+    private void tiltLight(Canvas c) {
+        for (int h : new int[]{0, 115})
+            for (int x = -30; x <= 30; x += 5)
+                for (int z = -46; z <= 48; z += 5)
+                    for (int y = 1; y <= (z < -24 ? 37 : 17); y += 6) glow(c, x, h + y, z, h == 0 ? 15 : 10);
+    }
+
+    private static void glow(Canvas c, int x, int y, int z, int level) {
+        if (c.isEmpty(x, y, z)) c.set(x, y, z, "light[level=" + level + "]");
     }
 
     private static void glow(Canvas c, int x, int y, int z) {

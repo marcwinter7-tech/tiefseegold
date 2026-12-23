@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/jah_daumen","particle":"mutationsarena:block/spezial/jah_daumen"},"elements":[{"from":[8,9.5244,-0.2699],"to":[31.9,9.5244,19.6468],"faces":{"up":{"texture":"#t","uv":[0.2,5.16667,7.4,0.16667]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}

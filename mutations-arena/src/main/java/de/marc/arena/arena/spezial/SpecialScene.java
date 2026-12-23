@@ -102,6 +102,9 @@ public final class SpecialScene {
     /** Statt der Feuerwand bricht der Boden am Rand weg. */
     public boolean crumblingEdge() { return key.equals("loch"); }
 
+    /** Statt der Feuerwand klappen die Straßen am Rand hoch (zeichnet TiltRule). */
+    public boolean foldingEdge() { return key.equals("kip"); }
+
     private Location at(double x, double y, double z) { return new Location(arena.world(), ox + x, oy + y, oz + stageZ + z); }
 
     // ------------------------------------------------------------------ Bausteine
@@ -233,13 +236,18 @@ public final class SpecialScene {
 
     /** Rundhimmel aus zwölf Wänden, Decke und Boden. Im Intro fährt er mit der Kamera mit. */
     private void dome() {
+        dome("");
+        if (intro && film != null && film.evening > 0) dome("a_");
+    }
+
+    private void dome(String kind) {
         double r = radius(), w = 2 * r * Math.tan(Math.PI / 12), cap = 2 * r / Math.cos(Math.PI / 12);
         Location l = intro ? camera.getLocation() : at(0, 12, 0);
         l.setYaw(0);
         l.setPitch(0);
         for (int k = 0; k < 12; k++) {
             double a = k * Math.PI / 6;
-            sky(l, key + "_himmel_" + k, new Vector3f((float) (Math.sin(a) * r), 0, (float) (-Math.cos(a) * r)), new Quaternionf().rotateY((float) -a),
+            sky(l, key + "_himmel_" + kind + k, new Vector3f((float) (Math.sin(a) * r), 0, (float) (-Math.cos(a) * r)), new Quaternionf().rotateY((float) -a),
                     new Vector3f((float) (w / 3 * 1.002), (float) (2 * r / 3 / SIN), 1e-4f));
         }
         // Decke und Boden näher heran (gleicher Blickwinkel): ihre fernen Ecken lägen sonst im Nebel des Clients.
@@ -247,8 +255,8 @@ public final class SpecialScene {
         for (int i = 0; i < (intro ? 1 : 2); i++) {
             double f = 78 / (cap / 2), k = i == 0 ? 1 : 1.24, h = r * f + i;
             float c = (float) (cap * f * k / 3), cz = (float) (cap * f * k / 3 / Math.cos(Math.PI / 8));
-            sky(l, key + (i == 0 ? "_himmel_o" : "_himmel_oo"), new Vector3f(0, (float) h, 0), new Quaternionf(), new Vector3f(c, 1e-4f, -cz));
-            sky(l, key + (i == 0 ? "_himmel_u" : "_himmel_uu"), new Vector3f(0, (float) -h, 0), new Quaternionf(), new Vector3f(c, 1e-4f, cz));
+            sky(l, key + "_himmel_" + kind + (i == 0 ? "o" : "oo"), new Vector3f(0, (float) h, 0), new Quaternionf(), new Vector3f(c, 1e-4f, -cz));
+            sky(l, key + "_himmel_" + kind + (i == 0 ? "u" : "uu"), new Vector3f(0, (float) -h, 0), new Quaternionf(), new Vector3f(c, 1e-4f, cz));
         }
     }
 
@@ -256,7 +264,10 @@ public final class SpecialScene {
         Display d = spawnItem(l, tex);
         d.setTransformation(new Transformation(pos, rot, scale, new Quaternionf(HALF)));
         all.add(d);
-        if (film != null) skies.add(new Sky(d, pos, rot, scale));
+        boolean dusk = tex.contains("_himmel_a_");
+        // der Nachthimmel wartet unsichtbar, bis der Abendhimmel im Blitz verschwindet
+        if (film != null) skies.add(new Sky(d, pos, rot, scale, dusk));
+        if (intro && film != null && film.evening > 0 && !dusk) d.setTransformation(new Transformation(pos, rot, new Vector3f(), new Quaternionf(HALF)));
         if (intro) riders.add(d);
     }
 
@@ -603,12 +614,14 @@ public final class SpecialScene {
         Film.Track track;
         int light = -1, wait, last = -1;
         boolean hidden = true, kick;
+        int stage;
         final Vector3f pos = new Vector3f(1e9f), scale = new Vector3f();
         final Quaternionf rot = new Quaternionf();
     }
 
-    private record Sky(Display d, Vector3f pos, Quaternionf rot, Vector3f scale) {}
+    private record Sky(Display d, Vector3f pos, Quaternionf rot, Vector3f scale, boolean dusk) {}
 
+    private boolean night = true;
     private final List<Shot> film_ = new ArrayList<>();
     private final List<Sky> skies = new ArrayList<>();
     private String section = "ruhe";
@@ -617,15 +630,53 @@ public final class SpecialScene {
     private final Vector3f fp = new Vector3f(), fs = new Vector3f();
     private final Quaternionf fq = new Quaternionf(), skyTurn = new Quaternionf();
 
+    private static final Quaternionf OVER = new Quaternionf().rotateZ((float) Math.PI);
+    private boolean flipped;
+
+    /** Sind gerade alle auf der zweiten, um 180° gedrehten Bühne (Kippstadt)? */
+    public boolean flipped() { return flipped; }
+
+    /** Höhe der zweiten Bühne über der ersten. */
+    public double stageUp() { return film == null ? 0 : film.stageUp; }
+
+    /** Ort (Entwurfs-Koordinaten) auf der jeweils anderen Bühne: dieselbe Stelle der Welt, nur kopfüber betrachtet. */
+    public org.bukkit.util.Vector over(org.bukkit.util.Vector v) {
+        boolean up = v.getY() > film.stageUp - 15;
+        return new org.bukkit.util.Vector(-v.getX(), up ? film.stageGap - (v.getY() - film.stageUp) : film.stageUp + film.stageGap - v.getY(), v.getZ());
+    }
+
+    /** Kulisse zwischen den beiden Bühnen umziehen (gleicher Anblick, um 180° gedreht). */
+    public void flip(boolean on) {
+        if (film == null || intro || flipped == on) return;
+        flipped = on;
+        for (Shot s : film_) {
+            if (s.stage != 0 || s.d == null || s.hidden) continue;
+            fp.set(s.pos); fq.set(s.rot); fs.set(s.scale);
+            put(s, 0);
+            s.wait = 0; s.kick = true;
+        }
+        for (Sky k : skies) {
+            Vector3f p = new Vector3f(k.pos);
+            Quaternionf q = new Quaternionf(k.rot);
+            if (on) { p.rotate(OVER); p.y += (float) film.stageUp; q.premul(OVER); }
+            k.d.setInterpolationDelay(0);
+            k.d.setInterpolationDuration(0);
+            k.d.setTransformation(new Transformation(p, q, k.scale, new Quaternionf(HALF)));
+        }
+    }
+
     private void filmStart() {
+        flipped = false;
         section = intro ? "intro" : "ruhe";
         sectionAt = calmAt = tick;
         skyLevel = 15;
         dim = 0;
         skyTurn.identity();
+        night = !intro || film.evening <= 0;
         for (Film.Model[] m : film.parts) {
             Shot s = new Shot();
             s.m = m;
+            s.stage = film.stage[film_.size()];
             film_.add(s);
         }
         filmTick();
@@ -653,6 +704,26 @@ public final class SpecialScene {
     /** Ereignis vorzeitig beenden. */
     public void calm() { if (!intro) section = "ruhe"; }
 
+    /** Wo ein Teil im Abschnitt zur Sekunde k ist: Ort und Blickrichtung (−z des Modells); null = gerade nicht zu sehen. */
+    public org.bukkit.util.Vector[] spot(String model, String part, double k) { return spot(model, part, k, 0); }
+
+    /** Wie oben für das n-te Teil dieses Modells; dritter Vektor = Richtung nach oben. */
+    public org.bukkit.util.Vector[] spot(String model, String part, double k, int n) {
+        if (film == null || !film.sections.containsKey(part)) return null;
+        for (int i = 0; i < film.parts.length; i++) {
+            if (!film.parts[i][0].name().startsWith(film.key + "_" + model) || n-- > 0) continue;
+            Film.Track t = film.sections.get(part).tracks()[i];
+            Film.Run r = t == null ? null : t.at((int) Math.floor(k * 20));
+            if (r == null) return null;
+            Vector3f p = new Vector3f(), s = new Vector3f();
+            Quaternionf q = new Quaternionf();
+            r.at(k * 20, p, q, s);
+            Vector3f f = new Vector3f(0, 0, -1).rotate(q), u = new Vector3f(0, 1, 0).rotate(q);
+            return new org.bukkit.util.Vector[]{new org.bukkit.util.Vector(p.x, p.y, p.z), new org.bukkit.util.Vector(f.x, f.y, f.z), new org.bukkit.util.Vector(u.x, u.y, u.z)};
+        }
+        return null;
+    }
+
     /** Stelle in der Ruhe-Schleife in Ticks (für Teile, auf denen man stehen kann). */
     public int calmTick() { return Math.floorMod(tick - calmAt, film.sections.get("ruhe").ticks()); }
 
@@ -669,16 +740,19 @@ public final class SpecialScene {
             shot(film_.get(i), t, c, i);
         }
         int l = film.skyLight(section, cur == calm ? rest : now);
-        if (l != skyLevel) { skyLevel = l; for (Sky k : skies) k.d.setBrightness(new Display.Brightness(l, 0)); }
+        if (!night && now > (film.evening - 3) * 20 && now % 6 == 0) for (Sky k : skies) if (k.dusk) k.d.setBrightness(new Display.Brightness((int) Math.max(7, 15 - (now / 20.0 - film.evening + 3) * 2.6), 0));
+        if (l != skyLevel) { skyLevel = l; for (Sky k : skies) if (!k.dusk) k.d.setBrightness(new Display.Brightness(l, 0)); }
         if (intro) {
             double[] v = film.camera(now + 4);
             fq.set((float) v[7], (float) v[8], (float) v[9], (float) v[10]).normalize();
-            if (tick % 2 == 0 && !fq.equals(skyTurn, 1e-4f)) {
+            boolean turn = !night && now >= film.evening * 20;
+            if (turn) night = true;
+            if (turn || tick % 2 == 0 && !fq.equals(skyTurn, 1e-4f)) {
                 skyTurn.set(fq);
                 for (Sky k : skies) {
                     k.d.setInterpolationDelay(0);
-                    k.d.setInterpolationDuration(4);
-                    k.d.setTransformation(new Transformation(new Vector3f(k.pos).rotate(fq), new Quaternionf(fq).mul(k.rot), k.scale, new Quaternionf(HALF)));
+                    k.d.setInterpolationDuration(turn ? 0 : 4);
+                    k.d.setTransformation(new Transformation(new Vector3f(k.pos).rotate(fq), new Quaternionf(fq).mul(k.rot), film.evening > 0 && k.dusk == night ? new Vector3f() : k.scale, new Quaternionf(HALF)));
                 }
             }
         }
@@ -744,6 +818,7 @@ public final class SpecialScene {
         // gleiche Drehrichtung wie beim letzten Ziel, sonst dreht der Client den langen Weg
         if (s.rot.dot(fq) < 0) fq.set(-fq.x, -fq.y, -fq.z, -fq.w);
         s.pos.set(fp); s.rot.set(fq); s.scale.set(fs);
+        if (!intro && (s.stage == 2 || s.stage == 0 && flipped)) { fp.set(-fp.x, (float) (film.stageUp + film.stageGap - fp.y), fp.z); fq.premul(OVER); }
         for (int k = 0; k < s.d.length; k++) {
             Film.Model m = s.m[k];
             s.d[k].setInterpolationDelay(0);

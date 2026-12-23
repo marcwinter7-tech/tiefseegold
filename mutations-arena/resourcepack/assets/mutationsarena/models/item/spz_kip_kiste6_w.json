@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/kip_kiste6","particle":"mutationsarena:block/spezial/kip_kiste6"},"elements":[{"from":[-4.4228,12.754,7.0544],"to":[20.4228,12.754,31.9],"faces":{"up":{"texture":"#t","uv":[6.33333,4.25,11.66667,0.25]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}

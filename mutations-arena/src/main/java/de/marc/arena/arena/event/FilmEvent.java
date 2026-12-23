@@ -41,7 +41,7 @@ public abstract class FilmEvent extends ArenaEvent {
     @Override
     protected final boolean step(int t) {
         if (t == 0 && scene != null) {
-            scene.play(id);
+            scene.play(part());
             String s = "mutationsarena:spezial." + arena.type().id().replace('-', '_') + "." + id;
             for (Player p : arena.viewers()) if (packActive.test(p)) p.playSound(p.getLocation(), s, SoundCategory.AMBIENT, 1f, 1f);
         }
@@ -51,6 +51,9 @@ public abstract class FilmEvent extends ArenaEvent {
         effect(t / 20.0, t);
         return true;
     }
+
+    /** Abschnitt im Film; Ereignisse mit mehreren Spielarten wählen hier. */
+    protected String part() { return id; }
 
     /** Wirkung im Spiel. @param k Sekunden seit Filmbeginn (gleiche Uhr wie im Entwurf), @param t Ticks */
     protected abstract void effect(double k, int t);

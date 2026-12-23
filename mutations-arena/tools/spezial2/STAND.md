@@ -6,13 +6,14 @@ Bewegungsspuren (`<id>.film`) und begehbare Blöcke (`<id>.bin`). `tools/pack-bu
 | Karte | Stand |
 |---|---|
 | krakensturm | fertig (Vorlage für die anderen) |
-| kippstadt, phoenixhorst, albtraum-jahrmarkt, weltenbaum | Klänge fertig im Pack; es fehlen `karten/<id>.js`, Zeile in `SpecialDesign`, Ereignisse (`FilmEvent`), Dauerregel (`MapRule`), Symbole in `eventart.py`, `ArenaEvent.META`, `ArenaEffects` |
+| albtraum-jahrmarkt | fertig: Glücksrad (sechs Felder), entgleister Zug, dunkle Buden, Karussell nimmt mit |
+| phoenixhorst, weltenbaum | Klänge fertig im Pack; es fehlen `karten/<id>.js`, Zeile in `SpecialDesign`, Ereignisse (`FilmEvent`), Dauerregel (`MapRule`), Symbole in `eventart.py`, `ArenaEvent.META`, `ArenaEffects` |
 
 ## Auftrag für die Nacht (23.12.)
 
 Reihenfolge und Wünsche des Nutzers; Erledigtes hier abhaken, nach jeder Karte committen und pushen:
 - [ ] **Krakensturm**: Meer im Intro vor dem Strudel sichtbar in Bewegung (Strudel selbst unverändert), Schiff schaukelt mit; Deck voller (richtige Kanonen, Kisten, Fässer, Seile …), Kampffläche frei lassen; gebrochener Mast steht fest auf dem Deck statt auf Slabs; Treppen enden oben und unten sauber. Sonst nichts ändern.
-- [ ] **Phönixhorst**, [ ] **Kippstadt**, [ ] **Albtraum-Jahrmarkt**, [ ] **Weltenbaum** ins Spiel (Entwurf = `arena-<id>.js`, Zeiten in `INGAME-PLAN.md`).
+- [ ] **Phönixhorst**, [ ] **Kippstadt**, [x] **Albtraum-Jahrmarkt**, [ ] **Weltenbaum** ins Spiel (Entwurf = `arena-<id>.js`, Zeiten in `INGAME-PLAN.md`).
 - [ ] **Neonfall** ins Spiel (Entwurf = `neonfall/`, eigene erweiterte Engine). Gleiches Prinzip, aber das Ereignis Systemabsturz (`hack`) behält den blau-roten Gitter-Look des Entwurfs.
 - [ ] 3 Dateien schicken: Lokaltest-Zip, Server-Zip, resourcepack.zip.
 
@@ -27,3 +28,8 @@ Gelernt beim Krakensturm
 - Fester Glanz und Schaum in Wasser: Shader mit `tausch` anpassen.
 - Nicht gleichmäßig skalierte Teile brauchen `seiten: false`.
 - Besonderheiten: Kippstadt Kamerarolle und Ereignis mit gedrehter zweiter Bühne; Jahrmarkt Schleife 29 s; Weltenbaum Wachstum über uCut und Jahreszeiten-Texturen; Phönix viele Federn als Instanzen.
+
+Albtraum-Jahrmarkt
+- Schleife 58 s (zwei Runden des Zugs), alle Drehungen sind Vielfache davon. `varianten` in `karten/*.js` = Spielarten eines Ereignisses (Feld des Glücksrads; 28 Startstellen des Zugs, damit er ohne Sprung aus seiner laufenden Runde entgleist), gespeichert werden nur abweichende Teile.
+- Türklappe und Kisten sind echte Blöcke und werden nur im Ereignis gegen das Modell getauscht (`FairEvent.Swap`, setzt am Ende niemanden in einen Block). Wagen-Orte liest der Server aus dem Film (`SpecialScene.spot`).
+- Dunkle Bude: gleiche Formel in Entwurf (`mod(t/7.25 - i, 8)`) und `FairRule`; Reihenfolge und Orte der Buden stehen in beiden.
