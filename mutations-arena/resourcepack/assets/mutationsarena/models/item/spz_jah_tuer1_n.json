@@ -1,1 +1,1 @@
-{"textures":{"t":"mutationsarena:block/spezial/jah_tuer1","particle":"mutationsarena:block/spezial/jah_tuer1"},"elements":[{"from":[-12.4857,10.6132,10.8945],"to":[31.9,10.6132,14.3088],"faces":{"up":{"texture":"#t","uv":[14.92857,10.375,0.07143,8.375]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}
+{"parent":"mutationsarena:item/spz_jah_tuer0_n","textures":{"t":"mutationsarena:block/spezial/jah_tuer1","particle":"mutationsarena:block/spezial/jah_tuer1"}}

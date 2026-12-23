@@ -1,0 +1,1 @@
+{"textures":{"t":"mutationsarena:block/spezial/jah_puck","particle":"mutationsarena:block/spezial/jah_puck"},"elements":[{"from":[-4.4228,12.754,7.0544],"to":[20.4228,12.754,31.9],"faces":{"up":{"texture":"#t","uv":[14.5,9.5,10.5,5.5]}},"rotation":{"origin":[8,8,8],"axis":"x","angle":22.5}}]}
