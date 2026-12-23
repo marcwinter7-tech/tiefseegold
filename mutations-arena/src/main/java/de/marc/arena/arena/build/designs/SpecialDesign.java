@@ -101,6 +101,10 @@ public final class SpecialDesign extends ArenaDesign {
 
     /** Unsichtbares Licht über der Baumscheibe, am Stamm und an den Seitenästen. */
     private void treeLight(Canvas c) {
+        for (int x = -33; x <= 33; x += 3)
+            for (int z = -33; z <= 33; z += 3)
+                for (int y = 2; y <= 8; y += 3)
+                    if (x * x + z * z < 33 * 33 && c.isEmpty(x, y, z)) c.set(x, y, z, "light[level=15]");
         for (int x = -75; x <= 75; x += 5)
             for (int z = -80; z <= 40; z += 5)
                 for (int y = -12; y <= 48; y += 6)
