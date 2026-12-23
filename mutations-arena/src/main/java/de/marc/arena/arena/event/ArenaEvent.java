@@ -82,6 +82,10 @@ public abstract class ArenaEvent {
         meta("zorn", "Zorn des Titanen", "Sein Blick markiert den Boden – raus aus dem Kreis!", "#86ECC9", BossBar.Color.GREEN, false);
         meta("griff", "Krakengriff", "Raus aus dem Schatten – der Arm schlägt ein!", "#5FE0E6", BossBar.Color.BLUE, false);
         meta("monsterwelle", "Monsterwelle", "An den Mast oder unter Deck, sonst spült es euch weg!", "#8FD8FF", BossBar.Color.BLUE, false);
+        meta("jahreszeiten", "Jahreszeitenwechsel", "Blüten heilen, Sommer macht schnell, Herbstwind schiebt, Winter wird glatt!", "#FFB45E", BossBar.Color.YELLOW, false);
+        meta("wurzeln", "Wurzelgriff", "Weg von den Rissen – gleich brechen Wurzeln hervor!", "#C98A4B", BossBar.Color.YELLOW, false);
+        meta("sturzflug", "Feuersturz", "Raus aus dem glühenden Streifen – der Phönix kommt!", "#FFB347", BossBar.Color.YELLOW, false);
+        meta("wiedergeburt", "Wiedergeburt", "Der Phönix holt den ersten Gefallenen aus der Asche zurück!", "#FFD98A", BossBar.Color.YELLOW, false);
     }
 
     /** Darstellung (Title/Chat/Sound) – vom Spielmodul gesetzt, sonst nur Actionbar. */

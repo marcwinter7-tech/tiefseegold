@@ -6,7 +6,8 @@ Bewegungsspuren (`<id>.film`) und begehbare Blöcke (`<id>.bin`). `tools/pack-bu
 | Karte | Stand |
 |---|---|
 | krakensturm | fertig (Vorlage für die anderen) |
-| kippstadt, phoenixhorst, albtraum-jahrmarkt, weltenbaum | Klänge fertig im Pack; es fehlen `karten/<id>.js`, Zeile in `SpecialDesign`, Ereignisse (`FilmEvent`), Dauerregel (`MapRule`), Symbole in `eventart.py`, `ArenaEvent.META`, `ArenaEffects` |
+| phoenixhorst | fertig. Nest bis Radius 62 = echte Blöcke, Vogel = 63 starre Federgruppen (`verbund`), Lavasee = Vanilla-Lava mit treibender Kruste; Pegel in `karten/phoenixhorst.js` und `PhoenixRule` gleich halten. Intro kalt/warm = zwei Modellsätze (`licht: 'kachel'`). Wiedergeburt läuft über `MapRule.rescue`. |
+| kippstadt, albtraum-jahrmarkt, weltenbaum | Klänge fertig im Pack; es fehlen `karten/<id>.js`, Zeile in `SpecialDesign`, Ereignisse (`FilmEvent`), Dauerregel (`MapRule`), Symbole in `eventart.py`, `ArenaEvent.META`, `ArenaEffects` |
 
 ## Auftrag für die Nacht (23.12.)
 

@@ -172,9 +172,14 @@ public final class SpecialScene {
     /** Zeit im Intro in Sekunden, danach sehr groß. */
     private double it(int ahead) { return intro ? (tick + ahead - introAt) / 20.0 : 99; }
 
-    private Display spawnItem(Location l, String model) {
+    private static ItemStack item(String model) {
         ItemStack st = new ItemStack(Material.PAPER);
         st.editMeta(m -> m.setItemModel(new NamespacedKey("mutationsarena", "spz_" + model)));
+        return st;
+    }
+
+    private Display spawnItem(Location l, String model) {
+        ItemStack st = item(model);
         return l.getWorld().spawn(l, ItemDisplay.class, d -> {
             d.setItemStack(st);
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
@@ -256,7 +261,7 @@ public final class SpecialScene {
         Display d = spawnItem(l, tex);
         d.setTransformation(new Transformation(pos, rot, scale, new Quaternionf(HALF)));
         all.add(d);
-        if (film != null) skies.add(new Sky(d, pos, rot, scale));
+        if (film != null) skies.add(new Sky((ItemDisplay) d, tex, pos, rot, scale));
         if (intro) riders.add(d);
     }
 
@@ -607,12 +612,13 @@ public final class SpecialScene {
         final Quaternionf rot = new Quaternionf();
     }
 
-    private record Sky(Display d, Vector3f pos, Quaternionf rot, Vector3f scale) {}
+    private record Sky(ItemDisplay d, String tex, Vector3f pos, Quaternionf rot, Vector3f scale) {}
 
     private final List<Shot> film_ = new ArrayList<>();
     private final List<Sky> skies = new ArrayList<>();
     private String section = "ruhe";
     private int sectionAt, calmAt, skyLevel;
+    private String skyName = "";
     private double dim;
     private final Vector3f fp = new Vector3f(), fs = new Vector3f();
     private final Quaternionf fq = new Quaternionf(), skyTurn = new Quaternionf();
@@ -623,6 +629,7 @@ public final class SpecialScene {
         skyLevel = 15;
         dim = 0;
         skyTurn.identity();
+        skyName = "";
         for (Film.Model[] m : film.parts) {
             Shot s = new Shot();
             s.m = m;
@@ -669,6 +676,8 @@ public final class SpecialScene {
             shot(film_.get(i), t, c, i);
         }
         int l = film.skyLight(section, cur == calm ? rest : now);
+        String sn = film.skyName(section, cur == calm ? rest : now);
+        if (!sn.equals(skyName)) { skyName = sn; for (Sky k : skies) k.d.setItemStack(item(k.tex.replace("_himmel_", "_himmel_" + sn))); }
         if (l != skyLevel) { skyLevel = l; for (Sky k : skies) k.d.setBrightness(new Display.Brightness(l, 0)); }
         if (intro) {
             double[] v = film.camera(now + 4);

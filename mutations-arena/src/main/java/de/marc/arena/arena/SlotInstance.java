@@ -26,6 +26,8 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -213,6 +215,9 @@ public final class SlotInstance implements ArenaInstance {
             try { e.dispose(); } catch (Throwable t) { plugin.getLogger().warning("Ereignis-Abbruch: " + t); }
         }
         running.clear();
+        if (urgent != null) { urgent.dispose(); urgent = null; }
+        shielded.clear();
+        resting.clear();
         rule = null;
         pendingEvent = null;
         flags.clear();
@@ -307,6 +312,18 @@ public final class SlotInstance implements ArenaInstance {
     /** Laufendes Ereignis-Flag (z. B. "blutmond") – für Kampfregeln im Spielmodul. */
     @Override
     public boolean hasFlag(String flag) { return flags.contains(flag); }
+
+    private final Set<UUID> shielded = new HashSet<>(), resting = new HashSet<>();
+    private ArenaEvent urgent;
+
+    @Override public boolean rescue(Player p) { return roundActive && rule != null && !shielded(p) && rule.rescue(p); }
+    @Override public boolean shielded(Player p) { return shielded.contains(p.getUniqueId()); }
+    @Override public boolean resting(Player p) { return resting.contains(p.getUniqueId()); }
+    public void shield(Player p, boolean on) { if (on) shielded.add(p.getUniqueId()); else shielded.remove(p.getUniqueId()); }
+    public void rest(Player p, boolean on) { if (on) resting.add(p.getUniqueId()); else resting.remove(p.getUniqueId()); }
+
+    /** Ereignis im nächsten Takt starten; ein laufendes wird dafür beendet. */
+    public void startNow(ArenaEvent e) { urgent = e; }
 
     public void setFlag(String flag, boolean on) { if (on) flags.add(flag); else flags.remove(flag); }
 
@@ -407,6 +424,12 @@ public final class SlotInstance implements ArenaInstance {
     }
 
     private void eventTick() {
+        if (urgent != null) {
+            for (ArenaEvent e : new ArrayList<>(running)) if (!(e instanceof de.marc.arena.arena.event.BountyEvent)) { e.dispose(); running.remove(e); }
+            running.add(urgent);
+            urgent = null;
+            nextEventAt = Math.max(nextEventAt, age + 24 * 20);
+        }
         // Über eine Kopie iterieren: Ereignisse dürfen beim Ticken neue Ereignisse starten
         // oder die Runde beenden (stopRound leert 'running') – sonst ConcurrentModificationException.
         for (ArenaEvent e : new ArrayList<>(running)) {
