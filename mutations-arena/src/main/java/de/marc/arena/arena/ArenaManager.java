@@ -462,7 +462,7 @@ public class ArenaManager implements ArenaService {
     /** Slots, über denen schon nach Resten gesucht wurde. */
     private final boolean[] swept = new boolean[4];
 
-    /** Reste normaler Arenen (z. B. nach einem Absturz beim Bauen) dort, wo die obere Stadt hinkommt; sonst liegen sie im Weg. */
+    /** Reste normaler Arenen (z. B. nach einem Absturz beim Bauen) über dem Platz bis zur oberen Stadt; sonst hängen sie im Bild oder liegen im Weg. */
     private long[] leftovers(int ox, int oy, long[] known) {
         java.util.stream.LongStream.Builder out = java.util.stream.LongStream.builder();
         if (known != null) for (long k : known) out.add(k);
@@ -470,7 +470,7 @@ public class ArenaManager implements ArenaService {
             for (int cz = -72 >> 4; cz <= 72 >> 4; cz++) {
                 if (!world.isChunkLoaded(cx, cz)) continue;
                 org.bukkit.ChunkSnapshot c = world.getChunkAt(cx, cz).getChunkSnapshot(false, false, false);
-                for (int sec = (oy + 64) >> 4; sec <= (oy + 200) >> 4; sec++) {
+                for (int sec = (oy + 16) >> 4; sec <= (oy + 200) >> 4; sec++) {
                     if (c.isSectionEmpty(sec - (world.getMinHeight() >> 4))) continue;
                     for (int y = sec << 4; y < (sec + 1) << 4; y++) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++)
                         if (!c.getBlockType(x, y, z).isAir()) out.add(de.marc.arena.arena.build.Canvas.key((cx << 4) + x - ox, y - oy, (cz << 4) + z));

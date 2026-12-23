@@ -40,7 +40,7 @@ module.exports = ({ liste }) => {
   teilchen('taube', 'tauben', 78, k => k % 3 ? 1 : 0, k => k < 27, { den: 8 }, { tol: .12 });
   teilchen('papier', 'papier', 170, k => k % 9 === 0 ? 0 : k % 5 === 0 ? 1 : k % 7 === 0 ? 2 : 3, k => k < 30, {}, { tol: .4, gross: 1.4, frei: [3.5, 0, HGT] });
   teilchen('rauch', 'rauch', 468, () => 0, k => (k / 6 | 0) % 9 === 0 && k % 2 === 0, { den: 4 }, { tol: .35, gross: 1.4 });
-  teilchen('tropfen', 'tropfen', 210, k => k % 4 === 0 ? 0 : k % 3 === 0 ? 1 : 2, k => k < 120 ? k % 4 === 0 : k % 5 === 0, {}, { tol: .3, gross: 1.3, frei: [3.5, .35, HGT] });
+  teilchen('tropfen', 'tropfen', 210, k => k % 4 === 0 ? 0 : k % 3 === 0 ? 1 : 2, k => k < 120 ? k % 4 === 0 : k % 5 === 0, {}, { tol: .3, gross: 1.3, frei: [9, 0, HGT] });
   teilchen('gischt', 'gischt', 90, () => 0, k => k % 4 < 2 && k < 34, {}, { tol: .3, gross: 1.3, frei: [3.5, .35, HGT] });
   teilchen('laterne', 'laternen', 60, () => 0, k => k % 3 === 0, { den: 8 }, { tol: .3 });
   teilchen('staub', 'staub', 150, k => k % 3 ? 1 : 0, k => k % 5 < 2, { pose: [9.2, 9.2, null] }, { nur: ['intro', 'kippen'], tol: .4, gross: 1.5, frei: [3.5, .35, HGT] });

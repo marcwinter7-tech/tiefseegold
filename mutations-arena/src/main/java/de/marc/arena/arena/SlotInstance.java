@@ -418,7 +418,8 @@ public final class SlotInstance implements ArenaInstance {
         for (Player p : fighters()) {
             Location l = p.getLocation();
             double dx = l.getX() - center.getX(), dz = l.getZ() - center.getZ();
-            if (dx * dx + dz * dz > r * r) {
+            /* Wer auf Zug oder Bahn mitfährt, ist mit Absicht draußen: kein Randschaden */
+            if (dx * dx + dz * dz > r * r && !(p.getVehicle() instanceof org.bukkit.entity.ItemDisplay)) {
                 int s = outsideSeconds.merge(p.getUniqueId(), 1, Integer::sum);
                 double dmg = s <= 3 ? 1.0 : s <= 6 ? 2.0 : 4.0;
                 if (!fold()) p.setVisualFire(TriState.TRUE);

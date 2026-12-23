@@ -199,7 +199,7 @@ public final class HudView {
         Bout bout = ap.bout();
         if (match.phase() == Phase.COMBAT && bout != null && bout.instance() != null && !bout.ended()) {
             try {
-                if (!bout.instance().insideRing(p.getLocation())) return Text.mm(bout.instance().ringWarning());
+                if (!bout.instance().insideRing(p.getLocation()) && !(p.getVehicle() instanceof org.bukkit.entity.ItemDisplay)) return Text.mm(bout.instance().ringWarning());
             } catch (Exception ignored) {}
         }
         List<String> parts = new ArrayList<>();

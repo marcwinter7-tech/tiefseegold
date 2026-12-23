@@ -40,3 +40,6 @@ Kippstadt
 - Die obere Stadt steht als echte Blöcke noch einmal aufrecht bei y=115 (`HOCH`); beim Kippen wechseln Modelle, Himmel und Spieler im Lichtblitz dorthin (`SpecialScene.flip`/`over`, Kopffelder `buehne`, `hoch`, `hgt`). Modelle für die gedrehte Bühne werden extra gebacken (`kopfueber: 1`), weil Item-Licht Flächen nach unten abdunkelt.
 - Normale Arenen stehen bei y=100 im selben Slot: Reste davon (Absturz beim Bauen) räumt `ArenaManager.leftovers` vor dem ersten Bau weg.
 - `abend` in der Karte = zweiter Himmel nur fürs Intro bis zur genannten Sekunde.
+- `frei: [Höhe, Rest, Welthöhe]` an einem Teil: auf der Kampffläche unter dieser Höhe nur Rest-Größe (0 = weg), damit Teilchen niemandem vor dem Gesicht schweben. Gilt nicht im Intro.
+- `evlicht: 13` an losen Dingen: gleiche Helligkeit wie der echte Block, gegen den im Ereignis getauscht wird.
+- Wer auf Zug oder Bahn mitfährt (sitzt auf einem ItemDisplay), bekommt keinen Randschaden und keine Randwarnung.
