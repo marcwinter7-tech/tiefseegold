@@ -13,7 +13,7 @@ Bewegungsspuren (`<id>.film`) und begehbare Blöcke (`<id>.bin`). `tools/pack-bu
 
 Reihenfolge und Wünsche des Nutzers; Erledigtes hier abhaken, nach jeder Karte committen und pushen:
 - [x] **Krakensturm**: Meer im Intro vor dem Strudel sichtbar in Bewegung (Strudel selbst unverändert), Schiff schaukelt mit; Deck voller (richtige Kanonen, Kisten, Fässer, Seile …), Kampffläche frei lassen; gebrochener Mast steht fest auf dem Deck statt auf Slabs; Treppen enden oben und unten sauber. Sonst nichts ändern.
-- [ ] **Phönixhorst**, [ ] **Kippstadt**, [ ] **Albtraum-Jahrmarkt**, [ ] **Weltenbaum** ins Spiel (Entwurf = `arena-<id>.js`, Zeiten in `INGAME-PLAN.md`).
+- [x] **Phönixhorst**, [ ] **Kippstadt**, [ ] **Albtraum-Jahrmarkt**, [ ] **Weltenbaum** ins Spiel (Entwurf = `arena-<id>.js`, Zeiten in `INGAME-PLAN.md`).
 - [x] **Neonfall** ins Spiel (Entwurf = `neonfall/`, eigene erweiterte Engine). Gleiches Prinzip, aber das Ereignis Systemabsturz (`hack`) behält den blau-roten Gitter-Look des Entwurfs.
 - [ ] 3 Dateien schicken: Lokaltest-Zip, Server-Zip, resourcepack.zip.
 
