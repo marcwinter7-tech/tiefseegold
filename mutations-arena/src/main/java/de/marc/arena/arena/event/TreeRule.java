@@ -21,6 +21,7 @@ import java.util.Set;
 final class TreeRule implements MapRule {
     /** Verdorrtes Holz – daran erkennt man, was gleich abbricht (und der Jahreszeitenwechsel lässt es in Ruhe). */
     static final Set<Material> DEAD = Set.of(Material.PALE_OAK_WOOD, Material.MUD, Material.GRAY_TERRACOTTA);
+    private static final Set<Material> CAP = Set.of(Material.RED_MUSHROOM_BLOCK, Material.SHROOMLIGHT, Material.WHITE_TERRACOTTA, Material.ORANGE_TERRACOTTA);
     private static final int PARTS = 14, START = 25 * 20, EVERY = 28, WARN = 60;
     private static final double[] RINGS = {99, 28.5, 25.5, 22.5, 19.5};
     private final SlotInstance arena;
@@ -51,7 +52,10 @@ final class TreeRule implements MapRule {
     private interface Column { void at(int x, int z); }
 
     private void each(int n, Column c) {
-        double in = RINGS[n / PARTS + 1], out = RINGS[n / PARTS];
+        each(n, RINGS[n / PARTS + 1], RINGS[n / PARTS], c);
+    }
+
+    private void each(int n, double in, double out, Column c) {
         int part = order[n % PARTS];
         for (int x = -38; x <= 38; x++) for (int z = -17; z <= 38; z++) {
             double r = Math.hypot(x, z);
@@ -89,6 +93,13 @@ final class TreeRule implements MapRule {
                 BlockData d = b.getBlockData();
                 arena.setTemp(b, Material.AIR.createBlockData());
                 if (y >= -2 && d.getMaterial().isOccluding() && k[0]++ % 5 == 0 && falling.size() < 26) fall(b, d);
+            }
+        });
+        // der große Pilz steht auf dem letzten Ring, sein Hut ragt nach innen: er fällt mit
+        if (n / PARTS == RINGS.length - 2) each(n, 12, RINGS[RINGS.length - 1], (x, z) -> {
+            for (int y = 4; y <= 16; y++) {
+                Block b = arena.relBlock(x, y, z);
+                if (CAP.contains(b.getType())) arena.setTemp(b, Material.AIR.createBlockData());
             }
         });
         Location l = mid(n);

@@ -8,7 +8,8 @@ Bewegungsspuren (`<id>.film`) und begehbare Blöcke (`<id>.bin`). `tools/pack-bu
 | krakensturm | fertig (Vorlage für die anderen) |
 | phoenixhorst | fertig. Nest bis Radius 62 = echte Blöcke, Vogel = 63 starre Federgruppen (`verbund`), Lavasee = Vanilla-Lava mit treibender Kruste; Pegel in `karten/phoenixhorst.js` und `PhoenixRule` gleich halten. Intro kalt/warm = zwei Modellsätze (`licht: 'kachel'`). Wiedergeburt läuft über `MapRule.rescue`. |
 | albtraum-jahrmarkt | fertig: Glücksrad (sechs Felder), entgleister Zug, dunkle Buden, Karussell nimmt mit |
-| kippstadt, weltenbaum | in Arbeit |
+| kippstadt | in Arbeit |
+| weltenbaum | fertig. Baumscheibe, Seitenäste und Stamm von y -10 bis 44 = echte Blöcke, Rest Modelle. Im Intro wächst der Stamm in 18 Scheiben, dunkle Deckel (`deckel`) verdecken den hohlen Kern. Die Wurzeln des Wurzelgriffs stehen als echte Blöcke in `weltenbaum_wurzeln.bin` (`K.danach`). Jahreszeiten tauschen den Himmel (`himmelwechsel`). `TreeRule` lässt den Rand ab 25 s in vier Ringen abbrechen. |
 
 ## Auftrag für die Nacht (23.12.)
 
