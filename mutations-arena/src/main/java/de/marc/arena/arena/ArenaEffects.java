@@ -62,6 +62,8 @@ final class ArenaEffects {
             case "griff", "monsterwelle" -> de.marc.arena.arena.event.KrakenEvent.of(s, id);
             case "jahreszeiten", "wurzeln" -> de.marc.arena.arena.event.TreeEvent.of(s, id);
             case "sturzflug", "wiedergeburt" -> de.marc.arena.arena.event.PhoenixEvent.of(s, id);
+            case "kippen", "strassenbahn" -> de.marc.arena.arena.event.TiltEvent.of(s, id);
+            case "glueckrad", "geisterbahn" -> de.marc.arena.arena.event.FairEvent.of(s, id);
             case "sog", "blasloch", "tunnel", "glockenschlag", "zorn" -> new de.marc.arena.arena.event.SpecialEvent(s, id);
             case "sandsturm", "fluch", "kanonen", "flut", "goldader", "grubengas", "giesskanne", "rasenmaeher", "pollen", "ueberlastung", "kolben", "dampf", "regenbogen", "sternschnuppen", "baerenfalle", "giftgas" -> new de.marc.arena.arena.event.HazardEvent(s, id);
             default -> null;
@@ -196,6 +198,14 @@ final class ArenaEffects {
                 amb = List.of(new ArenaType.Ambient(Particle.WHITE_ASH, 3, 16, 0));
                 // die Wiedergeburt löst PhoenixRule beim ersten Gefallenen aus
                 ev = List.of(s -> de.marc.arena.arena.event.PhoenixEvent.of(s, "sturzflug"));
+            }
+            case "kippstadt" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.WHITE_ASH, 6, 18, 0));
+                ev = List.of(s -> de.marc.arena.arena.event.TiltEvent.of(s, "kippen"), s -> de.marc.arena.arena.event.TiltEvent.of(s, "strassenbahn"));
+            }
+            case "albtraum-jahrmarkt" -> {
+                amb = List.of(new ArenaType.Ambient(Particle.FIREFLY, 3, 16, 0));
+                ev = List.of(s -> de.marc.arena.arena.event.FairEvent.of(s, "glueckrad"), s -> de.marc.arena.arena.event.FairEvent.of(s, "geisterbahn"));
             }
             default -> {
                 amb = List.of();

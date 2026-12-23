@@ -101,6 +101,14 @@ EVENTS = [
      'Raus aus dem glühenden Streifen – der Phönix kommt!'),
     ('wiedergeburt', 'Wiedergeburt', 'arena', 'Phönixhorst', '#FFD98A', 'item/feather.png', 'yellow',
      'Der Phönix holt den ersten Gefallenen aus der Asche zurück!'),
+    ('kippen', 'Kippen', 'arena', 'Kippstadt', '#8FB4FF', 'item/compass_00.png', 'blue',
+     'Die Schwerkraft dreht sich um – ihr fallt in die Stadt über euch!'),
+    ('strassenbahn', 'Letzte Bahn', 'arena', 'Kippstadt', '#FFC46B', 'item/minecart.png', 'yellow',
+     'Eine Straßenbahn rast über den Platz – weg vom Gleis oder aufspringen!'),
+    ('glueckrad', 'Das Glücksrad', 'arena', 'Albtraum-Jahrmarkt', '#FFC24D', 'item/feather.png', 'yellow',
+     'Ein Feld gilt für alle: Herz, Gold, Schuh, Feder, Kürbis oder Totenkopf'),
+    ('geisterbahn', 'Entgleist', 'arena', 'Albtraum-Jahrmarkt', '#FF4F9A', 'item/chest_minecart.png', 'pink',
+     'Der Zug rast über den Platz – ausweichen oder aufspringen!'),
     ('klinge', 'Klingenschnitt', 'arena', 'Neonfall', '#35F2FF', 'item/netherite_sword.png', 'red',
      'Weg von der roten Linie – ONI-9 zerteilt die Plattform!'),
     ('hack', 'Systemabsturz', 'arena', 'Neonfall', '#FF2F8E', 'item/ender_eye.png', 'pink',
@@ -137,6 +145,8 @@ SHORT = {
     'jahreszeiten': 'Vier Jahreszeiten im Wechsel!', 'wurzeln': 'Weg von den Rissen!',
     'sturzflug': 'Raus aus dem Glutstreifen!', 'wiedergeburt': 'Der Phönix holt einen zurück!',
     'klinge': 'Weg von der roten Linie!', 'hack': 'Raus aus den roten Feldern!',
+    'kippen': 'Ihr fallt nach oben!', 'strassenbahn': 'Weg vom Gleis!',
+    'glueckrad': 'Das Feld gilt für alle!', 'geisterbahn': 'Weg da! Oder aufspringen!',
     'jagd': 'Goldkisten schnappen!',
 }
 PANEL_H = {True: 26, False: 15}   # groß (Ankündigung) / klein (läuft)

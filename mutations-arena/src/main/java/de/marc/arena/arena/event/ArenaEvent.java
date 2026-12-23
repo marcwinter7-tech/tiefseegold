@@ -89,6 +89,10 @@ public abstract class ArenaEvent {
         meta("wurzeln", "Wurzelgriff", "Weg von den Rissen – gleich brechen Wurzeln hervor!", "#C98A4B", BossBar.Color.YELLOW, false);
         meta("sturzflug", "Feuersturz", "Raus aus dem glühenden Streifen – der Phönix kommt!", "#FFB347", BossBar.Color.YELLOW, false);
         meta("wiedergeburt", "Wiedergeburt", "Der Phönix holt den ersten Gefallenen aus der Asche zurück!", "#FFD98A", BossBar.Color.YELLOW, false);
+        meta("kippen", "Kippen", "Die Schwerkraft dreht sich um – ihr fallt in die Stadt über euch!", "#8FB4FF", BossBar.Color.BLUE, false);
+        meta("strassenbahn", "Letzte Bahn", "Eine Straßenbahn rast über den Platz – weg vom Gleis oder aufspringen!", "#FFC46B", BossBar.Color.YELLOW, false);
+        meta("glueckrad", "Das Glücksrad", "Ein Feld gilt für alle: Herz, Gold, Schuh, Feder, Kürbis oder Totenkopf", "#FFC24D", BossBar.Color.YELLOW, false);
+        meta("geisterbahn", "Entgleist", "Der Zug rast über den Platz – ausweichen oder aufspringen!", "#FF4F9A", BossBar.Color.PINK, false);
     }
 
     /** Darstellung (Title/Chat/Sound) – vom Spielmodul gesetzt, sonst nur Actionbar. */

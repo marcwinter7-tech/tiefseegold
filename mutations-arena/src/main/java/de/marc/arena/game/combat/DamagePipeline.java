@@ -281,6 +281,8 @@ public final class DamagePipeline implements Listener {
         if (aap != null && aap.bout() != null && aap.bout().instance() != null && aap.bout().instance().hasFlag("blutmond")) {
             info.multiplyDamage(1.25);
         }
+        // Albtraum-Jahrmarkt: Totenkopf auf dem Glücksrad
+        if (aap != null && aap.bout() != null && aap.bout().instance() != null && aap.bout().instance().hasFlag("totenkopf")) info.multiplyDamage(2);
         // Blutmond-Kathedrale: wer im Mondlicht steht, teilt mehr aus und steckt mehr ein
         if (aap != null && aap.bout() != null && aap.bout().instance() != null && aap.bout().instance().hasFlag("mondlicht:" + aap.uuid())) info.multiplyDamage(1.25);
         if (aap != null && vap != null && vap.bout() != null && vap.bout().instance() != null && vap.bout().instance().hasFlag("mondlicht:" + vap.uuid())) info.multiplyDamage(1.25);

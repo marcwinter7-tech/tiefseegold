@@ -86,6 +86,9 @@ public final class Film {
     final Model[][] parts;
     /** Teile, deren Ereignis-Spur auf die laufende Ruhe-Bewegung aufgesetzt wird (z. B. Meer, das sich beim Kippen weiterdreht). */
     final boolean[] onTop;
+    /** Zweite Bühne (Kippstadt): 0 = zieht beim Kippen mit um, 1 = nur unten, 2 = steht immer gedreht oben; dazu Höhe der Bühne und Abstand der Städte. */
+    final int[] stage;
+    final double stageUp, stageGap;
     final Map<String, Section> sections = new LinkedHashMap<>();
     final JsonObject head;
     /** Intro je Tick: Kamera x y z, Blickziel x y z, Wackeln, Weltdrehung (Quaternion) */
@@ -93,6 +96,8 @@ public final class Film {
     /** Intro je Tick: 1 = normal, 0 = schwarz */
     final double[] dim;
     final double skyRadius;
+    /** Bis zu dieser Sekunde zeigt das Intro einen zweiten Himmel (Abend), 0 = keiner. */
+    final double evening;
     /** Das Intro läuft samt Kamera verkleinert ab: gleiches Bild, aber auch Fernes liegt in Sichtweite. */
     final float mass;
     final Map<String, int[][]> skyLight = new HashMap<>();
@@ -117,10 +122,16 @@ public final class Film {
             }
             onTop = new boolean[parts.length];
             for (int i = 0; i < parts.length; i++) onTop[i] = head.getAsJsonArray("auf").get(i).getAsInt() == 1;
+            stage = new int[parts.length];
+            if (head.has("buehne")) for (int i = 0; i < parts.length; i++) stage[i] = head.getAsJsonArray("buehne").get(i).getAsInt();
+            stageUp = head.has("hoch") ? head.get("hoch").getAsDouble() : 0;
+            stageGap = head.has("hgt") ? head.get("hgt").getAsDouble() : 0;
             for (JsonElement e : head.getAsJsonArray("abschnitte")) {
                 Track[] tr = new Track[parts.length];
                 for (int i = 0; i < tr.length; i++) { int n = in.readUnsignedShort(); tr[i] = n == 0xFFFF ? null : new Track(in, n); }
                 String name = e.getAsJsonObject().get("name").getAsString();
+                // Spielart eines Ereignisses: nur die abweichenden Teile sind gespeichert
+                if (e.getAsJsonObject().has("basis")) { Track[] b = sections.get(e.getAsJsonObject().get("basis").getAsString()).tracks(); for (int i = 0; i < tr.length; i++) if (tr[i] == null) tr[i] = b[i]; }
                 sections.put(name, new Section(name, e.getAsJsonObject().get("ticks").getAsInt(), tr));
             }
         }
@@ -130,6 +141,7 @@ public final class Film {
         for (int i = 0; i < dim.length; i++) dim[i] = f.getAsJsonArray("dim").get(i).getAsDouble();
         JsonObject h = head.getAsJsonObject("himmel");
         skyRadius = h.get("rad").getAsDouble();
+        evening = h.has("abend") ? h.get("abend").getAsDouble() : 0;
         mass = head.has("mass") ? head.get("mass").getAsFloat() : .45f;
         for (Map.Entry<String, JsonElement> e : h.getAsJsonObject("licht").entrySet()) {
             double[][] d = SceneData.table(e.getValue().getAsJsonArray());

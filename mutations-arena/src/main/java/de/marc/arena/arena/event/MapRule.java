@@ -17,6 +17,8 @@ public interface MapRule {
             case "weltenbaum" -> new TreeRule(a);
             case "phoenixhorst" -> new PhoenixRule(a);
             case "neonfall" -> new NeonRule(a);
+            case "albtraum-jahrmarkt" -> new FairRule(a);
+            case "kippstadt" -> new TiltRule(a);
             default -> null;
         };
     }

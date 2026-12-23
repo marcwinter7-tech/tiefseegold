@@ -115,8 +115,10 @@ public final class SlotInstance implements ArenaInstance {
     public boolean contains(Location l) {
         if (l == null || l.getWorld() == null || !l.getWorld().equals(world)) return false;
         double dx = l.getX() - center.getX(), dz = l.getZ() - center.getZ();
-        int r = type.special() ? 60 : 41;
-        return dx * dx + dz * dz <= r * r && l.getY() >= oy - 45 && l.getY() <= oy + 75;
+        // Kippstadt hat eine zweite Bühne weit über der ersten
+        boolean two = scene != null && scene.stageUp() > 0;
+        int r = two ? 68 : type.special() ? 60 : 41;
+        return dx * dx + dz * dz <= r * r && l.getY() >= oy - 45 && l.getY() <= oy + 75 + (two ? scene.stageUp() + 20 : 0);
     }
 
     @Override
@@ -198,7 +200,7 @@ public final class SlotInstance implements ArenaInstance {
             wb.setWarningTimeTicks(0);
             wb.setDamageAmount(0);
             wb.setDamageBuffer(1000);
-            if (scene != null && scene.crumblingEdge()) continue;   // hier bricht der Boden weg, keine Feuerwand
+            if (edge() || fold()) continue;   // hier bricht der Boden weg, keine Feuerwand
             // Special-Arenen: Ring-Wand erst zeigen, wenn sie gleich zugeht, damit der Himmel frei bleibt
             if (scene == null) p.setWorldBorder(wb);
             borders.put(p.getUniqueId(), wb);
@@ -357,9 +359,9 @@ public final class SlotInstance implements ArenaInstance {
     private void ringTick() {
         double r = ringRadius();
         if (age == RING_FULL_TICKS) {
-            announce(edge() ? "<gradient:#ffd08a:#ff7a1a><bold>Der Rand bricht weg!</bold></gradient>" : "<gradient:#ff8a00:#ff2a00><bold>Der Feuerring zieht sich zusammen!</bold></gradient>",
-                    Sound.ENTITY_BLAZE_SHOOT, 0.6f);
-            for (Player p : fighters()) p.playSound(p.getLocation(), Sound.BLOCK_FIRE_AMBIENT, 1f, 0.7f);
+            announce(fold() ? "<gradient:#ffd08a:#5fa8ff><bold>Die Straßen am Rand klappen hoch!</bold></gradient>" : edge() ? "<gradient:#ffd08a:#ff7a1a><bold>Der Rand bricht weg!</bold></gradient>" : "<gradient:#ff8a00:#ff2a00><bold>Der Feuerring zieht sich zusammen!</bold></gradient>",
+                    fold() ? Sound.BLOCK_PISTON_EXTEND : Sound.ENTITY_BLAZE_SHOOT, 0.6f);
+            if (!fold()) for (Player p : fighters()) p.playSound(p.getLocation(), Sound.BLOCK_FIRE_AMBIENT, 1f, 0.7f);
             int seconds = (RING_END_TICKS - RING_FULL_TICKS) / 20;
             for (WorldBorder wb : borders.values())
                 wb.changeSize(type.design().ringMin() * 2, (long) (seconds) * 20L);
@@ -371,13 +373,14 @@ public final class SlotInstance implements ArenaInstance {
             }
         } else if (age == RING_FULL_TICKS - 100) {
             if (scene != null) for (Map.Entry<UUID, WorldBorder> e : borders.entrySet()) { Player p = Bukkit.getPlayer(e.getKey()); if (p != null && fighters().contains(p)) p.setWorldBorder(e.getValue()); }
-            announce(edge() ? "<#ffb347>Der Rand bricht in <bold>5</bold> Sekunden weg …" : "<#ffb347>Der Feuerring schließt sich in <bold>5</bold> Sekunden …", Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f);
+            announce(fold() ? "<#ffb347>Die Straßen am Rand klappen in <bold>5</bold> Sekunden hoch …" : edge() ? "<#ffb347>Der Rand bricht in <bold>5</bold> Sekunden weg …" : "<#ffb347>Der Feuerring schließt sich in <bold>5</bold> Sekunden …", Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f);
         }
         if (edge()) scene.crumble(r, age);
-        else if (age % 4 == 0) flameWall(r);
+        else if (age % 4 == 0 && !fold()) flameWall(r);
         if (age % 20 == 0) burnOutside(r);
     }
 
+    private boolean fold() { return scene != null && scene.foldingEdge(); }
     private boolean edge() { return scene != null && scene.crumblingEdge(); }
 
     /** Flammenwand am Ringrand – nur an Spieler in Sichtweite, Abstand der Säulen je nach Umfang. */
@@ -413,10 +416,10 @@ public final class SlotInstance implements ArenaInstance {
             if (dx * dx + dz * dz > r * r) {
                 int s = outsideSeconds.merge(p.getUniqueId(), 1, Integer::sum);
                 double dmg = s <= 3 ? 1.0 : s <= 6 ? 2.0 : 4.0;
-                p.setVisualFire(TriState.TRUE);
+                if (!fold()) p.setVisualFire(TriState.TRUE);
                 p.damage(dmg);
-                p.sendActionBar(MM.deserialize(edge() ? "<red><bold>Hier bricht alles weg!</bold> <gray>Zurück in die Mitte!" : "<red><bold>🔥 Du stehst im Feuerring!</bold> <gray>Zurück in die Mitte!"));
-                p.playSound(l, Sound.ENTITY_PLAYER_HURT_ON_FIRE, 0.8f, 1f);
+                p.sendActionBar(MM.deserialize(fold() ? "<red><bold>Hier klappt die Straße hoch!</bold> <gray>Zurück auf den Platz!" : edge() ? "<red><bold>Hier bricht alles weg!</bold> <gray>Zurück in die Mitte!" : "<red><bold>🔥 Du stehst im Feuerring!</bold> <gray>Zurück in die Mitte!"));
+                p.playSound(l, fold() ? Sound.BLOCK_GRINDSTONE_USE : Sound.ENTITY_PLAYER_HURT_ON_FIRE, 0.8f, 1f);
             } else if (outsideSeconds.remove(p.getUniqueId()) != null) {
                 p.setVisualFire(TriState.NOT_SET);
             }
