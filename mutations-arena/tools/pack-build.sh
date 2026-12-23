@@ -74,6 +74,8 @@ for k in tools/spezial2/karten/*.js; do
   SPZ2+=("$C/out")
 done
 
+node tools/spezial2/spalten.js src/main/resources/spezial
+
 # 3) Grafiken, Schrift, Tooltips, Modelle, Glyphen-Tabelle
 python3 -I tools/pack-src/gen_pack.py "$ASSETS" resourcepack src/main/resources/pack-glyphs.json "$CINE" "$SPZ" "${SPZ2[@]}"
 
